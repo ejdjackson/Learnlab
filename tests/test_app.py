@@ -1,0 +1,302 @@
+import json
+import os
+import re
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+# Force an isolated in-memory SQLite DB before importing app.py
+os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
+os.environ['SECRET_KEY'] = 'test-secret-key'
+os.environ['ALLOW_SIGNUP'] = 'true'
+os.environ['SESSION_COOKIE_SECURE'] = 'false'
+
+import app as learnlab  # noqa: E402
+
+CSRF_RE = re.compile(r'name="csrf_token"\s+value="([^"]+)"')
+
+
+@pytest.fixture
+def client():
+    learnlab.app.config['TESTING'] = True
+    learnlab.ALLOW_SIGNUP = True
+    with learnlab.app.app_context():
+        learnlab.db.drop_all()
+        learnlab.db.create_all()
+        with learnlab.app.test_client() as c:
+            yield c
+        learnlab.db.session.remove()
+        learnlab.db.drop_all()
+
+
+def get_csrf(client, path='/login'):
+    r = client.get(path)
+    assert r.status_code == 200
+    m = CSRF_RE.search(r.get_data(as_text=True))
+    assert m, f'No csrf_token found on {path}'
+    return m.group(1)
+
+
+def register_and_login(client, username='alice', password='password123', display_name='Alice'):
+    tok = get_csrf(client, '/register')
+    r = client.post('/register', data={
+        'csrf_token': tok,
+        'username': username,
+        'display_name': display_name,
+        'password': password,
+        'password2': password,
+    }, follow_redirects=False)
+    assert r.status_code == 302
+    assert r.headers['Location'] == '/'
+    return r
+
+
+# ---------------------------------------------------------------- auth & CSRF
+def test_healthz(client):
+    r = client.get('/healthz')
+    assert r.status_code == 200
+    assert r.data == b'ok'
+
+
+def test_auth_redirects_when_logged_out(client):
+    assert client.get('/').status_code == 302
+    assert client.get('/guides/maths').status_code == 302
+    assert client.get('/api/progress').status_code == 401
+
+
+def test_register_login_logout_and_csrf(client):
+    # Missing CSRF on register fails with 400
+    r = client.post('/register', data={'username': 'bob', 'password': 'password123', 'password2': 'password123'})
+    assert r.status_code == 400
+
+    # Valid registration signs user in
+    register_and_login(client, 'alice', 'password123', 'Alice')
+    home_html = client.get('/').get_data(as_text=True)
+    assert 'Hi Alice' in home_html
+
+    # GET /logout is rejected (405) and keeps session alive
+    assert client.get('/logout').status_code == 405
+    assert client.get('/').status_code == 200
+
+    # POST /logout without CSRF fails (400)
+    assert client.post('/logout').status_code == 400
+
+    # POST /logout with valid CSRF signs user out
+    m = CSRF_RE.search(home_html)
+    assert m
+    r = client.post('/logout', data={'csrf_token': m.group(1)})
+    assert r.status_code == 200
+    assert 'signed out' in r.get_data(as_text=True).lower()
+    assert client.get('/').status_code == 302
+
+    # Login without CSRF fails (400)
+    assert client.post('/login', data={'username': 'alice', 'password': 'password123'}).status_code == 400
+
+    # Login with valid CSRF succeeds; open redirect is blocked
+    tok = get_csrf(client, '/login')
+    r = client.post('/login', data={
+        'csrf_token': tok,
+        'username': 'alice',
+        'password': 'password123',
+        'next': '//evil.example.com',
+    })
+    assert r.status_code == 302
+    assert r.headers['Location'] == '/'
+
+
+def test_password_change_requires_csrf(client):
+    register_and_login(client)
+    assert client.post('/account', data={'current': 'password123', 'new': 'newpass456'}).status_code == 400
+
+    tok = get_csrf(client, '/account')
+    r = client.post('/account', data={'csrf_token': tok, 'current': 'password123', 'new': 'newpass456'})
+    assert r.status_code == 200
+    assert 'Password changed.' in r.get_data(as_text=True)
+
+    # Logout and confirm new password works
+    client.post('/logout', data={'csrf_token': tok})
+    tok2 = get_csrf(client, '/login')
+    r = client.post('/login', data={'csrf_token': tok2, 'username': 'alice', 'password': 'newpass456'})
+    assert r.status_code == 302
+
+
+def test_allow_signup_disabled(client):
+    learnlab.ALLOW_SIGNUP = False
+    assert client.get('/register').status_code == 404
+
+
+# ---------------------------------------------------------------- content routing
+def test_pages_clean_urls_redirects_and_injection(client):
+    register_and_login(client)
+
+    # Guides
+    r = client.get('/guides/maths')
+    assert r.status_code == 200
+    body = r.get_data(as_text=True)
+    assert 'window.__LL=' in body
+    assert 'll-logout-form' in body
+    assert 'name="csrf_token"' in body
+    assert '../01%20Maths/' not in body
+    assert r.headers.get('Cache-Control') == 'no-store'
+
+    # PDF overview
+    pdf = client.get('/guides/overview.pdf')
+    assert pdf.status_code == 200
+    assert pdf.mimetype == 'application/pdf'
+
+    # Clean Lab URL (Third Level & Fourth Level SCN 4-01a)
+    lab = client.get('/science/signs-and-rates-of-reaction')
+    assert lab.status_code == 200
+    assert 'window.__LL=' in lab.get_data(as_text=True)
+
+    for slug, code, key in [
+        ('interdependence-food-webs-and-adaptation', 'SCN 4-01a', 'biodiv4'),
+        ('natural-and-artificial-plant-propagation', 'SCN 4-02a', 'prop4'),
+        ('aerobic-respiration', 'SCN 4-02b', 'resp4'),
+        ('nitrogen-cycle-and-fertilisers', 'SCN 4-03a', 'nitro4'),
+        ('risks-and-benefits-of-energy-sources', 'SCN 4-04a', 'enrisk4'),
+        ('fossil-fuels', 'SCN 4-04b', 'fossil4'),
+    ]:
+        lab4 = client.get(f'/science/{slug}')
+        assert lab4.status_code == 200, slug
+        body4 = lab4.get_data(as_text=True)
+        assert 'window.__LL=' in body4
+        assert code in body4
+        assert key in body4
+
+    # Old filename link redirects to clean slug
+    redir = client.get('/science/SCN%203-19a%20-%20Chemical%20Changes%20-%20Signs%20and%20Rates%20of%20Reaction%20Lab.html')
+    assert redir.status_code == 302
+    assert redir.headers['Location'] == '/science/signs-and-rates-of-reaction'
+
+    # Path traversal / unknown section rejected
+    assert client.get('/science/../app.py').status_code == 404
+    assert client.get('/unknown/foo').status_code == 404
+
+
+# ---------------------------------------------------------------- progress API
+def test_progress_upsert_delete_and_limits(client):
+    register_and_login(client)
+    hdr = {'X-LearnLab': '1'}
+
+    # Missing header rejected
+    assert client.post('/api/progress', json={'set': {'a': '1'}}).status_code == 400
+
+    # Insert & read back
+    r = client.post('/api/progress', headers=hdr, json={'set': {'k1': '[0,1]', 'k2': '{"a":1}'}})
+    assert r.status_code == 200
+    assert r.get_json() == {'ok': True, 'keys': 2}
+    assert client.get('/api/progress').get_json() == {'k1': '[0,1]', 'k2': '{"a":1}'}
+
+    # Upsert update + idempotent repeat (same value does not bump updated_at)
+    with learnlab.app.app_context():
+        old_time = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=1)
+        row = learnlab.Progress.query.filter_by(key='k1').first()
+        row.updated_at = old_time
+        learnlab.db.session.commit()
+
+    r = client.post('/api/progress', headers=hdr, json={'set': {'k1': '[0,1]', 'k2': '{"a":2}'}})
+    assert r.status_code == 200
+    assert client.get('/api/progress').get_json() == {'k1': '[0,1]', 'k2': '{"a":2}'}
+    with learnlab.app.app_context():
+        assert learnlab.Progress.query.filter_by(key='k1').first().updated_at == old_time
+
+    # Delete
+    r = client.post('/api/progress', headers=hdr, json={'del': ['k1']})
+    assert r.status_code == 200
+    assert r.get_json() == {'ok': True, 'keys': 1}
+    assert client.get('/api/progress').get_json() == {'k2': '{"a":2}'}
+
+    # Oversized value rejected (MAX_VALUE = 16 KB)
+    big = 'x' * (learnlab.MAX_VALUE + 1)
+    client.post('/api/progress', headers=hdr, json={'set': {'huge': big}})
+    assert 'huge' not in client.get('/api/progress').get_json()
+
+
+def test_progress_enforces_max_keys_but_allows_updates(client, monkeypatch):
+    monkeypatch.setattr(learnlab, 'MAX_KEYS', 3)
+    register_and_login(client)
+    hdr = {'X-LearnLab': '1'}
+
+    r = client.post('/api/progress', headers=hdr, json={'set': {'a': '1', 'b': '2', 'c': '3', 'd': '4'}})
+    assert r.status_code == 200
+    data = client.get('/api/progress').get_json()
+    assert len(data) == 3
+    assert 'd' not in data
+
+    # Updating an existing key still works even at MAX_KEYS
+    r = client.post('/api/progress', headers=hdr, json={'set': {'a': 'updated', 'e': 'ignored'}})
+    assert r.status_code == 200
+    data = client.get('/api/progress').get_json()
+    assert data['a'] == 'updated'
+    assert 'e' not in data
+
+
+def test_last_active_at_is_throttled(client):
+    register_and_login(client)
+    hdr = {'X-LearnLab': '1'}
+
+    with learnlab.app.app_context():
+        u = learnlab.User.query.filter_by(username='alice').first()
+        recent = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(minutes=2)
+        u.last_active_at = recent
+        learnlab.db.session.commit()
+
+    # Within 15-minute window: last_active_at should NOT change
+    client.post('/api/progress', headers=hdr, json={'set': {'k': '1'}})
+    with learnlab.app.app_context():
+        u = learnlab.User.query.filter_by(username='alice').first()
+        assert u.last_active_at == recent
+
+        # Make it stale (> 15 minutes)
+        stale = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(minutes=20)
+        u.last_active_at = stale
+        learnlab.db.session.commit()
+
+    # Now it SHOULD update
+    client.post('/api/progress', headers=hdr, json={'set': {'k': '2'}})
+    with learnlab.app.app_context():
+        u = learnlab.User.query.filter_by(username='alice').first()
+        assert u.last_active_at > stale
+
+
+# ---------------------------------------------------------------- homepage progress
+def test_homepage_maths_and_science_progress_and_recent(client):
+    register_and_login(client)
+    hdr = {'X-LearnLab': '1'}
+
+    # Look up one Science Lab's actual first correct cloze answer from the guide metadata
+    sci_meta = learnlab.guide_metadata('science')
+    rates_meta = sci_meta['SCN 3-19a - Chemical Changes - Signs and Rates of Reaction Lab.html']
+    first_ans = rates_meta['a'][0]
+
+    # Save Maths progress (-check, -prac, -mast), Science progress (-check, -known, -cloze),
+    # and quick-check-only progress on another Maths Lab (ll-pq:...)
+    client.post('/api/progress', headers=hdr, json={'set': {
+        'maths-algebra-check': json.dumps([0, 1, 2]),
+        'maths-algebra-prac': json.dumps({'sec': ['s1', 's2', 's3']}),
+        'maths-algebra-mast': json.dumps({'best': 85}),
+        'rates-check': json.dumps([0, 1]),
+        'rates-known': json.dumps([0, 1, 2, 3]),
+        'rates-cloze': json.dumps({'0': first_ans, '1': '__wrong__'}),
+        'll-pq:maths/rounding-and-estimating': json.dumps({'v': {'q1': '42'}, 'marked': 1}),
+    }})
+
+    html = client.get('/').get_data(as_text=True)
+
+    # Maths Lab renders ticked/total, practice/total, and mastery % (NOT flashcards/gaps)
+    maths_meta = learnlab.guide_metadata('maths')[
+        'MTH 3-13a, 3-14a, 3-15a, 3-15b - Algebra - Sequences, Expressions and Equations Lab.html'
+    ]
+    assert f"✓ 3/{maths_meta['nc']} ticked" in html
+    assert f"🧮 3/{maths_meta['np']} practice" in html
+    assert "🏆 85% mastery" in html
+
+    # Science Lab renders ticked/total, known/total, and correct test/total
+    assert f"✓ 2/{rates_meta['nc']} ticked" in html
+    assert f"🃏 4/{rates_meta['nf']} known" in html
+    assert f"✏️ 1/{len(rates_meta['a'])} test" in html
+
+    # Lab with only ll-pq activity still appears in "Carry on where you left off"
+    assert 'Carry on where you left off' in html
+    assert 'Rounding and Estimating' in html

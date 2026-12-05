@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Sources and Sustainability Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Energy page additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ffd43b 0%,#38d9a9 26%,#0b7285 58%,#073642 85%,#04222b 100%)}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ffd43b 0%,#38d9a9 26%,#0b7285 58%,#073642 85%,#04222b 100%)}
+.partlink{display:inline-flex;gap:8px;align-items:center;margin-top:18px;color:#fff;font-weight:700;text-decoration:none;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:.9rem;position:relative;z-index:1}
+.partlink:hover{background:rgba(0,0,0,.32)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Science · Planet Earth · Part 2 of 2 · Third and Fourth Level</div>
+    <h1>Energy Sources and Sustainability</h1>
+    <p class="sub">Where our energy comes from, what each source costs the planet, and how Scotland can keep the lights on. Play with each model, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>8</b> energy sources</span><span class="chip"><b>113%</b> Scotland's renewables, 2022</span><span class="chip"><b>3</b> grid challenges</span><span class="chip"><b id="chipCards"></b> flashcards</span><span class="chip"><b id="chipParas"></b>-part final test</span></div>
+    <a class="partlink" id="partLink" href="SCN 3-04a - Planet Earth - Heat and Energy Efficiency Lab.html">← Part 1: Heat and Energy Efficiency</a>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true">
+    <circle cx="300" cy="110" r="70" fill="#ffd43b"/>
+    <circle cx="300" cy="110" r="92" fill="#ffd43b" opacity=".25"/>
+    <path d="M150,400 L162,170 L178,170 L190,400Z" fill="#f1f3f5"/>
+    <g id="heroBlades" transform="translate(170,165)">
+      <circle r="10" fill="#dee2e6"/>
+      <path d="M0,0 L-7,-6 L-4,-128 L4,-128 L7,-6Z" fill="#f8f9fa"/>
+      <path d="M0,0 L-7,-6 L-4,-128 L4,-128 L7,-6Z" fill="#f8f9fa" transform="rotate(120)"/>
+      <path d="M0,0 L-7,-6 L-4,-128 L4,-128 L7,-6Z" fill="#f8f9fa" transform="rotate(240)"/>
+    </g>
+    <path d="M300,400 L306,280 L314,280 L320,400Z" fill="#f1f3f5" opacity=".75"/>
+    <g id="heroBlades2" transform="translate(310,278) scale(.5)" opacity=".75">
+      <circle r="10" fill="#dee2e6"/>
+      <path d="M0,0 L-7,-6 L-4,-128 L4,-128 L7,-6Z" fill="#f8f9fa"/>
+      <path d="M0,0 L-7,-6 L-4,-128 L4,-128 L7,-6Z" fill="#f8f9fa" transform="rotate(120)"/>
+      <path d="M0,0 L-7,-6 L-4,-128 L4,-128 L7,-6Z" fill="#f8f9fa" transform="rotate(240)"/>
+    </g>
+  </svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#fossil">1 · Fossil fuels</a>
+    <a href="#sources">2 · Energy sources</a>
+    <a href="#grid">3 · Lights on</a>
+    <a href="#checklist">4 · I can…</a>
+    <a href="#flashcards">5 · Flashcards</a>
+    <a href="#test">6 · Final test</a>
+  </div>
+</nav>
+<main class="wrap">
+<!-- 4 FOSSIL -->
+<section class="topic" id="fossil">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Fossil fuels</h2></div>
+  <div class="tags"><span class="tag">SCN 4-04b</span><span class="tag">SCN 3-05b link</span></div>
+  <p class="lead"><b>Coal</b>, <b>oil</b> and <b>natural gas</b> are fossil fuels: the remains of living things from hundreds of millions of years ago. Step through the timeline to see how they formed.</p>
+  <div class="card">
+    <div class="tl" id="fsTl"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="fsSvg" viewBox="0 0 560 320" role="img" aria-label="How fossil fuels form"></svg>
+      <div class="info" id="fsInfo"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="fsPrev" type="button">◀ Back</button><button class="btn primary" id="fsNext" type="button">Next ▶</button></div>
+  </div>
+
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <h3>How long will it last?</h3>
+        <p class="small muted">An oil field holds <b>1,000 million barrels</b>. Choose how much is pumped out each year, and how fast that use grows.</p>
+        <div class="slider"><div class="sl-head"><span>Used per year</span><b id="olUseV"></b></div><input type="range" id="olUse" min="10" max="100" step="5" value="40"></div>
+        <div class="slider"><div class="sl-head"><span>Growth in use each year</span><b id="olGrV"></b></div><input type="range" id="olGr" min="0" max="8" step="1" value="3"></div>
+        <div class="stat-grid" style="margin-top:12px">
+          <div class="stat"><div class="n" id="olA"></div><div class="l">years if use stays steady</div></div>
+          <div class="stat"><div class="n" id="olB" style="color:var(--bad)"></div><div class="l">years if use keeps growing</div></div>
+        </div>
+      </div>
+      <div class="chart"><svg id="olSvg" viewBox="0 0 560 300" role="img" aria-label="Oil left over time"></svg></div>
+    </div>
+  </div>
+
+  <div class="grid2 even">
+    <div class="card" style="margin:0">
+      <h3>Burning fossil fuels</h3>
+      <div class="formula" style="font-size:1.05rem">fuel + oxygen → carbon dioxide + water</div>
+      <p>Burning releases in minutes the energy (and the carbon) that was locked away for millions of years. The extra <b>carbon dioxide</b> traps heat in the atmosphere and causes <b>climate change</b>. Burning coal also releases sulfur dioxide, which causes <b>acid rain</b>.</p>
+      <p style="margin:0"><b>⚠️ Watch out:</b> fossil fuels <i>are</i> made from living things, but they are <b>not renewable</b>. They take millions of years to form, far slower than we use them.</p>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>Using finite fuels responsibly</h3>
+      <ul class="clean">
+        <li><b>Waste less:</b> insulate homes and use efficient devices.</li>
+        <li><b>Save them for jobs with no good alternative,</b> like making plastics and medicines.</li>
+        <li><b>Switch to renewables</b> for electricity, and to electric cars and heat pumps.</li>
+        <li><b>Plan for workers:</b> North Sea oil and gas, found off Scotland around 1970, still supports many jobs around Aberdeen.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 SOURCES -->
+<section class="topic" id="sources">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Energy sources: risks and benefits</h2></div>
+  <div class="tags"><span class="tag">SCN 3-04b</span><span class="tag">SCN 4-04a</span></div>
+  <p class="lead">A <b>renewable</b> source is replaced naturally as fast as we use it. A <b>non-renewable</b> source is a fixed store that gets used up. Every source has benefits and drawbacks, so a good answer weighs both sides with evidence.</p>
+  <div class="card">
+    <h3>Sort it: renewable or non-renewable?</h3>
+    <div id="srSorter"></div>
+    <p class="small muted" style="margin:.8em 0 0"><b>⚠️ Watch out:</b> nuclear is <i>low carbon</i> but <i>non-renewable</i>. Biomass is <i>renewable</i> but still gives out CO₂ when burned.</p>
+  </div>
+  <div class="card">
+    <h3>Energy source explorer</h3>
+    <p class="small muted">Click a source to see how it works, its benefits and risks, and where you'll find it in Scotland.</p>
+    <div class="src-cards" id="srCards"></div>
+    <div class="info" id="srInfo" style="margin-top:14px"></div>
+  </div>
+  <div class="card chart">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0">How much CO₂ per unit of electricity?</h3>
+      <div class="seg" id="co2Scale"><button type="button" class="on" data-s="lin">Normal scale</button><button type="button" data-s="log">Log scale</button></div>
+    </div>
+    <p class="small muted">Grams of CO₂ per kWh over the whole life of each power station, including building it and mining or growing its fuel (typical values from the IPCC). <b style="color:var(--blue)">Blue</b> = renewable, <b style="color:var(--accent)">teal</b> = non-renewable.</p>
+    <div id="co2Chart"></div>
+  </div>
+</section>
+
+<!-- 6 GRID -->
+<section class="topic" id="grid">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Keeping the lights on</h2></div>
+  <div class="tags"><span class="tag">SCN 4-04a</span><span class="tag">SCN 3-04b</span></div>
+  <p class="lead">The grid must supply exactly the electricity people are using, every second. Wind and solar are <b>intermittent</b>: they come and go with the weather. Nuclear runs steadily. Hydro, biomass and gas can be turned up when needed.</p>
+  <div class="card">
+    <div class="callout" style="margin-bottom:14px"><b>Your challenge:</b> build a mix that keeps the lights on in all three situations, with CO₂ below <b>100 g per kWh</b> every time.</div>
+    <div class="grid2">
+      <div>
+        <div class="seg" id="gdSeg" role="group" aria-label="Situation"></div>
+        <svg class="scene" id="gdSvg" viewBox="0 0 560 250" style="margin-top:12px" role="img" aria-label="The weather in this situation"></svg>
+        <svg id="gdBar" viewBox="0 0 560 110" style="width:100%;height:auto;display:block;margin-top:10px" role="img" aria-label="Supply compared with demand"></svg>
+        <div class="legend" id="gdLegend"></div>
+      </div>
+      <div>
+        <h3>Power stations you build (GW)</h3>
+        <div id="gdSliders"></div>
+      </div>
+    </div>
+    <div class="stat-grid" style="margin-top:14px">
+      <div class="stat"><div class="n" id="gdDem"></div><div class="l">demand</div></div>
+      <div class="stat"><div class="n" id="gdSup"></div><div class="l">supplied</div></div>
+      <div class="stat"><div class="n" id="gdCo2"></div><div class="l">g CO₂ per kWh</div></div>
+    </div>
+    <p class="fb" id="gdStatus" aria-live="polite" style="margin-top:10px"></p>
+    <div style="overflow-x:auto"><table class="mag" id="gdTable"></table></div>
+  </div>
+  <div class="callout"><b>Storing spare energy.</b> On windy nights Scotland can make more electricity than it needs. <b>Cruachan</b>, the "Hollow Mountain" in Argyll, uses spare electricity to pump water uphill into a reservoir, then lets it flow back down through turbines when demand is high. Giant batteries do the same job on a smaller scale. 1 GW is roughly enough for about a million homes.</div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">04</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Third and Fourth Level science benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 9 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or number that fits. Read the whole sentence first, because several options look right. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 3-04b: renewable energy sources, their advantages, disadvantages and impact on society · SCN 4-04a: risks and benefits of energy sources, including a plant-derived source · SCN 4-04b: formation, use and responsible use of fossil fuels · Link: SCN 3-05b (climate change).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i>; IPCC (2014) lifecycle emissions; Scottish Government energy statistics. Grid figures are simplified for learning.</p>
+    <p>S2 Science · Planet Earth · Part 2 of 2 · Part of Conor's S2 study pages in the 03 Science folder. The other part: <a href="SCN 3-04a - Planet Earth - Heat and Energy Efficiency Lab.html" class="otherlink">Heat and Energy Efficiency</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+const PAGE = {"key": "energy-src", "name": "S2 Energy Sources and Sustainability Lab", "file": "energy-sources-progress.json", "topic": "energy sources and sustainability", "otherUrl": "https://claude.ai/artifact/Eo9U1YAMdcAkadtTEK3HzG"};
+const FLASHCARDS = [
+  ['Fossil fuels', 'Name the three fossil fuels.', 'Coal, oil and natural gas.'],
+  ['Fossil fuels', 'What did coal form from?', 'Plants (giant ferns and trees) that grew in swamps around 300 million years ago.'],
+  ['Fossil fuels', 'What did oil and natural gas form from?', 'Tiny sea creatures (plankton) that sank to the sea bed.'],
+  ['Fossil fuels', 'Why didn\'t the dead plants and plankton rot away?', 'They were buried by mud where there was little oxygen.'],
+  ['Fossil fuels', 'What two things turned the buried remains into fossil fuels?', 'Heat and pressure, over millions of years.'],
+  ['Fossil fuels', 'Why are fossil fuels non-renewable (finite)?', 'They take millions of years to form, so we use them far faster than they are replaced.'],
+  ['Fossil fuels', 'Word equation for burning a fossil fuel?', 'Fuel + oxygen → carbon dioxide + water.'],
+  ['Fossil fuels', 'Which gas from burning fossil fuels causes climate change?', 'Carbon dioxide (CO₂).'],
+  ['Fossil fuels', 'Burning coal releases sulfur dioxide. What problem does this cause?', 'Acid rain.'],
+  ['Fossil fuels', 'Give two ways to use fossil fuels more responsibly.', 'Waste less (insulation, efficient devices), keep them for uses like plastics and medicines, and switch to renewables.'],
+  ['Fossil fuels', 'Where does Scotland get oil and gas from?', 'The North Sea.'],
+  ['Energy sources', 'What does renewable mean?', 'Replaced naturally as fast as we use it, so it won\'t run out.'],
+  ['Energy sources', 'Name four renewable energy sources.', 'Any four of: wind, solar, hydro, tidal, wave, biomass, geothermal.'],
+  ['Energy sources', 'Is nuclear power renewable?', 'No. Uranium is mined and will run out, but nuclear is low carbon.'],
+  ['Energy sources', 'What is biomass?', 'Plant material such as wood or crops, burned to release energy. It is a plant-derived source.'],
+  ['Energy sources', 'Why can biomass be close to carbon neutral?', 'New plants take in CO₂ by photosynthesis as they grow, balancing what was released, but only if they are replanted.'],
+  ['Energy sources', 'Give one disadvantage of biomass.', 'It releases CO₂ when burned, and land used for fuel crops can\'t grow food.'],
+  ['Energy sources', 'Give one advantage and one disadvantage of wind power.', 'No fuel and almost no CO₂; but it only works when the wind blows.'],
+  ['Energy sources', 'Why is tidal power more reliable than wind or solar?', 'Tides are completely predictable, twice a day, every day.'],
+  ['Energy sources', 'Give one disadvantage of hydroelectric dams.', 'They flood valleys and change habitats, and few suitable sites are left.'],
+  ['Energy sources', 'Give one benefit and one risk of nuclear power.', 'Very low CO₂ and steady output; but radioactive waste stays dangerous for thousands of years.'],
+  ['Energy sources', 'Which source releases the most CO₂ per unit of electricity?', 'Coal (about 820 g per kWh).'],
+  ['Energy sources', 'Name Scotland\'s biggest onshore wind farm.', 'Whitelee, near Glasgow.'],
+  ['Energy sources', 'Where are the MeyGen tidal turbines?', 'In the Pentland Firth, between Caithness and Orkney.'],
+  ['Energy sources', 'When did Scotland\'s last coal power station close?', '2016 (Longannet).'],
+  ['The grid', 'What does intermittent mean?', 'It comes and goes, like wind and solar power depending on the weather.'],
+  ['The grid', 'Why can\'t a grid run on wind and solar alone?', 'They are intermittent, so on calm nights you need storage or sources you can switch on.'],
+  ['The grid', 'How does pumped storage work?', 'Spare electricity pumps water uphill; later it flows back down through turbines when demand is high.'],
+  ['The grid', 'Name Scotland\'s famous pumped storage power station.', 'Cruachan, the "Hollow Mountain", in Argyll.'],
+  ['The grid', 'Which sources can be turned up quickly when demand rises?', 'Hydro, gas and biomass (and batteries).'],
+  ['Fossil fuels', 'What does finite mean?', 'There is a fixed amount, so it will run out.'],
+  ['Fossil fuels', 'Name one product made from oil other than fuel.', 'Plastics (also medicines, lubricants and tar).'],
+  ['Energy sources', 'What is geothermal energy?', 'Heat from hot rocks deep underground.'],
+  ['Energy sources', 'What is a plant-derived energy source? Give an example.', 'An energy source made from plants, such as biomass (wood) or biofuels.'],
+  ['Energy sources', 'Why are many wind farms built offshore?', 'Winds at sea are stronger and steadier, and the turbines are far from homes.'],
+  ['The grid', 'What does electricity demand mean?', 'How much electricity people are using at a given moment.'],
+  ['The grid', 'When is electricity demand usually highest in Scotland?', 'On winter evenings.'],
+  ['The grid', 'By what year does Scotland aim to reach net zero emissions?', '2045.']
+].map(([t, q, a]) => ({ t, q, a }));
+const PAGE_PARAS = [
+    { h: 'Fossil fuels', x: `Coal, oil and natural gas are [[fossil|nuclear|renewable|bio]] fuels. Coal formed from ancient [[plants|plankton|dinosaurs|rocks]] that grew in swamps about [[300 million|3 million|30,000|3,000]] years ago. Oil and gas formed from tiny sea creatures called [[plankton|coral|shellfish|algae blooms]]. The remains were buried in mud with little [[oxygen|water|light|salt]], so they did not fully rot. Over millions of years, [[heat and pressure|wind and rain|ice and snow|light and sound]] changed them into fuel. Because they take so long to form, fossil fuels are [[finite|renewable|infinite|recyclable]]. Burning them produces [[carbon dioxide|oxygen|hydrogen|nitrogen]] and water, and the extra carbon dioxide causes [[climate change|earthquakes|tides|ozone]]. Scotland's oil and gas come mainly from the [[North Sea|Irish Sea|Atlantic Ocean|Firth of Forth]].` },
+    { h: 'Renewable or not?', x: `A renewable energy source is replaced naturally as [[fast|slowly|rarely|cheaply]] as we use it. Wind, solar, hydro and [[tidal|coal|nuclear|gas]] power are all renewable. Nuclear power is [[non-renewable|renewable|high carbon|free]] because uranium has to be mined and will run out, but it gives out very little [[carbon dioxide|heat|light|water]]. Tides are caused by the pull of the [[Moon|Sun's heat|wind|Earth's core]], so tidal power is completely [[predictable|random|seasonal|weather-dependent]]. Scotland's biggest onshore wind farm is [[Whitelee|Torness|Cruachan|Longannet]], near Glasgow.` },
+    { h: 'Risks and benefits', x: `Biomass means burning plant material such as [[wood|coal|uranium|peat oil]]. It is renewable if new plants are grown, because they take in carbon dioxide by [[photosynthesis|respiration|combustion|evaporation]]. One drawback is that land used for fuel crops cannot grow [[food|trees|grass|flowers]]. Hydroelectric dams are reliable but [[flood|dry out|heat up|pollute]] valleys and change habitats. Nuclear power stations create [[radioactive waste|acid rain|smoke|carbon dioxide]] that stays dangerous for thousands of years. Of all the sources, [[coal|wind|nuclear|solar]] releases the most carbon dioxide per unit of electricity. Scotland's last coal power station, Longannet, closed in [[2016|1996|2006|2023]].` },
+    { h: 'Keeping the lights on', x: `Wind and solar power are [[intermittent|constant|finite|dangerous]], meaning they come and go with the weather. On a calm winter [[evening|afternoon|morning|weekend]], wind and solar produce very little, just when demand is high. Power stations that can be switched up quickly, such as hydro, biomass and [[gas|nuclear|tidal|solar]], help fill the gap. Spare electricity can be stored by pumping [[water|air|oil|sand]] uphill into a reservoir, as at Cruachan, the "Hollow [[Mountain|Hill|Valley|Loch]]", in Argyll. Giant [[batteries|chimneys|turbines|cables]] can also store energy for short periods.` },
+    { h: 'Planning for net zero', x: `Scotland aims to reach net [[zero|positive|gain|growth]] greenhouse gas emissions by 2045. To get there, many homes will switch from gas boilers to electric [[heat pumps|coal fires|oil heaters|log stoves]], and petrol cars will be replaced by [[electric|diesel|steam|gas]] cars. This means demand for [[electricity|coal|oil|petrol]] will rise, so Scotland will need more renewable power stations and more ways to [[store|waste|burn|export]] energy for calm, dark days.` }
+];
+const PAGE_CHECK = [
+    ['I can sort energy sources into renewable and non-renewable.', 'SCN 3-04b'],
+    ['I can give evidence-based advantages and disadvantages of renewable energy sources.', 'SCN 3-04b'],
+    ['I can describe how coal, oil and gas formed and explain why they are finite.', 'SCN 4-04b'],
+    ['I can suggest ways to use fossil fuels more responsibly.', 'SCN 4-04b'],
+    ['I can weigh up the risks and benefits of different energy sources, including biomass.', 'SCN 4-04a'],
+    ['I can explain why a reliable electricity supply needs storage or sources that can be switched on.', 'SCN 4-04a'],
+    ['I can explain what net zero means and how Scotland plans to reach it.', 'SCN 3-04b']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- Hero turbines ---------- */
+(() => {
+  const b1 = $('#heroBlades'), b2 = $('#heroBlades2'); let a = 0; if (!b1) return;
+  if (reduceMotion.matches) return;
+  visibleLoop($('.hero'), dt => { a = (a + dt * 0.04) % 360; b1.setAttribute('transform', `translate(170,165) rotate(${a})`); b2.setAttribute('transform', `translate(310,278) scale(.5) rotate(${a * 1.3})`); });
+})();
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- 4. Fossil fuels ---------- */
+(() => {
+  const ST = [
+    { t: 'Living', d: '300 million years ago', h: 'Swamps and seas full of life', x: 'Giant ferns and trees grow in warm, wet swamps. In the sea, tiny plankton live and die in huge numbers. Scotland was near the equator then!' },
+    { t: 'Dying', d: 'over thousands of years', h: 'Buried before they rot', x: 'Dead plants fall into the swamp water, and dead plankton sink to the sea bed. Mud covers them before they can fully rot, because there is very little oxygen.' },
+    { t: 'Buried', d: 'millions of years', h: 'Layer upon layer', x: 'More and more mud and sand pile on top and turn into rock. The weight squeezes the dead material harder and harder.' },
+    { t: 'Changed', d: 'tens of millions of years', h: 'Heat and pressure do the work', x: 'Deep underground, heat and pressure slowly change the plant remains into <b>coal</b>, and the plankton into <b>oil</b> and <b>natural gas</b>. Gas and oil can seep upwards until trapped under a layer of solid rock.' },
+    { t: 'Today', d: 'the last 250 years', h: 'Mined, drilled and burned', x: 'We mine coal and drill for oil and gas, like the North Sea fields off Scotland. Burning them in minutes releases carbon that was locked away for millions of years.' }
+  ];
+  let s = 0;
+  $('#fsTl').innerHTML = ST.map((x, i) => `<button type="button" data-i="${i}"><span class="dot">${i + 1}</span><span class="t">${x.t}</span></button>`).join('');
+  const draw = () => {
+    $$('#fsTl button').forEach((b, i) => { b.classList.toggle('on', i === s); b.classList.toggle('done', i < s); });
+    const S = ST[s]; $('#fsInfo').innerHTML = `<h3>${S.h}</h3><p class="small muted" style="margin:0 0 .4em">⏱️ ${S.d}</p><p style="margin:0">${S.x}</p>`;
+    $('#fsPrev').disabled = s === 0; $('#fsNext').textContent = s === 4 ? '↺ Start again' : 'Next ▶';
+    const surf = 92, depth = [0, 0, 80, 150, 150][s], ly = surf + depth + (s >= 1 ? 0 : 0);
+    let g = `<rect width="560" height="${surf}" fill="#d0ebff"/>`;
+    const cols = ['#b08a5a', '#c8a676', '#9c7a4e', '#bba070'];
+    for (let y = surf, i = 0; y < ly; y += 20, i++) g += `<rect x="0" y="${y}" width="560" height="${Math.min(20, ly - y)}" fill="${cols[i % 4]}"/>`;
+    g += `<rect x="0" y="${ly}" width="560" height="${320 - ly}" fill="#8d6e4c"/>`;
+    for (let y = ly + 40; y < 300; y += 34) g += `<path d="M0,${y} q140,${(y % 3) * 4 - 4} 280,0 t280,0" stroke="#7a5d3f" stroke-width="2" fill="none"/>`;
+    if (s <= 1 || s === 4) g += `<rect x="280" y="${s === 4 ? 40 : 30}" width="280" height="${surf - (s === 4 ? 40 : 30)}" fill="#339af0" opacity=".7"/>`;
+    if (s === 0) {
+      g += `<rect x="0" y="80" width="280" height="12" fill="#5c940d" opacity=".6"/>`;
+      for (let i = 0; i < 6; i++) { const x = 26 + i * 44; g += `<line x1="${x}" y1="${surf}" x2="${x}" y2="${26 + (i % 2) * 12}" stroke="#6b4a2a" stroke-width="5"/><circle cx="${x}" cy="${22 + (i % 2) * 12}" r="16" fill="#2f9e44"/><path d="M${x},${30 + (i % 2) * 12} l-22,10 M${x},${30 + (i % 2) * 12} l22,10" stroke="#2f9e44" stroke-width="4"/>`; }
+      for (let i = 0; i < 40; i++) g += `<circle cx="${292 + (i * 37) % 256}" cy="${38 + (i * 13) % 46}" r="2.4" fill="#b2f2bb"/>`;
+    } else if (s === 1) {
+      g += `<rect x="0" y="80" width="280" height="12" fill="#5c940d" opacity=".5"/><rect x="0" y="${surf}" width="280" height="16" fill="#4f6b2a"/><rect x="280" y="${surf}" width="280" height="16" fill="#6d8a3a"/>`;
+      g += `<text x="14" y="${surf + 12}" font-size="12" font-weight="700" fill="#fff">dead plants</text><text x="546" y="${surf + 12}" text-anchor="end" font-size="12" font-weight="700" fill="#fff">dead plankton</text>`;
+    } else {
+      const c = s === 2 ? '#5a3d22' : '#151515';
+      g += `<rect x="0" y="${ly}" width="560" height="16" fill="${c}"/>`;
+      g += `<text x="14" y="${ly + 12}" font-size="12" font-weight="700" fill="#fff">${s === 2 ? 'squashed plant layer' : 'COAL seam (from plants)'}</text><text x="546" y="${ly + 12}" text-anchor="end" font-size="12" font-weight="700" fill="#fff">${s === 2 ? 'squashed plankton' : 'OIL and GAS (from plankton)'}</text>`;
+      if (s >= 3) { g += `<path d="M330,${ly - 6} Q420,${ly - 70} 510,${ly - 6}" fill="none" stroke="#495057" stroke-width="10"/>`; for (let i = 0; i < 7; i++) g += `<ellipse cx="${360 + i * 20}" cy="${ly + 34 + (i % 2) * 10}" rx="9" ry="6" fill="#151515"/>`; g += `<ellipse cx="420" cy="${ly - 28}" rx="44" ry="14" fill="#e9ecef" opacity=".7"/><text x="420" y="${ly - 24}" text-anchor="middle" font-size="11" font-weight="700" fill="#343a40">gas</text>`; }
+      if (s === 2 || s === 3) { for (let i = 0; i < 4; i++) g += arrow(80 + i * 130, 6, 80 + i * 130, 60, 4, '#1f1c18'); g += `<text x="8" y="84" font-size="12" font-weight="700" fill="#1f1c18">pressure</text>`; }
+      if (s >= 3) g += `<rect x="0" y="296" width="560" height="24" fill="#e8590c" opacity=".8"/><text x="280" y="313" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">heat from deep underground</text>`;
+      if (s === 4) {
+        g += `<rect x="70" y="56" width="50" height="36" fill="#868e96"/><rect x="104" y="20" width="10" height="36" fill="#495057"/><circle cx="118" cy="12" r="10" fill="#adb5bd" opacity=".8"/><circle cx="134" cy="6" r="8" fill="#adb5bd" opacity=".6"/><text x="150" y="16" font-size="12" font-weight="700" fill="#1f1c18">CO₂</text>`;
+        g += `<line x1="40" y1="${surf}" x2="40" y2="${ly}" stroke="#1f1c18" stroke-width="3" stroke-dasharray="6 4"/><text x="46" y="${surf + 20}" font-size="11" font-weight="700" fill="#fff">mine</text>`;
+        g += `<rect x="410" y="22" width="20" height="26" fill="#495057"/><polygon points="396,48 444,48 420,4" fill="none" stroke="#1f1c18" stroke-width="2.5"/><line x1="420" y1="48" x2="420" y2="${ly + 34}" stroke="#1f1c18" stroke-width="3"/><text x="452" y="30" font-size="12" font-weight="700" fill="#1f1c18">oil rig</text>`;
+      }
+    }
+    $('#fsSvg').innerHTML = g;
+  };
+  $('#fsTl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s = +b.dataset.i; draw(); });
+  $('#fsPrev').onclick = () => { s = Math.max(0, s - 1); draw(); };
+  $('#fsNext').onclick = () => { s = s === 4 ? 0 : s + 1; draw(); };
+  draw();
+})();
+
+/* How long will it last? */
+(() => {
+  const draw = () => {
+    const u = +$('#olUse').value, gr = +$('#olGr').value;
+    $('#olUseV').textContent = u + ' million barrels'; $('#olGrV').textContent = gr + '%';
+    const run = g => { let left = 1000, use = u, y = 0; const pts = [[0, 1000]]; while (left > 0 && y < 200) { left -= use; use *= 1 + g / 100; y++; pts.push([y, Math.max(0, left)]); } return { y, pts }; };
+    const a = run(0), b = run(gr), X = Math.max(a.y, 10), ink = cssv('--ink'), mut = cssv('--ink-2'), ln = cssv('--line');
+    $('#olA').textContent = a.y; $('#olB').textContent = b.y;
+    const px = t => 60 + t / X * 480, py = v => 250 - v / 1000 * 220;
+    let g = '';
+    for (let k = 0; k <= 4; k++) { const v = k * 250; g += `<line x1="60" y1="${py(v)}" x2="540" y2="${py(v)}" stroke="${ln}"/><text x="52" y="${py(v) + 4}" text-anchor="end" font-size="12" fill="${mut}">${fmt(v)}</text>`; }
+    for (let k = 0; k <= 5; k++) { const t = Math.round(X * k / 5); g += `<text x="${px(t)}" y="270" text-anchor="middle" font-size="12" fill="${mut}">${t}</text>`; }
+    g += `<text x="300" y="292" text-anchor="middle" font-size="12" fill="${mut}">years from now</text><text x="14" y="18" font-size="12" fill="${mut}">million barrels left</text>`;
+    const line = (p, c, dash) => `<polyline points="${p.map(q => px(q[0]) + ',' + py(q[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="3" ${dash ? 'stroke-dasharray="7 5"' : ''}/>`;
+    g += line(a.pts, cssv('--blue'), true) + line(b.pts, cssv('--bad'));
+    g += `<text x="536" y="40" text-anchor="end" font-size="13" font-weight="700" fill="${cssv('--blue')}">- - steady use</text>` + (gr ? `<text x="536" y="58" text-anchor="end" font-size="13" font-weight="700" fill="${cssv('--bad')}">—— growing use</text>` : '');
+    $('#olSvg').innerHTML = g;
+  };
+  ['olUse', 'olGr'].forEach(id => $('#' + id).addEventListener('input', draw)); onTheme(draw);
+})();
+sorter($('#srSorter'), [{ id: 'r', label: '♻️ Renewable' }, { id: 'n', label: '⛏️ Non-renewable' }], [
+  { t: 'Wind', b: 'r' }, { t: 'Solar', b: 'r' }, { t: 'Hydroelectric', b: 'r' }, { t: 'Tidal', b: 'r' }, { t: 'Wave', b: 'r' }, { t: 'Biomass (wood)', b: 'r' }, { t: 'Geothermal', b: 'r' },
+  { t: 'Coal', b: 'n' }, { t: 'Oil', b: 'n' }, { t: 'Natural gas', b: 'n' }, { t: 'Nuclear (uranium)', b: 'n' }
+]);
+/* ---------- 5. Source explorer ---------- */
+(() => {
+  const S = [
+    { n: 'Wind', em: '🌬️', ren: 1, co2: 11, how: 'Moving air turns giant blades, which spin a generator.', ben: 'No fuel to buy; almost no CO₂ once built; quick to build, on land or at sea.', risk: 'Only works when it is windy (not too much, not too little); some people dislike how turbines look or sound; can harm birds.', sc: 'Whitelee, near Glasgow, the UK\'s biggest onshore wind farm, with over 200 turbines. Huge offshore farms in the North Sea too.' },
+    { n: 'Solar', em: '☀️', ren: 1, co2: 48, how: 'Solar cells turn sunlight straight into electricity.', ben: 'Panels fit on roofs; no moving parts; no fuel; makes most in summer.', risk: 'Nothing at night and very little on a dark Scottish winter day.', sc: 'Rooftops on homes, schools and farms.' },
+    { n: 'Hydro', em: '💧', ren: 1, co2: 24, how: 'Water stored behind a dam flows down through turbines.', ben: 'Reliable; can be switched on in seconds; pumped storage can store spare electricity.', risk: 'Dams flood valleys and change habitats; few good sites left.', sc: 'Pitlochry dam (with its salmon ladder) and Cruachan, the "Hollow Mountain".' },
+    { n: 'Tidal and wave', em: '🌊', ren: 1, co2: 17, how: 'Fast tidal currents or waves drive underwater turbines or floating machines.', ben: 'Tides are totally predictable, twice a day, every day; no CO₂ while running.', risk: 'Expensive; machines must survive storms and salt water; may affect sea life.', sc: 'MeyGen tidal turbines in the Pentland Firth, between Caithness and Orkney.' },
+    { n: 'Biomass', em: '🌳', ren: 1, co2: 230, how: 'Wood, crops or plant waste are burned to boil water; steam spins a turbine. This is a <b>plant-derived</b> source.', ben: 'Renewable if replanted; can be turned up when needed; can use waste wood.', risk: 'Gives out CO₂ when burned. Only close to carbon neutral if new plants absorb the same CO₂ by photosynthesis. Land for fuel crops can\'t grow food.', sc: 'Wood-fuelled power station at Lockerbie.' },
+    { n: 'Nuclear', em: '⚛️', ren: 0, co2: 12, how: 'Splitting uranium atoms releases heat, which boils water to drive turbines.', ben: 'Very low CO₂; steady output day and night, whatever the weather.', risk: 'Radioactive waste stays dangerous for thousands of years; very expensive to build; rare but serious accidents.', sc: 'Torness, East Lothian.' },
+    { n: 'Gas', em: '🔥', ren: 0, co2: 490, how: 'Natural gas is burned and the hot gases spin a turbine.', ben: 'Reliable; switches on fast to fill gaps when the wind drops.', risk: 'Releases CO₂; finite; prices can jump suddenly.', sc: 'Peterhead power station, Aberdeenshire.' },
+    { n: 'Coal', em: '⛏️', ren: 0, co2: 820, how: 'Coal is burned to boil water; steam spins a turbine.', ben: 'Was cheap and reliable, and powered the Industrial Revolution.', risk: 'Most CO₂ of all, plus smoke and acid rain; finite; mining is dangerous.', sc: 'Scotland\'s last coal power station, Longannet, closed in 2016.' }
+  ];
+  let i = 0;
+  $('#srCards').innerHTML = S.map((x, k) => `<button type="button" class="src-card${k ? '' : ' on'}" data-i="${k}"><span class="em">${x.em}</span>${x.n}</button>`).join('');
+  const show = () => {
+    $$('#srCards .src-card').forEach((b, k) => b.classList.toggle('on', k === i));
+    const x = S[i];
+    $('#srInfo').innerHTML = `<h3>${x.em} ${x.n}</h3><div>${x.ren ? '<span class="badge g">♻️ Renewable</span>' : '<span class="badge b">Non-renewable</span>'}${x.co2 < 60 ? '<span class="badge n">Low carbon</span>' : x.co2 < 300 ? '<span class="badge b">Medium carbon</span>' : '<span class="badge b">High carbon</span>'}</div><dl class="kv"><dt>How it works</dt><dd>${x.how}</dd><dt>Benefits</dt><dd>${x.ben}</dd><dt>Risks</dt><dd>${x.risk}</dd><dt>CO₂</dt><dd>about ${x.co2} g per kWh</dd><dt>In Scotland</dt><dd>${x.sc}</dd></dl>`;
+  };
+  $('#srCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; i = +b.dataset.i; show(); });
+  show();
+  const D = S.map(x => ({ l: x.n, v: x.co2, lab: x.co2 + ' g', alt: x.ren })).sort((a, b) => b.v - a.v);
+  const dC = log => barChart($('#co2Chart'), D, log); dC(false); scaleToggle('#co2Scale', dC);
+})();
+
+/* ---------- 6. Grid challenge ---------- */
+(() => {
+  const SRC = [['wind', 'Wind', 10, 5, 11, '#339af0'], ['solar', 'Solar', 5, 1, 48, '#fab005'], ['nuclear', 'Nuclear', 4, 1, 12, '#9775fa'], ['hydro', 'Hydro', 3, 1.5, 24, '#15aabf'], ['biomass', 'Biomass', 2, 0.5, 230, '#37b24d'], ['gas', 'Gas', 6, 2, 490, '#e8590c']];
+  const SC = [{ n: 'Windy spring afternoon', em: '🌬️', d: 3.5, w: 0.75, s: 0.35, night: 0 }, { n: 'Sunny, calm summer noon', em: '☀️', d: 3, w: 0.1, s: 0.7, night: 0 }, { n: 'Calm winter evening', em: '🌙', d: 5.5, w: 0.05, s: 0, night: 1 }];
+  let sc = 2, ang = 0; const cap = {}; SRC.forEach(s => cap[s[0]] = s[3]);
+  $('#gdSeg').innerHTML = SC.map((s, i) => `<button type="button" data-s="${i}" class="${i === sc ? 'on' : ''}">${s.em} ${s.n}</button>`).join('');
+  $('#gdSliders').innerHTML = SRC.map(s => `<div class="slider"><div class="sl-head"><span><i style="background:${s[5]}"></i>${s[1]}</span><b id="gd_${s[0]}v"></b></div><input type="range" id="gd_${s[0]}" min="0" max="${s[2]}" step="0.5" value="${s[3]}"></div>`).join('');
+  $('#gdLegend').innerHTML = SRC.map(s => `<span><span class="sw" style="background:${s[5]};height:10px;width:10px"></span>${s[1]}</span>`).join('') + '<span><span class="sw" style="border-top:2px dashed var(--ink);height:0"></span>Demand</span>';
+  const run = i => {
+    const S = SC[i], out = { wind: cap.wind * S.w, solar: cap.solar * S.s, nuclear: cap.nuclear * 0.9 };
+    const must = out.wind + out.solar + out.nuclear; let need = S.d - must;
+    [['hydro', 0.8], ['biomass', 0.9], ['gas', 0.95]].forEach(([k, f]) => { const g = clamp(need, 0, cap[k] * f); out[k] = g; need -= g; });
+    const tot = SRC.reduce((a, s) => a + out[s[0]], 0), co2 = tot ? SRC.reduce((a, s) => a + out[s[0]] * s[4], 0) / tot : 0;
+    return { d: S.d, out, tot, short: Math.max(0, need), spare: Math.max(0, must - S.d), co2 };
+  };
+  const scene = () => {
+    const S = SC[sc]; let g = `<rect width="560" height="250" fill="${S.night ? '#1b2a4a' : '#a5d8ff'}"/><rect y="200" width="560" height="50" fill="${S.night ? '#2b3a2e' : '#8ce99a'}"/>`;
+    if (S.night) { for (let k = 0; k < 25; k++) g += `<circle cx="${(k * 89) % 560}" cy="${(k * 41) % 150}" r="1.4" fill="#fff"/>`; g += `<circle cx="480" cy="50" r="22" fill="#f1f3f5"/><circle cx="490" cy="44" r="20" fill="#1b2a4a"/>`; }
+    else if (S.s > 0.5) g += `<circle cx="480" cy="54" r="30" fill="#ffd43b"/>`; else g += `<circle cx="480" cy="54" r="26" fill="#ffe066"/><ellipse cx="455" cy="68" rx="45" ry="16" fill="#fff"/><ellipse cx="380" cy="40" rx="50" ry="14" fill="#fff" opacity=".9"/>`;
+    [[225, 1], [285, .75], [328, .55]].forEach(([x, k]) => { const hy = 200 - 125 * k, L = 46 * k; g += `<line x1="${x}" y1="200" x2="${x}" y2="${hy}" stroke="#f1f3f5" stroke-width="${5 * k}"/>`; for (let b = 0; b < 3; b++) { const a = (ang + b * 120) * Math.PI / 180; g += `<line x1="${x}" y1="${hy}" x2="${x + L * Math.sin(a)}" y2="${hy - L * Math.cos(a)}" stroke="#f8f9fa" stroke-width="${4 * k}" stroke-linecap="round"/>`; } g += `<circle cx="${x}" cy="${hy}" r="${4 * k}" fill="#dee2e6"/>`; });
+    for (let h = 0; h < 4; h++) { const x = 340 + h * 52; g += `<rect x="${x}" y="168" width="40" height="32" fill="#e9ecef"/><polygon points="${x - 4},168 ${x + 20},150 ${x + 44},168" fill="#c92a2a"/><rect x="${x + 8}" y="176" width="10" height="10" fill="${S.night ? '#ffd43b' : '#74c0fc'}"/><rect x="${x + 24}" y="176" width="10" height="10" fill="${S.night ? '#ffd43b' : '#74c0fc'}"/>`; }
+    if (S.w > 0.5) for (let k = 0; k < 4; k++) g += `<path d="M${(ang * 3 + k * 150) % 620 - 60},${50 + k * 30} q20,-8 40,0 t40,0" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>`;
+    g += `<text x="16" y="28" font-size="15" font-weight="800" fill="${S.night ? '#fff' : '#1f1c18'}">${S.em} ${S.n}</text><text x="16" y="230" font-size="12" font-weight="700" fill="#fff">wind ${Math.round(S.w * 100)}% · sun ${Math.round(S.s * 100)}%</text>`;
+    $('#gdSvg').innerHTML = g;
+  };
+  const draw = () => {
+    SRC.forEach(s => $('#gd_' + s[0] + 'v').textContent = nf(cap[s[0]]) + ' GW');
+    const r = run(sc), ink = cssv('--ink'), mut = cssv('--ink-2'), scale = Math.max(r.d, r.tot, 6) * 1.1, px = v => 20 + v / scale * 520;
+    let g = '', x = 20;
+    SRC.forEach(s => { const v = r.out[s[0]]; if (v > 0.001) { const w = px(v) - 20; g += `<rect x="${x}" y="30" width="${w}" height="46" fill="${s[5]}"/>`; if (w > 34) g += `<text x="${x + w / 2}" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${nf(v)}</text>`; x += w; } });
+    if (r.short > 0.01) { const w = px(r.short) - 20; g += `<rect x="${x}" y="30" width="${w}" height="46" fill="none" stroke="${cssv('--bad')}" stroke-width="2.5" stroke-dasharray="6 3"/><text x="${x + w / 2}" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="${cssv('--bad')}">gap</text>`; }
+    g += `<line x1="${px(r.d)}" y1="18" x2="${px(r.d)}" y2="88" stroke="${ink}" stroke-width="2.5" stroke-dasharray="5 3"/><text x="${px(r.d)}" y="13" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">demand ${nf(r.d)} GW</text><text x="20" y="104" font-size="11" fill="${mut}">0 GW</text><text x="540" y="104" text-anchor="end" font-size="11" fill="${mut}">${nf(scale)} GW</text>`;
+    $('#gdBar').innerHTML = g;
+    $('#gdDem').textContent = nf(r.d) + ' GW'; $('#gdSup').textContent = nf(Math.min(r.tot, r.d) + r.spare) + ' GW'; $('#gdCo2').textContent = Math.round(r.co2);
+    $('#gdCo2').style.color = r.co2 < 100 ? 'var(--good)' : 'var(--bad)';
+    const st = $('#gdStatus');
+    if (r.short > 0.05) { st.className = 'fb bad'; st.textContent = `⚠️ Power cut! Short by ${nf(r.short)} GW. Build something that works in these conditions.`; }
+    else { st.className = 'fb good'; st.textContent = '💡 Lights on.' + (r.spare > 0.05 ? ` ${nf(r.spare)} GW spare from wind, solar and nuclear: store it (Cruachan, batteries) or export it.` : ''); }
+    const all = SC.map((s, i) => [s, run(i)]), win = all.every(([, q]) => q.short <= 0.05 && q.co2 < 100);
+    $('#gdTable').innerHTML = '<tr><th>Situation</th><th>Lights on?</th><th>CO₂ g/kWh</th></tr>' + all.map(([s, q], i) => `<tr class="${i === sc ? 'hl' : ''}"><td>${s.em} ${s.n}</td><td>${q.short > 0.05 ? '<b style="color:var(--bad)">✗ power cut</b>' : '<b style="color:var(--good)">✓</b>'}</td><td style="color:${q.co2 < 100 ? 'var(--good)' : 'var(--bad)'};font-weight:700">${Math.round(q.co2)}</td></tr>`).join('') + `<tr><td colspan="3">${win ? '🏆 <b style="color:var(--good)">Challenge complete!</b> Now think: which of your choices would be hardest to build in real life, and why?' : 'Goal: ✓ in every row and CO₂ under 100 every time.'}</td></tr>`;
+  };
+  $('#gdSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sc = +b.dataset.s; $$('#gdSeg button').forEach(x => x.classList.toggle('on', x === b)); scene(); draw(); });
+  SRC.forEach(s => $('#gd_' + s[0]).addEventListener('input', e => { cap[s[0]] = +e.target.value; draw(); }));
+  scene(); onTheme(draw);
+  visibleLoop($('#gdSvg'), dt => { if (reduceMotion.matches) return; ang = (ang + dt * 0.4 * SC[sc].w) % 360; scene(); });
+})();
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  let autoOK = true;
+  try { localStorage.setItem('energy-test', '1'); autoOK = localStorage.getItem('energy-test') === '1'; localStorage.removeItem('energy-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || false) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 9. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ⚡' : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+if (window.claude && typeof window.claude.use === 'function' && PAGE.otherUrl) $$('#partLink,.otherlink').forEach(a => { a.href = PAGE.otherUrl; a.target = '_top'; });
+</script>
+</body>
+</html>

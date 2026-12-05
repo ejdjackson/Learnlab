@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOH CAH TOA mnemonic machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff8ec;
+    --ink: #2b2140;
+    --muted: #6b6280;
+    --card: #ffffff;
+    --soh: #ff6b4a;
+    --soh-light: #ffe3dc;
+    --cah: #12a88a;
+    --cah-light: #d6f5ec;
+    --toa: #7a5cf0;
+    --toa-light: #e6e0ff;
+    --shadow: 0 4px 0 rgba(43, 33, 64, 0.15);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Fredoka', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { text-align: center; margin-bottom: 20px; }
+  h1 {
+    font-size: clamp(28px, 6vw, 46px);
+    margin: 0 0 4px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  h1 .s { color: var(--soh); } h1 .c { color: var(--cah); } h1 .t { color: var(--toa); }
+  .tag { color: var(--muted); font-size: 17px; margin: 0; }
+
+  .sentence {
+    background: var(--card);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    border: 2px solid var(--ink);
+    padding: 18px 20px;
+    text-align: center;
+    font-size: clamp(20px, 4.2vw, 30px);
+    font-weight: 500;
+    line-height: 1.35;
+    margin-bottom: 14px;
+    min-height: 88px;
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  }
+  .sentence span { margin: 0 0.18em; }
+  .sentence b { font-weight: 700; }
+  .sentence .g0 b { color: var(--soh); }
+  .sentence .g1 b { color: var(--cah); }
+  .sentence .g2 b { color: var(--toa); }
+
+  .meter {
+    display: flex; align-items: center; gap: 12px;
+    justify-content: center; margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .meter-label { font-weight: 600; font-size: 16px; }
+  .bar {
+    width: min(260px, 60vw); height: 16px; border-radius: 99px;
+    background: #ece4d6; border: 2px solid var(--ink); overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--cah), #ffc53d, var(--soh));
+    transition: width 0.35s ease;
+  }
+  .meter-word { font-weight: 600; min-width: 130px; font-size: 16px; }
+
+  .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+  button {
+    font-family: inherit; font-size: 17px; font-weight: 600;
+    border: 2px solid var(--ink); border-radius: 14px;
+    padding: 10px 18px; cursor: pointer;
+    background: #fff; color: var(--ink);
+    box-shadow: var(--shadow);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(43,33,64,0.15); }
+  button.big { background: #ffc53d; }
+  button:focus-visible { outline: 3px solid var(--toa); outline-offset: 2px; }
+
+  .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 760px) { .groups { grid-template-columns: 1fr; } }
+
+  .group {
+    border-radius: 20px; border: 2px solid var(--ink);
+    padding: 14px; box-shadow: var(--shadow);
+  }
+  .group.g0 { background: var(--soh-light); }
+  .group.g1 { background: var(--cah-light); }
+  .group.g2 { background: var(--toa-light); }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tri { width: 124px; height: auto; flex-shrink: 0; }
+  .tri text { font-family: 'Fredoka', system-ui, sans-serif; font-size: 12px; font-weight: 600; }
+  .group h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: 2px; }
+  .group.g0 h2 { color: var(--soh); }
+  .group.g1 h2 { color: var(--cah); }
+  .group.g2 h2 { color: var(--toa); }
+  .rule { margin: 2px 0 12px; font-size: 15px; color: var(--ink); }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+  .tile {
+    background: #fff; border: 2px solid var(--ink); border-radius: 14px;
+    padding: 10px 6px 8px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .letter { font-size: 30px; font-weight: 700; line-height: 1; }
+  .g0 .letter { color: var(--soh); } .g1 .letter { color: var(--cah); } .g2 .letter { color: var(--toa); }
+  .meaning { font-size: 12px; color: var(--muted); margin-top: -4px; }
+  .word {
+    font-size: 17px; font-weight: 600; min-height: 46px;
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; word-break: normal; overflow-wrap: normal; line-height: 1.15;
+  }
+  .tile button {
+    font-size: 14px; padding: 6px 10px; border-radius: 10px; width: 100%;
+  }
+  .g0 .tile button { background: var(--soh); color: #fff; }
+  .g1 .tile button { background: var(--cah); color: #fff; }
+  .g2 .tile button { background: var(--toa); color: #fff; }
+  .wiggle { animation: wiggle 0.45s ease; }
+  @keyframes wiggle {
+    0% { transform: rotate(0); } 20% { transform: rotate(-6deg) scale(1.05); }
+    40% { transform: rotate(5deg); } 60% { transform: rotate(-3deg); }
+    80% { transform: rotate(2deg); } 100% { transform: rotate(0); }
+  }
+
+  .wave-card {
+    margin-top: 26px; background: #fff; border: 2px solid var(--ink);
+    border-radius: 20px; padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .wave-card h3 { margin: 0 0 2px; font-size: 22px; }
+  .wave-card .sub { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+  #waveSvg { width: 100%; height: auto; display: block; }
+  #waveSvg text { font-family: 'Fredoka', system-ui, sans-serif; font-weight: 600; }
+  .wave-controls { display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; flex-wrap: wrap; }
+  .wave-controls input[type=range] { flex: 1; min-width: 180px; accent-color: var(--toa); height: 28px; }
+  .wave-controls .deg { font-weight: 700; font-size: 22px; min-width: 64px; }
+  .wave-controls button { font-size: 15px; padding: 6px 14px; }
+  .readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+  @media (max-width: 560px) { .readouts { grid-template-columns: 1fr; } }
+  .ro { border: 2px solid var(--ink); border-radius: 14px; padding: 8px 12px; }
+  .ro .k { font-size: 14px; font-weight: 600; }
+  .ro .v { font-size: 24px; font-weight: 700; }
+  .ro .f { font-size: 13px; color: var(--muted); }
+  .ro.s { background: var(--soh-light); } .ro.s .k, .ro.s .v { color: var(--soh); }
+  .ro.c { background: var(--cah-light); } .ro.c .k, .ro.c .v { color: var(--cah); }
+  .ro.t { background: var(--toa-light); } .ro.t .k, .ro.t .v { color: var(--toa); }
+  .saved {
+    margin-top: 26px; background: #fff; border: 2px solid var(--ink);
+    border-radius: 20px; padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .saved h3 { margin: 0 0 8px; font-size: 20px; }
+  .saved ol { margin: 0; padding-left: 22px; }
+  .saved li { margin: 6px 0; font-size: 17px; }
+  .saved .empty { color: var(--muted); margin: 0; }
+  .saved-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .saved-actions button { font-size: 14px; padding: 6px 12px; }
+  .note { color: var(--muted); font-size: 14px; text-align: center; margin-top: 18px; }
+  .toast { color: var(--cah); font-weight: 600; font-size: 15px; min-height: 20px; text-align: center; margin-top: -10px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="s">SOH</span> <span class="c">CAH</span> <span class="t">TOA</span> mnemonic machine</h1>
+    <p class="tag">Start sensible. Press the buttons. Make it daft.</p>
+  </header>
+
+  <div class="sentence" id="sentence" aria-live="polite"></div>
+
+  <div class="meter">
+    <span class="meter-label">Silliness</span>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    <span class="meter-word" id="meterWord">Sensible</span>
+  </div>
+
+  <div class="controls">
+    <button class="big" id="shuffleAll">Shuffle everything</button>
+    <button id="reset">Back to sensible</button>
+    <button id="save">Save this one</button>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <div class="groups" id="groups"></div>
+
+  <section class="wave-card" aria-label="Sine wave explorer">
+    <h3>Where the sine wave comes from</h3>
+    <p class="sub">Move the dot round the circle. Its height is sin θ, and that height draws the wave.</p>
+    <svg id="waveSvg" viewBox="0 0 900 300" role="img" aria-label="Unit circle with a right-angled triangle, and a sine wave tracing the dot's height">
+      <g id="waveStatic"></g>
+      <g id="waveLive"></g>
+    </svg>
+    <div class="wave-controls">
+      <label for="angle" class="deg" id="degOut">30°</label>
+      <input type="range" id="angle" min="0" max="360" step="1" value="30" aria-label="Angle in degrees">
+      <button type="button" id="playBtn">Play</button>
+    </div>
+    <div class="readouts">
+      <div class="ro s"><div class="k">sin θ</div><div class="v" id="sinV">0.50</div><div class="f">Opposite ÷ Hypotenuse</div></div>
+      <div class="ro c"><div class="k">cos θ</div><div class="v" id="cosV">0.87</div><div class="f">Adjacent ÷ Hypotenuse</div></div>
+      <div class="ro t"><div class="k">tan θ</div><div class="v" id="tanV">0.58</div><div class="f">Opposite ÷ Adjacent</div></div>
+    </div>
+  </section>
+
+  <div class="saved">
+    <h3>Hall of fame</h3>
+    <div id="savedList"></div>
+    <div class="saved-actions">
+      <button id="copySaved">Copy list</button>
+      <button id="clearSaved">Clear list</button>
+    </div>
+  </div>
+
+  <p class="note">With every option counted, there are 116,923,026 possible mnemonics. Good luck finding the best one.</p>
+</div>
+
+<script>
+  const WORDS = [
+    ["Some", "Seven", "Six", "Sixteen", "Seventy", "Sweaty", "Silly", "Smelly", "Sneaky", "Soggy", "Sleepy"],
+    ["Old", "Orange", "Odd", "Oily", "Overexcited", "Outrageous", "Obnoxious", "Oversized", "Ordinary", "Oafish", "Oblong"],
+    ["Horses", "Hamsters", "Hippos", "Hedgehogs", "Headmasters", "Hens", "Hairdressers", "Hyenas", "Hobgoblins", "Harpists", "Helicopters"],
+    ["Can", "Can't", "Currently"],
+    ["Always", "Also"],
+    ["Have", "Hug", "Hear", "Hide", "Haunt", "Hate", "Heckle", "Hoover", "Headbutt", "Hold", "Hypnotise"],
+    ["Tasty", "Two", "Ten", "Twelve", "Thirty", "Tiny", "Terrifying", "Tartan", "Tickly", "Toasted", "Trumpet-playing"],
+    ["Organic", "Ominous", "Overcooked", "Oozy", "Overpriced", "Offended", "Olympic", "Outstanding", "Orangey", "Octagonal", "Overdressed"],
+    ["Apples", "Armpits", "Aliens", "Avocados", "Alpacas", "Anchovies", "Accordions", "Astronauts", "Aubergines", "Anteaters", "Allotments"]
+  ];
+  const LETTERS = ["S","O","H","C","A","H","T","O","A"];
+  const MEANINGS = ["Sin","Opposite","Hypotenuse","Cos","Adjacent","Hypotenuse","Tan","Opposite","Adjacent"];
+  const GROUPS = [
+    { name: "SOH", rule: "sin θ = Opposite ÷ Hypotenuse", sides: ["O", "H"], colour: "#ff6b4a" },
+    { name: "CAH", rule: "cos θ = Adjacent ÷ Hypotenuse", sides: ["A", "H"], colour: "#12a88a" },
+    { name: "TOA", rule: "tan θ = Opposite ÷ Adjacent", sides: ["O", "A"], colour: "#7a5cf0" }
+  ];
+
+  function triangleSVG(g) {
+    const on = s => g.sides.includes(s);
+    const line = (s, x1, y1, x2, y2) => on(s)
+      ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${g.colour}" stroke-width="4.5" stroke-linecap="round"/>`
+      : `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#bdb3a3" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+    const label = (s, x, y, anchor) =>
+      `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${on(s) ? g.colour : "#a49a8a"}">${s}</text>`;
+    return `<svg class="tri" viewBox="0 0 100 74" role="img" aria-label="Triangle with ${g.sides.map(s => ({O:"opposite",A:"adjacent",H:"hypotenuse"})[s]).join(" and ")} highlighted">
+      <path d="M78 54 h-7 v-7" fill="none" stroke="#2b2140" stroke-width="1.2"/>
+      <path d="M26 54 A 16 16 0 0 0 23.6 45.6" fill="none" stroke="#2b2140" stroke-width="1.2"/>
+      ${line("A", 10, 54, 78, 54)}
+      ${line("O", 78, 54, 78, 12)}
+      ${line("H", 10, 54, 78, 12)}
+      <text x="39" y="46.5" text-anchor="middle" dominant-baseline="central" fill="#2b2140" style="font-size:11px">θ</text>
+      ${label("H", 38, 27, "middle")}
+      ${label("O", 86, 37, "start")}
+      ${label("A", 44, 69, "middle")}
+    </svg>`;
+  }
+  const STORE_KEY = "sohcahtoa-hall-of-fame";
+
+  let current = new Array(9).fill(0);
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "[]") || []; } catch (e) { saved = []; }
+
+  const groupsEl = document.getElementById("groups");
+  const wordEls = [];
+  const tileEls = [];
+
+  GROUPS.forEach((g, gi) => {
+    const box = document.createElement("section");
+    box.className = "group g" + gi;
+    box.innerHTML = `<div class="head"><div><h2>${g.name}</h2><p class="rule">${g.rule}</p></div>${triangleSVG(g)}</div><div class="tiles"></div>`;
+    const tiles = box.querySelector(".tiles");
+    for (let k = 0; k < 3; k++) {
+      const i = gi * 3 + k;
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      tile.innerHTML = `
+        <div class="letter">${LETTERS[i]}</div>
+        <div class="meaning">${MEANINGS[i]}</div>
+        <div class="word"></div>
+        <button type="button" aria-label="Shuffle word ${i + 1}">Shuffle</button>`;
+      tile.querySelector("button").addEventListener("click", () => shuffleOne(i));
+      tiles.appendChild(tile);
+      wordEls[i] = tile.querySelector(".word");
+      tileEls[i] = tile;
+    }
+    groupsEl.appendChild(box);
+  });
+
+  function pickDifferent(i) {
+    let n;
+    do { n = Math.floor(Math.random() * WORDS[i].length); } while (n === current[i]);
+    return n;
+  }
+
+  function sentenceText() {
+    return current.map((n, i) => WORDS[i][n]).join(" ");
+  }
+
+  function fit(el) {
+    el.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && size > 11) {
+      size -= 1;
+      el.style.fontSize = size + "px";
+    }
+  }
+
+  function render() {
+    const s = document.getElementById("sentence");
+    s.innerHTML = current.map((n, i) => {
+      const w = WORDS[i][n];
+      return `<span class="g${Math.floor(i / 3)}"><b>${w[0]}</b>${w.slice(1)}</span>`;
+    }).join("");
+    current.forEach((n, i) => { wordEls[i].textContent = WORDS[i][n]; fit(wordEls[i]); });
+
+    const silly = current.filter(n => n !== 0).length;
+    document.getElementById("barFill").style.width = (silly / 9 * 100) + "%";
+    const labels = ["Sensible", "A bit daft", "A bit daft", "A bit daft", "Properly silly", "Properly silly", "Properly silly", "Bonkers", "Bonkers", "Total nonsense"];
+    document.getElementById("meterWord").textContent = labels[silly];
+  }
+
+  function spin(i, finalIndex, done) {
+    const el = wordEls[i];
+    const tile = tileEls[i];
+    tile.classList.remove("wiggle");
+    void tile.offsetWidth;
+    tile.classList.add("wiggle");
+    let ticks = 0;
+    const timer = setInterval(() => {
+      el.textContent = WORDS[i][Math.floor(Math.random() * WORDS[i].length)];
+      ticks++;
+      if (ticks >= 7) {
+        clearInterval(timer);
+        current[i] = finalIndex;
+        render();
+        if (done) done();
+      }
+    }, 55);
+  }
+
+  function shuffleOne(i) {
+    spin(i, pickDifferent(i));
+  }
+
+  document.getElementById("shuffleAll").addEventListener("click", () => {
+    for (let i = 0; i < 9; i++) {
+      const target = pickDifferent(i);
+      setTimeout(() => spin(i, target), i * 70);
+    }
+  });
+
+  document.getElementById("reset").addEventListener("click", () => {
+    current = new Array(9).fill(0);
+    tileEls.forEach(t => { t.classList.remove("wiggle"); void t.offsetWidth; t.classList.add("wiggle"); });
+    render();
+  });
+
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { t.textContent = ""; }, 1800);
+  }
+
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (e) {}
+  }
+
+  function renderSaved() {
+    const box = document.getElementById("savedList");
+    if (!saved.length) {
+      box.innerHTML = `<p class="empty">Nothing saved yet. Find a good one and press "Save this one".</p>`;
+      return;
+    }
+    const ol = document.createElement("ol");
+    saved.forEach(s => { const li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
+    box.innerHTML = "";
+    box.appendChild(ol);
+  }
+
+  document.getElementById("save").addEventListener("click", () => {
+    const s = sentenceText();
+    if (saved.includes(s)) { toast("Already in the hall of fame"); return; }
+    saved.push(s);
+    persist();
+    renderSaved();
+    toast("Saved");
+  });
+
+  document.getElementById("clearSaved").addEventListener("click", () => {
+    saved = [];
+    persist();
+    renderSaved();
+  });
+
+  document.getElementById("copySaved").addEventListener("click", async () => {
+    if (!saved.length) { toast("Nothing to copy yet"); return; }
+    try {
+      await navigator.clipboard.writeText(saved.map((s, i) => (i + 1) + ". " + s).join("\n"));
+      toast("Copied");
+    } catch (e) {
+      toast("Couldn't copy here");
+    }
+  });
+
+  render();
+  renderSaved();
+  window.addEventListener("resize", () => wordEls.forEach(fit));
+</script>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const CX = 150, CY = 150, R = 110;
+  const WX0 = 330, WX1 = 870, WAMP = 110;
+  const COL = { soh: "#ff6b4a", cah: "#12a88a", toa: "#7a5cf0", ink: "#2b2140", faint: "#d9d1c3", muted: "#8a8193" };
+  const stat = document.getElementById("waveStatic");
+  const live = document.getElementById("waveLive");
+  const slider = document.getElementById("angle");
+
+  function el(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    (parent || live).appendChild(e);
+    return e;
+  }
+  const wx = d => WX0 + (WX1 - WX0) * d / 360;
+  const wy = d => CY - WAMP * Math.sin(d * Math.PI / 180);
+
+  el("line", { x1: CX - R - 18, y1: CY, x2: CX + R + 18, y2: CY, stroke: COL.faint, "stroke-width": 1.5 }, stat);
+  el("line", { x1: CX, y1: CY - R - 18, x2: CX, y2: CY + R + 18, stroke: COL.faint, "stroke-width": 1.5 }, stat);
+  el("circle", { cx: CX, cy: CY, r: R, fill: "none", stroke: COL.ink, "stroke-width": 2 }, stat);
+  [[0, "0°", CX + R + 6, CY - 6, "start"], [90, "90°", CX + 6, CY - R - 6, "start"], [180, "180°", CX - R - 6, CY - 6, "end"], [270, "270°", CX + 6, CY + R + 16, "start"]]
+    .forEach(([, t, x, y, a]) => el("text", { x, y, "text-anchor": a, fill: COL.muted, "font-size": 12 }, stat, t));
+
+  el("line", { x1: WX0, y1: CY, x2: WX1 + 10, y2: CY, stroke: COL.faint, "stroke-width": 1.5 }, stat);
+  el("line", { x1: WX0, y1: CY - WAMP - 14, x2: WX0, y2: CY + WAMP + 14, stroke: COL.faint, "stroke-width": 1.5 }, stat);
+  [1, -1].forEach(v => {
+    const y = CY - WAMP * v;
+    el("line", { x1: WX0, y1: y, x2: WX1, y2: y, stroke: COL.faint, "stroke-width": 1, "stroke-dasharray": "4 5" }, stat);
+    el("text", { x: WX0 - 8, y: y + 4, "text-anchor": "end", fill: COL.muted, "font-size": 12 }, stat, String(v));
+  });
+  el("text", { x: WX0 - 8, y: CY + 4, "text-anchor": "end", fill: COL.muted, "font-size": 12 }, stat, "0");
+  [90, 180, 270, 360].forEach(d => {
+    el("line", { x1: wx(d), y1: CY - 5, x2: wx(d), y2: CY + 5, stroke: COL.muted, "stroke-width": 1.5 }, stat);
+    el("text", { x: wx(d), y: CY + 20, "text-anchor": "middle", fill: COL.muted, "font-size": 12 }, stat, d + "°");
+  });
+  let full = "";
+  for (let d = 0; d <= 360; d += 2) full += (d ? " L" : "M") + wx(d).toFixed(1) + " " + wy(d).toFixed(1);
+  el("path", { d: full, fill: "none", stroke: COL.faint, "stroke-width": 2.5 }, stat);
+  el("text", { x: WX1, y: 24, "text-anchor": "end", fill: COL.soh, "font-size": 14 }, stat, "y = sin θ");
+
+  function fmt(v) { return (Math.abs(v) < 0.005 ? 0 : v).toFixed(2); }
+
+  function draw() {
+    const d = +slider.value;
+    const r = d * Math.PI / 180;
+    const c = Math.cos(r), s = Math.sin(r);
+    const px = CX + R * c, py = CY - R * s;
+    live.innerHTML = "";
+
+    let trace = "";
+    for (let k = 0; k <= d; k += 1) trace += (k ? " L" : "M") + wx(k).toFixed(1) + " " + wy(k).toFixed(1);
+    if (d > 0) el("path", { d: trace, fill: "none", stroke: COL.soh, "stroke-width": 4, "stroke-linecap": "round" });
+
+    el("line", { x1: px, y1: py, x2: wx(d), y2: wy(d), stroke: COL.ink, "stroke-width": 1.5, "stroke-dasharray": "5 5", opacity: 0.55 });
+
+    if (d % 360 !== 0) {
+      const ar = 24, large = d > 180 ? 1 : 0;
+      el("path", { d: `M ${CX + ar} ${CY} A ${ar} ${ar} 0 ${large} 0 ${CX + ar * c} ${CY - ar * s}`, fill: "none", stroke: COL.ink, "stroke-width": 1.5 });
+      const h = r / 2;
+      el("text", { x: CX + 40 * Math.cos(h), y: CY - 40 * Math.sin(h) + 5, "text-anchor": "middle", fill: COL.ink, "font-size": 15 }, null, "θ");
+    }
+
+    const showTri = Math.abs(s) > 0.06 && Math.abs(c) > 0.06;
+    if (showTri) {
+      const m = 9, sx = c > 0 ? -m : m, sy = s > 0 ? m : -m;
+      el("path", { d: `M ${px + sx} ${CY} L ${px + sx} ${CY - sy} L ${px} ${CY - sy}`, fill: "none", stroke: COL.ink, "stroke-width": 1.3 });
+    }
+    el("line", { x1: CX, y1: CY, x2: px, y2: CY, stroke: COL.cah, "stroke-width": 5, "stroke-linecap": "round" });
+    el("line", { x1: px, y1: CY, x2: px, y2: py, stroke: COL.soh, "stroke-width": 5, "stroke-linecap": "round" });
+    el("line", { x1: CX, y1: CY, x2: px, y2: py, stroke: COL.toa, "stroke-width": 5, "stroke-linecap": "round" });
+
+    if (Math.abs(s) > 0.15) el("text", { x: px + (c >= 0 ? 10 : -10), y: (CY + py) / 2 + 5, "text-anchor": c >= 0 ? "start" : "end", fill: COL.soh, "font-size": 15 }, null, "O");
+    if (Math.abs(c) > 0.15) el("text", { x: (CX + px) / 2, y: s >= 0 ? CY + 20 : CY - 8, "text-anchor": "middle", fill: COL.cah, "font-size": 15 }, null, "A");
+    const mx = (CX + px) / 2, my = (CY + py) / 2;
+    let nx = mx - px, ny = my - CY;
+    const nl = Math.hypot(nx, ny) || 1;
+    el("text", { x: mx + 16 * nx / nl, y: my + 16 * ny / nl + 5, "text-anchor": "middle", fill: COL.toa, "font-size": 15 }, null, "H");
+
+    el("line", { x1: wx(d), y1: CY, x2: wx(d), y2: wy(d), stroke: COL.soh, "stroke-width": 2, "stroke-dasharray": "3 4" });
+    el("circle", { cx: px, cy: py, r: 8, fill: COL.ink, stroke: "#fff", "stroke-width": 2 });
+    el("circle", { cx: wx(d), cy: wy(d), r: 8, fill: COL.soh, stroke: COL.ink, "stroke-width": 2 });
+
+    document.getElementById("degOut").textContent = d + "°";
+    document.getElementById("sinV").textContent = fmt(s);
+    document.getElementById("cosV").textContent = fmt(c);
+    document.getElementById("tanV").textContent = Math.abs(c) < 1e-9 ? "undefined" : (Math.abs(s / c) > 999 ? "huge" : fmt(s / c));
+  }
+
+  let playing = false, last = 0, acc = +slider.value;
+  const btn = document.getElementById("playBtn");
+  function step(t) {
+    if (!playing) return;
+    if (last) acc = (acc + (t - last) * 0.06) % 361;
+    last = t;
+    slider.value = Math.floor(acc);
+    draw();
+    requestAnimationFrame(step);
+  }
+  btn.addEventListener("click", () => {
+    playing = !playing;
+    btn.textContent = playing ? "Pause" : "Play";
+    if (playing) { acc = +slider.value >= 360 ? 0 : +slider.value; last = 0; requestAnimationFrame(step); }
+  });
+  slider.addEventListener("input", () => {
+    if (playing) { playing = false; btn.textContent = "Play"; }
+    acc = +slider.value;
+    draw();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

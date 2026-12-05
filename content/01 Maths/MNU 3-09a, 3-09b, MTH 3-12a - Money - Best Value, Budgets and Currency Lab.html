@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Best Value, Budgets and Currency Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Lab kit additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+/* ---- Maths Lab additions ---- */
+:root{--x:#1c7ed6;--one:#e67700;--x2:#7048e8;--muted:var(--ink-2);--sunk:var(--surface-2);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--x:#74c0fc;--one:#ffc078;--x2:#b197fc}}
+:root[data-theme="dark"]{--x:#74c0fc;--one:#ffc078;--x2:#b197fc}
+.alg{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.v{color:var(--x)}.v2{color:var(--x2)}.k{color:var(--one)}
+.model{background:var(--surface-2);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.model h3{margin:0;font-size:1.02rem}
+.notes{display:grid;gap:12px;align-content:start;min-width:0}
+.notes p{margin:0}
+.watch{border-left:4px solid var(--bad);padding:9px 14px;background:var(--bad-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.watch b:first-child{color:var(--bad)}
+.tip{border-left:4px solid var(--good);padding:9px 14px;background:var(--good-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.scroll{overflow-x:auto;max-width:100%}
+.steps{font-family:var(--mono);font-size:1.02rem;gap:6px}
+.steps .why{font-family:inherit;font-family:system-ui,sans-serif}
+.big{font-family:var(--mono);font-size:2rem;font-weight:700;letter-spacing:.02em}
+.result{font-family:var(--mono);font-size:1.3rem;font-weight:700}
+.model select,.model input[type=text],.model input[type=number]{font:inherit;font-family:var(--mono);padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.model label{font-size:.92rem;color:var(--ink-2)}
+table.mt{border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.mt td,table.mt th{border:1px solid var(--line);padding:6px 10px;text-align:center}
+table.mt th{background:var(--surface-2);font-weight:600;font-size:.85rem;color:var(--ink-2)}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.flip{border:1px dashed var(--line);border-radius:12px;padding:12px;text-align:left;background:var(--surface);min-height:72px;display:grid;gap:4px;color:var(--ink);cursor:pointer;font:inherit}
+.flip .ans{font-family:var(--mono);font-weight:700;font-size:1.15rem;color:var(--x)}
+.flip[aria-pressed="false"] .ans{color:transparent;text-shadow:0 0 8px color-mix(in srgb,var(--ink-2) 70%,transparent)}
+.tile{display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;border-radius:8px;color:#fff;min-width:40px;height:40px;padding:0 10px}
+.pq-list{display:grid;gap:10px}
+.pq{display:grid;grid-template-columns:minmax(0,1fr) 160px 28px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media (max-width:560px){.pq{grid-template-columns:minmax(0,1fr) 28px}.pq label{grid-column:1/-1}}
+.pq input{font-family:var(--mono);font-size:1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.mark{font-weight:800;text-align:center}.mark.ok{color:var(--good)}.mark.no{color:var(--bad)}
+.stat .n.mono{font-family:var(--mono)}
+
+.pr-box{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
+.pr-q{font-size:1.15rem;font-weight:600;margin:6px 0 4px;line-height:1.5}
+.pr-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pr-sk{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.85rem;cursor:pointer}
+.pr-sk span{margin-left:6px;color:var(--ink-2);font-family:var(--mono);font-size:.78rem}
+.pr-sk.sec{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface));font-weight:600}
+.mq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.mq-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mq-n{font-family:var(--mono);font-weight:800;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:2px 8px}
+.mq-l{font-size:.8rem;color:var(--ink-2);flex:1}
+.mq-q{line-height:1.5}
+.mq-a{margin-top:8px}
+.mq-in{width:min(220px,100%)}
+.mq-opts button.good{background:var(--good);color:#fff}
+.mq-opts button.bad{background:var(--bad);color:#fff}
+.mq-sol .steps,#prSol .steps{margin-top:8px}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#fff9db 0%,#ffe066 20%,#fab005 42%,#e67700 68%,#2e1a00 100%)}
+:root{--accent:#b35c00;--accent-soft:#fff2db}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#ffc078;--accent-soft:#3a2610}}:root[data-theme="dark"]{--accent:#ffc078;--accent-soft:#3a2610}:root[data-theme="dark"] .btn.primary{color:#2e1a00}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#2e1a00}}
+.vtab input,.btab input{width:80px}
+tr.best td{background:color-mix(in srgb,var(--good) 18%,transparent);font-weight:600}
+.plan{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.plan label{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:.95rem}
+.plan input{margin-top:5px;accent-color:var(--accent)}
+#wflips .flip span,#mflips .flip span{font-family:inherit}#wflips .ans,#mflips .ans{font-size:.88rem;line-height:1.4}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Maths · Number, money and measure · Third Level · Block 9</div>
+    <h1>Best Value, Budgets and Currency</h1>
+    <p class="sub">Find the best deal, compare contracts, plan a budget, learn the bank words and change currency. Then research a mathematician who changed the world. Play with each model, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>p per 100 g</b> unit prices</span><span class="chip"><b>£1 = €1.15</b> currency</span><span class="chip"><b>APR, p.a.</b> bank words</span><span class="chip"><b id="chipCards"></b> practice skills</span><span class="chip"><b>10</b>-question mastery test</span></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5" opacity=".6"><circle cx="230" cy="190" r="100"/><circle cx="230" cy="190" r="80"/></g><g fill="#fff" font-family="ui-monospace,Menlo,monospace" font-weight="800" opacity=".85"><text x="196" y="222" font-size="96">£</text><text x="70" y="370" font-size="32">£1 = €1.15</text></g></svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#value">1 · Best value</a>
+    <a href="#contracts">2 · Contracts</a>
+    <a href="#budget">3 · Budgeting</a>
+    <a href="#words">4 · Bank words</a>
+    <a href="#currency">5 · Currency</a>
+    <a href="#project">6 · Project</a>
+    <a href="#practice">7 · Check yourself</a>
+    <a href="#checklist">8 · I can…</a>
+    <a href="#pract">9 · Practice</a>
+    <a href="#mastery">10 · Mastery test</a>
+  </div>
+</nav>
+<main class="wrap">
+<!-- 1 VALUE -->
+<section class="topic" id="value">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Best value</h2></div>
+  <div class="tags"><span class="tag">MNU 3-09a</span></div>
+  <p class="lead">To compare different sizes, find the <b>unit price</b>: the cost of the same amount of each, such as the price per 100 g or per item.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <p style="font-size:.9rem;color:var(--muted)">Cereal: change the sizes and prices.</p>
+      <div class="scroll"><table class="mt vtab" id="vtab" style="width:100%"></table></div>
+      <div class="steps" id="vsteps"></div>
+      </div>
+      <div class="notes">
+        <p class="result" style="font-size:1rem">price per 100 g = price ÷ grams × 100</p>
+      <p>Supermarket shelf labels show unit prices in small print. Check them.</p>
+      <div class="tip"><b>Best value for you</b> isn't always the cheapest per gram. A huge pack is no bargain if half of it goes off before you use it.</div>
+      <div class="watch"><b>Watch out:</b> compare in the same units. Change 1 kg to 1000 g before you divide.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="valueQuiz"></div>
+  </div>
+</section>
+
+<!-- 2 CONTRACTS -->
+<section class="topic" id="contracts">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Comparing contracts</h2></div>
+  <div class="tags"><span class="tag">MNU 3-09a</span></div>
+  <p class="lead">Many services have a <b>fixed charge</b> plus a cost for what you use. Write each as a formula and compare.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="slider"><div class="sl-head"><span>Your minutes per month</span><b id="cmv"></b></div><input type="range" id="cm" min="0" max="500" step="10" value="180"></div>
+      <div class="scroll"><svg id="csvg" viewBox="0 0 440 240" width="100%" role="img" aria-label="Graph comparing two phone plans"></svg></div>
+      <div class="steps" id="csteps"></div>
+      </div>
+      <div class="notes">
+        <ul class="clean"><li><b>Plan A:</b> £15 a month, unlimited calls.</li><li><b>Plan B:</b> £5 a month plus 4p per minute: C = 5 + 0.04m.</li></ul>
+      <p>The lines cross where the plans cost the same: 5 + 0.04m = 15, so m = 250 minutes. Use fewer and B is cheaper; use more and A wins.</p>
+      <div class="watch"><b>Watch out:</b> look at the whole contract. £20 a month for 24 months is £480, and that's what you sign up for.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="contractsQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 BUDGET -->
+<section class="topic" id="budget">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Budgeting</h2></div>
+  <div class="tags"><span class="tag">MNU 3-09b</span></div>
+  <p class="lead">A <b>budget</b> is a plan for your money: what comes in (income) and what goes out (spending). If spending is more than income, something has to change.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="scroll"><table class="mt btab" id="btab" style="width:100%"></table></div>
+      <div class="row"><label for="bg">Saving up for something costing £</label><input type="number" class="num-in" id="bg" value="120" min="0"></div>
+      <div class="scroll"><svg id="bsvg" viewBox="0 0 440 90" width="100%" role="img" aria-label="Income compared with spending"></svg></div>
+      <div class="steps" id="bsteps"></div>
+      </div>
+      <div class="notes">
+        <ol class="clean"><li>List all income for the month.</li><li>List all spending, including small things.</li><li>Income − spending = what's left to save.</li><li>Saving for something? Goal ÷ monthly saving = number of months (round up).</li></ol>
+      <div class="tip">A spreadsheet is ideal for budgets: put the numbers in cells and let =SUM() do the adding. Change one number and everything updates, just like this model.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="budgetQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 WORDS -->
+<section class="topic" id="words">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Bank and money words</h2></div>
+  <div class="tags"><span class="tag">MNU 3-09b</span></div>
+  <p class="lead">These words come up in the Benchmarks and in real life. Tap each card to check you know what it means.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="flips" id="wflips"></div>
+      </div>
+      <div class="notes">
+        <p><b>Simple interest</b> for one year = amount × rate. £200 saved at 3% p.a. earns 0.03 × 200 = <b>£6</b> in a year.</p>
+      <div class="watch"><b>Watch out:</b> interest on <b>savings</b> is paid to you. Interest on <b>borrowing</b> (credit cards, loans) is paid by you, and the APR is often far higher than savings rates.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 CURRENCY -->
+<section class="topic" id="currency">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Changing currency</h2></div>
+  <div class="tags"><span class="tag">MNU 3-09a</span></div>
+  <p class="lead">An exchange rate tells you what £1 is worth in another currency. With £1 = €1.15, multiply by 1.15 to change pounds to euros and divide by 1.15 to change back.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row"><label for="xa">Amount</label><input type="number" class="num-in" id="xa" value="200" min="0" step="any"><select id="xd" aria-label="Direction"><option value="eur,1">£ → €</option><option value="eur,-1">€ → £</option><option value="usd,1">£ → $</option><option value="usd,-1">$ → £</option></select></div>
+      <div class="result" id="xres"></div>
+      <div class="steps" id="xsteps"></div>
+      </div>
+      <div class="notes">
+        <ul class="clean"><li><b>£ → €:</b> multiply by 1.15. £200 = €230.</li><li><b>€ → £:</b> divide by 1.15. €92 = £80.</li></ul>
+      <div class="tip">Sense check: €1.15 is more than £1, so you always get <b>more</b> euros than pounds. If your answer goes the wrong way, you multiplied when you should have divided.</div>
+      <p style="font-size:.85rem;color:var(--muted)">The rates here are examples for practice. Real rates change every day, and exchange shops also charge commission.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="currencyQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 PROJECT -->
+<section class="topic" id="project">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Project: a mathematician who changed the world</h2></div>
+  <div class="tags"><span class="tag">MTH 3-12a</span></div>
+  <p class="lead">The Benchmark asks you to research a mathematician (or a branch of maths) and present how their work affects the world. Pick someone, then work through the plan.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <h3>Ideas to start from</h3><p class="small muted">Tap a name to see their impact.</p>
+      <div class="flips" id="mflips"></div>
+      </div>
+      <div class="notes">
+        <ul class="plan" id="plan"></ul>
+      <div class="tip">Two Scots to consider: John Napier of Edinburgh and Mary Somerville of Jedburgh. You can explain Napier's bones with a homemade set.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 PRACTICE -->
+<section class="topic" id="practice">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Check yourself</h2></div>
+  <p class="lead">Give money answers as numbers, e.g. 17 or 17.50. Type your answers and press <b>Mark my answers</b>.</p>
+  <div class="card" id="qz"></div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">08</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland numeracy and mathematics benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 PRACTICE -->
+<section class="topic" id="pract">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Practice: endless questions</h2></div>
+  <p class="lead">Every question has fresh numbers, so you can practise as long as you like. Pick a skill (or leave it on mixed) and a level. Get <b>3 right in a row</b> at Core or Exam level and that skill is marked <b>secure ✓</b>. Get one wrong and you'll see a worked solution.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;gap:10px">
+      <select id="prSkill" aria-label="Skill"></select>
+      <div class="seg" id="prLevel" role="group" aria-label="Level"><button type="button" data-l="1">Starter</button><button type="button" data-l="2" class="on">Core</button><button type="button" data-l="3">Exam style</button></div>
+    </div>
+    <div class="pr-box">
+      <div class="small muted" id="prTopic"></div>
+      <div class="pr-q" id="prQ" aria-live="polite"></div>
+      <div class="row" style="margin-top:8px"><div id="prA"></div><button class="btn primary" type="button" id="prCheck">Check</button><button class="btn" type="button" id="prNext">Next question ▶</button></div>
+      <div class="fb" id="prFb" aria-live="polite"></div>
+      <div id="prSol"></div>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="prBar" style="width:0"></i></div>
+    <div class="small muted" id="prStat" style="margin-top:6px"></div>
+    <div class="pr-skills" id="prSkills"></div>
+  </div>
+</section>
+
+<!-- 9 MASTERY -->
+<section class="topic" id="mastery">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Mastery test</h2></div>
+  <p class="lead">Ten exam-style questions that get harder as you go, mixing every skill on this page. Work them out on paper, type your answers, then press <b>Mark my test</b>. Your best score is saved. <b>New test</b> gives you fresh numbers.</p>
+  <div class="card" id="mList"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="mProg" style="width:0"></i></div>
+    <span class="small" id="mCount"></span>
+    <button class="btn primary" id="mCheck" type="button">Mark my test</button>
+    <button class="btn" id="mNew" type="button">🔄 New test</button>
+    <span class="small muted" id="mBest"></span>
+  </div>
+  <div class="card" id="mResult" style="display:none"></div>
+</section>
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> MNU 3-09a: best value, comparing contracts and changing currency · MNU 3-09b: budgeting and the language of money (debit, credit, APR, p.a., direct debit, standing order, interest) · MTH 3-12a: researching a mathematician and presenting the impact of their work · Links: MNU 3-07a (percentages), MTH 3-15a (formulae).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Numeracy and Mathematics</i>.</p>
+    <p>S2 Maths · Block 9: Money · Part of Conor's S2 study pages in the 01 Maths folder. Related pages: <a href="MTH 3-17b, 3-17c, 3-18a, 4-18a - Shape - Scale, Bearings and Coordinates Lab.html" class="otherlink" data-file="MTH 3-17b, 3-17c, 3-18a, 4-18a - Shape - Scale, Bearings and Coordinates Lab.html">Scale, Bearings and Coordinates</a> · <a href="MNU 3-20a, 3-22a, MTH 3-20b, 3-21a - Data - Data, Charts and Probability Lab.html" class="otherlink" data-file="MNU 3-20a, 3-22a, MTH 3-20b, 3-21a - Data - Data, Charts and Probability Lab.html">Data, Charts and Probability</a> · <a href="MTH 4-13a, 4-14a, 4-16a, 4-16b - Fourth Level - Brackets, nth Term, Pythagoras and Circles Lab.html" class="otherlink" data-file="MTH 4-13a, 4-14a, 4-16a, 4-16b - Fourth Level - Brackets, nth Term, Pythagoras and Circles Lab.html">Brackets, nth Term, Pythagoras and Circles</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Maths helpers (on top of the Lab kit) ---------- */
+const byId = id => document.getElementById(id);
+const mcss = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const neg = n => n < 0 ? '−' + Math.abs(n) : String(n);
+const br = n => n < 0 ? '(' + neg(n) + ')' : String(n);
+const rnd = (x, dp) => { const f = Math.pow(10, dp); return Math.round((x + Number.EPSILON) * f) / f; };
+const mnf = (x, dp) => (dp === undefined ? String(rnd(x, 6)) : x.toFixed(dp)).replace('-', '−');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+function onDraw(fn) { onTheme(fn); }
+function flips(id, list) {
+  const el = byId(id);
+  el.innerHTML = list.map(([w, a]) => `<button type="button" class="flip" aria-pressed="false"><span>${w}</span><span class="ans">${a}</span></button>`).join('');
+  el.addEventListener('click', e => { const b = e.target.closest('.flip'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+}
+/* Typed practice questions: [question, [accepted answers]] */
+const _norm = s => s.toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/×|\*/g, 'x').replace(/\^(\d)/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).replace(/£/g, '').replace(/,(?=\d{3}\b)/g, '').replace(/^[a-z]=(?=-?[\d.]+$)/, '').replace(/\.00$/, '');
+const _units = s => s.replace(/(%|cm²|cm³|m²|m³|mm²|km\/h|mph|cm|mm|km|kg|miles|mins|minutes|min|hours|hrs|hr|h|°|degrees|ml|litres|l|g|m|p)$/, '');
+function practice(id, qs) {
+  const el = byId(id);
+  el.innerHTML = `<div class="pq-list">${qs.map((q, i) => `<div class="pq"><label for="${id}q${i}">${i + 1}. ${q[0]}</label><input id="${id}q${i}" autocomplete="off" spellcheck="false" autocapitalize="off"><span class="mark" id="${id}m${i}"></span></div>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="${id}mark">Mark my answers</button><button class="btn" type="button" id="${id}show">Show answers</button><button class="btn" type="button" id="${id}clr">Clear</button><span class="fb" id="${id}score" aria-live="polite"></span></div>`;
+  const accept = qs.map(q => q[1].map(_norm));
+  byId(id + 'mark').onclick = () => {
+    let s = 0;
+    qs.forEach((q, i) => { const v = _norm(byId(id + 'q' + i).value), ok = !!v && (accept[i].includes(v) || accept[i].includes(_units(v))); if (ok) s++; const m = byId(id + 'm' + i); m.textContent = v ? (ok ? '✓' : '✗') : ''; m.className = 'mark ' + (ok ? 'ok' : 'no'); });
+    const n = qs.length, sc = byId(id + 'score'); sc.className = 'fb ' + (s >= n * 0.6 ? 'good' : 'bad');
+    sc.textContent = `${s} / ${n} · ` + (s >= n * 0.9 ? 'Secure: well done!' : s >= n * 0.6 ? 'Nearly there: revisit the ones you missed.' : 'Work back through the models above.');
+  };
+  byId(id + 'show').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = q[1][0].replace(/-/g, '−'); });
+  byId(id + 'clr').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = ''; byId(id + 'score').textContent = ''; });
+}
+/* Worked examples: a .seg of buttons that each show a set of steps. list = [{k: label, s: [[step, why], ...], n: note html}] */
+function worked(segId, stepsId, noteId, list) {
+  const seg = byId(segId);
+  seg.innerHTML = list.map((m, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}">${m.k}</button>`).join('');
+  const show = i => { byId(stepsId).innerHTML = steps(list[i].s); if (noteId) byId(noteId).innerHTML = list[i].n || ''; seg.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i)); };
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  show(0);
+}
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper: one row per question, buttons for the options ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+/* Maths: if every question in a quiz() call lists its right answer first, mix up the options
+   (seeded by the question text, so the order is the same on every visit). */
+quiz = (function (orig) {
+  const seed = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const mix = it => {
+    let h = seed(it.q), idx = it.opts.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    if (idx[0] === it.a && idx.length > 1) idx.push(idx.shift());
+    return Object.assign({}, it, { opts: idx.map(i => it.opts[i]), a: idx.indexOf(it.a) });
+  };
+  return function (el, items) { return orig(el, items.every(it => it.a === 0) ? items.map(mix) : items); };
+})(quiz);
+
+const PAGE = {"key": "maths-money", "name": "S2 Maths Money Lab", "file": "maths-money-progress.json", "topic": "money and financial education", "emoji": "💷", "links": {"MTH 3-17b, 3-17c, 3-18a, 4-18a - Shape - Scale, Bearings and Coordinates Lab.html": "", "MNU 3-20a, 3-22a, MTH 3-20b, 3-21a - Data - Data, Charts and Probability Lab.html": "", "MTH 4-13a, 4-14a, 4-16a, 4-16b - Fourth Level - Brackets, nth Term, Pythagoras and Circles Lab.html": ""}, "codes": ["MNU 3-09a", "MNU 3-09b", "MTH 3-12a"]};
+const PAGE_CHECK = [
+  ['I can find unit prices and decide which item is best value.', 'MNU 3-09a'],
+  ['I can compare contracts and services using a formula or a graph.', 'MNU 3-09a'],
+  ['I can change between pounds and other currencies using an exchange rate.', 'MNU 3-09a'],
+  ['I can make a budget and work out how long it takes to save for something.', 'MNU 3-09b'],
+  ['I can explain debit, credit, APR, p.a., direct debit, standing order and interest rate.', 'MNU 3-09b'],
+  ['I can work out simple interest for one year.', 'MNU 3-09b'],
+  ['I can research a mathematician and present how their work affects the world.', 'MTH 3-12a']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Question generators ----------
+   GEN[code] = [{ t: 'skill name', f: L => question }], L = level 1 (starter), 2 (core), 3 (exam style).
+   A question is { q, a: [accepted answers], sol: [[step, why], ...] } for typed answers,
+   or { q, opts: [...], a: index, sol } for a choice. exact: true turns off number matching (e.g. "simplest form"). */
+const GEN = {};
+let _rand = Math.random;
+const ri = (a, b) => a + Math.floor(_rand() * (b - a + 1));
+const pick = arr => arr[Math.floor(_rand() * arr.length)];
+const shuf = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(_rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const seeded = (seed, fn) => { let s = (seed >>> 0) || 1; const old = _rand; _rand = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; try { return fn(); } finally { _rand = old; } };
+const ns = x => mnf(rnd(x, 6));                                  // number to show, with a proper minus sign
+const dp = (x, d) => rnd(x, d).toFixed(d);                        // fixed decimal places as text
+const gbp = x => '£' + rnd(x, 2).toFixed(2);
+const choice = (q, right, wrong, sol) => { const o = shuf([right, ...wrong]); return { q, opts: o, a: o.indexOf(right), sol }; };
+const _num = s => { s = String(s).replace(/[−–]/g, '-').replace(/[£,\s]/g, ''); const f = s.match(/^(-?\d+)\/(\d+)$/); if (f) return +f[1] / +f[2]; return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; };
+function gcheck(Q, raw) {
+  if (Q.opts) return +raw === Q.a;
+  if (Q.check) { try { return !!Q.check(String(raw)); } catch (e) { return false; } }
+  if (Q.alg) return algSame(raw, Q.a[0], Q.alg);
+  if (Q.tol != null) { const n = _num(_units(_norm(String(raw)))); return !isNaN(n) && Q.a.some(x => Math.abs(_num(String(x)) - n) <= Q.tol); }
+  const v = _norm(String(raw)); if (!v) return false;
+  const acc = Q.a.map(x => _norm(String(x)));
+  if (acc.includes(v) || acc.includes(_units(v))) return true;
+  if (Q.exact) return false;
+  const n = _num(_units(v)); if (isNaN(n)) return false;
+  return acc.some(x => { const m = _num(_units(x)); return !isNaN(m) && Math.abs(m - n) < 1e-9 * Math.max(1, Math.abs(m)); });
+}
+const shownAns = Q => { if (Q.opts) return Q.opts[Q.a]; let s = String(Q.a[0]); if (Q.alg) s = s.replace(/\s+/g, '').replace(/(^|[+\-])1(?=[a-z])/g, '$1').replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/(.)([+\-])/g, '$1 $2 '); return s.replace(/-/g, '−'); };
+
+/* ---------- algebra answers: compare by value at random points ---------- */
+// Q.alg = { vars: 'xy', terms: max number of terms (for "simplify"), nob: true (no brackets allowed) }
+function algFn(str, vars) {
+  let s = String(str).toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3');
+  if (!s || !/^[0-9a-z+\-*/^().]+$/.test(s)) return null;
+  if ([...s].some(c => /[a-z]/.test(c) && !vars.includes(c))) return null;
+  s = s.replace(/(\d|[a-z]|\))(?=[a-z(])/g, '$1*').replace(/\)(?=\d)/g, ')*');
+  s = s.replace(/([a-z]|\d+(?:\.\d+)?)\^(\d)/g, '($1**$2)');
+  if (s.includes('^')) return null;
+  s = s.replace(/[a-z]/g, c => `V.${c}`);
+  try { const f = new Function('V', `return (${s});`); f(Object.fromEntries([...vars].map(c => [c, 1.3]))); return f; } catch (e) { return null; }
+}
+const algTerms = s => { s = String(s).replace(/\s+/g, '').replace(/[−–]/g, '-'); let d = 0, n = 1; [...s].forEach((c, i) => { if (c === '(') d++; else if (c === ')') d--; else if ((c === '+' || c === '-') && d === 0 && i > 0 && !/[(*/^+\-]/.test(s[i - 1])) n++; }); return n; };
+function algSame(raw, ans, o) {
+  const v = o.vars || 'x', f = algFn(raw, v), g = algFn(ans, v); if (!f || !g) return false;
+  if (o.nob && /[()]/.test(raw)) return false;
+  if (o.terms && algTerms(raw) > o.terms) return false;
+  for (let k = 0; k < 4; k++) { const V = Object.fromEntries([...v].map(c => [c, Math.round((Math.random() * 6 - 3) * 1000) / 1000 + 0.17 * (k + 1)])); const a = f(V), b = g(V); if (!isFinite(a) || Math.abs(a - b) > 1e-6 * Math.max(1, Math.abs(b))) return false; }
+  return true;
+}
+const alg = (q, ans, sol, o = {}) => ({ q, a: [ans], alg: o, sol });
+/* expression text helpers: term(3,'x') = '3x', join terms with signs */
+const term = (c, v, first) => { if (c === 0) return ''; const m = Math.abs(c), cs = v ? (m === 1 ? '' : m) + v : String(m); return first ? (c < 0 ? '−' : '') + cs : (c < 0 ? ' − ' : ' + ') + cs; };
+const expr = list => { let out = '', f = true; list.forEach(([c, v]) => { const t = term(c, v, f); if (t) { out += t; f = false; } }); return out || '0'; };
+/* fractions: parse "3/4", "2 3/4", "1.5"; fr(n,d) shows simplest; frac check for simplest form */
+const fparse = s => { s = String(s).trim().replace(/[−–]/g, '-'); let m = s.match(/^(-?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/); if (m) return { n: (+m[2] * +m[4] + +m[3]) * (m[1] ? -1 : 1), d: +m[4], mixed: true, proper: +m[3] < +m[4] };
+  m = s.match(/^(-?\d+)\s*\/\s*(\d+)$/); if (m) return { n: +m[1], d: +m[2] }; m = s.match(/^-?\d+$/); if (m) return { n: +s, d: 1 }; return null; };
+const fsimp = (n, d) => { const g = gcd(n, d) || 1; return [n / g, d / g]; };
+const fr = (n, d) => { [n, d] = fsimp(n, d); return d === 1 ? String(n) : `${n}/${d}`; };
+const mixed = (n, d) => { [n, d] = fsimp(n, d); if (d === 1) return String(n); const w = Math.trunc(n / d), r = Math.abs(n % d); return w ? `${w} ${r}/${d}` : `${n}/${d}`; };
+const cop = d => { let n; do n = ri(1, d - 1); while (gcd(n, d) !== 1); return n; };   // numerator in lowest terms
+const an = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+const fhtml = s => String(s).replace(/(\d+)\/(\d+)/g, '<sup>$1</sup>&frasl;<sub>$2</sub>');
+// accept any equal fraction in lowest terms (mixed or improper) unless o.form = 'mixed' | 'improper'
+const fracQ = (q, n, d, sol, o = {}) => ({ q, a: [o.form === 'improper' ? fr(n, d) : mixed(n, d)], sol, check: raw => { const p = fparse(raw); if (!p || !p.d) return false; if (p.n * d !== n * p.d) return false; if (gcd(p.n, p.d) !== 1 && !(p.mixed)) return false; if (p.mixed) { const r = Math.abs(p.n) % p.d; if (gcd(r, p.d) !== 1 || !p.proper) return false; } if (o.form === 'mixed' && Math.abs(n) > d && n % d && !p.mixed) return false; if (o.form === 'improper' && p.mixed) return false; return true; } });
+/* coordinates */
+const _ptCheck = (x, y) => raw => { const m = raw.replace(/[()\s]/g, '').replace(/[−–]/g, '-').match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/); return !!m && +m[1] === x && +m[2] === y; };
+const _pt = (x, y) => `(${ns(x)}, ${ns(y)})`;
+
+GEN['MNU 3-09a'] = [
+ { t: 'Best buy', f: L => {
+   const it = pick([['cereal', 'g'], ['juice', 'ml'], ['rice', 'g']]), s1 = pick([300, 500, 750]), s2 = pick([1000, 1250, 1500]), u1 = rnd(ri(40, 90) / 100, 2), u2 = rnd(u1 * (1 + pick([-1, 1]) * ri(5, 20) / 100), 3);
+   const p1 = rnd(u1 * s1 / 100, 2), p2 = rnd(u2 * s2 / 100, 2), c1 = p1 / s1, c2 = p2 / s2; if (Math.abs(c1 - c2) < 1e-4) return GEN['MNU 3-09a'][0].f(L);
+   const A = `${s1} ${it[1]} for ${gbp(p1)}`, B = `${s2} ${it[1]} for ${gbp(p2)}`;
+   return choice(`Which is better value ${it[0]}: <b>${A}</b> or <b>${B}</b>?`, c1 < c2 ? A : B, [c1 < c2 ? B : A], [[`${A}: ${ns(rnd(p1 / s1 * 100 * 100, 2))}p per 100 ${it[1]}`, 'compare the same amount'], [`${B}: ${ns(rnd(p2 / s2 * 100 * 100, 2))}p per 100 ${it[1]}`, ''], [`better value: ${c1 < c2 ? A : B}`, 'lower cost per 100 ' + it[1]]]); } },
+ { t: 'Unit price', f: L => {
+   const n = ri(3, 12), each = L === 1 ? ri(1, 9) * 10 : ri(15, 99), p = n * each;
+   return { q: `A pack of ${n} pens costs ${gbp(p / 100)}. How much is one pen (in pence)?`, a: [each], sol: [[`${gbp(p / 100)} = ${p}p`, ''], [`${p} ÷ ${n} = ${each}p`, '']] }; } },
+ { t: 'Currency conversion', f: L => {
+   const c = pick([['euros', '€', 1.16], ['US dollars', '$', 1.27], ['Japanese yen', '¥', 190], ['Polish złoty', 'zł', 5.0]]), toF = L === 1 || _rand() < .5;
+   if (toF) { const g = ri(2, L === 1 ? 20 : 90) * 10, v = rnd(g * c[2], 2); return { q: `£1 = ${c[2]} ${c[0]}. How many ${c[0]} do you get for £${g}?`, a: [v], sol: [[`£${g} × ${c[2]}`, 'pounds → foreign: multiply'], [`= ${ns(v)} ${c[0]}`, '']] }; }
+   const f = Math.round(ri(20, 400) * c[2] / 10) * 10, v = rnd(f / c[2], 2);
+   return { q: `£1 = ${c[2]} ${c[0]}. How much is ${fmt(f)} ${c[0]} in pounds (£, to the nearest penny)?`, a: [dp(v, 2)], tol: 0.011, sol: [[`${fmt(f)} ÷ ${c[2]}`, 'foreign → pounds: divide'], [`= ${gbp(v)}`, '']] }; } },
+ { t: 'Compare contracts', f: L => {
+   const m1 = ri(8, 25), up1 = ri(0, 10) * 10, m2 = m1 + ri(2, 8), up2 = up1 + ri(-1, 2) * 50 + 100, n = pick([12, 18, 24]), t1 = m1 * n + up1, t2 = m2 * n + Math.max(0, up2 - 150);
+   if (L === 1) return { q: `A phone contract costs £${m1} a month for ${n} months. What is the total cost (£)?`, a: [m1 * n], sol: [[`${m1} × ${n} = ${m1 * n}`, '']] };
+   const u2 = Math.max(0, up2 - 150); if (t1 === t2) return GEN['MNU 3-09a'][3].f(1);
+   return choice(`Over ${n} months, which is cheaper? <b>Deal A</b>: £${up1} upfront + £${m1}/month. <b>Deal B</b>: £${u2} upfront + £${m2}/month.`, t1 < t2 ? 'Deal A' : 'Deal B', [t1 < t2 ? 'Deal B' : 'Deal A'], [[`A: ${up1} + ${m1} × ${n} = £${t1}`, ''], [`B: ${u2} + ${m2} × ${n} = £${t2}`, ''], [`Deal ${t1 < t2 ? 'A' : 'B'} is cheaper by £${Math.abs(t1 - t2)}`, '']]); } }
+];
+
+const _terms = [
+ ['a direct debit', 'The company you pay takes a varying amount from your account on agreed dates', ['You pay a fixed amount you set up yourself', 'You pay in cash at the shop', 'A loan from the bank']],
+ ['a standing order', 'You tell your bank to pay a fixed amount regularly', ['The company decides how much to take', 'A one-off card payment', 'Interest added to savings']],
+ ['APR', 'The yearly cost of borrowing, including interest and fees, as a percentage', ['The amount you save each month', 'The price of an item before VAT', 'Your monthly wage after tax']],
+ ['p.a.', 'Per annum: each year', ['Per account', 'Paid automatically', 'Per amount']],
+ ['a debit card', 'It spends money that is already in your account', ['It borrows money you pay back later', 'It only works abroad', 'It earns interest']],
+ ['a credit card', 'It borrows money that you must pay back, often with interest', ['It spends money already in your account', 'It is the same as cash', 'It pays you interest']],
+ ['an overdraft', 'Borrowing by spending more than is in your current account', ['A savings account', 'A type of standing order', 'A discount on bills']]];
+GEN['MNU 3-09b'] = [
+ { t: 'Money words', f: L => { const [w, r, x] = pick(_terms); return choice(`What is ${w}?`, r, x, [[`${w}: ${r.toLowerCase()}`, '']]); } },
+ { t: 'Make a budget', f: L => {
+   const inc = ri(8, 30) * 5, ex = [['phone', ri(8, 20)], ['travel', ri(5, 25)], ['food', ri(10, 30)], ['clothes', ri(5, 30)]].slice(0, L === 1 ? 2 : 4), sp = ex.reduce((a, b) => a + b[1], 0);
+   if (sp >= inc) return GEN['MNU 3-09b'][1].f(L);
+   return { q: `Each month you get £${inc}. You spend ${ex.map(e => `£${e[1]} on ${e[0]}`).join(', ')}. How much is left to save (£)?`, a: [inc - sp], sol: [[`spending: ${ex.map(e => e[1]).join(' + ')} = £${sp}`, ''], [`${inc} − ${sp} = £${inc - sp}`, 'income − spending']] }; } },
+ { t: 'Saving for a goal', f: L => {
+   const g = ri(6, 40) * 10, w = ri(3, 15), have = L === 3 ? ri(1, 5) * 10 : 0, wk = Math.ceil((g - have) / w);
+   return { q: `You want to buy something for £${g}.${have ? ` You already have £${have}.` : ''} You save £${w} a week. How many weeks until you can afford it?`, a: [wk], sol: [[`still need £${g - have}`, ''], [`${g - have} ÷ ${w} = ${ns(rnd((g - have) / w, 2))}`, ''], [`${wk} weeks`, 'round UP: you need the full amount']] }; } },
+ { t: 'Simple interest', f: L => {
+   const P = ri(2, 50) * 100, r = L === 1 ? pick([1, 2, 5, 10]) : pick([1.5, 2.5, 3, 3.5, 4, 4.5]), y = L === 3 ? ri(2, 5) : 1, I = rnd(P * r / 100 * y, 2);
+   return { q: `£${fmt(P)} is saved at ${r}% p.a. simple interest. How much interest is earned in ${y} year${y > 1 ? 's' : ''} (£)?`, a: [dp(I, 2)], sol: [[`1 year: ${r}% of ${fmt(P)} = ${gbp(P * r / 100)}`, 'p.a. means per year'], ...(y > 1 ? [[`× ${y} years = ${gbp(I)}`, '']] : [])] }; } }
+];
+
+const _mathsFacts = [
+ ['John Napier', 'invented logarithms to speed up hard multiplications', 'Scottish, 1600s'],
+ ['Mary Somerville', 'wrote books on astronomy and maths and is on the Royal Bank of Scotland £10 note', 'Scottish, 1800s'],
+ ['James Clerk Maxwell', 'used maths to explain electricity, magnetism and light', 'Scottish, 1800s'],
+ ['Ada Lovelace', 'wrote what is often called the first computer program', 'English, 1800s'],
+ ['Alan Turing', 'helped break wartime codes and laid foundations for computer science', 'English, 1900s'],
+ ['Florence Nightingale', 'used data diagrams to show that hospital hygiene saved lives', 'English, 1800s'],
+ ['Katherine Johnson', 'calculated flight paths for NASA space missions', 'American, 1900s'],
+ ['Fibonacci', 'helped bring Hindu-Arabic numerals (0 to 9) into use in Europe', 'Italian, 1200s'],
+ ['Emmy Noether', 'linked symmetry to conservation laws in physics', 'German, 1900s'],
+ ['Srinivasa Ramanujan', 'found remarkable results about numbers with little formal training', 'Indian, 1900s']];
+GEN['MTH 3-12a'] = [
+ { t: 'Who did what?', f: L => { const [n, d] = pick(_mathsFacts), w = shuf(_mathsFacts.filter(x => x[0] !== n)).slice(0, 3).map(x => x[0]);
+   return choice(`Which mathematician ${d}?`, n, w, [[`${n} (${_mathsFacts.find(x => x[0] === n)[2]})`, '']]); } },
+ { t: 'Impact on the world', f: L => { const [n, d] = pick(_mathsFacts), w = shuf(_mathsFacts.filter(x => x[0] !== n)).slice(0, 3).map(x => x[1]);
+   return choice(`What is ${n} known for?`, d, w, [[`${n} ${d}`, '']]); } },
+ { t: 'Researching well', f: L => pick([
+   () => choice('Which source is most reliable for a research presentation?', 'A university or museum website, checked against a second source', ['A random social media post', 'One anonymous comment', 'A video with no sources'], [['check who wrote it and compare two sources', '']]),
+   () => choice('What should a good research presentation include?', 'Who they were, what they did, and why it still matters, with sources listed', ['Only their birthday', 'Copied paragraphs with no sources', 'As many slides as possible'], [['explain the impact and credit your sources', '']]),
+   () => choice('Where is maths used in everyday life today?', 'All of these', ['Weather forecasts', 'Online banking security', 'Sat-nav routes'], [['forecasts, encryption and route-finding all rely on maths', '']])])() }
+];
+
+const money=v=>'£'+v.toFixed(2);
+
+/* 1 best value */
+const packs=[['Small',500,2.40],['Medium',750,3.30],['Large',1000,4.60]];
+byId('vtab').innerHTML='<tr><th>Pack</th><th>grams</th><th>price £</th><th>per 100 g</th></tr>'+packs.map((p,i)=>`<tr id="vr${i}"><td>${p[0]}</td><td><input type="number" min="1" value="${p[1]}" data-i="${i}" data-k="1" aria-label="${p[0]} grams"></td><td><input type="number" min="0" step="0.01" value="${p[2].toFixed(2)}" data-i="${i}" data-k="2" aria-label="${p[0]} price"></td><td class="alg" id="vu${i}"></td></tr>`).join('');
+byId('vtab').querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{packs[+inp.dataset.i][+inp.dataset.k]=+inp.value||0;redrawAll()}));
+onDraw(function(){const u=packs.map(p=>p[1]>0?p[2]/p[1]*100:Infinity);const best=u.indexOf(Math.min(...u));
+  packs.forEach((p,i)=>{byId('vu'+i).textContent=isFinite(u[i])?(u[i]*100).toFixed(1)+'p':'–';byId('vr'+i).className=i===best?'best':''});
+  const p=packs[best];byId('vsteps').innerHTML=steps([[`${p[0]}: £${p[2].toFixed(2)} ÷ ${p[1]} × 100 = ${(u[best]*100).toFixed(1)}p per 100 g`,''],[`<strong>${p[0]} is the best value</strong>`,'lowest unit price']]);
+});
+
+/* 2 contracts */
+onDraw(function(){const m=+byId('cm').value;byId('cmv').textContent=m;const A=15,B=5+0.04*m;const ink=mcss('--ink'),mut=mcss('--muted');
+  const X=v=>50+v/500*370,Y=v=>210-v/30*190;let g='';
+  for(let c=0;c<=30;c+=5)g+=`<line x1="50" y1="${Y(c)}" x2="420" y2="${Y(c)}" stroke="${mcss('--line')}"/><text x="44" y="${Y(c)+4}" text-anchor="end" font-size="11" fill="${mut}">£${c}</text>`;
+  for(let v=0;v<=500;v+=100)g+=`<text x="${X(v)}" y="226" text-anchor="middle" font-size="11" fill="${mut}">${v}</text>`;
+  g+=`<line x1="${X(0)}" y1="${Y(15)}" x2="${X(500)}" y2="${Y(15)}" stroke="${mcss('--x')}" stroke-width="3"/><line x1="${X(0)}" y1="${Y(5)}" x2="${X(500)}" y2="${Y(25)}" stroke="${mcss('--one')}" stroke-width="3"/>`;
+  g+=`<text x="${X(500)-4}" y="${Y(15)-8}" text-anchor="end" font-size="12" font-weight="600" fill="${mcss('--x')}">Plan A</text><text x="${X(500)-4}" y="${Y(25)+16}" text-anchor="end" font-size="12" font-weight="600" fill="${mcss('--one')}">Plan B</text>`;
+  g+=`<line x1="${X(m)}" y1="${Y(0)}" x2="${X(m)}" y2="${Y(30)}" stroke="${mut}" stroke-dasharray="4 4"/><circle cx="${X(m)}" cy="${Y(A)}" r="5" fill="${mcss('--x')}"/><circle cx="${X(m)}" cy="${Y(B)}" r="5" fill="${mcss('--one')}"/><circle cx="${X(250)}" cy="${Y(15)}" r="4" fill="none" stroke="${ink}" stroke-width="2"/>`;
+  g+=`<line x1="50" y1="210" x2="420" y2="210" stroke="${ink}"/><line x1="50" y1="210" x2="50" y2="20" stroke="${ink}"/><text x="235" y="238" text-anchor="middle" font-size="11" fill="${mut}">minutes per month</text>`;
+  byId('csvg').innerHTML=g;const win=A<B?'Plan A':B<A?'Plan B':'Either';
+  byId('csteps').innerHTML=steps([[`A: <span class="v">${money(A)}</span>`,'fixed'],[`B: 5 + 0.04 × ${m} = <span class="k">${money(B)}</span>`,''],[`<strong>${win}</strong>${A!==B?` is cheaper by ${money(Math.abs(A-B))} a month`:' costs the same'}`,`over 24 months: ${money(Math.abs(A-B)*24)}`]]);
+});
+byId('cm').addEventListener('input',redrawAll);
+
+/* 3 budget */
+const inc=[['Pocket money',40],['Part-time job',20]],spd=[['Phone',10],['Snacks',12],['Going out',15],['Clothes',8]];
+const rowsB=(arr,k)=>arr.map((r,i)=>`<tr><td>${r[0]}</td><td><input type="number" min="0" value="${r[1]}" data-a="${k}" data-i="${i}" aria-label="${r[0]}"></td></tr>`).join('');
+byId('btab').innerHTML=`<tr><th colspan="2">Money in (per month, £)</th></tr>${rowsB(inc,'i')}<tr><th colspan="2">Money out (per month, £)</th></tr>${rowsB(spd,'s')}`;
+byId('btab').querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{(inp.dataset.a==='i'?inc:spd)[+inp.dataset.i][1]=Math.max(0,+inp.value||0);redrawAll()}));
+byId('bg').addEventListener('input',redrawAll);
+onDraw(function(){const I=inc.reduce((s,r)=>s+r[1],0),S=spd.reduce((s,r)=>s+r[1],0),left=I-S,goal=+byId('bg').value||0,mx=Math.max(I,S,1),ink=mcss('--ink');
+  const W=v=>v/mx*320;let g=`<text x="0" y="24" font-size="12" fill="${ink}">In</text><rect x="50" y="10" width="${W(I)}" height="22" rx="4" fill="${mcss('--good')}"/><text x="${56+W(I)}" y="26" font-size="12" fill="${ink}">£${I}</text>`;
+  let x=50;const cols=[mcss('--x'),mcss('--one'),mcss('--x2'),mcss('--accent')];spd.forEach((r,i)=>{g+=`<rect x="${x}" y="50" width="${W(r[1])}" height="22" fill="${cols[i%4]}"/>`;x+=W(r[1])});
+  g+=`<text x="0" y="66" font-size="12" fill="${ink}">Out</text><text x="${x+6}" y="66" font-size="12" fill="${ink}">£${S}</text>`;
+  byId('bsvg').innerHTML=g;
+  const rows=[[`£${I} − £${S} = <strong>£${left}</strong>`,left>=0?'left to save each month':'overspending!']];
+  if(left>0&&goal>0){const n=Math.ceil(goal/left);rows.push([`£${goal} ÷ £${left} = ${mnf(rnd(goal/left,2))}`,''],[`<strong>${n} months</strong>`,'round up: you need the full amount'])}
+  else if(left<=0)rows.push(['Cut some spending or find more income to save anything','']);
+  byId('bsteps').innerHTML=steps(rows);
+});
+
+/* 4 words */
+flips('wflips',[['Debit card','Spends money already in your bank account'],['Credit card','Borrows money to pay later. Interest is charged if you don\'t pay it all back each month'],['Interest rate','The percentage paid on savings, or charged on borrowing'],['p.a.','Per annum: per year'],['APR','Annual Percentage Rate: the yearly cost of borrowing, including fees'],['Direct debit','A company takes payments from your account, and the amount can change (e.g. phone bill)'],['Standing order','You send a fixed amount on set dates (e.g. £20 to savings each month)']]);
+
+/* 5 currency */
+const rates={eur:['€',1.15],usd:['$',1.27]};
+onDraw(function(){const a=+byId('xa').value||0,[c,dir]=byId('xd').value.split(','),[sym,r]=rates[c];const toF=dir==='1',res=toF?a*r:a/r;
+  byId('xres').innerHTML=toF?`£${mnf(a)} = <span style="color:var(--accent)">${sym}${res.toFixed(2)}</span>`:`${sym}${mnf(a)} = <span style="color:var(--accent)">£${res.toFixed(2)}</span>`;
+  byId('xsteps').innerHTML=steps([[`£1 = ${sym}${r}`,'example rate'],[toF?`${mnf(a)} × ${r} = ${res.toFixed(2)}`:`${mnf(a)} ÷ ${r} = ${res.toFixed(2)}`,toF?'pounds → foreign: multiply':'foreign → pounds: divide']]);
+});
+byId('xa').addEventListener('input',redrawAll);byId('xd').addEventListener('change',redrawAll);
+
+/* 6 project */
+const plan=['Choose your mathematician or topic','Find out when and where they lived','Explain the problem they were trying to solve','Explain one piece of their maths simply, with an example you can show','Describe how their work affects the world today (technology, science, jobs)','Note at least two sources you used','Make your presentation: slides, a poster or a short video','Practise, and prepare to answer one question about it'];
+let saved={};try{saved=JSON.parse(localStorage.getItem('mathProjectPlan')||'{}')}catch(e){}
+byId('plan').innerHTML=plan.map((p,i)=>`<li><label><input type="checkbox" id="pl${i}" ${saved[i]?'checked':''}> ${i+1}. ${p}</label></li>`).join('');
+byId('plan').addEventListener('change',e=>{const i=e.target.id.slice(2);saved[i]=e.target.checked;try{localStorage.setItem('mathProjectPlan',JSON.stringify(saved))}catch(err){}});
+flips('mflips',[['John Napier (1550–1617), Edinburgh','Invented logarithms, which made big calculations quick for scientists and navigators for over 300 years'],['Mary Somerville (1780–1872), Jedburgh','Science writer and mathematician; one of the first two women in the Royal Astronomical Society'],['James Clerk Maxwell (1831–1879), Edinburgh','His equations for electricity and magnetism underpin radio, TV and mobile phones'],['Ada Lovelace (1815–1852)','Wrote what is seen as the first computer program, for Babbage\'s Analytical Engine'],['Alan Turing (1912–1954)','Helped break the Enigma code in WWII and laid the foundations of computer science'],['Katherine Johnson (1918–2020)','Calculated the flight paths for NASA\'s early crewed space flights'],['Al-Khwarizmi (c. 780–850)','His book gave us the word "algebra", and his name gave us "algorithm"'],['Emmy Noether (1882–1935)','Linked symmetry and conservation laws in physics; a founder of modern algebra']]);
+
+practice('qz',[
+  ['Which is better value: 500 g for £2.40 or 750 g for £3.30? (type 500 or 750)',['750','750g']],
+  ['Plan B costs £5 a month plus 4p a minute. Cost for 300 minutes (£)?',['17','17.00']],
+  ['Plan A is £15 a month. At how many minutes do A and B cost the same?',['250']],
+  ['Change £200 to euros at £1 = €1.15',['230','230.00','€230']],
+  ['Change €92 to pounds at £1 = €1.15',['80','80.00']],
+  ['Income is £60 a month and spending is £45. How much is saved each month (£)?',['15']],
+  ['How many months does it take to save £120 at £15 a month?',['8']],
+  ['How much interest does £200 earn in one year at 3% p.a. (£)?',['6','6.00']],
+  ['You send £20 to savings on the 1st of every month. Is that a direct debit or a standing order?',['standingorder','astandingorder']],
+  ['A phone contract is £20 a month for 24 months. What is the total cost (£)?',['480']]
+]);
+
+/* ---------- Quick checks ---------- */
+quiz($('#valueQuiz'), [
+  { q: '400 g for £2.00 or 1 kg for £4.50. Which is better value?', opts: ['1 kg', '400 g', 'The same'], a: 0, why: '400 g: 50p per 100 g. 1 kg: 45p per 100 g.' },
+  { q: 'Before comparing 1.5 kg with 750 g you should…', opts: ['Change both to grams', 'Compare the prices only', 'Add them', 'Pick the bigger pack'], a: 0, why: 'Use the same units: 1.5 kg = 1500 g.' },
+  { q: 'A 3 kg bag of apples is cheapest per kg, but you only eat 1 kg before they go off. Best value for you?', opts: ['Probably a smaller bag', 'Always the 3 kg bag', 'No apples', 'It makes no difference'], a: 0, why: 'Waste counts. Best value depends on your circumstances.' }
+]);
+quiz($('#contractsQuiz'), [
+  { q: 'Plan B is £5 a month plus 4p a minute. Cost for 100 minutes?', opts: ['£9', '£5.40', '£405', '£4'], a: 0, why: '5 + 0.04 × 100 = £9.' },
+  { q: 'You use 400 minutes a month. Which is cheaper: A (£15 flat) or B?', opts: ['A', 'B', 'The same'], a: 0, why: 'B = 5 + 0.04 × 400 = £21, so A is cheaper.' },
+  { q: '£25 a month for 24 months costs…', opts: ['£600', '£300', '£49', '£250'], a: 0, why: '25 × 24 = £600 over the whole contract.' }
+]);
+quiz($('#budgetQuiz'), [
+  { q: 'Income £80, spending £65. Left to save each month?', opts: ['£15', '£145', '£25', '−£15'], a: 0, why: '80 − 65 = £15.' },
+  { q: 'Saving £15 a month for a £100 game. How many months?', opts: ['7', '6', '6.67', '15'], a: 0, why: '100 ÷ 15 = 6.67, so round up to 7 months.' },
+  { q: 'Which spreadsheet formula adds cells B2 to B6?', opts: ['=SUM(B2:B6)', '=ADD(B2-B6)', 'B2+B6', '=TOTAL B2'], a: 0, why: '=SUM() with a range adds every cell in it.' }
+]);
+quiz($('#currencyQuiz'), [
+  { q: 'Change £50 to euros at £1 = €1.15', opts: ['€57.50', '€43.48', '€51.15', '€5.75'], a: 0, why: 'Pounds → euros: multiply. 50 × 1.15 = 57.50.' },
+  { q: 'Change $254 to pounds at £1 = $1.27', opts: ['£200', '£322.58', '£255.27', '£20'], a: 0, why: 'Foreign → pounds: divide. 254 ÷ 1.27 = 200.' },
+  { q: 'You change £100 to euros and get €87. What went wrong?', opts: ['Divided instead of multiplied', 'Nothing', 'Used the wrong date', 'Added commission'], a: 0, why: '€ is worth less than £, so you should get more euros than pounds.' }
+]);
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', prac: PAGE.key + '-prac', mast: PAGE.key + '-mast' };
+  let autoOK = true;
+  try { localStorage.setItem(PAGE.key + '-test', '1'); autoOK = localStorage.getItem(PAGE.key + '-test') === '1'; localStorage.removeItem(PAGE.key + '-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), prac: store.get(KEYS.prac, { sec: [], st: {} }), mast: store.get(KEYS.mast, {}) };
+  if (!MEM.prac.sec) MEM.prac = { sec: [], st: {} };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+
+/* ---------- Practice: endless questions with fresh numbers ---------- */
+const SKILLS = PAGE.codes.flatMap(c => (GEN[c] || []).map((s, i) => ({ t: s.t, f: s.f, id: c + '#' + i, code: c })));
+const qHTML = (Q, name) => Q.opts ? `<div class="seg mq-opts" role="group" data-name="${name}">${Q.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div>` : `<input class="num-in mq-in" id="${name}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Your answer">`;
+const solHTML = Q => `<div class="steps">${steps((Q.sol || []).map(s => Array.isArray(s) ? s : [s, '']))}</div><p class="small" style="margin:.4em 0 0">Answer: <b>${shownAns(Q)}</b></p>`;
+(() => {
+  if (!SKILLS.length) return;
+  let level = 2, cur = null, done = false, pickVal = null;
+  const P = () => PROG.MEM.prac, st = id => (P().st[id] = P().st[id] || [0, 0, 0]);
+  const sel = $('#prSkill');
+  sel.innerHTML = `<option value="">All skills, mixed</option>` + SKILLS.map((s, i) => `<option value="${i}">${s.t}</option>`).join('');
+  const drawSkills = () => {
+    const sec = new Set(P().sec);
+    $('#prSkills').innerHTML = SKILLS.map((s, i) => { const [r, t] = st(s.id); return `<button type="button" class="pr-sk${sec.has(s.id) ? ' sec' : ''}" data-i="${i}">${sec.has(s.id) ? '✓ ' : ''}${s.t}<span>${r}/${t}</span></button>`; }).join('');
+    const n = SKILLS.filter(s => sec.has(s.id)).length;
+    $('#prBar').style.width = (n / SKILLS.length * 100) + '%'; $('#prStat').textContent = `${n} of ${SKILLS.length} skills secure`;
+  };
+  const next = () => {
+    const sec = new Set(P().sec);
+    let i = sel.value === '' ? null : +sel.value;
+    if (i === null) { const open = SKILLS.map((s, k) => k).filter(k => !sec.has(SKILLS[k].id)); i = open.length && Math.random() < .75 ? pick(open) : ri(0, SKILLS.length - 1); }
+    const s = SKILLS[i]; cur = { s, Q: s.f(level) }; done = false; pickVal = null;
+    $('#prTopic').textContent = s.t + ' · ' + ['', 'Starter', 'Core', 'Exam style'][level];
+    $('#prQ').innerHTML = cur.Q.q; $('#prA').innerHTML = qHTML(cur.Q, 'prIn');
+    $('#prFb').textContent = ''; $('#prFb').className = 'fb'; $('#prSol').innerHTML = ''; $('#prCheck').disabled = false;
+    const inp = $('#prIn'); if (inp) { inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done ? next() : check(); } }); }
+  };
+  const check = () => {
+    if (done || !cur) return;
+    const raw = cur.Q.opts ? pickVal : $('#prIn').value; if (raw === null || raw === '') return;
+    const ok = gcheck(cur.Q, raw), a = st(cur.s.id); done = true;
+    a[1]++; if (ok) { a[0]++; a[2]++; } else a[2] = 0;
+    const sec = new Set(P().sec); let newly = false;
+    if (ok && level >= 2 && a[2] >= 3 && !sec.has(cur.s.id)) { sec.add(cur.s.id); newly = true; }
+    PROG.put('prac', { sec: [...sec], st: P().st });
+    const fb = $('#prFb'); fb.className = 'fb ' + (ok ? 'good' : 'bad');
+    fb.textContent = ok ? (newly ? '✓ Correct! Three in a row: skill secure 🎉' : `✓ Correct!${a[2] > 1 ? ' ' + a[2] + ' in a row.' : ''}`) : '✗ Not quite. Here is a worked solution:';
+    if (!ok) $('#prSol').innerHTML = solHTML(cur.Q);
+    if (cur.Q.opts) $$('#prA .mq-opts button').forEach((b, k) => { b.classList.toggle('good', k === cur.Q.a); b.classList.toggle('bad', k === +raw && !ok); });
+    drawSkills(); $('#prNext').focus();
+  };
+  $('#prA').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || done) return; pickVal = b.dataset.k; $$('#prA .mq-opts button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#prCheck').onclick = check; $('#prNext').onclick = next;
+  $('#prLevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; level = +b.dataset.l; $$('#prLevel button').forEach(x => x.classList.toggle('on', x === b)); next(); });
+  sel.onchange = next;
+  $('#prSkills').addEventListener('click', e => { const b = e.target.closest('.pr-sk'); if (!b) return; sel.value = b.dataset.i; next(); $('#prQ').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  window.PRQ = () => cur && cur.Q;
+  PROG.onLoad(drawSkills); drawSkills(); next();
+})();
+
+/* ---------- Mastery test: 10 questions, getting harder ---------- */
+(() => {
+  if (!SKILLS.length) return;
+  const LV = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
+  let QS = [], marked = false;
+  const M = () => PROG.MEM.mast;
+  const make = seed => seeded(seed, () => { let order = []; while (order.length < 10) order = order.concat(shuf(SKILLS.map((s, i) => i))); return LV.map((l, k) => ({ s: SKILLS[order[k]], Q: SKILLS[order[k]].f(l), l })); });
+  const render = () => {
+    if (!M().seed) PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} }));
+    QS = make(M().seed); marked = false; const ans = M().ans || {};
+    $('#mList').innerHTML = QS.map((x, i) => `<div class="mq" data-i="${i}"><div class="mq-h"><span class="mq-n">${i + 1}</span><span class="mq-l">${x.s.t} · ${['', 'Starter', 'Core', 'Exam style'][x.l]}</span><span class="mark" id="mMark${i}"></span></div><div class="mq-q">${x.Q.q}</div><div class="mq-a">${qHTML(x.Q, 'mIn' + i)}</div><div class="mq-sol" id="mSol${i}"></div></div>`).join('');
+    QS.forEach((x, i) => { const v = ans[i]; if (v == null) return; if (x.Q.opts) { const b = $(`#mList .mq[data-i="${i}"] .mq-opts button[data-k="${v}"]`); if (b) b.classList.add('on'); } else $('#mIn' + i).value = v; });
+    $('#mResult').style.display = 'none'; count();
+    $('#mBest').textContent = M().best != null ? `Best so far: ${M().best}%` : 'Not taken yet';
+  };
+  const count = () => { const a = M().ans || {}, n = QS.filter((x, i) => a[i] != null && a[i] !== '').length; $('#mProg').style.width = n * 10 + '%'; $('#mCount').textContent = `${n} / 10 answered`; };
+  const setAns = (i, v) => { const a = Object.assign({}, M().ans || {}); a[i] = v; PROG.put('mast', Object.assign({}, M(), { ans: a })); count(); };
+  $('#mList').addEventListener('input', e => { const m = e.target.id.match(/^mIn(\d+)$/); if (m) setAns(+m[1], e.target.value); });
+  $('#mList').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || marked) return; const i = +b.closest('.mq').dataset.i; $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b)); setAns(i, b.dataset.k); });
+  const mark = () => {
+    marked = true; const a = M().ans || {}; let ok = 0;
+    QS.forEach((x, i) => {
+      const v = a[i], good = v != null && v !== '' && gcheck(x.Q, v); if (good) ok++;
+      const mk = $('#mMark' + i); mk.textContent = good ? '✓' : '✗'; mk.className = 'mark ' + (good ? 'ok' : 'no');
+      $('#mSol' + i).innerHTML = good ? '' : solHTML(x.Q);
+      if (x.Q.opts) $$(`#mList .mq[data-i="${i}"] .mq-opts button`).forEach((b, k) => { b.classList.toggle('good', k === x.Q.a); b.classList.toggle('bad', String(k) === String(v) && !good); });
+    });
+    const pct = ok * 10, best = Math.max(pct, M().best || 0);
+    PROG.put('mast', Object.assign({}, M(), { last: pct, best }));
+    const msg = pct >= 90 ? 'Outstanding: you have mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 70 ? 'Great work. Study the worked solutions for the ones you missed, then try a new test.' : pct >= 50 ? 'Good effort. Use Practice on the skills you dropped, then try a new test.' : 'Keep going! Work through the models and Practice above, then try again.';
+    const R2 = $('#mResult'); R2.style.display = ''; R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / 10 (${pct}%)</h3><p style="margin:.4em 0 0">${msg}</p>`;
+    $('#mBest').textContent = `Best so far: ${best}%`; R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  window.MQ = () => QS.map(x => x.Q);
+  $('#mCheck').onclick = mark;
+  $('#mNew').onclick = () => { PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} })); render(); $('#mastery').scrollIntoView({ behavior: 'smooth' }); };
+  PROG.onLoad(render); render();
+})();
+
+$('#chipCards').textContent = SKILLS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

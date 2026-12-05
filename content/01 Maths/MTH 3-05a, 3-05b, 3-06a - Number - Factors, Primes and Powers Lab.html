@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factors, Primes and Powers Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Lab kit additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+/* ---- Maths Lab additions ---- */
+:root{--x:#1c7ed6;--one:#e67700;--x2:#7048e8;--muted:var(--ink-2);--sunk:var(--surface-2);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--x:#74c0fc;--one:#ffc078;--x2:#b197fc}}
+:root[data-theme="dark"]{--x:#74c0fc;--one:#ffc078;--x2:#b197fc}
+.alg{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.v{color:var(--x)}.v2{color:var(--x2)}.k{color:var(--one)}
+.model{background:var(--surface-2);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.model h3{margin:0;font-size:1.02rem}
+.notes{display:grid;gap:12px;align-content:start;min-width:0}
+.notes p{margin:0}
+.watch{border-left:4px solid var(--bad);padding:9px 14px;background:var(--bad-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.watch b:first-child{color:var(--bad)}
+.tip{border-left:4px solid var(--good);padding:9px 14px;background:var(--good-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.scroll{overflow-x:auto;max-width:100%}
+.steps{font-family:var(--mono);font-size:1.02rem;gap:6px}
+.steps .why{font-family:inherit;font-family:system-ui,sans-serif}
+.big{font-family:var(--mono);font-size:2rem;font-weight:700;letter-spacing:.02em}
+.result{font-family:var(--mono);font-size:1.3rem;font-weight:700}
+.model select,.model input[type=text],.model input[type=number]{font:inherit;font-family:var(--mono);padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.model label{font-size:.92rem;color:var(--ink-2)}
+table.mt{border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.mt td,table.mt th{border:1px solid var(--line);padding:6px 10px;text-align:center}
+table.mt th{background:var(--surface-2);font-weight:600;font-size:.85rem;color:var(--ink-2)}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.flip{border:1px dashed var(--line);border-radius:12px;padding:12px;text-align:left;background:var(--surface);min-height:72px;display:grid;gap:4px;color:var(--ink);cursor:pointer;font:inherit}
+.flip .ans{font-family:var(--mono);font-weight:700;font-size:1.15rem;color:var(--x)}
+.flip[aria-pressed="false"] .ans{color:transparent;text-shadow:0 0 8px color-mix(in srgb,var(--ink-2) 70%,transparent)}
+.tile{display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;border-radius:8px;color:#fff;min-width:40px;height:40px;padding:0 10px}
+.pq-list{display:grid;gap:10px}
+.pq{display:grid;grid-template-columns:minmax(0,1fr) 160px 28px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media (max-width:560px){.pq{grid-template-columns:minmax(0,1fr) 28px}.pq label{grid-column:1/-1}}
+.pq input{font-family:var(--mono);font-size:1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.mark{font-weight:800;text-align:center}.mark.ok{color:var(--good)}.mark.no{color:var(--bad)}
+.stat .n.mono{font-family:var(--mono)}
+
+.pr-box{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
+.pr-q{font-size:1.15rem;font-weight:600;margin:6px 0 4px;line-height:1.5}
+.pr-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pr-sk{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.85rem;cursor:pointer}
+.pr-sk span{margin-left:6px;color:var(--ink-2);font-family:var(--mono);font-size:.78rem}
+.pr-sk.sec{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface));font-weight:600}
+.mq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.mq-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mq-n{font-family:var(--mono);font-weight:800;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:2px 8px}
+.mq-l{font-size:.8rem;color:var(--ink-2);flex:1}
+.mq-q{line-height:1.5}
+.mq-a{margin-top:8px}
+.mq-in{width:min(220px,100%)}
+.mq-opts button.good{background:var(--good);color:#fff}
+.mq-opts button.bad{background:var(--bad);color:#fff}
+.mq-sol .steps,#prSol .steps{margin-top:8px}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#d3f9d8 0%,#69db7c 22%,#2f9e44 46%,#0b7285 74%,#082a33 100%)}
+:root{--accent:#2b8a3e;--accent-soft:#e3f6e7}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#69db7c;--accent-soft:#163222}}:root[data-theme="dark"]{--accent:#69db7c;--accent-soft:#163222}:root[data-theme="dark"] .btn.primary{color:#0b2413}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0b2413}}
+.sieve{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;font-family:var(--mono);font-size:.85rem}
+.sieve button{padding:6px 0;border-radius:6px;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.sieve button.out{opacity:.25;text-decoration:line-through}
+.sieve button.prime{background:var(--accent);color:var(--surface);border-color:var(--accent);font-weight:700}
+.sieve button.sel{outline:3px solid var(--one)}
+.arrays{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.arr{display:grid;gap:2px}
+.arr i{display:block;width:8px;height:8px;border-radius:50%;background:var(--x)}
+.arrlab{font-family:var(--mono);font-size:.85rem;text-align:center;color:var(--ink-2);white-space:nowrap}
+.lists{font-family:var(--mono);display:grid;gap:4px;font-size:.92rem}
+.lists b{color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Maths · Number, money and measure · Third Level · Block 2</div>
+    <h1>Factors, Primes and Powers</h1>
+    <p class="sub">Multiples, factors and primes are the building blocks of every whole number. Powers are a shorthand for multiplying a number by itself. Both come back in fractions, algebra and National 5. Play with each model, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>25</b> primes below 100</span><span class="chip"><b>HCF</b> and <b>LCM</b> by Venn diagram</span><span class="chip"><b>2³ × 3</b> index form</span><span class="chip"><b id="chipCards"></b> practice skills</span><span class="chip"><b>10</b>-question mastery test</span></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5" opacity=".6"><path d="M200 70L130 150M200 70L270 150M270 150L215 235M270 150L325 235"/><circle cx="130" cy="170" r="26"/><circle cx="215" cy="255" r="26"/><circle cx="325" cy="255" r="26"/></g><g fill="#fff" font-family="ui-monospace,Menlo,monospace" font-weight="800" text-anchor="middle" opacity=".85"><text x="200" y="62" font-size="40">60</text><text x="130" y="182" font-size="30">2</text><text x="270" y="162" font-size="34">30</text><text x="215" y="267" font-size="30">5</text><text x="325" y="267" font-size="30">6</text><text x="190" y="350" font-size="40">2²×3×5</text></g></svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#mf">1 · Multiples and factors</a>
+    <a href="#primes">2 · Primes</a>
+    <a href="#tree">3 · Factor trees</a>
+    <a href="#hcf">4 · HCF and LCM</a>
+    <a href="#powers">5 · Powers and roots</a>
+    <a href="#practice">6 · Check yourself</a>
+    <a href="#checklist">7 · I can…</a>
+    <a href="#pract">8 · Practice</a>
+    <a href="#mastery">9 · Mastery test</a>
+  </div>
+</nav>
+<main class="wrap">
+<!-- 1 MULTIPLES AND FACTORS -->
+<section class="topic" id="mf">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Multiples and factors</h2></div>
+  <div class="tags"><span class="tag">MTH 3-05a</span></div>
+  <p class="lead">The <b>multiples</b> of 6 are the 6 times table: 6, 12, 18, 24, … They go on forever. The <b>factors</b> of 12 are the numbers that divide into 12 exactly: 1, 2, 3, 4, 6 and 12. Factors come in <b>pairs</b> that multiply to the number, and every pair makes a rectangle of dots.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="slider"><div class="sl-head"><span>Number</span><b id="fnv"></b></div><input type="range" id="fn" min="2" max="60" value="12"></div>
+        <div class="arrays" id="farr"></div>
+        <div class="steps" id="fsteps"></div>
+      </div>
+      <div class="notes">
+        <div class="tip"><b>Find factors in pairs.</b> Start at 1 × 12, then try 2, 3, 4, … Stop when the pairs start repeating. That way you never miss one.</div>
+        <div class="watch"><b>Watch out:</b> 1 and the number itself are always factors. Don't forget them.</div>
+        <p>Try 36: one of its factor pairs is 6 × 6, so its dots make a square. Numbers with a square pattern have an <b>odd</b> number of factors.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Multiple or factor?</h3>
+    <div class="scen" id="mfQuiz"></div>
+  </div>
+</section>
+
+<!-- 2 PRIMES -->
+<section class="topic" id="primes">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Prime numbers</h2></div>
+  <div class="tags"><span class="tag">MTH 3-05b</span></div>
+  <p class="lead">A <b>prime number</b> has exactly two factors: 1 and itself. 7 is prime. 9 is not, because 3 also divides into it. The <b>Sieve of Eratosthenes</b> finds every prime up to 100: cross out the multiples of 2, then 3, then 5, then 7 (but not the numbers themselves). Whatever is left is prime.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row"><button class="btn sv" type="button" data-p="2">✗ Multiples of 2</button><button class="btn sv" type="button" data-p="3">of 3</button><button class="btn sv" type="button" data-p="5">of 5</button><button class="btn sv" type="button" data-p="7">of 7</button><button class="btn" type="button" id="svreset">Reset</button></div>
+        <div class="sieve" id="sieve"></div>
+        <div class="info" id="svinfo" aria-live="polite">Tap a number to see its factors.</div>
+      </div>
+      <div class="notes">
+        <div class="watch"><b>Watch out:</b> <b>1 is not prime</b>, because it has only one factor. And <b>2 is the only even prime</b>.</div>
+        <p>There are <b>25 primes</b> below 100. Why stop at 7? Any non-prime below 100 has a factor of 10 or less, and the only primes up to 10 are 2, 3, 5 and 7.</p>
+        <div class="tip"><b>Is 91 prime?</b> Test 2, 3, 5 and 7. 91 = 7 × 13, so it is not. It's a classic trick question.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Prime or not?</h3>
+    <div class="scen" id="pQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 FACTOR TREES -->
+<section class="topic" id="tree">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Factor trees: a product of primes</h2></div>
+  <div class="tags"><span class="tag">MTH 3-05a</span></div>
+  <p class="lead">Every whole number above 1 can be written as primes multiplied together, in exactly one way. Split the number into two factors, and keep splitting until every branch ends in a prime (circled). Then write the answer in <b>index form</b>: 2 × 2 × 2 × 3 = <span class="alg">2³ × 3</span>.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row"><label for="tn">Number</label><select id="tn"><option>24</option><option>36</option><option selected>60</option><option>84</option><option>90</option><option>100</option><option>126</option><option>180</option><option>210</option></select></div>
+        <div class="scroll"><svg id="tsvg" viewBox="0 0 440 300" width="100%" role="img" aria-label="Factor tree"></svg></div>
+        <div class="steps" id="tsteps"></div>
+      </div>
+      <div class="notes">
+        <div class="tip"><b>Any split works.</b> 60 = 6 × 10 or 60 = 2 × 30 both end up as 2² × 3 × 5.</div>
+        <p>Write the primes in order, smallest first, and use powers for repeats. This "prime factorisation" is the quickest way to find the HCF and LCM in the next section.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 HCF AND LCM -->
+<section class="topic" id="hcf">
+  <div class="sec-head"><span class="sec-num">04</span><h2>HCF and LCM</h2></div>
+  <div class="tags"><span class="tag">MTH 3-05a</span><span class="tag">MTH 3-07b fractions link</span></div>
+  <p class="lead">The <b>HCF</b> (highest common factor) is the biggest number that divides into both. Use it to simplify fractions or share things into equal groups. The <b>LCM</b> (lowest common multiple) is the smallest number both divide into. Use it for "when do they next happen together?" problems and for adding fractions.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row"><label for="hp">Numbers</label><select id="hp"><option value="12,18">12 and 18</option><option value="8,12">8 and 12</option><option value="24,36">24 and 36</option><option value="15,20">15 and 20</option><option value="60,84">60 and 84</option><option value="12,18,9">Buses: every 12 and 18 min</option></select></div>
+        <div class="scroll"><svg id="venn" viewBox="0 0 440 220" width="100%" role="img" aria-label="Venn diagram of prime factors"></svg></div>
+        <div class="lists" id="hlists"></div>
+        <div class="steps" id="hsteps"></div>
+      </div>
+      <div class="notes">
+        <p>Two methods: <b>list</b> them (fine for small numbers), or put the prime factors in a <b>Venn diagram</b>, with shared primes in the middle.</p>
+        <ul class="clean"><li>HCF = multiply the <b>middle</b>.</li><li>LCM = multiply <b>everything</b> in the diagram.</li></ul>
+        <div class="watch"><b>Watch out:</b> the HCF is never bigger than the smaller number. The LCM is never smaller than the bigger number. Use this to check.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>HCF or LCM?</h3>
+    <p class="small muted">Decide which one each problem needs.</p>
+    <div class="scen" id="hQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 POWERS -->
+<section class="topic" id="powers">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Powers and roots</h2></div>
+  <div class="tags"><span class="tag">MTH 3-06a</span></div>
+  <p class="lead">In <span class="alg">5³</span>, 5 is the <b>base</b> and 3 is the <b>index</b> (also called the power or exponent). It means 5 × 5 × 5 = 125. A <b>square root</b> goes backwards: √49 = 7 because 7² = 49. A <b>cube root</b> undoes a cube: ∛64 = 4.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="slider"><div class="sl-head"><span>Base</span><b id="pbv"></b></div><input type="range" id="pb" min="1" max="10" value="3"></div>
+        <div class="slider"><div class="sl-head"><span>Index</span><b id="piv"></b></div><input type="range" id="pi" min="1" max="6" value="2"></div>
+        <div class="result" id="pres"></div>
+        <div class="scroll" id="pvis"></div>
+      </div>
+      <div class="notes">
+        <div class="watch"><b>Watch out:</b> 3² is 3 × 3 = 9, not 3 × 2 = 6. And 2³ is 8, not 6.</div>
+        <div class="tip"><b>Learn by heart:</b> squares up to 15² = 225 and cubes up to 5³ = 125. Also 10² = 100, 10³ = 1000 and 10⁶ = one million.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Write it as a power</h3>
+    <p class="small muted">Think of the answer, then tap the card to check.</p>
+    <div class="flips" id="pflips"></div>
+  </div>
+</section>
+
+<!-- 6 PRACTICE -->
+<section class="topic" id="practice">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Check yourself</h2></div>
+  <p class="lead">No calculator. Type your answer and press <b>Mark my answers</b>. For index form you can type <span class="alg">2^2x3x5</span> for 2² × 3 × 5.</p>
+  <div class="card" id="qz"></div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">07</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland numeracy and mathematics benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 PRACTICE -->
+<section class="topic" id="pract">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Practice: endless questions</h2></div>
+  <p class="lead">Every question has fresh numbers, so you can practise as long as you like. Pick a skill (or leave it on mixed) and a level. Get <b>3 right in a row</b> at Core or Exam level and that skill is marked <b>secure ✓</b>. Get one wrong and you'll see a worked solution.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;gap:10px">
+      <select id="prSkill" aria-label="Skill"></select>
+      <div class="seg" id="prLevel" role="group" aria-label="Level"><button type="button" data-l="1">Starter</button><button type="button" data-l="2" class="on">Core</button><button type="button" data-l="3">Exam style</button></div>
+    </div>
+    <div class="pr-box">
+      <div class="small muted" id="prTopic"></div>
+      <div class="pr-q" id="prQ" aria-live="polite"></div>
+      <div class="row" style="margin-top:8px"><div id="prA"></div><button class="btn primary" type="button" id="prCheck">Check</button><button class="btn" type="button" id="prNext">Next question ▶</button></div>
+      <div class="fb" id="prFb" aria-live="polite"></div>
+      <div id="prSol"></div>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="prBar" style="width:0"></i></div>
+    <div class="small muted" id="prStat" style="margin-top:6px"></div>
+    <div class="pr-skills" id="prSkills"></div>
+  </div>
+</section>
+
+<!-- 9 MASTERY -->
+<section class="topic" id="mastery">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Mastery test</h2></div>
+  <p class="lead">Ten exam-style questions that get harder as you go, mixing every skill on this page. Work them out on paper, type your answers, then press <b>Mark my test</b>. Your best score is saved. <b>New test</b> gives you fresh numbers.</p>
+  <div class="card" id="mList"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="mProg" style="width:0"></i></div>
+    <span class="small" id="mCount"></span>
+    <button class="btn primary" id="mCheck" type="button">Mark my test</button>
+    <button class="btn" id="mNew" type="button">🔄 New test</button>
+    <span class="small muted" id="mBest"></span>
+  </div>
+  <div class="card" id="mResult" style="display:none"></div>
+</section>
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> MTH 3-05a: multiples and factors, lowest common multiple and highest common factor, writing a number as a product of primes · MTH 3-05b: recognising prime numbers · MTH 3-06a: evaluating powers, index notation and square and cube roots · Links: MTH 3-07b (adding fractions uses the LCM), MTH 4-06a/b (powers, roots and scientific notation).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Numeracy and Mathematics</i>.</p>
+    <p>S2 Maths · Block 2: Factors and powers · Part of Conor's S2 study pages in the 01 Maths folder. Related pages: <a href="MNU 3-01a, 3-03a, 3-03b, 3-04a - Number - Rounding, Decimals and Negatives Lab.html" class="otherlink" data-file="MNU 3-01a, 3-03a, 3-03b, 3-04a - Number - Rounding, Decimals and Negatives Lab.html">Rounding, Decimals and Negatives</a> · <a href="MTH 3-13a, 3-14a, 3-15a, 3-15b - Algebra - Sequences, Expressions and Equations Lab.html" class="otherlink" data-file="MTH 3-13a, 3-14a, 3-15a, 3-15b - Algebra - Sequences, Expressions and Equations Lab.html">Sequences, Expressions and Equations</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Maths helpers (on top of the Lab kit) ---------- */
+const byId = id => document.getElementById(id);
+const mcss = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const neg = n => n < 0 ? '−' + Math.abs(n) : String(n);
+const br = n => n < 0 ? '(' + neg(n) + ')' : String(n);
+const rnd = (x, dp) => { const f = Math.pow(10, dp); return Math.round((x + Number.EPSILON) * f) / f; };
+const mnf = (x, dp) => (dp === undefined ? String(rnd(x, 6)) : x.toFixed(dp)).replace('-', '−');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+function onDraw(fn) { onTheme(fn); }
+function flips(id, list) {
+  const el = byId(id);
+  el.innerHTML = list.map(([w, a]) => `<button type="button" class="flip" aria-pressed="false"><span>${w}</span><span class="ans">${a}</span></button>`).join('');
+  el.addEventListener('click', e => { const b = e.target.closest('.flip'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+}
+/* Typed practice questions: [question, [accepted answers]] */
+const _norm = s => s.toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/×|\*/g, 'x').replace(/\^(\d)/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).replace(/£/g, '').replace(/,(?=\d{3}\b)/g, '').replace(/^[a-z]=(?=-?[\d.]+$)/, '').replace(/\.00$/, '');
+const _units = s => s.replace(/(%|cm²|cm³|m²|m³|mm²|km\/h|mph|cm|mm|km|kg|miles|mins|minutes|min|hours|hrs|hr|h|°|degrees|ml|litres|l|g|m|p)$/, '');
+function practice(id, qs) {
+  const el = byId(id);
+  el.innerHTML = `<div class="pq-list">${qs.map((q, i) => `<div class="pq"><label for="${id}q${i}">${i + 1}. ${q[0]}</label><input id="${id}q${i}" autocomplete="off" spellcheck="false" autocapitalize="off"><span class="mark" id="${id}m${i}"></span></div>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="${id}mark">Mark my answers</button><button class="btn" type="button" id="${id}show">Show answers</button><button class="btn" type="button" id="${id}clr">Clear</button><span class="fb" id="${id}score" aria-live="polite"></span></div>`;
+  const accept = qs.map(q => q[1].map(_norm));
+  byId(id + 'mark').onclick = () => {
+    let s = 0;
+    qs.forEach((q, i) => { const v = _norm(byId(id + 'q' + i).value), ok = !!v && (accept[i].includes(v) || accept[i].includes(_units(v))); if (ok) s++; const m = byId(id + 'm' + i); m.textContent = v ? (ok ? '✓' : '✗') : ''; m.className = 'mark ' + (ok ? 'ok' : 'no'); });
+    const n = qs.length, sc = byId(id + 'score'); sc.className = 'fb ' + (s >= n * 0.6 ? 'good' : 'bad');
+    sc.textContent = `${s} / ${n} · ` + (s >= n * 0.9 ? 'Secure: well done!' : s >= n * 0.6 ? 'Nearly there: revisit the ones you missed.' : 'Work back through the models above.');
+  };
+  byId(id + 'show').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = q[1][0].replace(/-/g, '−'); });
+  byId(id + 'clr').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = ''; byId(id + 'score').textContent = ''; });
+}
+/* Worked examples: a .seg of buttons that each show a set of steps. list = [{k: label, s: [[step, why], ...], n: note html}] */
+function worked(segId, stepsId, noteId, list) {
+  const seg = byId(segId);
+  seg.innerHTML = list.map((m, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}">${m.k}</button>`).join('');
+  const show = i => { byId(stepsId).innerHTML = steps(list[i].s); if (noteId) byId(noteId).innerHTML = list[i].n || ''; seg.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i)); };
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  show(0);
+}
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper: one row per question, buttons for the options ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+/* Maths: if every question in a quiz() call lists its right answer first, mix up the options
+   (seeded by the question text, so the order is the same on every visit). */
+quiz = (function (orig) {
+  const seed = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const mix = it => {
+    let h = seed(it.q), idx = it.opts.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    if (idx[0] === it.a && idx.length > 1) idx.push(idx.shift());
+    return Object.assign({}, it, { opts: idx.map(i => it.opts[i]), a: idx.indexOf(it.a) });
+  };
+  return function (el, items) { return orig(el, items.every(it => it.a === 0) ? items.map(mix) : items); };
+})(quiz);
+
+const PAGE = {"key": "maths-factors", "name": "S2 Maths Factors and Powers Lab", "file": "maths-factors-progress.json", "topic": "factors, primes and powers", "emoji": "🧱", "links": {"MNU 3-01a, 3-03a, 3-03b, 3-04a - Number - Rounding, Decimals and Negatives Lab.html": "", "MTH 3-13a, 3-14a, 3-15a, 3-15b - Algebra - Sequences, Expressions and Equations Lab.html": ""}, "codes": ["MTH 3-05a", "MTH 3-05b", "MTH 3-06a"]};
+const PAGE_CHECK = [
+  ['I can list the multiples and factors of a number, finding factors in pairs.', 'MTH 3-05a'],
+  ['I can recognise prime numbers and identify all the primes up to 100.', 'MTH 3-05b'],
+  ['I can write a number as a product of its prime factors, using index form.', 'MTH 3-05a'],
+  ['I can find the HCF and LCM of two numbers and explain my method.', 'MTH 3-05a'],
+  ['I can solve problems using multiples and factors, such as "when do they next happen together?"', 'MTH 3-05a'],
+  ['I can explain index notation (base, index, power) and evaluate powers mentally and with a calculator.', 'MTH 3-06a'],
+  ['I can find square roots and cube roots, and write numbers as powers.', 'MTH 3-06a']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Question generators ----------
+   GEN[code] = [{ t: 'skill name', f: L => question }], L = level 1 (starter), 2 (core), 3 (exam style).
+   A question is { q, a: [accepted answers], sol: [[step, why], ...] } for typed answers,
+   or { q, opts: [...], a: index, sol } for a choice. exact: true turns off number matching (e.g. "simplest form"). */
+const GEN = {};
+let _rand = Math.random;
+const ri = (a, b) => a + Math.floor(_rand() * (b - a + 1));
+const pick = arr => arr[Math.floor(_rand() * arr.length)];
+const shuf = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(_rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const seeded = (seed, fn) => { let s = (seed >>> 0) || 1; const old = _rand; _rand = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; try { return fn(); } finally { _rand = old; } };
+const ns = x => mnf(rnd(x, 6));                                  // number to show, with a proper minus sign
+const dp = (x, d) => rnd(x, d).toFixed(d);                        // fixed decimal places as text
+const gbp = x => '£' + rnd(x, 2).toFixed(2);
+const choice = (q, right, wrong, sol) => { const o = shuf([right, ...wrong]); return { q, opts: o, a: o.indexOf(right), sol }; };
+const _num = s => { s = String(s).replace(/[−–]/g, '-').replace(/[£,\s]/g, ''); const f = s.match(/^(-?\d+)\/(\d+)$/); if (f) return +f[1] / +f[2]; return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; };
+function gcheck(Q, raw) {
+  if (Q.opts) return +raw === Q.a;
+  if (Q.check) { try { return !!Q.check(String(raw)); } catch (e) { return false; } }
+  if (Q.alg) return algSame(raw, Q.a[0], Q.alg);
+  if (Q.tol != null) { const n = _num(_units(_norm(String(raw)))); return !isNaN(n) && Q.a.some(x => Math.abs(_num(String(x)) - n) <= Q.tol); }
+  const v = _norm(String(raw)); if (!v) return false;
+  const acc = Q.a.map(x => _norm(String(x)));
+  if (acc.includes(v) || acc.includes(_units(v))) return true;
+  if (Q.exact) return false;
+  const n = _num(_units(v)); if (isNaN(n)) return false;
+  return acc.some(x => { const m = _num(_units(x)); return !isNaN(m) && Math.abs(m - n) < 1e-9 * Math.max(1, Math.abs(m)); });
+}
+const shownAns = Q => { if (Q.opts) return Q.opts[Q.a]; let s = String(Q.a[0]); if (Q.alg) s = s.replace(/\s+/g, '').replace(/(^|[+\-])1(?=[a-z])/g, '$1').replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/(.)([+\-])/g, '$1 $2 '); return s.replace(/-/g, '−'); };
+
+/* ---------- algebra answers: compare by value at random points ---------- */
+// Q.alg = { vars: 'xy', terms: max number of terms (for "simplify"), nob: true (no brackets allowed) }
+function algFn(str, vars) {
+  let s = String(str).toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3');
+  if (!s || !/^[0-9a-z+\-*/^().]+$/.test(s)) return null;
+  if ([...s].some(c => /[a-z]/.test(c) && !vars.includes(c))) return null;
+  s = s.replace(/(\d|[a-z]|\))(?=[a-z(])/g, '$1*').replace(/\)(?=\d)/g, ')*');
+  s = s.replace(/([a-z]|\d+(?:\.\d+)?)\^(\d)/g, '($1**$2)');
+  if (s.includes('^')) return null;
+  s = s.replace(/[a-z]/g, c => `V.${c}`);
+  try { const f = new Function('V', `return (${s});`); f(Object.fromEntries([...vars].map(c => [c, 1.3]))); return f; } catch (e) { return null; }
+}
+const algTerms = s => { s = String(s).replace(/\s+/g, '').replace(/[−–]/g, '-'); let d = 0, n = 1; [...s].forEach((c, i) => { if (c === '(') d++; else if (c === ')') d--; else if ((c === '+' || c === '-') && d === 0 && i > 0 && !/[(*/^+\-]/.test(s[i - 1])) n++; }); return n; };
+function algSame(raw, ans, o) {
+  const v = o.vars || 'x', f = algFn(raw, v), g = algFn(ans, v); if (!f || !g) return false;
+  if (o.nob && /[()]/.test(raw)) return false;
+  if (o.terms && algTerms(raw) > o.terms) return false;
+  for (let k = 0; k < 4; k++) { const V = Object.fromEntries([...v].map(c => [c, Math.round((Math.random() * 6 - 3) * 1000) / 1000 + 0.17 * (k + 1)])); const a = f(V), b = g(V); if (!isFinite(a) || Math.abs(a - b) > 1e-6 * Math.max(1, Math.abs(b))) return false; }
+  return true;
+}
+const alg = (q, ans, sol, o = {}) => ({ q, a: [ans], alg: o, sol });
+/* expression text helpers: term(3,'x') = '3x', join terms with signs */
+const term = (c, v, first) => { if (c === 0) return ''; const m = Math.abs(c), cs = v ? (m === 1 ? '' : m) + v : String(m); return first ? (c < 0 ? '−' : '') + cs : (c < 0 ? ' − ' : ' + ') + cs; };
+const expr = list => { let out = '', f = true; list.forEach(([c, v]) => { const t = term(c, v, f); if (t) { out += t; f = false; } }); return out || '0'; };
+/* fractions: parse "3/4", "2 3/4", "1.5"; fr(n,d) shows simplest; frac check for simplest form */
+const fparse = s => { s = String(s).trim().replace(/[−–]/g, '-'); let m = s.match(/^(-?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/); if (m) return { n: (+m[2] * +m[4] + +m[3]) * (m[1] ? -1 : 1), d: +m[4], mixed: true, proper: +m[3] < +m[4] };
+  m = s.match(/^(-?\d+)\s*\/\s*(\d+)$/); if (m) return { n: +m[1], d: +m[2] }; m = s.match(/^-?\d+$/); if (m) return { n: +s, d: 1 }; return null; };
+const fsimp = (n, d) => { const g = gcd(n, d) || 1; return [n / g, d / g]; };
+const fr = (n, d) => { [n, d] = fsimp(n, d); return d === 1 ? String(n) : `${n}/${d}`; };
+const mixed = (n, d) => { [n, d] = fsimp(n, d); if (d === 1) return String(n); const w = Math.trunc(n / d), r = Math.abs(n % d); return w ? `${w} ${r}/${d}` : `${n}/${d}`; };
+const cop = d => { let n; do n = ri(1, d - 1); while (gcd(n, d) !== 1); return n; };   // numerator in lowest terms
+const an = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+const fhtml = s => String(s).replace(/(\d+)\/(\d+)/g, '<sup>$1</sup>&frasl;<sub>$2</sub>');
+// accept any equal fraction in lowest terms (mixed or improper) unless o.form = 'mixed' | 'improper'
+const fracQ = (q, n, d, sol, o = {}) => ({ q, a: [o.form === 'improper' ? fr(n, d) : mixed(n, d)], sol, check: raw => { const p = fparse(raw); if (!p || !p.d) return false; if (p.n * d !== n * p.d) return false; if (gcd(p.n, p.d) !== 1 && !(p.mixed)) return false; if (p.mixed) { const r = Math.abs(p.n) % p.d; if (gcd(r, p.d) !== 1 || !p.proper) return false; } if (o.form === 'mixed' && Math.abs(n) > d && n % d && !p.mixed) return false; if (o.form === 'improper' && p.mixed) return false; return true; } });
+/* coordinates */
+const _ptCheck = (x, y) => raw => { const m = raw.replace(/[()\s]/g, '').replace(/[−–]/g, '-').match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/); return !!m && +m[1] === x && +m[2] === y; };
+const _pt = (x, y) => `(${ns(x)}, ${ns(y)})`;
+
+const _pf = n => { const f = []; for (let p = 2; n > 1; p++) while (n % p === 0) { f.push(p); n /= p; } return f; };
+const _pfShow = f => { const c = {}; f.forEach(p => c[p] = (c[p] || 0) + 1); return Object.keys(c).map(p => c[p] > 1 ? p + sup(c[p]) : p).join(' × '); };
+const _lcm = (a, b) => a * b / gcd(a, b);
+GEN['MTH 3-05a'] = [
+ { t: 'Highest common factor', f: L => {
+   const g = L === 1 ? ri(2, 6) : ri(3, 15), m = ri(2, 9); let n = ri(2, 9); while (gcd(m, n) !== 1) n++;
+   const a = g * m, b = g * n;
+   return { q: `Find the <b>HCF</b> of ${a} and ${b}.`, a: [g], sol: [[`factors of ${a} and ${b} both include ${g}`, ''], [`${a} = ${g} × ${m}, ${b} = ${g} × ${n}`, `${m} and ${n} share no factor`], [`HCF = ${g}`, '']] }; } },
+ { t: 'Lowest common multiple', f: L => {
+   const a = ri(2, L === 1 ? 8 : 15), b = ri(2, L === 1 ? 8 : 15) + (L === 3 ? 6 : 0); const l = _lcm(a, b);
+   const ma = Array.from({ length: Math.min(l / a, 6) }, (_, i) => a * (i + 1)).join(', ');
+   return { q: `Find the <b>LCM</b> of ${a} and ${b}.`, a: [l], sol: [[`multiples of ${a}: ${ma}${l / a > 6 ? ', …' : ''}`, ''], [`first one also in the ${b} times table: ${l}`, ''], [`LCM = ${l}`, '']] }; } },
+ { t: 'Product of primes', f: L => {
+   const pool = L === 1 ? [12, 18, 20, 24, 28, 30, 36, 40, 45, 50] : L === 2 ? [48, 54, 60, 72, 84, 90, 96, 100, 108, 126] : [140, 168, 180, 196, 210, 225, 240, 252, 300, 360];
+   const n = pick(pool), f = _pf(n), show = _pfShow(f);
+   return { q: `Write <b>${n}</b> as a product of prime factors. (Type like 2^3 × 3)`, a: [show], sol: [[`${n} = ${f.join(' × ')}`, 'factor tree: keep splitting until all primes'], [`= ${show}`, 'use index notation']],
+     check: raw => { const s = raw.toLowerCase().replace(/\s+/g, '').replace(/[×*.]/g, 'x').replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, m => '^' + [...m].map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join(''));
+       const out = []; for (const part of s.split('x')) { const m = part.match(/^(\d+)(?:\^(\d+))?$/); if (!m) return false; const p = +m[1]; if (_pf(p).length !== 1) return false; for (let i = 0; i < (+m[2] || 1); i++) out.push(p); }
+       return out.sort((x, y) => x - y).join() === f.join(); } }; } },
+ { t: 'Multiples and factors problems', f: L => {
+   const k = pick(['bus', 'pack', 'tile']);
+   if (k === 'bus') { const a = pick([6, 8, 10, 12, 15]), b = pick([9, 14, 16, 18, 20]); const l = _lcm(a, b); return { q: `One bus leaves every ${a} minutes and another every ${b} minutes. They both leave at 9:00. After how many minutes do they next leave together?`, a: [l], sol: [['this is the LCM', 'the first time both times tables meet'], [`LCM of ${a} and ${b} = ${l}`, '']] }; }
+   if (k === 'pack') { const a = pick([6, 8, 10, 12]), b = pick([4, 9, 15, 16]); const l = _lcm(a, b); return { q: `Rolls come in packs of ${a} and burgers in packs of ${b}. What is the smallest number of each you can buy to have the same number of rolls and burgers?`, a: [l], sol: [['same number from both packs: LCM', ''], [`LCM of ${a} and ${b} = ${l}`, '']] }; }
+   const g = ri(3, 12), a = g * ri(2, 7); let b = g * ri(2, 7); if (gcd(a, b) !== g) b = g * (a / g + 1);
+   return { q: `A rectangle ${a} cm by ${b} cm is covered with identical square tiles, no gaps or cutting. What is the largest possible tile side (cm)?`, a: [gcd(a, b)], sol: [['the side must divide both lengths: HCF', ''], [`HCF of ${a} and ${b} = ${gcd(a, b)}`, '']] }; } }
+];
+
+const _isP = n => { if (n < 2) return false; for (let k = 2; k * k <= n; k++) if (n % k === 0) return false; return true; };
+GEN['MTH 3-05b'] = [
+ { t: 'Is it prime?', f: L => {
+   const n = ri(L === 1 ? 2 : 20, L === 3 ? 150 : 100), p = _isP(n); let f = 2; while (!p && n % f) f++;
+   return choice(`Is <b>${n}</b> a prime number?`, p ? 'Yes, prime' : 'No, not prime', [p ? 'No, not prime' : 'Yes, prime'], p ? [[`${n} has no factors except 1 and ${n}`, 'test 2, 3, 5, 7, 11… up to √' + n]] : [[`${n} = ${f} × ${n / f}`, 'it has another factor'], ['so it is not prime', '']]); } },
+ { t: 'Pick the prime', f: L => {
+   const lo = L === 1 ? 2 : 20, hi = L === 1 ? 40 : 100; let p; do p = ri(lo, hi); while (!_isP(p));
+   const w = new Set(); while (w.size < 3) { const x = ri(lo, hi) | 1; if (!_isP(x) && x > 1) w.add(String(x)); }
+   return choice('Which one of these is prime?', String(p), [...w], [[`${p} has exactly two factors: 1 and ${p}`, ''], ['the others all split, e.g. ' + [...w].map(x => { let f = 3; while (+x % f) f += 2; return `${x} = ${f} × ${+x / f}`; })[0], 'odd numbers are not always prime']]); } },
+ { t: 'Count the primes', f: L => {
+   const a = ri(1, L === 3 ? 80 : 40), b = a + (L === 1 ? 10 : 20), ps = []; for (let n = a; n <= b; n++) if (_isP(n)) ps.push(n);
+   return { q: `How many prime numbers are there from ${a} to ${b}?`, a: [ps.length], sol: [[`primes: ${ps.join(', ') || 'none'}`, 'check each one'], [`that is ${ps.length}`, '']] }; } },
+ { t: 'Prime facts', f: L => pick([
+   () => choice('Which is the only even prime number?', '2', ['4', '0', '1'], [['2 has factors 1 and 2 only', 'every other even number divides by 2']]),
+   () => choice('Why is 1 not a prime number?', 'It has only one factor', ['It is odd', 'It is too small', 'It is a square number'], [['a prime has exactly two factors', '1 has just one']]),
+   () => { const p = pick([11, 13, 17, 19, 23, 29, 31, 37]); return { q: `What is the next prime number after ${p}?`, a: [(() => { let n = p + 1; while (!_isP(n)) n++; return n; })()], sol: [['check each number in turn', ''], ['the first with only 2 factors', '']] }; },
+   () => { const p = pick([2, 3, 5, 7]), q = pick([11, 13, 17]); return { q: `Write ${p * q} as a product of two primes. What is the bigger prime?`, a: [q], sol: [[`${p * q} = ${p} × ${q}`, ''], [`${q}`, '']] }; }])() }
+];
+
+GEN['MTH 3-06a'] = [
+ { t: 'Evaluate powers', f: L => {
+   const b = L === 1 ? ri(2, 10) : ri(2, L === 2 ? 6 : 9), n = L === 1 ? 2 : ri(2, L === 2 ? 4 : 5);
+   return { q: `Work out <b>${b}${sup(n)}</b>`, a: [b ** n], sol: [[`${b}${sup(n)} = ${Array(n).fill(b).join(' × ')}`, `index ${n}: multiply ${n} ${b}s`], [`= ${fmt(b ** n)}`, 'not ' + b + ' × ' + n]] }; } },
+ { t: 'Write as a power', f: L => {
+   const b = ri(2, L === 3 ? 9 : 5), n = ri(2, L === 1 ? 4 : 6);
+   if (L === 1 || _rand() < .5) return { q: `Write <b>${Array(n).fill(b).join(' × ')}</b> in index form. (Type like 3^4)`, a: [`${b}^${n}`], exact: true, sol: [[`${n} ${b}s multiplied`, ''], [`= ${b}${sup(n)}`, 'base ' + b + ', index ' + n]] };
+   const v = b ** n; return { q: `${fmt(v)} = ${b}<sup>?</sup>. What is the index?`, a: [n], sol: [[`${Array(n).fill(b).join(' × ')} = ${fmt(v)}`, 'keep multiplying by ' + b], [`index = ${n}`, '']] }; } },
+ { t: 'Square and cube roots', f: L => {
+   const cube = L > 1 && _rand() < .5, r = cube ? ri(1, L === 3 ? 10 : 5) : ri(2, L === 1 ? 12 : 20);
+   return { q: `Work out <b>${cube ? '∛' : '√'}${fmt(cube ? r ** 3 : r ** 2)}</b>`, a: [r], sol: [[`${r}${cube ? '³' : '²'} = ${fmt(cube ? r ** 3 : r ** 2)}`, cube ? 'which number cubed gives it?' : 'which number squared gives it?'], [`= ${r}`, '']] }; } },
+ { t: 'Powers in calculations', f: L => {
+   const a = ri(2, 6), b = ri(2, 5), m = ri(2, 4), n = ri(2, 3);
+   if (L === 1) return choice(`In <b>${a}${sup(m)}</b>, what is the ${m}?`, 'The index (power)', ['The base', 'The product', 'The multiple'], [[`${a} is the base, ${m} is the index`, 'also called the exponent or power']]);
+   if (L === 2) return { q: `Work out <b>${a}${sup(2)} + ${b}${sup(3)}</b>`, a: [a * a + b ** 3], sol: [[`${a}² = ${a * a}, ${b}³ = ${b ** 3}`, 'powers first'], [`${a * a} + ${b ** 3} = ${a * a + b ** 3}`, '']] };
+   const c = 10, k = ri(3, 6), v = rnd(ri(11, 99) / 10, 1);
+   return pick([{ q: `Work out <b>${v} × 10${sup(k)}</b>`, a: [rnd(v * 10 ** k, 2)], sol: [[`10${sup(k)} = ${fmt(10 ** k)}`, ''], [`${v} × ${fmt(10 ** k)} = ${fmt(rnd(v * 10 ** k, 2))}`, 'digits move ' + k + ' places']] },
+     { q: `Which is bigger: ${a}${sup(b + 1)} or ${b + 1}${sup(a)}? Type the value of the bigger one.`, a: [Math.max(a ** (b + 1), (b + 1) ** a)], sol: [[`${a}${sup(b + 1)} = ${fmt(a ** (b + 1))}`, ''], [`${b + 1}${sup(a)} = ${fmt((b + 1) ** a)}`, ''], [`bigger: ${fmt(Math.max(a ** (b + 1), (b + 1) ** a))}`, '']] }]); } }
+];
+
+const factors = n => { const f = []; for (let i = 1; i <= n; i++) if (n % i === 0) f.push(i); return f; };
+const isPrime = n => n > 1 && factors(n).length === 2;
+const pf = n => { const r = []; let p = 2; while (n > 1) { while (n % p === 0) { r.push(p); n /= p; } p++; } return r; };
+const indexForm = arr => { const c = {}; arr.forEach(p => c[p] = (c[p] || 0) + 1); return Object.keys(c).map(Number).sort((a, b) => a - b).map(p => c[p] > 1 ? p + sup(c[p]) : String(p)).join(' × '); };
+
+/* ---------- 1. Factor arrays ---------- */
+onDraw(function drawArr() {
+  const n = +byId('fn').value; byId('fnv').textContent = n; const pairs = [];
+  for (let a = 1; a * a <= n; a++) if (n % a === 0) pairs.push([a, n / a]);
+  byId('farr').innerHTML = pairs.map(([a, b]) => b > 30 ? `<div class="arr"><div class="arrlab">${a} × ${b}<br>(too long to draw)</div></div>` : `<div class="arr" style="grid-template-columns:repeat(${b},8px)">${'<i></i>'.repeat(a * b)}<div class="arrlab" style="grid-column:1/-1">${a} × ${b}</div></div>`).join('');
+  const fs = factors(n);
+  byId('fsteps').innerHTML = steps([[`factors of ${n}: ${fs.join(', ')}`, `${fs.length} factors`], [isPrime(n) ? `<span class="ok">${n} is prime</span>` : `${n} is not prime`, isPrime(n) ? 'only 1 × ' + n : '']]);
+});
+byId('fn').addEventListener('input', redrawAll);
+quiz($('#mfQuiz'), [
+  { q: 'Is 48 a multiple or a factor of 12?', opts: ['Multiple', 'Factor', 'Neither'], a: 0, why: '48 is in the 12 times table (12 × 4).' },
+  { q: 'Is 8 a multiple or a factor of 40?', opts: ['Multiple', 'Factor', 'Neither'], a: 1, why: '8 divides into 40 exactly (40 ÷ 8 = 5).' },
+  { q: 'Is 9 a multiple or a factor of 30?', opts: ['Multiple', 'Factor', 'Neither'], a: 2, why: '30 ÷ 9 is not a whole number, and 9 is not in the 30 times table.' },
+  { q: 'How many factors does 16 have?', opts: ['4', '5', '6', '8'], a: 1, why: '1, 2, 4, 8 and 16. 4 × 4 is a square pair, so the count is odd.' }
+]);
+
+/* ---------- 2. Sieve ---------- */
+(() => {
+  const out = new Set(), doneP = new Set(); let sel = null;
+  const draw = () => {
+    const done = [2, 3, 5, 7].every(p => doneP.has(p)); let h = '';
+    for (let i = 1; i <= 100; i++) { const cls = [out.has(i) || (i === 1 && doneP.size) ? 'out' : '', done && isPrime(i) ? 'prime' : '', sel === i ? 'sel' : ''].join(' '); h += `<button type="button" class="${cls}" data-n="${i}">${i}</button>`; }
+    byId('sieve').innerHTML = h;
+  };
+  $$('.sv').forEach(b => b.onclick = () => {
+    const p = +b.dataset.p; doneP.add(p); for (let k = 2 * p; k <= 100; k += p) out.add(k); b.disabled = true; draw();
+    if ([2, 3, 5, 7].every(q => doneP.has(q))) byId('svinfo').innerHTML = '<span class="ok">Done! The 25 highlighted numbers are the primes below 100.</span>';
+    else byId('svinfo').textContent = `Crossed out the multiples of ${[...doneP].join(', ')}. Keep going.`;
+  });
+  byId('svreset').onclick = () => { out.clear(); doneP.clear(); sel = null; $$('.sv').forEach(b => b.disabled = false); byId('svinfo').textContent = 'Tap a number to see its factors.'; draw(); };
+  byId('sieve').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n; sel = n; draw();
+    const f = factors(n); byId('svinfo').innerHTML = n === 1 ? '1 has only one factor, so it is not prime.' : isPrime(n) ? `<span class="ok">${n} is prime</span>: its only factors are 1 and ${n}.` : `${n} is not prime: its factors are ${f.join(', ')}.`;
+  });
+  draw();
+})();
+quiz($('#pQuiz'), [
+  { q: '29', opts: ['Prime', 'Not prime'], a: 0, why: 'Only 1 × 29 works.' },
+  { q: '51', opts: ['Prime', 'Not prime'], a: 1, why: '51 = 3 × 17. Its digits add to 6, so 3 divides it.' },
+  { q: '1', opts: ['Prime', 'Not prime'], a: 1, why: 'A prime needs exactly two factors. 1 has only one.' },
+  { q: '2', opts: ['Prime', 'Not prime'], a: 0, why: '2 is the only even prime: its factors are 1 and 2.' },
+  { q: '91', opts: ['Prime', 'Not prime'], a: 1, why: '91 = 7 × 13.' }
+]);
+
+/* ---------- 3. Factor tree ---------- */
+onDraw(function drawTree() {
+  const n = +byId('tn').value, ink = mcss('--ink'), acc = mcss('--accent'), mut = mcss('--ink-2');
+  let g = '', x = 200, y = 30, cur = n; const primes = pf(n), dy = Math.min(54, 260 / primes.length);
+  g += `<text x="${x}" y="${y}" text-anchor="middle" font-size="18" font-weight="700" fill="${ink}">${n}</text>`;
+  for (let i = 0; i < primes.length - 1; i++) {
+    const p = primes[i], rest = cur / p, ny = y + dy, lx = x - 50, rx = x + 50, last = i === primes.length - 2;
+    g += `<line x1="${x}" y1="${y + 6}" x2="${lx}" y2="${ny - 14}" stroke="${mut}"/><line x1="${x}" y1="${y + 6}" x2="${rx}" y2="${ny - 14}" stroke="${mut}"/>`;
+    g += `<circle cx="${lx}" cy="${ny - 5}" r="15" fill="none" stroke="${acc}" stroke-width="2.5"/><text x="${lx}" y="${ny}" text-anchor="middle" font-size="16" font-weight="700" fill="${acc}">${p}</text>`;
+    if (last) g += `<circle cx="${rx}" cy="${ny - 5}" r="15" fill="none" stroke="${acc}" stroke-width="2.5"/>`;
+    g += `<text x="${rx}" y="${ny}" text-anchor="middle" font-size="16" font-weight="700" fill="${last ? acc : ink}">${rest}</text>`;
+    x = rx; y = ny; cur = rest;
+  }
+  byId('tsvg').setAttribute('viewBox', `0 0 ${Math.max(440, x + 60)} ${y + 30}`); byId('tsvg').innerHTML = g;
+  byId('tsteps').innerHTML = steps([[`${n} = ${primes.join(' × ')}`, 'all the circled primes'], [`${n} = <strong>${indexForm(primes)}</strong>`, 'index form']]);
+});
+byId('tn').addEventListener('change', redrawAll);
+
+/* ---------- 4. HCF and LCM ---------- */
+onDraw(function drawVenn() {
+  const v = byId('hp').value.split(',').map(Number), a = v[0], b = v[1], bus = v.length > 2;
+  const A = pf(a), B = pf(b), mid = [], la = [...A], lb = [...B];
+  for (let i = la.length - 1; i >= 0; i--) { const j = lb.indexOf(la[i]); if (j >= 0) { mid.push(la[i]); la.splice(i, 1); lb.splice(j, 1); } }
+  const prod = arr => arr.reduce((s, p) => s * p, 1), H = prod(mid), L = prod(mid) * prod(la) * prod(lb), ink = mcss('--ink'), cx = mcss('--x'), co = mcss('--one');
+  const place = (arr, c) => arr.map((p, i) => `<text x="${c + (i % 2 ? 18 : -18) * (arr.length > 1 ? 1 : 0)}" y="${100 + Math.floor(i / 2) * 30 - (arr.length > 2 ? 15 : 0)}" text-anchor="middle" font-size="20" font-weight="700" fill="${ink}">${p}</text>`).join('');
+  byId('venn').innerHTML = `<circle cx="160" cy="110" r="95" fill="${cx}" fill-opacity=".14" stroke="${cx}" stroke-width="2"/><circle cx="280" cy="110" r="95" fill="${co}" fill-opacity=".14" stroke="${co}" stroke-width="2"/>
+  <text x="110" y="22" font-size="15" fill="${cx}" font-weight="700">${a}</text><text x="320" y="22" font-size="15" fill="${co}" font-weight="700">${b}</text>${place(la, 115)}${place(mid, 220)}${place(lb, 325)}`;
+  const mult = k => { const r = []; for (let i = 1; r.length < 8; i++) r.push(k * i); return r; };
+  const ma = mult(a), mb = mult(b), fa = factors(a), fb = factors(b), show = (arr, t) => arr.map(x => x === t ? `<b>${x}</b>` : x).join(', ');
+  byId('hlists').innerHTML = `<div>factors of ${a}: ${show(fa, H)}</div><div>factors of ${b}: ${show(fb, H)}</div><div>multiples of ${a}: ${show(ma, L)}${ma.includes(L) ? '' : ', …'}</div><div>multiples of ${b}: ${show(mb, L)}${mb.includes(L) ? '' : ', …'}</div>`;
+  const rows = [[`HCF = ${mid.length ? mid.join(' × ') : '1'} = <strong>${H}</strong>`, 'middle only'], [`LCM = ${[...la, ...mid, ...lb].join(' × ')} = <strong>${L}</strong>`, 'everything']];
+  if (bus) rows.push([`Both buses leave together again after <strong>${L} minutes</strong>`, 'an LCM problem']);
+  byId('hsteps').innerHTML = steps(rows);
+});
+byId('hp').addEventListener('change', redrawAll);
+quiz($('#hQuiz'), [
+  { q: 'Hot dogs come in packs of 10 and rolls in packs of 8. What is the smallest number of each you can buy to have the same number?', opts: ['HCF', 'LCM'], a: 1, why: 'You need a common multiple of 10 and 8: the LCM is 40.' },
+  { q: 'A teacher shares 24 pencils and 36 rubbers into identical bundles with none left over. What is the most bundles she can make?', opts: ['HCF', 'LCM'], a: 0, why: 'You need the biggest number that divides both: the HCF is 12.' },
+  { q: 'Simplify the fraction 18/24 in one step.', opts: ['HCF', 'LCM'], a: 0, why: 'Divide top and bottom by the HCF, 6, to get 3/4.' },
+  { q: 'Add 1/4 + 1/6 using the smallest common denominator.', opts: ['HCF', 'LCM'], a: 1, why: 'The LCM of 4 and 6 is 12: 3/12 + 2/12 = 5/12.' }
+]);
+
+/* ---------- 5. Powers ---------- */
+onDraw(function drawPow() {
+  const b = +byId('pb').value, i = +byId('pi').value, val = Math.pow(b, i); byId('pbv').textContent = b; byId('piv').textContent = i;
+  byId('pres').innerHTML = `<span class="v">${b}</span><span class="k">${sup(i)}</span> = ${Array(i).fill(b).join(' × ')} = <strong>${val.toLocaleString('en-GB')}</strong>`;
+  let h = '';
+  if (i === 2) h = `<div style="display:grid;grid-template-columns:repeat(${b},16px);gap:3px">${'<i style="display:block;width:16px;height:16px;border-radius:3px;background:var(--x)"></i>'.repeat(b * b)}</div><p class="arrlab" style="text-align:left">${b} rows of ${b}: a square, so we say "${b} squared"</p>`;
+  else if (i === 3 && b <= 6) { const layer = `<div style="display:grid;grid-template-columns:repeat(${b},12px);gap:2px">${'<i style="display:block;width:12px;height:12px;border-radius:2px;background:var(--one)"></i>'.repeat(b * b)}</div>`; h = `<div class="row" style="align-items:flex-start">${layer.repeat(b)}</div><p class="arrlab" style="text-align:left">${b} layers of ${b} × ${b}: a cube, so we say "${b} cubed"</p>`; }
+  else if (i === 1) h = '<p class="arrlab" style="text-align:left">Any number to the power 1 is itself.</p>';
+  byId('pvis').innerHTML = h;
+});
+['pb', 'pi'].forEach(x => byId(x).addEventListener('input', redrawAll));
+flips('pflips', [['32 as a power of 2', '2⁵'], ['81 as a power of 3', '3⁴ (or 9²)'], ['1000 as a power of 10', '10³'], ['√144', '12'], ['∛27', '3'], ['64 three ways', '8² = 4³ = 2⁶']]);
+
+/* ---------- 6. Check yourself ---------- */
+practice('qz', [
+  ['How many factors does 18 have?', ['6']],
+  ['List the first multiple of 7 that is bigger than 50', ['56']],
+  ['Is 51 a prime number? (yes or no)', ['no']],
+  ['How many prime numbers are between 20 and 30?', ['2']],
+  ['Write 60 as a product of primes in index form', ['2² × 3 × 5', '2 × 2 × 3 × 5']],
+  ['Write 72 as a product of primes in index form', ['2³ × 3²', '2 × 2 × 2 × 3 × 3']],
+  ['Find the HCF of 24 and 36', ['12']],
+  ['Find the LCM of 8 and 12', ['24']],
+  ['Evaluate 2⁵', ['32']],
+  ['Evaluate 4³', ['64']],
+  ['Find √144', ['12']],
+  ['Write 81 as a power of 3', ['3⁴']],
+  ['One bus leaves every 12 minutes and another every 18 minutes. Both leave at 9:00. At what time do they next leave together?', ['9:36', '9.36', '09:36']],
+  ['Evaluate 10³', ['1000']]
+]);
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', prac: PAGE.key + '-prac', mast: PAGE.key + '-mast' };
+  let autoOK = true;
+  try { localStorage.setItem(PAGE.key + '-test', '1'); autoOK = localStorage.getItem(PAGE.key + '-test') === '1'; localStorage.removeItem(PAGE.key + '-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), prac: store.get(KEYS.prac, { sec: [], st: {} }), mast: store.get(KEYS.mast, {}) };
+  if (!MEM.prac.sec) MEM.prac = { sec: [], st: {} };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+
+/* ---------- Practice: endless questions with fresh numbers ---------- */
+const SKILLS = PAGE.codes.flatMap(c => (GEN[c] || []).map((s, i) => ({ t: s.t, f: s.f, id: c + '#' + i, code: c })));
+const qHTML = (Q, name) => Q.opts ? `<div class="seg mq-opts" role="group" data-name="${name}">${Q.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div>` : `<input class="num-in mq-in" id="${name}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Your answer">`;
+const solHTML = Q => `<div class="steps">${steps((Q.sol || []).map(s => Array.isArray(s) ? s : [s, '']))}</div><p class="small" style="margin:.4em 0 0">Answer: <b>${shownAns(Q)}</b></p>`;
+(() => {
+  if (!SKILLS.length) return;
+  let level = 2, cur = null, done = false, pickVal = null;
+  const P = () => PROG.MEM.prac, st = id => (P().st[id] = P().st[id] || [0, 0, 0]);
+  const sel = $('#prSkill');
+  sel.innerHTML = `<option value="">All skills, mixed</option>` + SKILLS.map((s, i) => `<option value="${i}">${s.t}</option>`).join('');
+  const drawSkills = () => {
+    const sec = new Set(P().sec);
+    $('#prSkills').innerHTML = SKILLS.map((s, i) => { const [r, t] = st(s.id); return `<button type="button" class="pr-sk${sec.has(s.id) ? ' sec' : ''}" data-i="${i}">${sec.has(s.id) ? '✓ ' : ''}${s.t}<span>${r}/${t}</span></button>`; }).join('');
+    const n = SKILLS.filter(s => sec.has(s.id)).length;
+    $('#prBar').style.width = (n / SKILLS.length * 100) + '%'; $('#prStat').textContent = `${n} of ${SKILLS.length} skills secure`;
+  };
+  const next = () => {
+    const sec = new Set(P().sec);
+    let i = sel.value === '' ? null : +sel.value;
+    if (i === null) { const open = SKILLS.map((s, k) => k).filter(k => !sec.has(SKILLS[k].id)); i = open.length && Math.random() < .75 ? pick(open) : ri(0, SKILLS.length - 1); }
+    const s = SKILLS[i]; cur = { s, Q: s.f(level) }; done = false; pickVal = null;
+    $('#prTopic').textContent = s.t + ' · ' + ['', 'Starter', 'Core', 'Exam style'][level];
+    $('#prQ').innerHTML = cur.Q.q; $('#prA').innerHTML = qHTML(cur.Q, 'prIn');
+    $('#prFb').textContent = ''; $('#prFb').className = 'fb'; $('#prSol').innerHTML = ''; $('#prCheck').disabled = false;
+    const inp = $('#prIn'); if (inp) { inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done ? next() : check(); } }); }
+  };
+  const check = () => {
+    if (done || !cur) return;
+    const raw = cur.Q.opts ? pickVal : $('#prIn').value; if (raw === null || raw === '') return;
+    const ok = gcheck(cur.Q, raw), a = st(cur.s.id); done = true;
+    a[1]++; if (ok) { a[0]++; a[2]++; } else a[2] = 0;
+    const sec = new Set(P().sec); let newly = false;
+    if (ok && level >= 2 && a[2] >= 3 && !sec.has(cur.s.id)) { sec.add(cur.s.id); newly = true; }
+    PROG.put('prac', { sec: [...sec], st: P().st });
+    const fb = $('#prFb'); fb.className = 'fb ' + (ok ? 'good' : 'bad');
+    fb.textContent = ok ? (newly ? '✓ Correct! Three in a row: skill secure 🎉' : `✓ Correct!${a[2] > 1 ? ' ' + a[2] + ' in a row.' : ''}`) : '✗ Not quite. Here is a worked solution:';
+    if (!ok) $('#prSol').innerHTML = solHTML(cur.Q);
+    if (cur.Q.opts) $$('#prA .mq-opts button').forEach((b, k) => { b.classList.toggle('good', k === cur.Q.a); b.classList.toggle('bad', k === +raw && !ok); });
+    drawSkills(); $('#prNext').focus();
+  };
+  $('#prA').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || done) return; pickVal = b.dataset.k; $$('#prA .mq-opts button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#prCheck').onclick = check; $('#prNext').onclick = next;
+  $('#prLevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; level = +b.dataset.l; $$('#prLevel button').forEach(x => x.classList.toggle('on', x === b)); next(); });
+  sel.onchange = next;
+  $('#prSkills').addEventListener('click', e => { const b = e.target.closest('.pr-sk'); if (!b) return; sel.value = b.dataset.i; next(); $('#prQ').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  window.PRQ = () => cur && cur.Q;
+  PROG.onLoad(drawSkills); drawSkills(); next();
+})();
+
+/* ---------- Mastery test: 10 questions, getting harder ---------- */
+(() => {
+  if (!SKILLS.length) return;
+  const LV = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
+  let QS = [], marked = false;
+  const M = () => PROG.MEM.mast;
+  const make = seed => seeded(seed, () => { let order = []; while (order.length < 10) order = order.concat(shuf(SKILLS.map((s, i) => i))); return LV.map((l, k) => ({ s: SKILLS[order[k]], Q: SKILLS[order[k]].f(l), l })); });
+  const render = () => {
+    if (!M().seed) PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} }));
+    QS = make(M().seed); marked = false; const ans = M().ans || {};
+    $('#mList').innerHTML = QS.map((x, i) => `<div class="mq" data-i="${i}"><div class="mq-h"><span class="mq-n">${i + 1}</span><span class="mq-l">${x.s.t} · ${['', 'Starter', 'Core', 'Exam style'][x.l]}</span><span class="mark" id="mMark${i}"></span></div><div class="mq-q">${x.Q.q}</div><div class="mq-a">${qHTML(x.Q, 'mIn' + i)}</div><div class="mq-sol" id="mSol${i}"></div></div>`).join('');
+    QS.forEach((x, i) => { const v = ans[i]; if (v == null) return; if (x.Q.opts) { const b = $(`#mList .mq[data-i="${i}"] .mq-opts button[data-k="${v}"]`); if (b) b.classList.add('on'); } else $('#mIn' + i).value = v; });
+    $('#mResult').style.display = 'none'; count();
+    $('#mBest').textContent = M().best != null ? `Best so far: ${M().best}%` : 'Not taken yet';
+  };
+  const count = () => { const a = M().ans || {}, n = QS.filter((x, i) => a[i] != null && a[i] !== '').length; $('#mProg').style.width = n * 10 + '%'; $('#mCount').textContent = `${n} / 10 answered`; };
+  const setAns = (i, v) => { const a = Object.assign({}, M().ans || {}); a[i] = v; PROG.put('mast', Object.assign({}, M(), { ans: a })); count(); };
+  $('#mList').addEventListener('input', e => { const m = e.target.id.match(/^mIn(\d+)$/); if (m) setAns(+m[1], e.target.value); });
+  $('#mList').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || marked) return; const i = +b.closest('.mq').dataset.i; $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b)); setAns(i, b.dataset.k); });
+  const mark = () => {
+    marked = true; const a = M().ans || {}; let ok = 0;
+    QS.forEach((x, i) => {
+      const v = a[i], good = v != null && v !== '' && gcheck(x.Q, v); if (good) ok++;
+      const mk = $('#mMark' + i); mk.textContent = good ? '✓' : '✗'; mk.className = 'mark ' + (good ? 'ok' : 'no');
+      $('#mSol' + i).innerHTML = good ? '' : solHTML(x.Q);
+      if (x.Q.opts) $$(`#mList .mq[data-i="${i}"] .mq-opts button`).forEach((b, k) => { b.classList.toggle('good', k === x.Q.a); b.classList.toggle('bad', String(k) === String(v) && !good); });
+    });
+    const pct = ok * 10, best = Math.max(pct, M().best || 0);
+    PROG.put('mast', Object.assign({}, M(), { last: pct, best }));
+    const msg = pct >= 90 ? 'Outstanding: you have mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 70 ? 'Great work. Study the worked solutions for the ones you missed, then try a new test.' : pct >= 50 ? 'Good effort. Use Practice on the skills you dropped, then try a new test.' : 'Keep going! Work through the models and Practice above, then try again.';
+    const R2 = $('#mResult'); R2.style.display = ''; R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / 10 (${pct}%)</h3><p style="margin:.4em 0 0">${msg}</p>`;
+    $('#mBest').textContent = `Best so far: ${best}%`; R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  window.MQ = () => QS.map(x => x.Q);
+  $('#mCheck').onclick = mark;
+  $('#mNew').onclick = () => { PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} })); render(); $('#mastery').scrollIntoView({ behavior: 'smooth' }); };
+  PROG.onLoad(render); render();
+})();
+
+$('#chipCards').textContent = SKILLS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

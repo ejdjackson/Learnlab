@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pure Substances and Separating Mixtures Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Lab kit additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#fff0f6 0%,#fcc2d7 18%,#d6336c 42%,#a61e4d 70%,#2b0714 100%)}
+:root{--accent:#a61e4d;--accent-soft:#fff0f6}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#f783ac;--accent-soft:#2e1420}}:root[data-theme="dark"]{--accent:#f783ac;--accent-soft:#2e1420}:root[data-theme="dark"] .btn.primary{color:#2b0714}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#2b0714}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Science · Materials: properties and uses of substances · Chemistry · Third Level</div>
+    <h1>Pure Substances and Separating Mixtures</h1>
+    <p class="sub">Most things around you are mixtures: sea water, air, ink, crude oil, even a glass of orange juice. Find out what makes a substance pure, read chemical formulae, then separate mixtures by filtering, evaporating, distilling and chromatography. Play with each model, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>100 °C</b> pure water boils</span><span class="chip"><b>4</b> separation methods</span><span class="chip"><b>1</b> ink, many colours</span><span class="chip"><b id="chipCards"></b> flashcards</span><span class="chip"><b id="chipParas"></b>-part final test</span></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroChrom"></g></svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#pure">1 · Pure substances</a>
+    <a href="#filter">2 · Filtering and evaporating</a>
+    <a href="#distil">3 · Distillation</a>
+    <a href="#chrom">4 · Chromatography</a>
+    <a href="#choose">5 · Choosing a method</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+<main class="wrap">
+<!-- 1 PURE -->
+<section class="topic" id="pure">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Pure substances</h2></div>
+  <div class="tags"><span class="tag">SCN 3-16a</span><span class="tag">SCN 3-15b link</span></div>
+  <p class="lead">To a scientist, a <b>pure substance</b> contains only <b>one</b> substance: one element or one compound. A <b>mixture</b> contains two or more substances that are not chemically joined. A pure substance melts and boils at <b>one fixed temperature</b>, so heating is a good test for purity. Heat each sample and watch the thermometer.</p>
+  <div class="card">
+    <div class="seg" id="hcSeg" role="group" aria-label="Choose a sample to heat"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <svg class="scene" id="hcSvg" viewBox="0 0 400 260" role="img" aria-label="A graph of temperature against time while heating" style="background:var(--surface-2)"></svg>
+        <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="hcGo">🔥 Heat it</button></div>
+      </div>
+      <div class="info" id="hcInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>"Pure" in the shops.</b> A carton that says "pure orange juice" means nothing has been added, but to a scientist orange juice is a mixture of water, sugars, acids, vitamins and much more. Spring water contains dissolved minerals, so it is a mixture too.</div>
+  </div>
+  <div class="card">
+    <h3>Reading a formula</h3>
+    <p class="small muted">A formula shows which elements are in a pure substance and how many atoms of each there are. Choose a formula.</p>
+    <div class="seg" id="fmSeg" role="group" aria-label="Choose a formula"></div>
+    <div class="info" id="fmInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h3>Pure substance or mixture?</h3>
+    <p class="small muted">Sort each one. Click a card, then the box (or drag it).</p>
+    <div id="puSorter"></div>
+  </div>
+</section>
+
+<!-- 2 FILTER -->
+<section class="topic" id="filter">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Filtering and evaporating</h2></div>
+  <div class="tags"><span class="tag">SCN 3-16a</span></div>
+  <p class="lead"><b>Filtration</b> separates an <b>insoluble</b> solid from a liquid: the liquid passes through tiny holes in the filter paper, but the solid bits are too big. <b>Evaporation</b> gets a <b>dissolved</b> solid back out of a solution. Together they can turn rock salt (salt mixed with sand and grit) into clean salt. Work through the steps.</p>
+  <div class="card">
+    <div class="seg" id="rsSeg" role="group" aria-label="Choose a step"></div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="rsSvg" viewBox="0 0 400 280" role="img" aria-label="Purifying rock salt" style="background:var(--surface-2)"></svg>
+      <div class="info" id="rsInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Key words.</b> The solid left in the filter paper is the <b>residue</b>. The liquid that passes through is the <b>filtrate</b>. Evaporating slowly, for example on a sunny windowsill, gives bigger crystals than boiling it dry.</div>
+  </div>
+</section>
+
+<!-- 3 DISTIL -->
+<section class="topic" id="distil">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Distillation</h2></div>
+  <div class="tags"><span class="tag">SCN 3-16a</span><span class="tag">SCN 3-05a particles link</span></div>
+  <p class="lead"><b>Distillation</b> gets a pure liquid back from a mixture. The mixture is heated so the liquid <b>evaporates</b>, then the vapour is cooled in a <b>condenser</b> so it <b>condenses</b> back into a liquid in another container. It works because the substances have <b>different boiling points</b>. Turn up the heat.</p>
+  <div class="card">
+    <div class="seg" id="dsSeg" role="group" aria-label="Choose a mixture to distil"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <div class="slider"><div class="sl-head"><span>Heat from the Bunsen burner</span><b id="dsHV"></b></div><input type="range" id="dsH" min="0" max="10" value="0"></div>
+        <svg class="scene" id="dsSvg" viewBox="0 0 400 260" role="img" aria-label="Distillation apparatus" style="background:var(--surface-2);margin-top:10px"></svg>
+      </div>
+      <div>
+        <div class="stat-grid">
+          <div class="stat"><div class="n" id="dsT"></div><div class="l">thermometer reading</div></div>
+          <div class="stat"><div class="n" id="dsV"></div><div class="l">distillate collected</div></div>
+        </div>
+        <div class="info" id="dsInfo" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Distillation in Scotland.</b> Whisky distilleries heat a "wash" of alcohol and water in copper stills. Alcohol (ethanol) boils at 78 °C, lower than water, so the vapour that comes off first is richer in alcohol. Oil refineries use a giant version, <b>fractional distillation</b>, to split crude oil into petrol, diesel and other fuels.</div>
+  </div>
+</section>
+
+<!-- 4 CHROMATOGRAPHY -->
+<section class="topic" id="chrom">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Chromatography</h2></div>
+  <div class="tags"><span class="tag">SCN 3-16a</span></div>
+  <p class="lead"><b>Chromatography</b> separates a mixture of dissolved coloured substances, such as the dyes in ink. A spot of ink is put on a pencil line near the bottom of the paper, and the paper is dipped in a solvent. As the solvent soaks up the paper, it carries each dye a different distance, depending on how soluble it is. Find out which pen wrote a ransom note.</p>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <svg class="scene" id="crSvg" viewBox="0 0 400 300" role="img" aria-label="A chromatogram of five ink samples" style="background:var(--surface-2)"></svg>
+        <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="crGo">💧 Run the chromatogram</button><button class="btn" type="button" id="crNew">↻ New case</button></div>
+      </div>
+      <div>
+        <div class="info"><h3>🕵️ The ransom note</h3><p style="margin:0">A ransom note was written in black ink. Police took the pens of four suspects. Run the chromatogram, then pick the pen whose dyes match the note exactly.</p></div>
+        <div class="seg" id="crSeg" role="group" aria-label="Choose a pen" style="margin-top:12px"></div>
+        <p class="fb" id="crFb" style="margin-top:10px"></p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Why pencil?</b> The start line is drawn in pencil because graphite does not dissolve in the solvent. Ink would run up the paper with the samples. The solvent level must also start <b>below</b> the line, or the spots would just dissolve into the solvent in the beaker.</div>
+  </div>
+</section>
+
+<!-- 5 CHOOSE -->
+<section class="topic" id="choose">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Choosing a method</h2></div>
+  <div class="tags"><span class="tag">SCN 3-16a</span></div>
+  <p class="lead">The best way to separate a mixture depends on the <b>properties</b> of the substances in it: is a solid dissolved or not, is something magnetic, do the liquids boil at different temperatures? Click a mixture you meet in everyday life.</p>
+  <div class="card">
+    <div class="src-cards" id="evCards"></div>
+    <div class="info" id="evInfo" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <h3>Quick check: which method?</h3>
+    <div id="chQuiz"></div>
+  </div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Third and Fourth Level science benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 9 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or number that fits. Read the whole sentence first, because several options look right. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 3-16a: I have participated in practical activities to separate simple mixtures of substances and can relate my findings to my everyday experience · Links: SCN 3-15b (compounds), SCN 3-16b (solubility), SCN 3-17b (extracting useful substances).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i>; Royal Society of Chemistry; SSERC practical guidance. Diagrams are simplified models.</p>
+    <p>S2 Science · Materials · Chemistry · Part of Conor's S2 study pages in the 03 Science folder. Related pages: <a href="SCN 3-16b - Materials - Solubility and Concentration Lab.html" class="otherlink" data-file="SCN 3-16b - Materials - Solubility and Concentration Lab.html">Solubility and Concentration</a> · <a href="SCN 3-17a - Earth's Materials - Rocks, Soils and Minerals Lab.html" class="otherlink" data-file="SCN 3-17a - Earth's Materials - Rocks, Soils and Minerals Lab.html">Rocks, Soils and Minerals</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper: one row per question, buttons for the options ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "mixtures", "name": "S2 Separating Mixtures Lab", "file": "mixtures-progress.json", "topic": "pure substances and separating mixtures", "emoji": "🧫", "links": {"SCN 3-16b - Materials - Solubility and Concentration Lab.html": "https://claude.ai/artifact/WnXHXVVGLYQp7K8n2gLMTx", "SCN 3-17a - Earth's Materials - Rocks, Soils and Minerals Lab.html": "https://claude.ai/artifact/N33v4ZXBT5k1Ko8ZbpGsmp"}};
+const FLASHCARDS = [
+  ['Pure', 'What is a pure substance (in science)?', 'A substance containing only one element or one compound, with nothing else mixed in.'],
+  ['Pure', 'What is a mixture?', 'Two or more substances mixed together but not chemically joined.'],
+  ['Pure', 'How can you test whether a liquid is pure?', 'Measure its boiling point (or melting point). A pure substance has one sharp, fixed value.'],
+  ['Pure', 'What is the boiling point of pure water?', '100 °C (at normal air pressure).'],
+  ['Pure', 'What happens to the boiling point of water when salt is dissolved in it?', 'It goes up (above 100 °C), and the water boils over a range of temperatures.'],
+  ['Pure', 'Why is "pure orange juice" not pure to a scientist?', 'It is a mixture of water, sugars, acids, vitamins and other substances.'],
+  ['Pure', 'What does the formula CaCO₃ tell you?', 'One calcium, one carbon and three oxygen atoms: 3 elements and 5 atoms.'],
+  ['Pure', 'How many atoms are in one molecule of glucose, C₆H₁₂O₆?', '24 (6 carbon + 12 hydrogen + 6 oxygen).'],
+  ['Filter', 'What does filtration separate?', 'An insoluble solid from a liquid.'],
+  ['Filter', 'What is the residue?', 'The solid left behind in the filter paper.'],
+  ['Filter', 'What is the filtrate?', 'The liquid that passes through the filter paper.'],
+  ['Filter', 'What does evaporation separate?', 'A dissolved solid from its solution: the liquid evaporates and the solid is left.'],
+  ['Filter', 'Give the four steps to get pure salt from rock salt.', 'Crush, dissolve in water, filter, evaporate.'],
+  ['Filter', 'How do you get larger crystals?', 'Evaporate the water slowly.'],
+  ['Distil', 'What is distillation used for?', 'Getting a pure liquid from a mixture, such as pure water from salt water.'],
+  ['Distil', 'What are the two changes of state in distillation?', 'Evaporation (boiling) in the flask, then condensation in the condenser.'],
+  ['Distil', 'What does the condenser do?', 'Cools the vapour so it condenses back into a liquid.'],
+  ['Distil', 'Why can alcohol and water be separated by distillation?', 'They have different boiling points (ethanol 78 °C, water 100 °C).'],
+  ['Distil', 'What is fractional distillation used for?', 'Separating crude oil into fuels such as petrol and diesel, and separating liquid air.'],
+  ['Chrom', 'What does chromatography separate?', 'A mixture of dissolved coloured substances, such as the dyes in ink.'],
+  ['Chrom', 'Why is the start line drawn in pencil?', 'Pencil (graphite) does not dissolve in the solvent, so it does not run.'],
+  ['Chrom', 'Why must the solvent start below the spots?', 'Otherwise the spots would dissolve into the solvent in the beaker.'],
+  ['Chrom', 'Why do dyes travel different distances?', 'They have different solubilities in the solvent and stick to the paper by different amounts.'],
+  ['Chrom', 'How can chromatography show two inks are the same?', 'Their spots match in number, colour and height.'],
+  ['Choose', 'How would you separate iron filings from sulfur?', 'Use a magnet.'],
+  ['Choose', 'How is blood separated into cells and plasma?', 'With a centrifuge, which spins it very fast.'],
+  ['Choose', 'How is muddy water cleaned at a water treatment works?', 'It settles, then is filtered through sand and gravel, then chlorine is added.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Pure substances', x: `A pure substance contains only [[one|two|three|many]] substance. Pure water boils at exactly [[100|90|110|78]] °C. Salt water boils at a [[higher|lower|the same|colder]] temperature. A mixture boils over a [[range|single point|second|year]] of temperatures. In CO₂ there are [[three|two|one|four]] atoms.` },
+  { h: 'Filtering and evaporating', x: `Filtration separates an [[insoluble|soluble|invisible|magnetic]] solid from a liquid. The solid left in the filter paper is called the [[residue|filtrate|solvent|solute]]. The liquid that passes through is the [[filtrate|residue|condenser|crystal]]. Salt can be got back from salt water by [[evaporation|filtration|magnetism|chromatography]]. Slow evaporation makes [[bigger|smaller|no|wet]] crystals.` },
+  { h: 'Distillation', x: `Distillation separates substances with different [[boiling points|colours|masses|shapes]]. In the flask, the liquid [[evaporates|freezes|melts|dissolves]]. The vapour is cooled in the [[condenser|thermometer|filter|beaker]]. There, the vapour [[condenses|evaporates|burns|sublimes]] back to a liquid. Ethanol boils at [[78|100|0|37]] °C.` },
+  { h: 'Chromatography', x: `Chromatography separates the [[dyes|metals|gases|rocks]] in ink. The start line is drawn in [[pencil|pen|ink|crayon]]. The solvent level must start [[below|above|on|beside]] the spots. Each dye travels a different [[distance|colour|temperature|weight]] up the paper. Matching chromatograms are used in [[forensic science|weather forecasts|cooking|sport]].` },
+  { h: 'Choosing a method', x: `Iron can be separated from sand with a [[magnet|filter|condenser|thermometer]]. Crude oil is separated by fractional [[distillation|filtration|evaporation|chromatography]]. A tea bag works as a [[filter|magnet|condenser|solvent]]. Blood is separated in a [[centrifuge|kettle|funnel|magnet]]. Sea salt is made by [[evaporation|distillation|filtration|chromatography]] in salt pans.` }
+];
+
+const PAGE_CHECK = [
+  ['I can explain the difference between a pure substance and a mixture.', 'SCN 3-16a'],
+  ['I can use boiling points to tell whether a substance is pure.', 'SCN 3-16a'],
+  ['I can say which elements, and how many atoms, are in a simple formula.', 'SCN 3-16a'],
+  ['I can separate a mixture by filtration and evaporation and use the words residue and filtrate.', 'SCN 3-16a'],
+  ['I can explain how distillation works, including the job of the condenser.', 'SCN 3-16a'],
+  ['I can carry out and interpret paper chromatography.', 'SCN 3-16a'],
+  ['I can choose a separation method for a mixture and link it to everyday life.', 'SCN 3-16a']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Shared colours, refreshed when the theme changes ---------- */
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const cards = (wrap, info, list, render) => {
+  let cur = 0;
+  $(wrap).innerHTML = list.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const show = () => { $$(wrap + ' .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur)); $(info).innerHTML = render(list[cur]); };
+  $(wrap).addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; show(); });
+  show();
+};
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init; $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(); });
+  mark(); return () => cur;
+};
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const sub = f => f.replace(/(\d+)/g, '<sub>$1</sub>');
+
+/* ---------- Hero: a chromatogram developing ---------- */
+(() => {
+  const g = $('#heroChrom'); if (!g) return;
+  const lanes = [[['#1c7ed6', .75], ['#e64980', .45]], [['#fab005', .85], ['#1c7ed6', .75], ['#7048e8', .3]], [['#e64980', .45], ['#2f9e44', .6]]];
+  const draw = t => {
+    const p = Math.min(1, (t / 6000) % 1.25), top = 40, base = 205, front = base - p * (base - top - 10);
+    let s = `<rect x="190" y="${top}" width="140" height="190" rx="4" fill="#fff" opacity=".92"/><rect x="190" y="${front}" width="140" height="${230 - front}" fill="#d0ebff" opacity=".45"/><line x1="198" y1="${base}" x2="322" y2="${base}" stroke="#868e96" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    lanes.forEach((L, i) => { const x = 222 + i * 38; L.forEach(([c, rf]) => { s += `<ellipse cx="${x}" cy="${(base - rf * p * (base - top - 10)).toFixed(1)}" rx="9" ry="6" fill="${c}" opacity=".85"/>`; }); if (p < .15) s += `<circle cx="${x}" cy="${base}" r="7" fill="#212529" opacity="${1 - p / .15}"/>`; });
+    s += `<rect x="175" y="215" width="170" height="20" rx="4" fill="#a5d8ff" opacity=".6"/><line x1="200" y1="${front.toFixed(1)}" x2="320" y2="${front.toFixed(1)}" stroke="#1971c2" stroke-width="1" opacity=".6"/>`;
+    g.innerHTML = `<g transform="translate(-45,-15)">${s}</g>`;
+  };
+  draw(4500);
+  if (reduceMotion.matches) return;
+  let t = 4500; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Heating curves ---------- */
+(() => {
+  const S = [
+    { n: '💧 Pure water', pure: 1, f: x => x < 4 ? 20 + 20 * x : 100, d: 'The temperature rises, then stays at exactly <b>100 °C</b> while the water boils. A sharp, fixed boiling point shows the water is <b>pure</b>.' },
+    { n: '🌊 Salt water', f: x => x < 4.1 ? 20 + 19.8 * x : 101.2 + (x - 4.1) * .6, d: 'It boils <b>above 100 °C</b>, and the temperature keeps creeping up as the water boils away and the salt gets more concentrated. No fixed boiling point: it is a <b>mixture</b>.' },
+    { n: '🧪 Pure ethanol', pure: 1, f: x => x < 2.9 ? 20 + 20 * x : 78, d: 'Ethanol (alcohol) is a pure substance with a fixed boiling point of <b>78 °C</b>.' },
+    { n: '🥃 Water + ethanol', f: x => x < 3 ? 20 + 20 * x : x < 9 ? 80 + (x - 3) * 2.8 : 97 + (x - 9) * 3, d: 'It starts boiling at about 80 °C and the temperature rises over a <b>range</b> as the mix changes. A mixture does not have one boiling point.' }
+  ];
+  const svg = $('#hcSvg'); let p = 1, run = false;
+  const X = x => 50 + x * 33, Y = y => 220 - y * 1.6;
+  const draw = () => {
+    const s = S[cur()]; let h = '';
+    for (let y = 0; y <= 120; y += 20) h += `<line x1="50" y1="${Y(y)}" x2="380" y2="${Y(y)}" stroke="${CL.line}"/><text x="44" y="${Y(y) + 4}" text-anchor="end" font-size="11" fill="${CL['ink-2']}">${y}</text>`;
+    for (let x = 0; x <= 10; x += 2) h += `<text x="${X(x)}" y="238" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">${x}</text>`;
+    h += `<text x="215" y="254" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">time (minutes)</text><text x="14" y="120" font-size="11" fill="${CL['ink-2']}" transform="rotate(-90 14 120)" text-anchor="middle">temperature (°C)</text>`;
+    let d = ''; const end = p * 10;
+    for (let x = 0; x <= end + 1e-9; x += .1) d += (x === 0 ? 'M' : 'L') + X(x).toFixed(1) + ',' + Y(s.f(x)).toFixed(1);
+    h += `<path d="${d}" fill="none" stroke="${CL.accent}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    if (p > 0) h += `<circle cx="${X(end)}" cy="${Y(s.f(end))}" r="5" fill="${CL.accent}"/><text x="${Math.min(X(end) + 8, 330)}" y="${Y(s.f(end)) - 8}" font-size="12" font-weight="800" fill="${CL.ink}">${s.f(end).toFixed(1)} °C</text>`;
+    svg.innerHTML = h;
+    $('#hcInfo').innerHTML = `<h3>${s.n}: ${s.pure ? 'pure' : 'mixture'}</h3><p style="margin:0">${p < 1 ? 'Heating…' : s.d}</p>`;
+  };
+  const cur = segOpts('#hcSeg', S.map(s => s.n), 0, () => { p = 1; run = false; draw(); });
+  $('#hcGo').addEventListener('click', () => { p = reduceMotion.matches ? 1 : 0; run = true; draw(); });
+  onTheme(draw);
+  visibleLoop(svg, dt => { if (!run) return; p = Math.min(1, p + dt / 4000); if (p >= 1) run = false; draw(); });
+
+  const F = [['H2O', 'water'], ['CO2', 'carbon dioxide'], ['NaCl', 'sodium chloride (salt)'], ['CH4', 'methane'], ['NH3', 'ammonia'], ['CaCO3', 'calcium carbonate (chalk, limestone)'], ['H2SO4', 'sulfuric acid'], ['C6H12O6', 'glucose (a sugar)']];
+  const NM = { H: 'hydrogen', O: 'oxygen', C: 'carbon', Na: 'sodium', Cl: 'chlorine', N: 'nitrogen', Ca: 'calcium', S: 'sulfur' };
+  const COL = { H: '#e9ecef', O: '#ffa8a8', C: '#868e96', Na: '#d0bfff', Cl: '#b2f2bb', N: '#a5d8ff', Ca: '#ffe8cc', S: '#ffe066' };
+  const fm = segOpts('#fmSeg', F.map(f => sub(f[0])), 0, () => show());
+  const show = () => {
+    const [f, n] = F[fm()], parts = [...f.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(m => [m[1], +(m[2] || 1)]), tot = parts.reduce((a, b) => a + b[1], 0);
+    $('#fmInfo').innerHTML = `<h3 style="font-size:1.5rem">${sub(f)} <span class="small muted" style="font-weight:400">${n}</span></h3><div class="row" style="gap:10px;margin:.4em 0 .6em">${parts.map(([e, k]) => `<span style="display:inline-flex;flex-direction:column;align-items:center;padding:8px 12px;border-radius:10px;background:${COL[e]};color:#212529;min-width:74px"><b style="font-size:1.3rem">${k}</b><span class="small">${NM[e]}</span></span>`).join('')}</div><p style="margin:0"><b>${parts.length}</b> elements · <b>${tot}</b> atoms in each ${f === 'NaCl' || f === 'CaCO3' ? 'formula unit' : 'molecule'}. ${f === 'C6H12O6' ? 'The big numbers can look scary, but you read them the same way.' : 'No number after a symbol means one atom.'}</p>`;
+  };
+  show();
+  sorter($('#puSorter'), [{ id: 'p', label: '✨ Pure substance' }, { id: 'm', label: '🥣 Mixture' }], [
+    { t: 'distilled water', b: 'p' }, { t: 'oxygen', b: 'p' }, { t: 'sodium chloride', b: 'p' }, { t: 'gold', b: 'p' }, { t: 'carbon dioxide', b: 'p' }, { t: 'sugar (sucrose)', b: 'p' },
+    { t: 'air', b: 'm' }, { t: 'sea water', b: 'm' }, { t: 'orange juice', b: 'm' }, { t: 'milk', b: 'm' }, { t: 'ink', b: 'm' }, { t: 'crude oil', b: 'm' }
+  ]);
+})();
+
+/* ---------- 2. Rock salt ---------- */
+(() => {
+  const S = [
+    { n: '1 · Crush', d: 'Grind the rock salt with a <b>pestle and mortar</b>. Smaller pieces have more surface, so the salt dissolves faster.' },
+    { n: '2 · Dissolve', d: 'Stir the powder into warm water. The <b>salt dissolves</b> (it is <b>soluble</b>), but the sand and grit do not (they are <b>insoluble</b>).' },
+    { n: '3 · Filter', d: 'Pour the mixture through <b>filter paper</b> in a funnel. Sand and grit stay in the paper as the <b>residue</b>. Salt solution drips through as the <b>filtrate</b>.' },
+    { n: '4 · Evaporate', d: 'Heat the filtrate in an <b>evaporating basin</b>. The water evaporates and <b>salt crystals</b> are left behind. Stop heating before it is dry, so hot salt does not spit out.' }
+  ];
+  const svg = $('#rsSvg'), rnd = seeded(11), G = Array.from({ length: 46 }, (_, i) => ({ x: rnd(), y: rnd(), s: i % 3 === 0, r: rnd() })); let t = 0;
+  const draw = () => {
+    const k = cur(), tt = t / 1000; let h = '';
+    if (k === 0) {
+      const a = Math.sin(tt * 3) * .25;
+      h += `<path d="M110,150 Q110,230 200,230 Q290,230 290,150 Z" fill="#dee2e6" stroke="${CL.ink}" stroke-width="2.5"/>`;
+      G.forEach(g => { h += `<rect x="${(140 + g.x * 120).toFixed(1)}" y="${(185 + g.y * 32).toFixed(1)}" width="${3 + g.r * 4}" height="${3 + g.r * 3}" fill="${g.s ? '#a07845' : '#f8f9fa'}" stroke="#adb5bd" stroke-width=".6"/>`; });
+      h += `<g transform="rotate(${(a * 57).toFixed(1)} 200 200)"><rect x="190" y="70" width="20" height="135" rx="10" fill="#ced4da" stroke="${CL.ink}" stroke-width="2"/></g><text x="200" y="262" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">pestle and mortar</text>`;
+    }
+    if (k === 1) {
+      h += `<path d="M120,70 L120,230 Q120,240 130,240 L270,240 Q280,240 280,230 L280,70" fill="none" stroke="${CL.ink}" stroke-width="3"/><rect x="122" y="110" width="156" height="128" fill="#a5d8ff" opacity=".45"/>`;
+      G.forEach((g, i) => { const sand = g.s, life = sand ? 1 : Math.max(0, 1 - ((tt * .25 + g.r) % 1.4)); if (sand) h += `<circle cx="${(135 + g.x * 130).toFixed(1)}" cy="${(226 + g.y * 9).toFixed(1)}" r="3" fill="#a07845"/>`; else if (life > 0) h += `<rect x="${(135 + g.x * 130).toFixed(1)}" y="${(130 + g.y * 90).toFixed(1)}" width="${(5 * life).toFixed(1)}" height="${(5 * life).toFixed(1)}" fill="#fff" stroke="#adb5bd" stroke-width=".5"/>`; });
+      h += `<g transform="rotate(${(Math.sin(tt * 2.5) * 12).toFixed(1)} 200 60)"><rect x="196" y="40" width="8" height="180" rx="4" fill="#e9ecef" stroke="${CL['ink-2']}"/></g><text x="200" y="262" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">salt dissolves · sand sinks</text>`;
+    }
+    if (k === 2) {
+      h += `<path d="M130,50 L270,50 L215,130 L215,170 L185,170 L185,130 Z" fill="none" stroke="${CL.ink}" stroke-width="3"/><path d="M140,55 L260,55 L205,128 L195,128 Z" fill="#fff" stroke="#ced4da" stroke-width="1.5"/>`;
+      for (let i = 0; i < 26; i++) h += `<circle cx="${(186 + (i * 37 % 28)).toFixed(1)}" cy="${(106 + (i * 13 % 18)).toFixed(1)}" r="3.2" fill="#a07845"/>`;
+      h += `<path d="M130,180 L130,250 L270,250 L270,180" fill="none" stroke="${CL.ink}" stroke-width="3"/><rect x="132" y="${(232 - (tt * 3 % 30)).toFixed(1)}" width="136" height="${(16 + (tt * 3 % 30)).toFixed(1)}" fill="#d0ebff" opacity=".8"/>`;
+      const dy = (tt * 120) % 60; h += `<ellipse cx="200" cy="${172 + dy}" rx="3" ry="5" fill="#74c0fc"/>`;
+      h += `<text x="290" y="100" font-size="12" font-weight="700" fill="${CL.ink}">← residue</text><text x="290" y="114" font-size="11" fill="${CL['ink-2']}">(sand and grit)</text><text x="290" y="235" font-size="12" font-weight="700" fill="${CL.ink}">← filtrate</text><text x="290" y="249" font-size="11" fill="${CL['ink-2']}">(salt solution)</text>`;
+    }
+    if (k === 3) {
+      const ph = Math.min(1, (tt % 10) / 8);
+      h += `<path d="M120,120 Q200,185 280,120 Z" fill="#e9ecef" stroke="${CL.ink}" stroke-width="3"/><path d="M${130 + ph * 30},${128 + ph * 6} Q200,${178 - ph * 6} ${270 - ph * 30},${128 + ph * 6} Z" fill="#a5d8ff" opacity="${.7 - ph * .5}"/>`;
+      for (let i = 0; i < Math.floor(ph * 18); i++) h += `<rect x="${160 + (i * 29 % 80)}" y="${136 + (i * 7 % 18)}" width="6" height="6" fill="#fff" stroke="#868e96" stroke-width=".8" transform="rotate(${i * 23} ${163 + (i * 29 % 80)} ${139 + (i * 7 % 18)})"/>`;
+      for (let i = 0; i < 4; i++) { const yy = 110 - ((tt * 30 + i * 25) % 90); h += `<path d="M${170 + i * 20},${yy} q6,-8 0,-16 q-6,-8 0,-16" fill="none" stroke="${CL['ink-2']}" stroke-width="2" opacity="${Math.max(0, (yy - 20) / 90) * (1 - ph * .6)}"/>`; }
+      h += `<line x1="110" y1="160" x2="290" y2="160" stroke="${CL['ink-2']}" stroke-width="3"/><path d="M130,160 L120,240 M270,160 L280,240" stroke="${CL['ink-2']}" stroke-width="4"/><rect x="185" y="220" width="30" height="40" fill="#868e96"/><path d="M200,${215 - Math.sin(tt * 9) * 4} Q186,200 200,175 Q214,200 200,${215 - Math.sin(tt * 9) * 4} Z" fill="#4dabf7"/>`;
+      h += `<text x="200" y="276" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">${ph < 1 ? 'water evaporating…' : 'salt crystals left behind'}</text>`;
+    }
+    svg.innerHTML = h;
+  };
+  const cur = segOpts('#rsSeg', S.map(s => s.n), 0, () => { t = 0; draw(); info(); });
+  const info = () => { const s = S[cur()]; $('#rsInfo').innerHTML = `<h3>Step ${s.n}</h3><p style="margin:0">${s.d}</p>`; };
+  info(); onTheme(draw);
+  visibleLoop(svg, dt => { if (!reduceMotion.matches) t += dt; else t = 9000; draw(); });
+})();
+
+/* ---------- 3. Distillation ---------- */
+(() => {
+  const M = [
+    { n: '🌊 Salty water', liq: '#a5d8ff', parts: [['water', 100, 100]], left: 'salt', d: 'Pure water collects in the beaker. The salt has a very high boiling point, so it stays in the flask. This is how drinking water is made from sea water in some dry countries.' },
+    { n: '🖋️ Inky water', liq: '#748ffc', parts: [['water', 100, 100]], left: 'ink dye', d: 'Clear, colourless water collects in the beaker. The dye stays behind in the flask, which gets darker as the water leaves.' },
+    { n: '🥃 Alcohol and water', liq: '#ffe8a3', parts: [['ethanol', 78, 30], ['water', 100, 70]], left: null, d: 'Ethanol boils first, at 78 °C, so the first liquid collected is mostly ethanol. When the ethanol has gone, the temperature rises to 100 °C and water distils over.' }
+  ];
+  const svg = $('#dsSvg'), sl = $('#dsH'); let T = 20, got = 0, amt = [], drip = 0, t = 0;
+  const reset = () => { T = 20; got = 0; amt = M[cur()].parts.map(p => p[2]); };
+  const draw = () => {
+    const m = M[cur()], heat = +sl.value, left = amt.reduce((a, b) => a + b, 0), boiling = amt.findIndex(a => a > 0) >= 0 && Math.abs(T - M[cur()].parts[amt.findIndex(a => a > 0)][1]) < .5 && heat > 0;
+    let h = '';
+    const lvl = 20 + left * .45;
+    h += `<clipPath id="dsClip"><circle cx="95" cy="160" r="42"/></clipPath><rect x="50" y="${202 - lvl}" width="90" height="${lvl}" fill="${m.liq}" opacity="${cur() === 1 ? .5 + (1 - left / 100) * .45 : .6}" clip-path="url(#dsClip)"/>`;
+    h += `<circle cx="95" cy="160" r="42" fill="none" stroke="${CL.ink}" stroke-width="2.5"/><path d="M85,120 L85,70 M105,120 L105,70" stroke="${CL.ink}" stroke-width="2.5"/>`;
+    h += `<rect x="91" y="40" width="8" height="60" rx="4" fill="#fff" stroke="${CL.ink}"/><rect x="93" y="${96 - (T - 20) * .5}" width="4" height="${4 + (T - 20) * .5}" fill="#e03131"/><text x="78" y="36" text-anchor="end" font-size="11" fill="${CL['ink-2']}">thermometer</text>`;
+    h += `<path d="M105,80 L300,165" stroke="${CL.ink}" stroke-width="2.5"/><path d="M105,92 L300,177" stroke="${CL.ink}" stroke-width="2.5"/>`;
+    h += `<path d="M150,90 L280,146 L272,165 L142,109 Z" fill="#4dabf7" opacity=".3" stroke="#1971c2" stroke-width="1.5"/><text x="210" y="96" font-size="11" fill="${CL['ink-2']}" transform="rotate(23 210 96)">condenser (cold water)</text>`;
+    h += `<path d="M272,165 l8,22 M150,90 l-6,-16" stroke="#1971c2" stroke-width="3"/><text x="262" y="200" font-size="10" fill="#1971c2" text-anchor="end">water in →</text><text x="150" y="66" font-size="10" fill="#1971c2">water out</text>`;
+    h += `<path d="M310,180 L310,245 L370,245 L370,180" fill="none" stroke="${CL.ink}" stroke-width="2.5"/>`;
+    const dc = m.parts.length > 1 ? '#fff3bf' : '#e7f5ff'; if (got > 0) h += `<rect x="312" y="${243 - got * .55}" width="56" height="${got * .55}" fill="${dc}" stroke="#a5d8ff"/>`;
+    if (boiling) { const dy = (drip * 60) % 30; h += `<ellipse cx="303" cy="${176 + dy}" rx="2.5" ry="4" fill="#74c0fc"/>`; for (let i = 0; i < 6; i++) h += `<circle cx="${70 + (i * 37 + t / 20) % 50}" cy="${195 - ((t / 6 + i * 23) % (lvl - 4))}" r="2.5" fill="none" stroke="#fff" stroke-width="1.2"/>`; }
+    h += `<rect x="83" y="230" width="24" height="28" fill="#868e96"/>`;
+    if (heat > 0) h += `<path d="M95,${226 - heat * 2.3} Q85,226 95,230 Q105,226 95,${226 - heat * 2.3} Z" fill="#4dabf7"/>`;
+    if (left < 1 && m.left) h += `<text x="95" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">${m.left}</text>`;
+    svg.innerHTML = h;
+    $('#dsHV').textContent = heat === 0 ? 'off' : heat + ' / 10';
+    $('#dsT').textContent = T.toFixed(0) + ' °C'; $('#dsV').textContent = got.toFixed(0) + ' cm³';
+    const which = m.parts[amt.findIndex(a => a > 0)];
+    $('#dsInfo').innerHTML = `<h3>${m.n}</h3><p style="margin:0 0 .5em">${left < 1 ? `<b>Finished.</b> ${m.d}` : boiling ? `<b>Boiling!</b> ${which[0]} is evaporating at ${which[1]} °C. The vapour cools in the condenser and drips into the beaker.` : heat === 0 ? 'Turn up the heat to start.' : `Heating… ${which[0]} boils at ${which[1]} °C.${20 + heat * 12 < which[1] ? ' You need more heat to reach it.' : ''}`}</p><p class="small muted" style="margin:0">Cold water flows into the <b>bottom</b> of the condenser and out of the top, so the jacket stays full and cold.</p>`;
+  };
+  const cur = segOpts('#dsSeg', M.map(m => m.n), 0, () => { reset(); draw(); });
+  sl.addEventListener('input', draw);
+  reset(); onTheme(draw);
+  visibleLoop(svg, dt => {
+    const m = M[cur()], heat = +sl.value, s = dt / 1000, i = amt.findIndex(a => a > 0);
+    t += dt; drip += s;
+    const target = 20 + heat * 12, bp = i >= 0 ? m.parts[i][1] : 120;
+    if (T < Math.min(target, bp)) T = Math.min(T + s * (4 + heat * 3), Math.min(target, bp));
+    else if (T > Math.min(target, bp)) T = Math.max(T - s * 6, Math.min(target, bp));
+    if (i >= 0 && Math.abs(T - bp) < .5 && heat > 0 && target >= bp) { const r = Math.min(amt[i], s * (heat - (bp - 20) / 12 + 1) * 2.5); amt[i] -= r; got += r; }
+    draw();
+  });
+})();
+
+/* ---------- 4. Chromatography ---------- */
+(() => {
+  const DYE = [['#1c7ed6', .78], ['#e64980', .5], ['#fab005', .9], ['#7048e8', .3], ['#2f9e44', .62], ['#a5381d', .16]];
+  const svg = $('#crSvg'), L = ['Note', 'A', 'B', 'C', 'D']; let pens = [], ans = 0, p = 0, run = false;
+  const fresh = () => {
+    const pick = () => shuffle([0, 1, 2, 3, 4, 5]).slice(0, R(2, 3)).sort();
+    const note = pick(); ans = R(0, 3); pens = [];
+    for (let i = 0; i < 4; i++) { if (i === ans) { pens.push(note); continue; } let c; do { c = pick(); } while (c.join() === note.join() || pens.some(q => q.join() === c.join())); pens.push(c); }
+    pens.unshift(note); p = 0; run = false; $('#crFb').textContent = ''; $('#crFb').className = 'fb'; $('#crGo').disabled = false;
+  };
+  const draw = () => {
+    const top = 30, base = 250, front = base - p * (base - top - 14); let h = '';
+    h += `<rect x="40" y="${top}" width="320" height="250" rx="4" fill="#fff" stroke="${CL.line}"/><rect x="40" y="${front}" width="320" height="${280 - front}" fill="#d0ebff" opacity=".4"/>`;
+    h += `<rect x="20" y="262" width="360" height="30" rx="4" fill="#a5d8ff" opacity=".5"/><line x1="50" y1="${base}" x2="350" y2="${base}" stroke="#868e96" stroke-width="1.5"/><text x="356" y="${base - 4}" text-anchor="end" font-size="9" fill="#868e96">pencil line</text>`;
+    if (p > 0) h += `<line x1="44" y1="${front}" x2="356" y2="${front}" stroke="#1971c2" stroke-dasharray="4 3"/><text x="356" y="${front - 4}" text-anchor="end" font-size="9" fill="#1971c2">solvent front</text>`;
+    pens.forEach((dy, i) => {
+      const x = 80 + i * 60;
+      h += `<text x="${x}" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">${L[i]}</text>`;
+      dy.forEach(k => { const [c, rf] = DYE[k]; h += `<ellipse cx="${x}" cy="${(base - rf * p * (base - top - 14)).toFixed(1)}" rx="10" ry="7" fill="${c}" opacity="${p > 0 ? .85 : 0}"/>`; });
+      if (p < .12) h += `<circle cx="${x}" cy="${base}" r="7" fill="#212529" opacity="${1 - p / .12}"/>`;
+    });
+    if (p > 0 && p < 1) h += `<text x="200" y="${Math.max(top + 40, front - 30)}" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">the solvent soaks up the paper…</text>`;
+    svg.innerHTML = h;
+  };
+  const pen = segOpts('#crSeg', ['Pen A', 'Pen B', 'Pen C', 'Pen D'], 0, () => {
+    const fb = $('#crFb'); if (p < 1) { fb.className = 'fb bad'; fb.textContent = 'Run the chromatogram first.'; return; }
+    const ok = pen() === ans; fb.className = 'fb ' + (ok ? 'good' : 'bad'); fb.textContent = ok ? `✓ Yes! Pen ${L[ans + 1]} has exactly the same dyes, at the same heights, as the note.` : `✗ Not a match: look at every spot. Pen ${L[pen() + 1]} has a different set of dyes.`;
+  });
+  $('#crGo').addEventListener('click', () => { if (reduceMotion.matches) { p = 1; draw(); } else run = true; $('#crGo').disabled = true; });
+  $('#crNew').addEventListener('click', () => { fresh(); draw(); });
+  fresh(); onTheme(draw);
+  visibleLoop(svg, dt => { if (!run) return; p = Math.min(1, p + dt / 5000); if (p >= 1) run = false; draw(); });
+})();
+
+/* ---------- 5. Everyday mixtures ---------- */
+(() => {
+  cards('#evCards', '#evInfo', [
+    { e: '🌊', n: 'Sea water', m: 'Evaporation and distillation', d: 'Sea salt is made by letting the Sun evaporate sea water in shallow salt pans. In very dry countries, drinking water is made by <b>distilling</b> sea water (desalination).' },
+    { e: '🚰', n: 'Muddy water', m: 'Filtration', d: 'Water treatment works let mud settle, then pass the water through beds of sand and gravel that act as <b>filters</b>. Chlorine is added at the end to kill microbes.' },
+    { e: '🫖', n: 'A cup of tea', m: 'Filtration', d: 'A tea bag is a filter: the flavours dissolve and pass out into the water, but the tea leaves stay inside.' },
+    { e: '🌬️', n: 'Air', m: 'Fractional distillation', d: 'Air is cooled until it becomes a liquid (below about −200 °C), then warmed slowly. Nitrogen and oxygen boil off at different temperatures. The oxygen is used in hospitals.' },
+    { e: '🛢️', n: 'Crude oil', m: 'Fractional distillation', d: 'Crude oil from the North Sea is a mixture of hundreds of substances. At the Grangemouth refinery it was heated and separated in tall towers into petrol, diesel, jet fuel and gas.' },
+    { e: '🧲', n: 'Scrap metal', m: 'Magnets', d: 'At recycling centres, huge electromagnets pull out iron and steel cans, separating them from aluminium cans, which are not magnetic.' },
+    { e: '🩸', n: 'Blood', m: 'Centrifuge', d: 'Spinning blood very fast in a centrifuge makes the heavier cells sink, leaving the yellow liquid plasma on top. The parts can then be given to different patients.' },
+    { e: '🍬', n: 'Sweet colourings', m: 'Chromatography', d: 'Chromatography shows which food colourings are in sweets and drinks, and checks that only safe, permitted colours have been used. It is also used in forensic science.' }
+  ], d => `<h3>${d.e} ${d.n}</h3><p style="margin:0 0 .4em"><b>Method:</b> ${d.m}</p><p style="margin:0">${d.d}</p>`);
+  quiz($('#chQuiz'), [
+    qz('Sand from water', 'Filtration', ['Evaporation', 'Chromatography'], 'Sand is insoluble, so it is trapped by filter paper.'),
+    qz('Salt from salt water', 'Evaporation', ['Filtration', 'Magnet'], 'The salt is dissolved, so filtering will not catch it. Evaporate the water.'),
+    qz('Pure water from inky water', 'Distillation', ['Filtration', 'Chromatography'], 'Boil off the water and condense it.'),
+    qz('The different dyes in a felt-tip pen', 'Chromatography', ['Distillation', 'Evaporation'], 'The dyes travel different distances up the paper.'),
+    qz('Iron filings from sand', 'Magnet', ['Filtration', 'Evaporation'], 'Iron is magnetic and sand is not.'),
+    qz('Alcohol from a mixture of alcohol and water', 'Distillation', ['Filtration', 'Magnet'], 'They have different boiling points: 78 °C and 100 °C.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  let autoOK = true;
+  try { localStorage.setItem(PAGE.key + '-test', '1'); autoOK = localStorage.getItem(PAGE.key + '-test') === '1'; localStorage.removeItem(PAGE.key + '-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || false) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 9. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') + '' : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

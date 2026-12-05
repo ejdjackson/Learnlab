@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemical Cells Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Lab kit additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#fff0f6 0%,#faa2c1 18%,#d6336c 44%,#862e9c 72%,#250a2e 100%)}
+:root{--accent:#c2255c;--accent-soft:#fff0f6}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#faa2c1;--accent-soft:#3a1626}}:root[data-theme="dark"]{--accent:#faa2c1;--accent-soft:#3a1626}:root[data-theme="dark"] .btn.primary{color:#2e0a19}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#2e0a19}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Science · Forces, electricity and waves: electricity · Chemistry · Third Level</div>
+    <h1>Chemical Cells</h1>
+    <p class="sub">How two metals and a lemon can make electricity, which metal pairs give the biggest voltage, how to run a fair test on a cell, and what is inside the batteries in your phone and your family's car. Experiment, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>6</b> metals to pair up</span><span class="chip"><b>7</b> liquids to test</span><span class="chip"><b>1</b> lemon-powered LED</span><span class="chip"><b id="chipCards"></b> flashcards</span><span class="chip"><b id="chipParas"></b>-part final test</span></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g transform="translate(150,-10) scale(.55)"><g id="heroBatt"></g></g></svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#cell">1 · What is a cell?</a>
+    <a href="#metals">2 · Pairs of metals</a>
+    <a href="#factors">3 · Fair test lab</a>
+    <a href="#fruit">4 · Fruit batteries</a>
+    <a href="#batteries">5 · Real batteries</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+<main class="wrap">
+<!-- 1 CELL -->
+<section class="topic" id="cell">
+  <div class="sec-head"><span class="sec-num">01</span><h2>What is a chemical cell?</h2></div>
+  <div class="tags"><span class="tag">SCN 3-10a</span></div>
+  <p class="lead">A <b>chemical cell</b> makes electricity from a chemical reaction. All you need is <b>two different metals</b> (the <b>electrodes</b>) dipped into a liquid that conducts electricity (the <b>electrolyte</b>). Join the metals with a wire and a current flows. Try changing the liquid.</p>
+  <div class="card">
+    <div class="seg" id="ceLiq" role="group" aria-label="Liquid in the beaker"><button type="button" data-k="salt" class="on">🧂 Salt water</button><button type="button" data-k="pure">💧 Pure (distilled) water</button><button type="button" data-k="none">🫙 Empty beaker</button></div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="ceSvg" viewBox="0 0 560 280" role="img" aria-label="A zinc strip and a copper strip in a beaker, joined to a voltmeter"></svg>
+      <div>
+        <div class="stat-grid">
+          <div class="stat"><div class="n" id="ceV"></div><div class="l">voltmeter reading</div></div>
+          <div class="stat"><div class="n" id="ceE" style="font-size:1.1rem"></div><div class="l">energy change</div></div>
+        </div>
+        <div class="info" id="ceInfo" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Where does the energy come from?</b> The more reactive metal (here, zinc) slowly reacts and gives away tiny charged particles called <b>electrons</b>. They flow through the wire to the other metal. <b>Chemical energy</b> stored in the metals and electrolyte becomes <b>electrical energy</b>. When the chemicals are used up, the cell is "flat".</div>
+  </div>
+  <div class="card">
+    <h3>Does it make a cell?</h3>
+    <div class="scen" id="ceQuiz"></div>
+  </div>
+</section>
+
+<!-- 2 METALS -->
+<section class="topic" id="metals">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Pairs of metals</h2></div>
+  <div class="tags"><span class="tag">SCN 3-10a</span><span class="tag">SCN 4-10a electrochemical series link</span></div>
+  <p class="lead">The voltage depends mostly on <b>which two metals</b> you use. The further apart the two metals are in the list below, the <b>bigger the voltage</b>. Choose two metals and test them.</p>
+  <div class="card">
+    <div class="row"><span class="small muted" style="min-width:64px">Metal 1:</span><div class="seg" id="mtA" role="group" aria-label="Metal 1"></div></div>
+    <div class="row" style="margin-top:8px"><span class="small muted" style="min-width:64px">Metal 2:</span><div class="seg" id="mtB" role="group" aria-label="Metal 2"></div></div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="mtSvg" viewBox="0 0 560 280" role="img" aria-label="Two metal strips in salt water joined to a voltmeter"></svg>
+      <div>
+        <div class="stat-grid">
+          <div class="stat"><div class="n" id="mtV"></div><div class="l">voltage</div></div>
+          <div class="stat"><div class="n" id="mtN" style="font-size:1.1rem"></div><div class="l">negative electrode (electrons leave here)</div></div>
+        </div>
+        <div id="mtLadder" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div class="info" id="mtInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card chart">
+    <h3>Each metal paired with copper, in salt water</h3>
+    <div id="mtChart"></div>
+    <p class="small muted" style="margin:.4em 0 0">Typical school results. Silver is less reactive than copper, so in that pair copper becomes the negative electrode.</p>
+  </div>
+  <div class="card">
+    <h3>Predict the bigger voltage</h3>
+    <div class="scen" id="mtQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 FACTORS -->
+<section class="topic" id="factors">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Fair test lab</h2></div>
+  <div class="tags"><span class="tag">SCN 3-10a</span><span class="tag">Inquiry skills</span></div>
+  <p class="lead">What else affects a cell? Here the metals are fixed as <b>zinc and copper</b>. Change one thing at a time, press <b>Record</b>, and build up a results table, just as you would in a real investigation.</p>
+  <div class="card">
+    <div class="seg" id="fxEl" role="group" aria-label="Electrolyte"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <svg class="scene" id="fxSvg" viewBox="0 0 560 280" role="img" aria-label="A zinc and copper cell powering a small clock"></svg>
+        <div class="slider"><div class="sl-head"><span>Concentration of the solution</span><b id="fxCV"></b></div><input type="range" id="fxC" min="1" max="10" value="5"></div>
+        <div class="slider"><div class="sl-head"><span>Distance between the metals</span><b id="fxDV"></b></div><input type="range" id="fxD" min="1" max="10" value="4"></div>
+        <div class="slider"><div class="sl-head"><span>Area of metal in the liquid</span><b id="fxAV"></b></div><input type="range" id="fxA" min="1" max="10" value="4"></div>
+      </div>
+      <div>
+        <div class="stat-grid">
+          <div class="stat"><div class="n" id="fxV"></div><div class="l">voltmeter reading</div></div>
+          <div class="stat"><div class="n" id="fxI"></div><div class="l">current through a small clock</div></div>
+        </div>
+        <div class="info" id="fxInfo" style="margin-top:12px"></div>
+        <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="fxRec">📋 Record result</button><button class="btn" type="button" id="fxClr">Clear table</button></div>
+      </div>
+    </div>
+    <div style="overflow-x:auto;margin-top:12px"><table class="mag" id="fxTable"></table></div>
+    <div class="callout" style="margin-top:14px"><b>What the results show.</b> The <b>metal pair</b> and the <b>type of electrolyte</b> make the biggest difference to the voltage. A <b>stronger</b> solution gives a slightly higher voltage. Moving the metals <b>closer</b> together or dipping in <b>more metal</b> makes it easier for the current to flow, so the cell can push more current through a clock or bulb.</div>
+  </div>
+  <div class="card">
+    <h3>Planning a fair test</h3>
+    <p class="small muted">Conor wants to find out whether the distance between the metals changes the current a zinc and copper cell can give.</p>
+    <div class="scen" id="fxQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 FRUIT -->
+<section class="topic" id="fruit">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Fruit and vegetable batteries</h2></div>
+  <div class="tags"><span class="tag">SCN 3-10a</span><span class="tag">SCN 3-09a circuits link</span></div>
+  <p class="lead">The juice inside a lemon is an electrolyte. Push a <b>galvanised (zinc-coated) nail</b> and a <b>copper coin</b> into it and you have a cell. One lemon gives under 1 volt, but a red LED needs about <b>1.8 V</b>. How many lemons do you need?</p>
+  <div class="card">
+    <div class="row">
+      <div class="seg" id="frType" role="group" aria-label="Fruit"><button type="button" data-k="lemon" class="on">🍋 Lemons</button><button type="button" data-k="potato">🥔 Potatoes</button><button type="button" data-k="apple">🍏 Apples</button></div>
+      <div class="seg" id="frWire" role="group" aria-label="How they are joined"><button type="button" data-k="s" class="on">➰ Joined in series</button><button type="button" data-k="p">🔀 Joined in parallel</button></div>
+    </div>
+    <svg class="scene" id="frSvg" viewBox="0 0 640 240" role="img" aria-label="Fruit cells joined to an LED" style="margin-top:12px"></svg>
+    <div class="grid2" style="margin-top:6px">
+      <div>
+        <div class="slider"><div class="sl-head"><span>How many?</span><b id="frNV"></b></div><input type="range" id="frN" min="1" max="6" value="1"></div>
+        <div class="stat-grid" style="margin-top:12px">
+          <div class="stat"><div class="n" id="frV"></div><div class="l">total voltage</div></div>
+          <div class="stat"><div class="n" id="frL" style="font-size:1.1rem"></div><div class="l">the LED</div></div>
+        </div>
+      </div>
+      <div class="info" id="frInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 BATTERIES -->
+<section class="topic" id="batteries">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Real batteries</h2></div>
+  <div class="tags"><span class="tag">SCN 3-10a</span><span class="tag">SCN 4-10b developments link</span></div>
+  <p class="lead">Every battery you use works on the same idea: two different materials and an electrolyte. Engineers choose the materials to give the right voltage, size, weight and lifetime. Pick one to find out more.</p>
+  <div class="card">
+    <div class="src-cards" id="btCards"></div>
+    <div class="info" id="btInfo" style="margin-top:14px"></div>
+    <div class="callout" style="margin-top:14px"><b>Cell or battery?</b> Strictly, a <b>cell</b> is one unit, and a <b>battery</b> is two or more cells joined together. A car battery is six 2 V cells in series, giving 12 V. In everyday speech we call a single AA cell a "battery" too.</div>
+  </div>
+  <div class="card">
+    <h3>Rechargeable or single-use?</h3>
+    <p class="small muted">Click a card, then click the box it belongs in (or drag it).</p>
+    <div id="btSorter"></div>
+  </div>
+  <div class="card">
+    <h3>♻️ Never bin a battery</h3>
+    <p style="margin:0 0 .5em">Batteries contain useful metals such as zinc, nickel, lithium, cobalt and lead that can be <b>recycled</b>, and some contain chemicals that harm wildlife if they leak from landfill.</p>
+    <p style="margin:0">Lithium-ion batteries can catch fire if they are crushed, which has started fires in bin lorries and recycling centres. Take used batteries to the collection boxes found in most supermarkets.</p>
+  </div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Third and Fourth Level science benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 9 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or number that fits. Read the whole sentence first, because several options look right. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 3-10a: making electricity from a chemical cell (two different metals and an electrolyte) and investigating how the metal pair, the electrolyte, its concentration, the distance between the metals and their surface area affect the voltage · Links: SCN 3-09a (series and parallel circuits), SCN 4-10a (the electrochemical series), SCN 4-10b (developments in chemical cells, such as fuel cells), SCN 3-04b (energy sources).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i>; Royal Society of Chemistry practical guidance on simple cells. Metal-pair voltages are typical school results with salt water, and the electrolyte and fruit models are simplified for learning.</p>
+    <p>S2 Science · Electricity · Chemistry · Part of Conor's S2 study pages in the 03 Science folder. Related pages: <a href="SCN 3-09a - Electricity - Series and Parallel Circuits Lab.html" class="otherlink" data-file="SCN 3-09a - Electricity - Series and Parallel Circuits Lab.html">Series and Parallel Circuits</a> · <a href="SCN 3-04b - Planet Earth - Energy Sources and Sustainability Lab.html" class="otherlink" data-file="SCN 3-04b - Planet Earth - Energy Sources and Sustainability Lab.html">Energy Sources and Sustainability</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper: one row per question, buttons for the options ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "chemical-cells", "name": "S2 Chemical Cells Lab", "file": "chemical-cells-progress.json", "topic": "chemical cells", "emoji": "🔋", "links": {"SCN 3-09a - Electricity - Series and Parallel Circuits Lab.html": "https://claude.ai/artifact/GR9Snx9Ri2W97G3LruBdME", "SCN 3-04b - Planet Earth - Energy Sources and Sustainability Lab.html": "https://claude.ai/artifact/9grJ7y1SqQZCuHJFEhT2CM"}};
+const FLASHCARDS = [
+  ['Chemical cells', 'What is a chemical cell?', 'Two different metals (electrodes) in an electrolyte. A chemical reaction produces electricity.'],
+  ['Chemical cells', 'What energy change happens in a chemical cell?', 'Chemical energy to electrical energy.'],
+  ['Chemical cells', 'What is an electrolyte?', 'A liquid or paste that conducts electricity because it contains ions (charged particles).'],
+  ['Chemical cells', 'What are electrodes?', 'The two conductors (usually metals) that dip into the electrolyte.'],
+  ['Chemical cells', 'Give three examples of electrolytes.', 'Salt water, dilute acid, vinegar, lemon juice.'],
+  ['Chemical cells', 'Why doesn\'t pure (distilled) water make a good electrolyte?', 'It has almost no ions, so it hardly conducts electricity.'],
+  ['Chemical cells', 'Why doesn\'t sugar solution make a good electrolyte?', 'Sugar does not form ions when it dissolves, so the solution does not conduct.'],
+  ['Chemical cells', 'What happens if both electrodes are the same metal?', 'There is no voltage.'],
+  ['Chemical cells', 'What flows through the wire from a chemical cell?', 'Electrons, from the more reactive metal to the less reactive metal.'],
+  ['Chemical cells', 'Why does a cell eventually go flat?', 'The chemicals that react are used up.'],
+  ['Metal pairs', 'What decides the voltage of a cell most?', 'The pair of metals used.'],
+  ['Metal pairs', 'Which metal pair gives the biggest voltage?', 'The pair furthest apart in the reactivity (electrochemical) series.'],
+  ['Metal pairs', 'Which electrode is negative in a cell?', 'The more reactive metal. It gives away electrons.'],
+  ['Metal pairs', 'Put these in order, most reactive first: copper, magnesium, zinc, iron.', 'Magnesium, zinc, iron, copper.'],
+  ['Metal pairs', 'Which gives a bigger voltage: zinc and copper, or magnesium and copper?', 'Magnesium and copper. Magnesium is further from copper in the series.'],
+  ['Metal pairs', 'In a copper and silver cell, which metal is negative?', 'Copper, because it is more reactive than silver.'],
+  ['Metal pairs', 'What is the list of metals ordered by the voltages they give called?', 'The electrochemical series.'],
+  ['Fair testing', 'Name five things that affect a cell.', 'The metal pair, the electrolyte, its concentration, the distance between the metals, and the area of metal in the liquid.'],
+  ['Fair testing', 'What is the independent variable?', 'The one thing you change on purpose.'],
+  ['Fair testing', 'What is the dependent variable?', 'The thing you measure, such as the voltage or current.'],
+  ['Fair testing', 'What are controlled variables?', 'Everything else that you keep the same to make it a fair test.'],
+  ['Fair testing', 'Why repeat readings in an experiment?', 'To spot odd results and take an average, making the results more reliable.'],
+  ['Fair testing', 'What effect does a more concentrated electrolyte have?', 'It gives a slightly higher voltage and lets more current flow.'],
+  ['Fair testing', 'What happens when the metals are moved closer together, or more metal is dipped in?', 'More current can flow, because it is easier for charge to move through the electrolyte.'],
+  ['Fruit cells', 'How can you make a cell from a lemon?', 'Push in two different metals, such as a zinc-coated nail and a copper coin. The juice is the electrolyte.'],
+  ['Fruit cells', 'How do you get a bigger voltage from fruit cells?', 'Join them in series. Their voltages add up.'],
+  ['Fruit cells', 'What happens to the voltage if you join cells in parallel?', 'It stays the same as one cell, but they can supply more current for longer.'],
+  ['Fruit cells', 'Why can\'t a lemon battery light a normal torch bulb?', 'It can only supply a very small current.'],
+  ['Real batteries', 'What is the difference between a cell and a battery?', 'A battery is two or more cells joined together.'],
+  ['Real batteries', 'How is a 12 V car battery made?', 'Six 2 V lead-acid cells joined in series.'],
+  ['Real batteries', 'Which type of battery is used in phones and electric cars?', 'Lithium-ion, which is rechargeable.'],
+  ['Real batteries', 'What is the voltage of an alkaline AA cell?', '1.5 V.'],
+  ['Real batteries', 'How does a hydrogen fuel cell work?', 'Hydrogen and oxygen react to make water and electricity. It works as long as hydrogen fuel is supplied.'],
+  ['Real batteries', 'Why should batteries never go in the household bin?', 'They contain metals that can be recycled and chemicals that can harm the environment, and lithium batteries can start fires.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'What is a chemical cell?', x: `A chemical cell is made from two [[different|identical|plastic|wooden]] metals dipped into an [[electrolyte|insulator|oil|empty beaker]]. The liquid must contain [[ions|sugar|air|sand]] so that it can conduct. In a cell, [[chemical|nuclear|light|sound]] energy is changed into electrical energy. Charged particles called [[electrons|atoms|bubbles|protons]] flow through the wire. When the chemicals are used up, the cell goes [[flat|hot|brighter|faster]]. Pure water is a poor electrolyte because it has almost no [[ions|metals|oxygen|heat]].` },
+  { h: 'Pairs of metals', x: `The voltage of a cell depends most on the [[pair of metals|size of the beaker|length of the wire|colour of the liquid]]. Metals that are [[further apart|closer together|the same|heavier]] in the electrochemical series give a bigger voltage. The more reactive metal becomes the [[negative|positive|neutral|hottest]] electrode. Magnesium and copper give a [[bigger|smaller|zero|negative]] voltage than iron and copper. Two copper strips give [[no|a huge|a small|a double]] voltage. In a zinc and copper cell, electrons flow from the [[zinc|copper|liquid|voltmeter]] through the wire.` },
+  { h: 'Fair test lab', x: `In a fair test you change only [[one|two|every|no]] variable at a time. The thing you change is called the [[independent|dependent|controlled|fixed]] variable. The thing you measure, such as the voltage, is the [[dependent|independent|controlled|random]] variable. Everything else is kept the [[same|hotter|bigger|different]]. A more concentrated salt solution gives a [[slightly higher|much lower|zero|negative]] voltage. Moving the metals closer together lets [[more|less|no|backwards]] current flow. Repeating readings makes results more [[reliable|colourful|dangerous|expensive]].` },
+  { h: 'Fruit and vegetable batteries', x: `A lemon battery uses a zinc-coated nail and a [[copper|plastic|zinc|wooden]] coin. The lemon juice acts as the [[electrolyte|electrode|wire|switch]]. One lemon gives just under [[1|10|5|100]] volt. To light an LED that needs 1.8 V, you join at least two lemons in [[series|parallel|a circle|reverse]]. Joining cells in series makes their voltages [[add up|cancel out|halve|stay the same]]. Joining them in parallel keeps the voltage the [[same|double|zero|negative]] but supplies more current.` },
+  { h: 'Real batteries', x: `A battery is two or more [[cells|wires|bulbs|switches]] joined together. A car battery contains six 2 V cells, making [[12|6|2|24]] V. Phones and electric cars use [[lithium-ion|alkaline|lead-acid|zinc-carbon]] batteries, which are rechargeable. A hydrogen fuel cell makes electricity and [[water|smoke|salt|carbon dioxide]]. An alkaline AA cell gives [[1.5|12|3.7|230]] V. Used batteries should be [[recycled|burned|buried|put in the bin]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can explain that a chemical cell needs two different metals and an electrolyte, and describe the energy change.', 'SCN 3-10a'],
+  ['I can explain why some liquids are good electrolytes and others are not.', 'SCN 3-10a'],
+  ['I can predict which metal pairs give the biggest voltage and which electrode is negative.', 'SCN 3-10a'],
+  ['I can plan a fair test on a cell, naming the independent, dependent and controlled variables.', 'SCN 3-10a'],
+  ['I can describe how the electrolyte, its concentration, the distance between the metals and their surface area affect a cell.', 'SCN 3-10a'],
+  ['I can explain why fruit cells must be joined in series to light an LED.', 'SCN 3-10a'],
+  ['I can describe some everyday batteries, which are rechargeable, and why batteries should be recycled.', 'SCN 3-10a']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Shared colours, refreshed when the theme changes ---------- */
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+
+/* ---------- Hero: a charging battery ---------- */
+(() => {
+  const g = $('#heroBatt'); if (!g) return;
+  const draw = t => {
+    const lvl = Math.floor((t / 600) % 6);
+    let bars = '';
+    for (let i = 0; i < 5; i++) bars += `<rect x="${118 + i * 36}" y="148" width="28" height="104" rx="6" fill="${i < lvl ? '#ffd43b' : '#fff'}" opacity="${i < lvl ? .95 : .18}"/>`;
+    g.innerHTML = `<circle cx="210" cy="200" r="165" fill="#fff0f6" opacity=".12"/><rect x="100" y="130" width="200" height="140" rx="22" fill="none" stroke="#fff" stroke-width="12"/><rect x="300" y="170" width="22" height="60" rx="6" fill="#fff"/>${bars}<path d="M205,90 L170,190 H205 L190,300 L250,170 H212 L235,90Z" fill="#ffd43b" stroke="#862e9c" stroke-width="5" stroke-linejoin="round" opacity="${lvl === 5 ? 1 : .85}"/>`;
+  };
+  draw(1800);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- Shared drawing ---------- */
+const DOT = 22;
+function dots(x1, y1, x2, y2, off, col) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 1) return '';
+  let s = '', d = ((off % DOT) + DOT) % DOT;
+  for (; d < L; d += DOT) s += `<circle cx="${x1 + (x2 - x1) * d / L}" cy="${y1 + (y2 - y1) * d / L}" r="3.6" fill="${col}"/>`;
+  return s;
+}
+const METALS = [
+  { k: 'mg', n: 'Magnesium', s: 'Mg', col: '#dee2e6', v: 1.7 },
+  { k: 'zn', n: 'Zinc', s: 'Zn', col: '#adb5bd', v: 1.0 },
+  { k: 'fe', n: 'Iron', s: 'Fe', col: '#6c757d', v: 0.6 },
+  { k: 'sn', n: 'Tin', s: 'Sn', col: '#ced4da', v: 0.35 },
+  { k: 'cu', n: 'Copper', s: 'Cu', col: '#d9783a', v: 0 },
+  { k: 'ag', n: 'Silver', s: 'Ag', col: '#f8f9fa', v: -0.35 }
+];
+const M = k => METALS.find(m => m.k === k);
+/* A beaker cell.  o = {a, b, liq: {col, op} | null, V, q (electron offset), gap 0..1, depth 0..1, load: 'volt' | 'clock', ang} */
+function beaker(o) {
+  const bg = CL['surface-2'], cx = 280, gp = 60 + (o.gap ?? .5) * 150, xa = cx - gp / 2, xb = cx + gp / 2, top = 74, LQ = 150, bot = LQ + 24 + (o.depth ?? .7) * 76;
+  const neg = o.V > 0.005 ? (o.a.v >= o.b.v ? 'a' : 'b') : null;
+  let s = `<rect width="560" height="280" fill="${bg}"/>`;
+  if (o.liq) s += `<path d="M152,${LQ} H408 V250 Q408,262 396,262 H164 Q152,262 152,250Z" fill="${o.liq.col}" opacity="${o.liq.op}"/><path d="M152,${LQ} H408" stroke="${o.liq.col}" stroke-width="2"/>`;
+  // wires
+  s += `<path d="M${xa},${top} V40 H252 M308,40 H${xb} V${top}" fill="none" stroke="${CL.ink}" stroke-width="3"/>`;
+  if (neg) {
+    const ec = CL.blue, [x1, x2] = neg === 'a' ? [xa, xb] : [xb, xa], q = o.q, l1 = top - 40, l2 = Math.abs(280 - x1) - 28;
+    const near = x1 < x2 ? 252 : 308, far = x1 < x2 ? 308 : 252;
+    s += dots(x1, top, x1, 40, q, ec) + dots(x1, 40, near, 40, q - l1, ec) + dots(far, 40, x2, 40, q - l1 - l2, ec) + dots(x2, 40, x2, top, q - l1 - l2 - Math.abs(x2 - far), ec);
+  }
+  // electrodes
+  [[xa, o.a, 'a'], [xb, o.b, 'b']].forEach(([x, m, w]) => {
+    s += `<rect x="${x - 9}" y="${top}" width="18" height="${bot - top}" rx="2" fill="${m.col}" stroke="${CL.ink}" stroke-width="1.5"/><text x="${x}" y="${top + 22}" text-anchor="middle" font-size="12" font-weight="800" fill="#212529">${m.s}</text>`;
+    const sign = neg ? (neg === w ? '−' : '+') : '';
+    s += `<text x="${w === 'a' ? x - 16 : x + 16}" y="${top + 40}" text-anchor="${w === 'a' ? 'end' : 'start'}" font-size="13" font-weight="700" fill="${CL.ink}">${m.n} ${sign}</text>`;
+  });
+  // bubbles at the positive electrode
+  if (neg && o.liq) { const xp = neg === 'a' ? xb : xa, t = o.q * 0.6; for (let i = 0; i < 5; i++) { const y = bot - ((t * 1.7 + i * 23) % (bot - LQ)); s += `<circle cx="${xp + (i % 2 ? 13 : -13)}" cy="${y}" r="${2 + (i % 3)}" fill="none" stroke="${CL['ink-2']}" opacity=".6"/>`; } }
+  // glass
+  s += `<path d="M146,110 V252 Q146,268 162,268 H398 Q414,268 414,252 V110" fill="none" stroke="${CL['ink-2']}" stroke-width="3"/>`;
+  if (o.liq) s += `<text x="162" y="254" text-anchor="start" font-size="12" fill="${CL['ink-2']}">${o.liq.n || ''}</text>`;
+  // meter or clock
+  if (o.load === 'clock') {
+    s += `<circle cx="280" cy="40" r="28" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="3"/>`;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; s += `<line x1="${280 + 22 * Math.sin(a)}" y1="${40 - 22 * Math.cos(a)}" x2="${280 + 25 * Math.sin(a)}" y2="${40 - 25 * Math.cos(a)}" stroke="${CL.ink}" stroke-width="2"/>`; }
+    s += `<line x1="280" y1="40" x2="${280 + 19 * Math.sin(o.ang)}" y2="${40 - 19 * Math.cos(o.ang)}" stroke="${CL.bad}" stroke-width="3" stroke-linecap="round"/><circle cx="280" cy="40" r="3" fill="${CL.ink}"/>`;
+  } else {
+    s += `<circle cx="280" cy="40" r="28" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="3"/><text x="280" y="47" text-anchor="middle" font-size="20" font-weight="800" fill="${CL.ink}">V</text><rect x="322" y="10" width="84" height="26" rx="6" fill="#212529"/><text x="364" y="29" text-anchor="middle" font-size="16" font-weight="700" fill="#69db7c" font-family="ui-monospace,Menlo,monospace">${o.V.toFixed(2)} V</text>`;
+  }
+  return s;
+}
+
+/* ---------- 1. What is a cell ---------- */
+(() => {
+  const L = { salt: { V: 1.0, liq: { col: '#74c0fc', op: .45, n: 'salt water' }, msg: 'Salt water is full of charged particles (ions), so it conducts. Zinc is more reactive than copper, so it gives away electrons. They flow through the wire to the copper: a current!' },
+    pure: { V: 0.1, liq: { col: '#a5d8ff', op: .3, n: 'distilled water' }, msg: 'Pure water has almost no ions, so it hardly conducts. The reading is tiny. An electrolyte needs dissolved ions, from salt, acid or fruit juice.' },
+    none: { V: 0, liq: null, msg: 'With no electrolyte there is no way for charge to flow between the metals inside the cell, so the loop is not complete. No voltage, no current.' } };
+  let k = 'salt', q = 0;
+  const draw = () => {
+    const c = L[k];
+    $('#ceSvg').innerHTML = beaker({ a: M('zn'), b: M('cu'), liq: c.liq, V: c.V, q, gap: .45, depth: .7 });
+  };
+  const info = () => { const c = L[k]; $('#ceV').textContent = c.V.toFixed(2) + ' V'; $('#ceE').textContent = c.V > .5 ? 'chemical → electrical' : c.V > 0 ? 'almost none' : 'none'; $('#ceInfo').innerHTML = `<p style="margin:0">${c.msg}</p>`; };
+  $('#ceLiq').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; k = b.dataset.k; $$('#ceLiq button').forEach(z => z.classList.toggle('on', z === b)); info(); draw(); });
+  info(); onTheme(draw);
+  if (!reduceMotion.matches) visibleLoop($('#ceSvg'), dt => { q += dt / 1000 * 60 * L[k].V; draw(); });
+})();
+quiz($('#ceQuiz'), [
+  { q: '🍋 Zinc and copper pushed into a lemon', opts: ['Yes', 'No'], a: 0, why: 'Two different metals, and lemon juice is an electrolyte.' },
+  { q: '🟠🟠 Two copper strips in salt water', opts: ['Yes', 'No'], a: 1, why: 'The metals must be different. Two identical metals give no voltage.' },
+  { q: '🌬️ Zinc and copper strips joined by a wire, held in the air', opts: ['Yes', 'No'], a: 1, why: 'There is no electrolyte between them.' },
+  { q: '🍶 Magnesium and copper in vinegar', opts: ['Yes', 'No'], a: 0, why: 'Different metals and an acidic electrolyte: a big voltage, because magnesium is very reactive.' },
+  { q: '🍬 Zinc and copper in sugar solution', opts: ['Yes', 'No'], a: 1, why: 'Sugar does not form ions when it dissolves, so the solution hardly conducts.' },
+  { q: '📏 A plastic strip and a copper strip in salt water', opts: ['Yes', 'No'], a: 1, why: 'Plastic is an insulator, not a metal. You need two different conductors.' }
+]);
+
+/* ---------- 2. Metal pairs ---------- */
+(() => {
+  let a = 'zn', b = 'cu', q = 0;
+  const seg = (id, cur) => $(id).innerHTML = METALS.map(m => `<button type="button" data-k="${m.k}" class="${m.k === cur ? 'on' : ''}">${m.s} ${m.n}</button>`).join('');
+  seg('#mtA', a); seg('#mtB', b);
+  const V = () => Math.abs(M(a).v - M(b).v);
+  const draw = () => { $('#mtSvg').innerHTML = beaker({ a: M(a), b: M(b), liq: { col: '#74c0fc', op: .45, n: 'salt water' }, V: V(), q, gap: .45, depth: .7 }); };
+  const info = () => {
+    const A = M(a), B = M(b), v = V(), ia = METALS.indexOf(A), ib = METALS.indexOf(B), gap = Math.abs(ia - ib), neg = A.v >= B.v ? A : B, pos = neg === A ? B : A;
+    $('#mtV').textContent = v.toFixed(2) + ' V'; $('#mtN').textContent = v ? neg.n : 'neither';
+    $('#mtLadder').innerHTML = `<div class="small muted" style="margin-bottom:4px">⬆️ more reactive</div>` + METALS.map((m, i) => `<div style="display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:8px;margin-bottom:3px;${m.k === a || m.k === b ? 'background:var(--accent-soft);font-weight:800;color:var(--accent)' : 'background:var(--surface-2)'}"><span style="display:inline-block;width:16px;height:16px;border-radius:4px;background:${m.col};border:1px solid var(--line)"></span>${m.s} · ${m.n}${m.k === a && m.k === b ? ' (both)' : m.k === a ? ' (metal 1)' : m.k === b ? ' (metal 2)' : ''}</div>`).join('') + `<div class="small muted" style="margin-top:4px">⬇️ less reactive</div>`;
+    $('#mtInfo').innerHTML = !v ? '<p style="margin:0">Both electrodes are the same metal, so neither one is better at giving away electrons. <b>No voltage.</b> A cell needs two <b>different</b> metals.</p>' : `<p style="margin:0">${neg.n} is <b>more reactive</b> than ${pos.n.toLowerCase()}, so it gives away electrons and becomes the <b>negative</b> electrode. The metals are ${gap} place${gap > 1 ? 's' : ''} apart in the list, giving <b>${v.toFixed(2)} V</b>. ${gap >= 4 ? 'That is a big gap, so a big voltage.' : gap === 1 ? 'They are close together, so the voltage is small.' : 'Choose metals further apart for a bigger voltage.'}</p>`;
+  };
+  const pickM = (id, set) => $(id).addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt) return; set(bt.dataset.k); $$(id + ' button').forEach(z => z.classList.toggle('on', z === bt)); info(); draw(); });
+  pickM('#mtA', k => a = k); pickM('#mtB', k => b = k);
+  info(); onTheme(draw);
+  if (!reduceMotion.matches) visibleLoop($('#mtSvg'), dt => { q += dt / 1000 * 50 * V(); draw(); });
+  barChart($('#mtChart'), METALS.filter(m => m.k !== 'cu').map(m => ({ l: `${m.s} ${m.n}`, v: Math.abs(m.v), lab: Math.abs(m.v).toFixed(2) + ' V', alt: m.v < 0 })), false, '', 2);
+})();
+quiz($('#mtQuiz'), [
+  { q: 'Which pair gives the bigger voltage?', opts: ['Magnesium and copper', 'Iron and copper'], a: 0, why: 'Magnesium is much further from copper in the list.' },
+  { q: 'Which pair gives the bigger voltage?', opts: ['Zinc and iron', 'Magnesium and silver'], a: 1, why: 'Magnesium and silver are at opposite ends of the list.' },
+  { q: 'Which pair gives a voltage at all?', opts: ['Copper and copper', 'Tin and copper'], a: 1, why: 'Two identical metals give no voltage.' },
+  { q: 'In a zinc and copper cell, which metal is negative?', opts: ['Zinc', 'Copper'], a: 0, why: 'Zinc is more reactive, so it gives away electrons.' },
+  { q: 'In a copper and silver cell, which metal is negative?', opts: ['Copper', 'Silver'], a: 0, why: 'Copper is more reactive than silver, so this time copper gives away the electrons.' }
+]);
+
+/* ---------- 3. Fair test lab ---------- */
+(() => {
+  const EL = [
+    { k: 'salt', n: '🧂 Salt water', f: 1, c: 1, conc: 1, col: '#74c0fc', op: .45 },
+    { k: 'acid', n: '🧪 Dilute acid', f: 1.05, c: 1.8, conc: 1, col: '#b2f2bb', op: .5 },
+    { k: 'vinegar', n: '🍶 Vinegar', f: .95, c: .35, conc: 1, col: '#ffe8cc', op: .6 },
+    { k: 'lemon', n: '🍋 Lemon juice', f: .95, c: .45, conc: 0, col: '#ffec99', op: .7 },
+    { k: 'tap', n: '🚰 Tap water', f: .6, c: .04, conc: 0, col: '#d0ebff', op: .35 },
+    { k: 'pure', n: '💧 Distilled water', f: .1, c: .002, conc: 0, col: '#e7f5ff', op: .35 },
+    { k: 'sugar', n: '🍬 Sugar solution', f: .08, c: .002, conc: 0, col: '#f3f0ff', op: .5 }
+  ];
+  let el = EL[0], q = 0, ang = 0;
+  const rows = [];
+  $('#fxEl').innerHTML = EL.map(e => `<button type="button" data-k="${e.k}" class="${e === el ? 'on' : ''}">${e.n}</button>`).join('');
+  const RL = 50;
+  const vals = () => {
+    const c = +$('#fxC').value, d = +$('#fxD').value, a = +$('#fxA').value;
+    const V = 1.0 * el.f * (el.conc ? 0.88 + 0.024 * c : 1), sig = el.c * (el.conc ? c / 5 : 1), r = 30 * d / (a * sig), I = V / (r + RL);
+    return { c, d, a, V, r, I, Vl: I * RL };
+  };
+  const info = () => {
+    const { c, d, a, V, I, Vl } = vals();
+    $('#fxC').disabled = !el.conc;
+    $('#fxCV').textContent = el.conc ? c * 10 + '% strength' : 'fixed for this liquid';
+    $('#fxDV').textContent = d + ' cm'; $('#fxAV').textContent = a + ' cm²';
+    $('#fxV').textContent = V.toFixed(2) + ' V'; $('#fxI').textContent = (I * 1000).toFixed(I * 1000 < 1 ? 2 : 1) + ' mA';
+    const run = I * 1000 >= 4;
+    $('#fxInfo').innerHTML = `<p style="margin:0 0 .4em">${el.f < .2 ? 'This liquid has almost no ions, so it is <b>not an electrolyte</b>. The cell barely works.' : el.k === 'tap' ? 'Tap water has a few dissolved minerals, so it conducts a little, but not well.' : 'This liquid contains ions, so it is a good electrolyte.'}</p><p style="margin:0 0 .4em">The clock is <b>${run ? 'ticking' : 'not getting enough current to tick'}</b>.</p><p class="small muted" style="margin:0">Voltage across the clock while it runs: <b>${Vl.toFixed(2)} V</b>. Some of the cell's voltage is lost pushing current through the liquid between the plates.</p>`;
+  };
+  const draw = () => { const { V, d, a } = vals(); $('#fxSvg').innerHTML = beaker({ a: M('zn'), b: M('cu'), liq: { col: el.col, op: el.op, n: el.n.slice(el.n.indexOf(' ') + 1).toLowerCase() }, V, q, gap: (d - 1) / 9, depth: (a - 1) / 9, load: 'clock', ang }); };
+  const table = () => {
+    $('#fxTable').innerHTML = `<tr><th>#</th><th>Liquid</th><th>Strength</th><th>Distance</th><th>Area</th><th>Voltage</th><th>Current</th></tr>` + (rows.length ? rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]} cm</td><td>${r[3]} cm²</td><td><b>${r[4]} V</b></td><td><b>${r[5]} mA</b></td></tr>`).join('') : `<tr><td colspan="7" class="muted">No results yet. Set up a test and press <b>Record result</b>.</td></tr>`);
+  };
+  $('#fxEl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; el = EL.find(x => x.k === b.dataset.k); $$('#fxEl button').forEach(z => z.classList.toggle('on', z === b)); info(); draw(); });
+  ['#fxC', '#fxD', '#fxA'].forEach(s => $(s).addEventListener('input', () => { info(); draw(); }));
+  $('#fxRec').addEventListener('click', () => { const { c, d, a, V, I } = vals(); rows.push([el.n, el.conc ? c * 10 + '%' : '–', d, a, V.toFixed(2), (I * 1000).toFixed(1)]); if (rows.length > 12) rows.shift(); table(); });
+  $('#fxClr').addEventListener('click', () => { rows.length = 0; table(); });
+  info(); table(); onTheme(draw);
+  if (!reduceMotion.matches) visibleLoop($('#fxSvg'), dt => { const { I } = vals(), mA = I * 1000; q += dt / 1000 * mA * 4; if (mA >= 4) ang += dt / 1000 * Math.min(mA, 25) * .5; draw(); });
+})();
+quiz($('#fxQuiz'), [
+  { q: 'What should Conor <b>change</b> (the independent variable)?', opts: ['The distance between the metals', 'The type of metals', 'The liquid'], a: 0, why: 'He is testing distance, so that is the only thing he changes.' },
+  { q: 'What should he <b>measure</b> (the dependent variable)?', opts: ['The current', 'The size of the beaker', 'The distance'], a: 0, why: 'He wants to know whether the current changes.' },
+  { q: 'Which things must he <b>keep the same</b>?', opts: ['Metals, liquid, strength and area', 'Only the metals', 'Nothing'], a: 0, why: 'Controlling every other variable makes it a fair test.' },
+  { q: 'Why should he repeat each reading three times?', opts: ['To make the results more reliable', 'To make the voltage bigger', 'To use up the zinc'], a: 0, why: 'Repeats help you spot odd results and work out an average.' },
+  { q: 'Why should he rub the metals with sandpaper before each test?', opts: ['To remove any coating, so each test starts the same', 'To make them thinner', 'To make them look shiny'], a: 0, why: 'A coating of oxide or dirt on the metal changes the reading.' }
+]);
+
+/* ---------- 4. Fruit batteries ---------- */
+(() => {
+  const F = { lemon: { n: 'lemon', v: 0.95, col: '#ffe066', sh: '#fab005', rx: 40, ry: 32 }, potato: { n: 'potato', v: 0.8, col: '#c9a36b', sh: '#8c6a3c', rx: 42, ry: 30 }, apple: { n: 'apple', v: 0.85, col: '#8ce99a', sh: '#40c057', rx: 36, ry: 36 } };
+  const LEDV = 1.8, svg = $('#frSvg'), CY = 170, LX = 590;
+  let fk = 'lemon', ser = true, t = 0;
+  const vals = () => { const n = +$('#frN').value, f = F[fk], Vt = ser ? n * f.v : f.v, lit = Vt >= LEDV; return { n, f, Vt, lit, br: lit ? Math.min(1, .3 + (Vt - LEDV) / 1.5) : 0 }; };
+  const info = () => {
+    const { n, f, Vt, lit } = vals(), need = Math.ceil(LEDV / f.v - 1e-9);
+    $('#frNV').textContent = n + ' ' + f.n + (n > 1 ? (fk === 'potato' ? 'es' : 's') : '');
+    $('#frV').textContent = Vt.toFixed(2) + ' V'; $('#frL').textContent = lit ? (vals().br < .6 ? '💡 on (dim)' : '💡 on') : 'off';
+    let msg;
+    if (!ser) msg = `In parallel the voltage <b>does not add up</b>: it stays at ${f.v.toFixed(2)} V however many you join. Parallel cells can supply more current and last longer, but they can't light the LED. Switch to series.`;
+    else if (lit) msg = `${n} ${f.n}${n > 1 ? (fk === 'potato' ? 'es' : 's') : ''} in series: ${Array(n).fill(f.v.toFixed(2)).join(' + ')} = <b>${Vt.toFixed(2)} V</b>. That is more than the 1.8 V the LED needs, so it lights!`;
+    else msg = `${n === 1 ? 'One' : n} ${f.n}${n > 1 ? (fk === 'potato' ? 'es' : 's') : ''} give${n === 1 ? 's' : ''} ${Vt.toFixed(2)} V, which is less than the 1.8 V a red LED needs. You need at least <b>${need}</b> in series.`;
+    $('#frInfo').innerHTML = `<p style="margin:0 0 .5em">${msg}</p><p class="small muted" style="margin:0">Each ${f.n} makes about ${f.v.toFixed(2)} V with zinc and copper. Fruit cells give a very small current, so they can only light an LED, not a normal bulb. Tip: boiling a potato first makes it a better cell!</p>`;
+  };
+  const draw = () => {
+    const { n, f, lit, br } = vals(), bg = CL['surface-2'], xs = [...Array(n)].map((_, i) => 70 + i * 82);
+    let s = `<rect width="640" height="240" fill="${bg}"/>`;
+    const zn = x => [x - 12, 96], cu = x => [x + 16, 110];
+    // wires
+    const w = (d, c = CL.ink) => s += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`;
+    if (ser) {
+      for (let i = 0; i < n - 1; i++) { const [x1, y1] = cu(xs[i]), [x2, y2] = zn(xs[i + 1]); w(`M${x1},${y1} C${x1},70 ${x2},70 ${x2},${y2}`); }
+      const [za, zy] = zn(xs[0]), [cb, cyy] = cu(xs[n - 1]);
+      w(`M${za},${zy} V30 H${LX - 8} V96`); w(`M${cb},${cyy} V52 H${LX + 8} V96`);
+    } else {
+      xs.forEach(x => { const [a1, b1] = zn(x), [a2, b2] = cu(x); w(`M${a1},${b1} V30`); w(`M${a2},${b2} V52`); s += `<circle cx="${a1}" cy="30" r="3.5" fill="${CL.ink}"/><circle cx="${a2}" cy="52" r="3.5" fill="${CL.ink}"/>`; });
+      w(`M${zn(xs[0])[0]},30 H${LX - 8} V96`); w(`M${cu(xs[0])[0]},52 H${LX + 8} V96`);
+    }
+    // fruit
+    xs.forEach(x => {
+      s += `<ellipse cx="${x}" cy="${CY}" rx="${f.rx}" ry="${f.ry}" fill="${f.col}" stroke="${f.sh}" stroke-width="2"/>`;
+      if (fk === 'lemon') s += `<ellipse cx="${x + f.rx}" cy="${CY}" rx="6" ry="5" fill="${f.col}" stroke="${f.sh}" stroke-width="2"/>`;
+      if (fk === 'apple') s += `<path d="M${x},${CY - 34} q2,-10 8,-14" stroke="#795548" stroke-width="3" fill="none"/>`;
+      if (fk === 'potato') s += `<circle cx="${x - 18}" cy="${CY + 8}" r="2" fill="${f.sh}"/><circle cx="${x + 14}" cy="${CY - 10}" r="2" fill="${f.sh}"/><circle cx="${x + 4}" cy="${CY + 16}" r="2" fill="${f.sh}"/>`;
+      const [zx, zy] = zn(x), [cx2, cy2] = cu(x);
+      s += `<rect x="${zx - 3}" y="${zy}" width="6" height="${CY + 10 - zy}" fill="#adb5bd" stroke="#495057"/><rect x="${zx - 6}" y="${zy - 3}" width="12" height="5" rx="2" fill="#868e96"/>`;
+      s += `<rect x="${cx2 - 9}" y="${cy2}" width="18" height="${CY - 4 - cy2}" rx="3" fill="#d9783a" stroke="#8a4b20"/>`;
+    });
+    s += `<text x="12" y="230" font-size="12" fill="${CL['ink-2']}">grey: zinc-coated nail (−) · orange: copper coin (+)</text>`;
+    // LED
+    if (lit) s += `<circle cx="${LX}" cy="118" r="${30 + 10 * br + Math.sin(t / 300) * 2}" fill="#ff6b6b" opacity="${.2 + .35 * br}"/>`;
+    s += `<path d="M${LX - 8},96 V140 M${LX + 8},96 V146" stroke="#868e96" stroke-width="3"/><path d="M${LX - 15},132 V112 a15,15 0 0 1 30,0 V132Z" fill="${lit ? '#ff6b6b' : '#ffc9c9'}" stroke="#c92a2a" stroke-width="2"/><rect x="${LX - 18}" y="130" width="36" height="5" rx="2" fill="#c92a2a"/>`;
+    s += `<text x="${LX}" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.ink}">red LED</text><text x="${LX}" y="186" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">needs 1.8 V</text>`;
+    s += `<text x="12" y="20" font-size="12" font-weight="700" fill="${CL['ink-2']}">${ser ? 'copper of one → zinc of the next' : 'all zincs joined, all coppers joined'}</text>`;
+    svg.innerHTML = s;
+  };
+  const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.k); $$(id + ' button').forEach(z => z.classList.toggle('on', z === b)); info(); draw(); });
+  seg('#frType', k => fk = k); seg('#frWire', k => ser = k === 's');
+  $('#frN').addEventListener('input', () => { info(); draw(); });
+  info(); onTheme(draw);
+  if (!reduceMotion.matches) visibleLoop(svg, dt => { t += dt; if (vals().lit) draw(); });
+})();
+
+/* ---------- 5. Real batteries ---------- */
+(() => {
+  const B = [
+    ['🔋', 'Alkaline AA', '1.5 V', 'Zinc powder and manganese dioxide, with an alkaline paste as the electrolyte.', 'Single-use', 'TV remotes, clocks, torches and toys.'],
+    ['🔘', 'Button cell', '3 V (lithium) or 1.5 V', 'Lithium and manganese dioxide, or zinc and silver oxide, in a tiny steel case.', 'Single-use', 'Watches, calculators and car keys. Dangerous if swallowed, so keep them away from small children.'],
+    ['📱', 'Lithium-ion', '3.7 V per cell', 'Lithium compounds in both electrodes and a liquid electrolyte. Very light for the energy it stores.', 'Rechargeable', 'Phones, laptops, e-bikes and electric cars (which use thousands of cells joined together).'],
+    ['🚗', 'Lead-acid car battery', '12 V (six 2 V cells)', 'Plates of lead and lead dioxide in sulfuric acid.', 'Rechargeable', 'Starting petrol and diesel cars, and backup power. Heavy, but cheap and reliable.'],
+    ['🔁', 'Nickel-metal hydride AA', '1.2 V', 'A nickel compound and a metal alloy that stores hydrogen, in an alkaline electrolyte.', 'Rechargeable', 'Replacing AA cells in toys, cameras and game controllers.'],
+    ['💧', 'Hydrogen fuel cell', 'About 0.7 V per cell, stacked up', 'Hydrogen fuel and oxygen from the air react to make water. It never goes flat as long as hydrogen is supplied.', 'Refuelled, not recharged', 'Buses (Aberdeen has run hydrogen buses since 2015), some cars and trains.']
+  ];
+  let cur = 0;
+  $('#btCards').innerHTML = B.map((x, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${x[0]}</span>${x[1]}</button>`).join('');
+  const draw = () => { $$('#btCards .src-card').forEach(b => b.classList.toggle('on', +b.dataset.i === cur)); const x = B[cur]; $('#btInfo').innerHTML = `<h3>${x[0]} ${x[1]}</h3><dl class="kv"><dt>Voltage</dt><dd>${x[2]}</dd><dt>Inside</dt><dd>${x[3]}</dd><dt>Type</dt><dd>${x[4]}</dd><dt>Used in</dt><dd>${x[5]}</dd></dl>`; };
+  $('#btCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  draw();
+})();
+sorter($('#btSorter'), [{ id: 'r', label: '🔁 Rechargeable' }, { id: 's', label: '🗑️ Single-use' }], [
+  { t: 'Phone battery (lithium-ion)', b: 'r' }, { t: 'Laptop battery', b: 'r' }, { t: 'Electric car battery', b: 'r' }, { t: 'Car starter battery (lead-acid)', b: 'r' }, { t: 'NiMH AA cells from a charger pack', b: 'r' },
+  { t: 'Alkaline AA in a TV remote', b: 's' }, { t: 'Button cell in a watch', b: 's' }, { t: 'Zinc-carbon cell in a cheap torch', b: 's' }, { t: 'Lithium coin cell in a car key', b: 's' }
+]);
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  let autoOK = true;
+  try { localStorage.setItem(PAGE.key + '-test', '1'); autoOK = localStorage.getItem(PAGE.key + '-test') === '1'; localStorage.removeItem(PAGE.key + '-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || false) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 9. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') + '' : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

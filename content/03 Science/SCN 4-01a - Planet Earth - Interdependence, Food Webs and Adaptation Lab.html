@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interdependence, Food Webs and Adaptation Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e6fcf5 0%,#96f2d7 16%,#12b886 42%,#087f5b 72%,#062c22 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-65px;bottom:-60px;width:380px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.45rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.25rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Planet Earth Fourth Level accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+
+:root{--accent:#087f5b;--accent-soft:#e3faf2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#63e6be;--accent-soft:#0d2e24}}
+:root[data-theme="dark"]{--accent:#63e6be;--accent-soft:#0d2e24}
+:root[data-theme="dark"] .btn.primary{color:#062c22}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062c22}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Planet Earth: biodiversity and interdependence · Biology · Fourth Level</div>
+    <h1>Interdependence, Food Webs &amp; Adaptation</h1>
+    <p class="sub">Step up to Fourth Level ecology. Explore how plants and animals rely on each other for food, shelter and pollination; simulate removing native species or introducing invaders; compare structural, physiological and behavioural adaptations; and test how human population growth and natural hazards reshape biodiversity.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-01a</span>
+      <span class="chip"><b>3</b> adaptation types</span>
+      <span class="chip"><b>8 billion+</b> humans on Earth</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroEco"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#interdependence">1 · Interdependence &amp; terms</a>
+    <a href="#webs">2 · Food webs &amp; invaders</a>
+    <a href="#adaptations">3 · Adaptations</a>
+    <a href="#human">4 · Human population growth</a>
+    <a href="#hazards">5 · Natural hazards</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 INTERDEPENDENCE -->
+<section class="topic" id="interdependence">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Interdependence &amp; ecological terms</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-01a</span><span class="tag">Fourth Level</span><span class="tag">Builds on SCN 3-01a</span></div>
+  <p class="lead">No species survives on its own. Animals and plants rely on each other for <b>food</b>, <b>shelter</b>, <b>pollination</b>, <b>seed dispersal</b> and even <b>nutrients</b>. At Fourth Level you also need to use ecological vocabulary accurately: a <b>species</b> is a group of organisms that can interbreed to produce fertile offspring; a <b>population</b> is all members of one species in an area; a <b>community</b> is all the populations living there; an <b>ecosystem</b> is the community <i>plus</i> its non-living habitat; and a <b>niche</b> is the exact role a species plays in that ecosystem.</p>
+
+  <div class="card">
+    <h3>How Scottish species depend on each other</h3>
+    <div class="src-cards" id="idCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="idSvg" viewBox="0 0 400 230" role="img" aria-label="Interdependence relationship diagram"></svg>
+      <div class="info" id="idInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — common exam trap:</b> Do not mix up <b>community</b> and <b>ecosystem</b>. A <i>community</i> contains only the living organisms (biotic). An <i>ecosystem</i> includes both the living community <b>and</b> the non-living (abiotic) habitat such as soil, water and sunlight.</div>
+  </div>
+
+  <div class="card">
+    <h3>Sort the ecological terms</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="termSort"></div>
+  </div>
+</section>
+
+<!-- 2 FOOD WEBS -->
+<section class="topic" id="webs">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Removing &amp; adding species in food webs</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-01a</span><span class="tag">Trophic cascades</span><span class="tag">Invasive species</span></div>
+  <p class="lead">A food web shows feeding links and the flow of energy. Removing a species causes ripple effects — both up and down the web. Equally important at Fourth Level is what happens when a new species is <b>added</b>: a non-native <b>invasive species</b> often lacks natural predators, outcompetes native wildlife or brings new disease. By contrast, restoring a <b>keystone species</b> can bring a whole ecosystem back into balance.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="fwMode" role="group" aria-label="Food web mode"></div>
+      <div class="seg" id="fwSub" role="group" aria-label="Scenario choice" style="display:none"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="fwSvg" viewBox="0 0 420 310" role="img" aria-label="Interactive Scottish woodland food web"></svg>
+      <div class="info" id="fwInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Keystone species:</b> Some species have a far bigger effect on biodiversity than their numbers suggest. In Scotland, recovering <b>pine martens</b> help suppress invasive grey squirrels so native red squirrels recover, and <b>beavers</b> create wetlands that boost insects, amphibians and birds.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: interdependence &amp; food webs</h3>
+    <div id="fwQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 ADAPTATIONS -->
+<section class="topic" id="adaptations">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Structural, physiological &amp; behavioural adaptations</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-01a</span><span class="tag">Survival</span><span class="tag">Evolution link</span></div>
+  <p class="lead">An <b>adaptation</b> is an inherited feature that helps an organism survive and reproduce in its habitat. At Fourth Level, adaptations are grouped into three types: <b>structural</b> (physical body features), <b>physiological</b> (internal bodily processes or biochemistry) and <b>behavioural</b> (actions and habits). Most species rely on all three working together.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="adSpec" role="group" aria-label="Choose a species"></div>
+      <div class="seg" id="adType" role="group" aria-label="Highlight adaptation type"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="adSvg" viewBox="0 0 400 245" role="img" aria-label="Species adaptation diagram"></svg>
+      <div class="info" id="adInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — hibernation has two sides:</b> Choosing to find a den and curl up for winter is <b>behavioural</b>, while lowering heart rate, breathing and metabolism inside the body is <b>physiological</b>. Always ask: <i>Is it a body part (structural), an internal process (physiological), or something it does (behavioural)?</i></div>
+  </div>
+
+  <div class="card">
+    <h3>Sort the adaptations</h3>
+    <p class="small muted">Place each adaptation into <b>Structural</b>, <b>Physiological</b> or <b>Behavioural</b>, then check your answers.</p>
+    <div id="adSort"></div>
+  </div>
+</section>
+
+<!-- 4 HUMAN POPULATION GROWTH -->
+<section class="topic" id="human">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Human population growth &amp; biodiversity</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-01a</span><span class="tag">Sustainability</span><span class="tag">SCN 3-05b climate link</span></div>
+  <p class="lead">The human population has grown from around 1 billion in 1800 to over <b>8 billion</b> today. Feeding, housing and powering more people increases demand for land, timber, fish, water and energy. This drives five major threats to biodiversity: <b>habitat loss and fragmentation</b>, <b>overexploitation</b>, <b>pollution</b>, <b>invasive species</b> and <b>climate change</b>. Conservation can cushion these pressures.</p>
+
+  <div class="card">
+    <div class="grid2 even">
+      <div class="slider">
+        <div class="sl-head"><span>Human land demand &amp; resource use</span><b id="hpDemV"></b></div>
+        <input type="range" id="hpDem" min="0" max="100" step="5" value="45">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Conservation (corridors, protected areas, sustainable use)</span><b id="hpConV"></b></div>
+        <input type="range" id="hpCon" min="0" max="100" step="5" value="35">
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="hpSvg" viewBox="0 0 420 250" role="img" aria-label="Landscape model of human pressure and conservation"></svg>
+      <div class="info" id="hpInfo"></div>
+    </div>
+    <div style="margin-top:14px">
+      <p class="small muted" style="margin-bottom:8px">Inspect how each human pressure affects ecosystems:</p>
+      <div class="seg" id="hpPres" role="group" aria-label="Human pressures"></div>
+      <div class="callout" id="hpPresBox" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: adaptations &amp; human impact</h3>
+    <div id="hpQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 NATURAL HAZARDS -->
+<section class="topic" id="hazards">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Natural hazards, succession &amp; resilience</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-01a</span><span class="tag">Geography link</span><span class="tag">Resilience</span></div>
+  <p class="lead">Natural hazards — <b>wildfires</b>, <b>floods and storms</b>, <b>droughts</b>, <b>volcanic eruptions</b> and <b>wildlife diseases</b> — can sharply cut biodiversity in the short term. Over time, habitats recover through <b>ecological succession</b> as tough <b>pioneer species</b> colonise bare ground and gradually make conditions suitable for shrubs and trees. Ecosystems with <b>high biodiversity</b> recover far faster than simplified monocultures.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div class="seg" id="hzType" role="group" aria-label="Choose a natural hazard"></div>
+      <div class="seg" id="hzDiv" role="group" aria-label="Initial biodiversity"></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Years after the hazard</span><b id="hzYrV"></b></div>
+      <input type="range" id="hzYr" min="0" max="100" step="5" value="0">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="hzSvg" viewBox="0 0 420 255" role="img" aria-label="Ecosystem recovery timeline after a natural hazard"></svg>
+      <div class="info" id="hzInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: natural hazards &amp; resilience</h3>
+    <div id="hzQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-01a. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-01a: <i>I understand how animal and plant species depend on each other and how living things are adapted for survival. I can predict the impact of population growth and natural hazards on biodiversity.</i> · Benchmarks: food, shelter, pollination; population, community and species; effect of removing or adding species; structural, physiological and behavioural adaptations; human population growth and natural hazards · Links: SCN 3-01a (Third Level biodiversity), SCN 3-05b (climate change &amp; carbon cycle), SCN 3-02a (photosynthesis).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); NatureScot biodiversity and invasive species guidance. Models and recovery timelines are simplified to illustrate ecological principles.</p>
+    <p>S2 / S3 Science · Planet Earth · Biology · Fourth Level · Related pages: <a href="SCN 3-01a - Planet Earth - Biodiversity and Interdependence Lab.html" class="otherlink" data-file="SCN 3-01a - Planet Earth - Biodiversity and Interdependence Lab.html">Biodiversity and Interdependence (Third Level)</a> · <a href="SCN 3-05b - Planet Earth - Climate Change and the Carbon Cycle Lab.html" class="otherlink" data-file="SCN 3-05b - Planet Earth - Climate Change and the Carbon Cycle Lab.html">Climate Change and the Carbon Cycle</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "biodiv4", "name": "S2/S3 Interdependence, Food Webs and Adaptation Lab", "file": "biodiv4-progress.json", "topic": "interdependence, food webs and adaptation", "emoji": "🌿", "links": {}};
+
+const FLASHCARDS = [
+  ['Interdependence', 'What is a species?', 'A group of organisms that can interbreed to produce fertile offspring.'],
+  ['Interdependence', 'What is the difference between a population and a community?', 'A population is all members of one species in an area; a community is all the populations of different species living there.'],
+  ['Interdependence', 'What is the difference between a community and an ecosystem?', 'A community is only the living (biotic) organisms; an ecosystem is the community plus its non-living (abiotic) habitat.'],
+  ['Interdependence', 'What is a niche?', 'The role an organism plays in its ecosystem — including what it eats, what eats it, where it shelters and how it interacts with abiotic factors.'],
+  ['Interdependence', 'Give three ways animals and plants depend on each other.', 'Food, shelter, pollination and seed dispersal (also gas exchange: O₂ and CO₂).'],
+  ['Interdependence', 'Why do flowering plants need insect pollinators?', 'Insects carry pollen from flower to flower, allowing fertilisation so the plant can produce seeds and fruit.'],
+  ['Interdependence', 'How does seed dispersal by birds help a tree?', 'It carries seeds away from the parent tree so seedlings do not compete with it for light, water and minerals.'],
+  ['Food webs', 'What is a trophic cascade?', 'A chain of indirect knock-on effects across several levels of a food web when one species is removed or added.'],
+  ['Food webs', 'What happens to a native species when an invasive species occupies the same niche?', 'They compete directly; if the invader has no local predators or carries disease, the native population drops sharply.'],
+  ['Food webs', 'Why did grey squirrels cause red squirrels to decline in much of Britain?', 'Grey squirrels outcompete reds for acorns and hazelnuts, and carry squirrelpox virus which is fatal to red squirrels.'],
+  ['Food webs', 'How does invasive Rhododendron ponticum reduce woodland biodiversity?', 'Its dense evergreen canopy blocks light from the woodland floor, stopping wildflowers and young native trees from growing.'],
+  ['Food webs', 'What is a keystone species? Give a Scottish example.', 'A species with a disproportionately large effect on its ecosystem, e.g. Eurasian beavers (creating wetlands) or pine martens (suppressing grey squirrels).'],
+  ['Adaptations', 'What is a structural adaptation? Give an example.', 'A physical body feature that aids survival, e.g. a seal’s thick blubber, a ptarmigan’s feathered feet, or a cactus’s spines.'],
+  ['Adaptations', 'What is a physiological adaptation? Give an example.', 'An internal bodily or chemical process that aids survival, e.g. concentrated urine in camels, venom, or slowing heart rate during a dive.'],
+  ['Adaptations', 'What is a behavioural adaptation? Give an example.', 'An action or habit that aids survival, e.g. bird migration, hunting at night, huddling for warmth, or burrowing into snow.'],
+  ['Adaptations', 'Why are cactus leaves reduced to spines?', 'Spines give a tiny surface area to reduce water loss by evaporation, and protect the juicy stem from being eaten.'],
+  ['Adaptations', 'Why does a camel produce very little, concentrated urine?', 'A physiological adaptation to conserve as much water as possible in a dry desert.'],
+  ['Adaptations', 'How does a ptarmigan’s white winter plumage help it survive?', 'It camouflages the bird against snow on Scottish mountains, hiding it from predators such as golden eagles and foxes.'],
+  ['Adaptations', 'Why is hibernation both behavioural and physiological?', 'Finding shelter and curling up is behavioural; dropping heart rate, breathing and metabolic rate inside the body is physiological.'],
+  ['Human impact', 'Why does human population growth put pressure on biodiversity?', 'More people require more land for housing and farming, more water, more energy and more raw materials, shrinking and polluting wildlife habitats.'],
+  ['Human impact', 'What is habitat fragmentation?', 'Splitting a large habitat into small, isolated patches (e.g. by roads or farms), making it harder for wildlife to find food or mates.'],
+  ['Human impact', 'How do wildlife corridors help fragmented habitats?', 'Hedgerows, wooded strips or green bridges link patches so animals can move safely between them and maintain genetic diversity.'],
+  ['Human impact', 'How can fertiliser run-off reduce biodiversity in rivers and lochs?', 'Extra nutrients cause algal blooms (eutrophication); when bacteria decay the dead algae they use up oxygen, killing fish and invertebrates.'],
+  ['Human impact', 'What is overexploitation? Give an example.', 'Taking living resources faster than populations can replace themselves, e.g. overfishing or excessive deforestation.'],
+  ['Natural hazards', 'Name three natural hazards that can reduce biodiversity.', 'Wildfires, severe floods/storms, prolonged droughts, volcanic eruptions and wildlife disease outbreaks.'],
+  ['Natural hazards', 'What is ecological succession?', 'The gradual, natural process by which species recolonise and rebuild a habitat after a disturbance.'],
+  ['Natural hazards', 'What are pioneer species?', 'Hardy first colonisers (such as lichens, mosses, grasses and fireweed) that grow on bare ground and begin forming soil.'],
+  ['Natural hazards', 'Why do ecosystems with high biodiversity recover better after a hazard?', 'More species provide backup food sources, pollinators and genetic variation, so the web is less likely to collapse if one species is hit.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Interdependence & ecological terms', x: `A group of organisms that can interbreed to produce fertile offspring is a [[species|population|community|niche]]. All the red squirrels in one wood form a [[population|community|ecosystem|habitat]], while all the living species there form a [[community|species|population|biome]]. Adding the non-living habitat turns a community into an [[ecosystem|organism|adaption|food chain]]. The exact role a species plays in its ecosystem is its [[niche|quadrat|transect|key]].` },
+  { h: 'Food webs & species changes', x: `Arrows in a food web show the direction of [[energy|water|pollen|shelter]] flow. Introducing a non-native [[invasive|pioneer|keystone|producer]] species can harm native wildlife through competition or disease. In Britain, grey squirrels carry [[squirrelpox|malaria|blight|flu]] virus and outcompete native red squirrels. Dense bushes of [[rhododendron|heather|bluebell|clover]] shade out woodland flowers. A [[keystone|parasitic|endemic|monoculture]] species like the beaver has a huge positive impact on habitat biodiversity.` },
+  { h: 'Adaptations for survival', x: `Physical body features such as blubber, webbed feet or cactus spines are [[structural|physiological|behavioural|abiotic]] adaptations. Internal chemical or bodily processes such as concentrated urine or a slower dive heart rate are [[physiological|structural|behavioural|external]] adaptations. Actions such as seasonal migration or nocturnal hunting are [[behavioural|structural|physiological|chemical]] adaptations. A ptarmigan’s white winter feathers provide [[camouflage|photosynthesis|pollination|dispersal]] in snow, while cactus spines reduce [[water loss|gravity|oxygen|mineral intake]].` },
+  { h: 'Human population growth', x: `Today the global human population is over [[8 billion|800 million|80 million|80 billion]]. Breaking a large forest into small isolated patches is called habitat [[fragmentation|succession|pollination|adaptation]]. Linking isolated patches with hedgerows or wooded strips creates wildlife [[corridors|barriers|monocultures|hazards]]. Excess fertiliser washing into lochs causes algal blooms and oxygen depletion, known as [[eutrophication|hibernation|camouflage|dispersal]]. Catching fish faster than they can reproduce is [[overexploitation|mutualism|succession|conservation]].` },
+  { h: 'Natural hazards & recovery', x: `Wildfires, floods, droughts and volcanic eruptions are examples of [[natural hazards|structural adaptations|invasive species|wildlife corridors]]. The gradual rebuilding of a habitat after a disturbance is called ecological [[succession|fragmentation|eutrophication|extinction]]. The hardy first organisms to colonise bare rock or ash are [[pioneer|keystone|apex|invasive]] species. A single-crop plantation with very low variety is a [[monoculture|community|ecosystem|food web]]. Habitats with [[high|low|zero|identical]] biodiversity are more resilient and recover faster.` }
+];
+
+const PAGE_CHECK = [
+  ['I can define species, population, community, ecosystem and niche accurately.', 'SCN 4-01a'],
+  ['I can explain how animals and plants depend on each other for food, shelter, pollination and seed dispersal.', 'SCN 4-01a'],
+  ['I can predict direct and cascading effects of removing a species from a food web.', 'SCN 4-01a'],
+  ['I can explain how adding an invasive species or restoring a keystone species alters biodiversity.', 'SCN 4-01a'],
+  ['I can distinguish structural, physiological and behavioural adaptations and give real examples of each.', 'SCN 4-01a'],
+  ['I can explain how human population growth threatens biodiversity and how conservation helps.', 'SCN 4-01a'],
+  ['I can predict the short-term impact of natural hazards on ecosystems.', 'SCN 4-01a'],
+  ['I can explain how ecological succession and high biodiversity help habitats recover after a hazard.', 'SCN 4-01a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: oak branch, wildflower & orbiting bee ---------- */
+(() => {
+  const g = $('#heroEco'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000, sway = Math.sin(s * 1.1) * 4;
+    let h = `<ellipse cx="265" cy="315" rx="125" ry="20" fill="#062c22" opacity=".35"/>`;
+    // Oak tree silhouette
+    h += `<rect x="242" y="210" width="28" height="105" rx="6" fill="#4e342e"/>`;
+    h += `<g transform="translate(${sway * .4},0)"><circle cx="256" cy="175" r="68" fill="#099268"/><circle cx="206" cy="198" r="46" fill="#12b886"/><circle cx="305" cy="195" r="48" fill="#20c997"/><circle cx="258" cy="135" r="44" fill="#38d9a9"/></g>`;
+    // Wildflower
+    h += `<path d="M168,315 Q${164 + sway},278 172,244" stroke="#96f2d7" stroke-width="4" fill="none"/>`;
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      h += `<ellipse cx="${172 + Math.cos(a) * 14}" cy="${240 + Math.sin(a) * 14}" rx="9" ry="6" transform="rotate(${k * 60} ${172 + Math.cos(a) * 14} ${240 + Math.sin(a) * 14})" fill="#ffd43b"/>`;
+    }
+    h += `<circle cx="172" cy="240" r="7" fill="#d9480f"/>`;
+    // Orbiting bee
+    const bx = 212 + Math.cos(s * 1.4) * 48, by = 205 + Math.sin(s * 2.1) * 24, w = Math.abs(Math.sin(s * 16));
+    h += `<g transform="translate(${bx.toFixed(1)} ${by.toFixed(1)})"><ellipse cx="-2" cy="${-7 - 3 * w}" rx="7" ry="${4 + 2 * w}" fill="#ffffffcc"/><ellipse cx="5" cy="${-7 - 3 * w}" rx="6" ry="${3 + 2 * w}" fill="#ffffffcc"/><ellipse cx="0" cy="0" rx="11" ry="7" fill="#ffd43b"/><rect x="-5" y="-6.5" width="3" height="13" fill="#212529"/><rect x="1" y="-6.5" width="3" height="13" fill="#212529"/></g>`;
+    g.innerHTML = `<g transform="translate(8,0)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Interdependence explorer & term sorter ---------- */
+(() => {
+  const DATA = [
+    {
+      e: '🐝', n: 'Pollination', title: 'Bumblebees & Scottish wildflowers',
+      a: 'Bumblebee', b: 'Clover / heather',
+      aGets: 'Sugary nectar (energy) and protein-rich pollen to feed larvae.',
+      bGets: 'Pollen carried directly to another flower of the same species for fertilisation and seed production.',
+      loss: 'Without insect pollinators, wildflowers and crops produce far fewer seeds and fruits — reducing food for birds and small mammals.',
+      art: () => `<rect width="400" height="230" fill="${CL['surface-2']}"/>
+        <circle cx="95" cy="115" r="52" fill="#fff3bf" stroke="#f59f00" stroke-width="2"/>
+        <circle cx="305" cy="115" r="52" fill="#e3faf2" stroke="#087f5b" stroke-width="2"/>
+        <text x="95" y="108" text-anchor="middle" font-size="34">🐝</text>
+        <text x="95" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#212529">Bumblebee</text>
+        <text x="305" y="108" text-anchor="middle" font-size="34">🌸</text>
+        <text x="305" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#212529">Wildflower</text>
+        ${arrow(152, 92, 248, 92, 3, '#087f5b')}
+        <text x="200" y="82" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.accent}">pollen transfer</text>
+        ${arrow(248, 138, 152, 138, 3, '#e67700')}
+        <text x="200" y="158" text-anchor="middle" font-size="11.5" font-weight="700" fill="#d97706">nectar &amp; food</text>
+        <text x="200" y="210" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">Mutualism: both species benefit</text>`
+    },
+    {
+      e: '🌳', n: 'Shelter & food', title: 'Oak tree & woodland community',
+      a: 'Oak tree', b: '2,300+ UK species',
+      aGets: 'Birds eat leaf-chewing caterpillars; jays bury acorns (some grow into new oaks).',
+      bGets: 'Nest holes for owls & bats, bark crevices for insects, leaves for caterpillars, acorns for squirrels.',
+      loss: 'Felling mature oak trees removes shelter, nesting sites and food simultaneously — collapsing dozens of linked niches.',
+      art: () => `<rect width="400" height="230" fill="${CL['surface-2']}"/>
+        <rect x="186" y="128" width="28" height="72" rx="4" fill="#6d4c41"/>
+        <circle cx="200" cy="95" r="56" fill="#2b8a3e" opacity=".88"/>
+        <circle cx="158" cy="112" r="34" fill="#37b24d" opacity=".9"/>
+        <circle cx="242" cy="112" r="34" fill="#2f9e44" opacity=".9"/>
+        <text x="200" y="98" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Mature Oak</text>
+        <text x="72" y="64" text-anchor="middle" font-size="22">🦉</text><text x="72" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Nest holes</text>
+        <text x="332" y="64" text-anchor="middle" font-size="22">🐛</text><text x="332" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Leaves</text>
+        <text x="72" y="168" text-anchor="middle" font-size="22">🐿️</text><text x="72" y="184" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Acorns</text>
+        <text x="332" y="168" text-anchor="middle" font-size="22">🍄</text><text x="332" y="184" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Root fungi</text>
+        ${arrow(140, 82, 102, 72, 2, CL.accent)}${arrow(260, 82, 298, 72, 2, CL.accent)}${arrow(176, 154, 106, 166, 2, CL.accent)}${arrow(224, 166, 298, 166, 2, CL.accent)}
+        <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">One native oak supports over 2,300 species in Britain</text>`
+    },
+    {
+      e: '🐦', n: 'Seed dispersal', title: 'Rowan berries & woodland birds',
+      a: 'Blackbird / waxwing', b: 'Rowan tree',
+      aGets: 'Energy-rich autumn berries to survive winter or fuel migration.',
+      bGets: 'Tough seeds pass unharmed through the bird’s gut and land far away in nutrient-rich droppings.',
+      loss: 'If seeds all fall directly under the parent tree, seedlings face heavy shade and fierce competition for water and minerals.',
+      art: () => `<rect width="400" height="230" fill="${CL['surface-2']}"/>
+        <circle cx="88" cy="115" r="48" fill="#ffe3e3" stroke="#e03131" stroke-width="2"/>
+        <text x="88" y="106" text-anchor="middle" font-size="30">🍒</text>
+        <text x="88" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#212529">Rowan tree</text>
+        <circle cx="205" cy="82" r="36" fill="#e7f5ff" stroke="#1864ab" stroke-width="2"/>
+        <text x="205" y="88" text-anchor="middle" font-size="28">🐦</text>
+        <circle cx="322" cy="145" r="44" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2"/>
+        <text x="322" y="138" text-anchor="middle" font-size="28">🌱</text>
+        <text x="322" y="166" text-anchor="middle" font-size="11.5" font-weight="700" fill="#212529">New clearing</text>
+        ${arrow(138, 102, 168, 90, 2.5, '#e03131')}
+        ${arrow(240, 96, 282, 124, 2.5, '#2b8a3e', .9, '5 3')}
+        <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Dispersal reduces competition between parent and offspring</text>`
+    },
+    {
+      e: '🍄', n: 'Nutrients', title: 'Scots pine & mycorrhizal fungi',
+      a: 'Forest fungi', b: 'Scots pine',
+      aGets: 'Glucose sugars made by the tree during photosynthesis.',
+      bGets: 'Fine fungal threads reach far more soil than roots alone, supplying water and mineral ions (phosphates & nitrates).',
+      loss: 'Young pine seedlings grow far more slowly without their fungal partners, especially in Scotland’s acidic, nutrient-poor soils.',
+      art: () => `<rect width="400" height="230" fill="${CL['surface-2']}"/>
+        <rect x="0" y="138" width="400" height="92" fill="#8d6e63" opacity=".25"/>
+        <line x1="0" y1="138" x2="400" y2="138" stroke="${CL.line}" stroke-width="2"/>
+        <rect x="122" y="96" width="16" height="44" fill="#5c3d1e"/>
+        <polygon points="130,26 86,98 174,98" fill="#2b8a3e"/>
+        <path d="M130,140 C110,165 90,175 75,190 M130,140 C140,165 160,180 185,186" stroke="#5c3d1e" stroke-width="3" fill="none"/>
+        <path d="M185,186 C220,188 250,175 280,172 M185,186 C215,205 260,206 305,196 M280,172 L280,136" stroke="#e67700" stroke-width="2.5" stroke-dasharray="4 2" fill="none"/>
+        <text x="280" y="128" text-anchor="middle" font-size="28">🍄</text>
+        ${arrow(168, 122, 248, 122, 2.5, '#2b8a3e')}<text x="208" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">sugars</text>
+        ${arrow(248, 160, 168, 160, 2.5, '#d97706')}<text x="208" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">water &amp; minerals</text>
+        <text x="200" y="218" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Underground network links trees and fungi</text>`
+    },
+    {
+      e: '🦫', n: 'Wetland builder', title: 'Eurasian beaver & freshwater wildlife',
+      a: 'Eurasian beaver', b: 'Frogs, fish & insects',
+      aGets: 'Deep pond water for a safe lodge entrance and access to willow and birch bark.',
+      bGets: 'Slow-flowing ponds, deadwood and marshy banks — ideal breeding grounds for dragonflies, frogs, otters and young trout.',
+      loss: 'Drained, straightened streams hold far fewer habitats and flood faster during heavy rain.',
+      art: () => `<rect width="400" height="230" fill="${CL['surface-2']}"/>
+        <rect x="20" y="126" width="180" height="58" rx="10" fill="#4dabf7" opacity=".45"/>
+        <rect x="218" y="148" width="162" height="36" rx="8" fill="#74c0fc" opacity=".35"/>
+        <rect x="196" y="114" width="24" height="72" rx="6" fill="#795548"/>
+        <text x="208" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Dam</text>
+        <text x="110" y="112" text-anchor="middle" font-size="28">🦫</text>
+        <text x="64" y="160" text-anchor="middle" font-size="22">🐸</text>
+        <text x="148" y="160" text-anchor="middle" font-size="22">🐟</text>
+        <text x="295" y="126" text-anchor="middle" font-size="22">🪰</text>
+        <text x="342" y="126" text-anchor="middle" font-size="22">🌿</text>
+        <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Ecosystem engineer: one species creates habitats for many</text>`
+    }
+  ];
+  let cur = 0;
+  $('#idCards').innerHTML = DATA.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const draw = () => {
+    $$('#idCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = DATA[cur];
+    $('#idSvg').innerHTML = d.art();
+    $('#idInfo').innerHTML = `<h3>${d.e} ${d.title}</h3><dl class="kv"><dt>${d.a} gets</dt><dd>${d.aGets}</dd><dt>${d.b} gets</dt><dd>${d.bGets}</dd><dt>If disrupted</dt><dd>${d.loss}</dd></dl>`;
+  };
+  $('#idCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+
+  sorter($('#termSort'), [
+    { id: 'sp', label: 'Species' },
+    { id: 'pop', label: 'Population' },
+    { id: 'com', label: 'Community' },
+    { id: 'nic', label: 'Niche' }
+  ], [
+    { t: 'Organisms that interbreed to produce fertile offspring', b: 'sp' },
+    { t: 'The Scottish crossbill (Loxia scotica)', b: 'sp' },
+    { t: 'All 450 red squirrels living in Abernethy Forest', b: 'pop' },
+    { t: 'All the heather plants on one hillside', b: 'pop' },
+    { t: 'Every plant, animal and fungus living in a peat bog', b: 'com' },
+    { t: 'All oak trees, insects, birds and foxes in a glen', b: 'com' },
+    { t: 'Hunting voles at night & nesting in hollow oaks', b: 'nic' },
+    { t: 'Pollinating clover and feeding on nectar by day', b: 'nic' }
+  ]);
+})();
+
+/* ---------- 2. Food web: remove native / add invasive / restore keystone ---------- */
+(() => {
+  const N = {
+    oak: ['🌳 Oak', 95, 278, 1],
+    flw: ['🌸 Wildflowers', 225, 278, 1],
+    grs: ['🌱 Grass', 345, 278, 1],
+    cat: ['🐛 Caterpillar', 65, 200],
+    sq: ['🐿️ Red squirrel', 165, 200],
+    bee: ['🐝 Bumblebee', 265, 200],
+    vol: ['🐭 Vole', 360, 200],
+    tit: ['🐦 Blue tit', 75, 118],
+    mar: ['Pine marten', 190, 108],
+    fox: ['🦊 Fox', 330, 118],
+    hwk: ['Sparrowhawk', 115, 36],
+    owl: ['🦉 Tawny owl', 315, 36]
+  };
+  const E = [
+    ['oak', 'cat'], ['oak', 'sq'], ['flw', 'bee'], ['grs', 'vol'],
+    ['cat', 'tit'], ['bee', 'tit'], ['tit', 'hwk'], ['tit', 'mar'],
+    ['sq', 'mar'], ['vol', 'fox'], ['vol', 'owl'], ['vol', 'mar']
+  ];
+  const INV = [
+    {
+      name: '🐿️ Grey squirrel', x: 165, y: 242, targets: ['oak', 'sq'],
+      down: ['sq', 'oak'], up: [],
+      title: 'Invasive species: Grey squirrel',
+      why: 'Introduced from North America in the 1800s. Grey squirrels are larger, digest unripe acorns earlier in autumn, and carry <b>squirrelpox virus</b> (harmless to greys, usually fatal to red squirrels).',
+      impact: 'Native <b>red squirrels</b> collapse through competition and disease; grey squirrels also strip bark from young <b>oak</b> and beech trees.'
+    },
+    {
+      name: '🌺 Rhododendron', x: 225, y: 242, targets: ['flw', 'oak'],
+      down: ['flw', 'bee', 'oak', 'cat', 'tit'], up: [],
+      title: 'Invasive species: Rhododendron ponticum',
+      why: 'Forms dense, toxic evergreen thickets across Scottish woodland floors. Almost no sunlight reaches the ground beneath it, and its leaves are poisonous to most native insects.',
+      impact: 'Shades out <b>wildflowers</b> and <b>oak</b> seedlings — causing cascading declines in <b>bumblebees</b>, <b>caterpillars</b> and <b>blue tits</b>.'
+    },
+    {
+      name: '🦦 American mink', x: 355, y: 158, targets: ['vol', 'tit'],
+      down: ['vol', 'owl', 'fox'], up: ['grs'],
+      title: 'Invasive species: American mink',
+      why: 'Escaped from fur farms. Mink are agile swimmers and fierce predators; native voles and ground-nesting birds did not evolve defences against them.',
+      impact: '<b>Vole</b> populations crash, leaving less prey for <b>tawny owls</b> and <b>foxes</b>, while <b>grass</b> grows unchecked.'
+    }
+  ];
+  const KEY = [
+    {
+      name: 'Pine marten recovery',
+      up: ['mar', 'sq', 'oak'], down: ['vol'],
+      title: 'Keystone restoration: Pine marten recovery',
+      why: 'Native pine martens have returned across much of Scotland. Heavier, slower invasive grey squirrels are far easier for pine martens to catch than nimble native red squirrels.',
+      impact: 'Where <b>pine martens</b> thrive, grey squirrel numbers drop — allowing native <b>red squirrels</b> to bounce back and protecting young <b>oaks</b> from bark stripping!'
+    },
+    {
+      name: 'Pollinator meadows',
+      up: ['flw', 'bee', 'tit', 'hwk'], down: [],
+      title: 'Habitat restoration: Wildflower strips',
+      why: 'Planting native nectar-rich wildflowers along woodland edges boosts pollinators and seed set across the whole food web.',
+      impact: 'More <b>wildflowers</b> support thriving <b>bumblebees</b>, which increases food for <b>blue tits</b> and top predators like <b>sparrowhawks</b>.'
+    }
+  ];
+
+  let mode = 0, gone = 'bee', sub = 0;
+  const svg = $('#fwSvg'), subEl = $('#fwSub');
+
+  const removeEffects = () => {
+    const up = new Set(), down = new Set();
+    if (!gone) return { up, down };
+    E.filter(e => e[0] === gone).forEach(e => down.add(e[1]));
+    E.filter(e => e[1] === gone).forEach(e => up.add(e[0]));
+    if (gone === 'bee') down.add('flw'); // pollination dependence!
+    [...up].forEach(p => E.filter(e => e[1] === p).forEach(e => { if (e[0] !== gone && !up.has(e[0])) down.add(e[0]); }));
+    [...down].forEach(p => E.filter(e => e[1] === p && e[0] !== gone).forEach(e => { if (!down.has(e[0]) && !up.has(e[0])) up.add(e[0]); }));
+    down.delete(gone); up.delete(gone);
+    return { up, down };
+  };
+
+  const renderSub = () => {
+    if (mode === 0) { subEl.style.display = 'none'; return; }
+    subEl.style.display = '';
+    const list = mode === 1 ? INV : KEY;
+    sub = clamp(sub, 0, list.length - 1);
+    subEl.innerHTML = list.map((x, i) => `<button type="button" data-i="${i}" class="${i === sub ? 'on' : ''}">${x.name}</button>`).join('');
+  };
+
+  const draw = () => {
+    let up = new Set(), down = new Set(), extra = '';
+    if (mode === 0) ({ up, down } = removeEffects());
+    else if (mode === 1) { INV[sub].up.forEach(k => up.add(k)); INV[sub].down.forEach(k => down.add(k)); }
+    else { KEY[sub].up.forEach(k => up.add(k)); KEY[sub].down.forEach(k => down.add(k)); }
+
+    let h = '';
+    // Pollination dashed link between bee and wildflowers
+    h += `<path d="M260,214 Q255,244 235,264" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" opacity="${mode === 0 && gone === 'bee' ? .25 : .85}"/>`;
+    h += `<text x="275" y="245" font-size="9.5" font-weight="700" fill="#d97706">pollinates</text>`;
+
+    E.forEach(([a, b]) => {
+      const A = N[a], B = N[b], dx = B[1] - A[1], dy = B[2] - A[2], L = Math.hypot(dx, dy);
+      const off = mode === 0 && (gone === a || gone === b);
+      const cl = (P, m) => Math.min((P[0].length * 3.1 + 7 + m) / Math.max(Math.abs(dx), 1e-6), (12 + m) / Math.max(Math.abs(dy), 1e-6)) * L;
+      const ta = cl(A, 3), tb = cl(B, 6);
+      h += arrow(A[1] + dx / L * ta, A[2] + dy / L * ta, B[1] - dx / L * tb, B[2] - dy / L * tb, 1.9, off ? CL.line : CL['ink-2'], off ? .35 : .8);
+    });
+
+    Object.entries(N).forEach(([k, [n, x, y, prod]]) => {
+      const isGone = mode === 0 && k === gone;
+      const col = isGone ? CL.line : up.has(k) ? '#2f9e44' : down.has(k) ? '#e03131' : prod ? '#d3f9d8' : CL.surface;
+      const w = n.length * 6.2 + 14;
+      const tc = up.has(k) || down.has(k) ? '#fff' : isGone ? CL['ink-2'] : '#212529';
+      h += `<g class="fwN" data-k="${k}" style="cursor:${mode === 0 ? 'pointer' : 'default'}" ${mode === 0 ? 'role="button" tabindex="0"' : ''} aria-label="${n.replace(/^\S+ /, '')}"><rect x="${x - w / 2}" y="${y - 12}" width="${w}" height="24" rx="12" fill="${col}" stroke="${CL.line}" ${isGone ? 'stroke-dasharray="4 3"' : ''}/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${tc}" ${isGone ? 'text-decoration="line-through"' : ''}>${n}</text></g>`;
+    });
+
+    if (mode === 1) {
+      const inv = INV[sub], w = inv.name.length * 6.4 + 22;
+      inv.targets.forEach(tk => {
+        const T = N[tk];
+        extra += arrow(inv.x, inv.y, T[1], T[2] + (inv.y < T[2] ? -14 : 14), 2.4, '#d9480f', .95, '5 3');
+      });
+      extra += `<rect x="${inv.x - w / 2}" y="${inv.y - 13}" width="${w}" height="26" rx="13" fill="#d97706" stroke="#fff" stroke-width="2"/><text x="${inv.x}" y="${inv.y + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">NEW: ${inv.name}</text>`;
+    }
+
+    svg.innerHTML = h + extra;
+
+    const nm = k => N[k][0].replace(/^\S+ /, '').toLowerCase();
+    if (mode === 0) {
+      if (!gone) {
+        $('#fwInfo').innerHTML = `<h3>Remove a species</h3><p style="margin:0">Click any species in the web to remove it and trace direct and knock-on effects. Notice the dashed orange <b>pollination</b> link between bumblebees and wildflowers!</p>`;
+      } else {
+        $('#fwInfo').innerHTML = `<h3>Without the ${nm(gone)}…</h3>${down.size ? `<p style="margin:0 0 .5em">🔻 <b style="color:#e03131">Likely to decrease:</b> ${[...down].map(nm).join(', ')}.</p>` : ''}${up.size ? `<p style="margin:0 0 .5em">🔺 <b style="color:#2f9e44">Likely to increase:</b> ${[...up].map(nm).join(', ')}.</p>` : ''}${gone === 'bee' ? `<p style="margin:0 0 .5em">🌸 <b>Pollination link:</b> Even though bees do not destroy wildflowers, wildflowers still decline without bees to pollinate them!</p>` : ''}<p class="small muted" style="margin:0">Changes ripple through the whole web (a <b>trophic cascade</b>). Click another species to compare, or click again to restore it.</p>`;
+      }
+    } else if (mode === 1) {
+      const inv = INV[sub];
+      $('#fwInfo').innerHTML = `<h3>${inv.title}</h3><p style="margin:0 0 .55em">${inv.why}</p><p style="margin:0 0 .55em">${inv.impact}</p><p class="small muted" style="margin:0">Invasive species often lack natural predators in their new habitat, so their numbers grow rapidly.</p>`;
+    } else {
+      const ks = KEY[sub];
+      $('#fwInfo').innerHTML = `<h3>${ks.title}</h3><p style="margin:0 0 .55em">${ks.why}</p><p style="margin:0">${ks.impact}</p>`;
+    }
+  };
+
+  segOpts('#fwMode', ['Remove species', 'Add invasive species', 'Restore keystone'], 0, m => { mode = m; sub = 0; renderSub(); draw(); });
+  subEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sub = +b.dataset.i; renderSub(); draw(); });
+  const pick = e => { if (mode !== 0) return; const g = e.target.closest('.fwN'); if (!g) return; gone = gone === g.dataset.k ? null : g.dataset.k; draw(); };
+  svg.addEventListener('click', pick);
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
+  renderSub(); onTheme(draw);
+
+  quiz($('#fwQuiz'), [
+    qz('Which statement best describes an ecosystem?', 'A living community together with its non-living habitat', ['All the members of one species in a wood', 'Only the predators and prey in an area'], 'Ecosystem = biotic community + abiotic habitat.'),
+    qz('What is an organism’s niche?', 'The role it plays in its ecosystem (food, shelter, interactions)', ['Only the place where it sleeps', 'The number of individuals in a population'], 'Two species with identical niches compete directly.'),
+    qz('Why are invasive species often so damaging to native biodiversity?', 'They outcompete natives, lack local predators or bring new diseases', ['They always improve pollination', 'They can only live in zoos'], 'Grey squirrels, rhododendron and mink all thrive because local checks are missing.'),
+    qz('If bumblebees disappeared from a meadow, why would insect-pollinated wildflowers decline?', 'Fewer flowers would be pollinated, so far fewer seeds would form', ['Bumblebees water the roots', 'Wildflowers eat bumblebees'], 'Interdependence includes pollination, not just feeding!')
+  ]);
+})();
+
+/* ---------- 3. Adaptations explorer & sorter ---------- */
+(() => {
+  const SP = [
+    {
+      n: '🐦 Ptarmigan', hab: 'Scottish mountain tops (Cairngorms)',
+      s: ['White winter feathers for snow camouflage; mottled brown in summer.', 'Feathered toes act like built-in snowshoes and cut heat loss.'],
+      p: ['Lowers winter metabolic rate slightly to save energy when food is scarce.', 'Digestive system extracts nutrients from tough heather and bilberry shoots.'],
+      b: ['Burrows into soft snow drifts during blizzards to shelter from icy wind.', 'Stays completely still when a golden eagle flies overhead.'],
+      draw: hi => {
+        const ring = (x, y, r, t) => hi === 'all' || hi === t ? `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${t === 's' ? '#1864ab' : t === 'p' ? '#d9480f' : '#2b8a3e'}" stroke-width="3" stroke-dasharray="5 3"/>` : '';
+        return `<rect width="400" height="245" fill="#d0ebff"/>
+          <polygon points="0,245 120,115 245,245" fill="#e9ecef"/><polygon points="155,245 300,90 400,245" fill="#f8f9fa"/>
+          <rect x="0" y="190" width="400" height="55" fill="#fff"/>
+          <ellipse cx="200" cy="152" rx="54" ry="34" fill="#fff" stroke="#adb5bd" stroke-width="2"/>
+          <circle cx="246" cy="126" r="20" fill="#fff" stroke="#adb5bd" stroke-width="2"/>
+          <polygon points="264,124 278,129 264,134" fill="#343a40"/>
+          <circle cx="252" cy="122" r="3" fill="#212529"/><path d="M245,116 q6,-5 12,0" stroke="#e03131" stroke-width="3" fill="none"/>
+          <path d="M185,184 l-8,20 M210,184 l6,20" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+          <path d="M185,184 l-8,20 M210,184 l6,20" stroke="#868e96" stroke-width="2" stroke-linecap="round"/>
+          ${ring(200, 152, 42, 's')}${ring(200, 198, 22, 's')}${ring(214, 150, 18, 'p')}${ring(108, 212, 26, 'b')}
+          <text x="108" y="216" text-anchor="middle" font-size="11" font-weight="700" fill="#2b8a3e">snow burrow</text>
+          <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="#495057">Mountain ptarmigan in winter plumage</text>`;
+      }
+    },
+    {
+      n: '🐪 Camel', hab: 'Hot, dry desert',
+      s: ['Wide, flat feet stop it sinking into soft sand.', 'Double eyelashes & slit nostrils shut out blowing sand; fat stored in hump.'],
+      p: ['Produces very small amounts of concentrated urine and dry droppings to save water.', 'Body temperature can rise up to 41 °C before sweating begins.'],
+      b: ['Sits facing the sun so less of its body surface absorbs direct heat.', 'Travels and feeds in the cooler hours of morning and evening.'],
+      draw: hi => {
+        const ring = (x, y, r, t) => hi === 'all' || hi === t ? `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${t === 's' ? '#1864ab' : t === 'p' ? '#d9480f' : '#2b8a3e'}" stroke-width="3" stroke-dasharray="5 3"/>` : '';
+        return `<rect width="400" height="245" fill="#fff3bf"/>
+          <circle cx="345" cy="48" r="24" fill="#fcc419"/>
+          <path d="M0,192 Q120,174 260,194 T400,186 L400,245 L0,245 Z" fill="#f0c987"/>
+          <path d="M140,152 Q170,92 212,118 Q242,132 260,118 L272,96 L296,94 L298,108 L278,112 L264,154 Z" fill="#c68b59"/>
+          <rect x="150" y="150" width="12" height="58" fill="#b07647"/><rect x="172" y="150" width="12" height="58" fill="#c68b59"/>
+          <rect x="228" y="150" width="12" height="58" fill="#b07647"/><rect x="246" y="150" width="12" height="58" fill="#c68b59"/>
+          <ellipse cx="156" cy="210" rx="14" ry="5" fill="#8d5524"/><ellipse cx="252" cy="210" rx="14" ry="5" fill="#8d5524"/>
+          ${ring(185, 114, 28, 's')}${ring(156, 208, 20, 's')}${ring(210, 146, 20, 'p')}${ring(345, 48, 32, 'b')}
+          <text x="330" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#2b8a3e">faces sun</text>
+          <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="#5c3d1e">Dromedary camel adapted for heat &amp; scarce water</text>`;
+      }
+    },
+    {
+      n: '🌵 Cactus', hab: 'Arid desert',
+      s: ['Leaves reduced to sharp spines (tiny surface area, deters herbivores).', 'Thick waxy green stem stores water and carries out photosynthesis; wide shallow roots.'],
+      p: ['Opens stomata only at night (CAM photosynthesis) so far less water evaporates in daytime heat.'],
+      b: ['Grows fine new surface roots rapidly within hours of rare desert rainfall to soak up water quickly.'],
+      draw: hi => {
+        const ring = (x, y, r, t) => hi === 'all' || hi === t ? `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${t === 's' ? '#1864ab' : t === 'p' ? '#d9480f' : '#2b8a3e'}" stroke-width="3" stroke-dasharray="5 3"/>` : '';
+        return `<rect width="400" height="245" fill="#fff4e6"/>
+          <rect x="0" y="180" width="400" height="65" fill="#e8c39e"/>
+          <rect x="180" y="54" width="40" height="130" rx="20" fill="#2b8a3e"/>
+          <path d="M180,122 H146 V88" stroke="#2b8a3e" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M220,108 H254 V74" stroke="#2b8a3e" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M200,184 Q150,196 86,204 M200,184 Q250,196 318,204 M200,184 L200,224" stroke="#795548" stroke-width="3" fill="none"/>
+          <text x="86" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#1864ab">spines</text>
+          <text x="315" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#d9480f">stomata open</text>
+          <text x="315" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#d9480f">at night</text>
+          ${ring(146, 98, 22, 's')}${ring(254, 88, 22, 'p')}${ring(200, 204, 34, 'b')}
+          <text x="200" y="238" text-anchor="middle" font-size="11.5" fill="#5c3d1e">Cactus adapted to minimise water loss</text>`;
+      }
+    },
+    {
+      n: '🦭 Grey seal', hab: 'Cold Scottish seas',
+      s: ['Thick layer of blubber under the skin insulates against freezing North Sea water.', 'Streamlined body and webbed flippers cut drag while swimming.'],
+      p: ['Dive reflex slows heart rate from ~100 to ~10 bpm; oxygen-rich blood & muscles allow 20-minute dives.'],
+      b: ['Hauls out in groups on rocky skerries to rest, moult and raise pups away from land predators.'],
+      draw: hi => {
+        const ring = (x, y, r, t) => hi === 'all' || hi === t ? `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${t === 's' ? '#1864ab' : t === 'p' ? '#d9480f' : '#2b8a3e'}" stroke-width="3" stroke-dasharray="5 3"/>` : '';
+        return `<rect width="400" height="245" fill="#1971c2" opacity=".25"/>
+          <path d="M0,185 Q120,170 250,190 T400,182 L400,245 L0,245 Z" fill="#1864ab" opacity=".3"/>
+          <ellipse cx="200" cy="126" rx="88" ry="34" fill="#868e96"/>
+          <circle cx="288" cy="116" r="22" fill="#868e96"/>
+          <circle cx="296" cy="112" r="3.5" fill="#212529"/>
+          <path d="M114,126 L82,108 L92,126 L82,144 Z" fill="#495057"/>
+          <path d="M222,146 L200,174 L238,162 Z" fill="#495057"/>
+          ${ring(180, 126, 36, 's')}${ring(218, 160, 22, 's')}${ring(242, 122, 20, 'p')}${ring(95, 195, 24, 'b')}
+          <text x="95" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#2b8a3e">colonies</text>
+          <text x="200" y="236" text-anchor="middle" font-size="11.5" fill="${CL.ink}">Grey seal — about 40% of the world population breeds in Britain</text>`;
+      }
+    }
+  ];
+  const TYPES = ['all', 's', 'p', 'b'];
+  let sp = 0, tp = 0;
+  const draw = () => {
+    const d = SP[sp], hi = TYPES[tp];
+    $('#adSvg').innerHTML = d.draw(hi);
+    const block = (key, cls, title, list) => `<div style="margin:.45em 0;opacity:${hi === 'all' || hi === key ? 1 : .35}"><span class="badge ${cls}">${title}</span><ul class="clean small">${list.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+    $('#adInfo').innerHTML = `<h3>${d.n}</h3><p class="small muted" style="margin:0 0 .4em">Habitat: <b>${d.hab}</b></p>${block('s', 'n', 'Structural (body feature)', d.s)}${block('p', 'w', 'Physiological (internal process)', d.p)}${block('b', 'g', 'Behavioural (action / habit)', d.b)}`;
+  };
+  segOpts('#adSpec', SP.map(x => x.n), 0, i => { sp = i; draw(); });
+  segOpts('#adType', ['All 3', 'Structural', 'Physiological', 'Behavioural'], 0, i => { tp = i; draw(); });
+  onTheme(draw);
+
+  sorter($('#adSort'), [
+    { id: 's', label: '🦴 Structural' },
+    { id: 'p', label: '⚗️ Physiological' },
+    { id: 'b', label: '🧭 Behavioural' }
+  ], [
+    { t: 'Thick blubber layer on a grey seal', b: 's' },
+    { t: 'Sharp spines instead of flat leaves on a cactus', b: 's' },
+    { t: 'Webbed feet on a duck for paddling', b: 's' },
+    { t: 'Camel producing concentrated urine to save water', b: 'p' },
+    { t: 'Adder producing venom in salivary glands', b: 'p' },
+    { t: 'Arctic fish making antifreeze proteins in blood', b: 'p' },
+    { t: 'Swallows migrating south to Africa for winter', b: 'b' },
+    { t: 'Foxes hunting at night to avoid humans', b: 'b' },
+    { t: 'Emperor penguins huddling tightly in storms', b: 'b' }
+  ]);
+})();
+
+/* ---------- 4. Human population growth & conservation simulator ---------- */
+(() => {
+  const dem = $('#hpDem'), con = $('#hpCon'), svg = $('#hpSvg');
+  const PRESSURES = [
+    { n: 'Habitat loss', t: '<b>Habitat loss &amp; fragmentation:</b> Clearing woods, draining peat bogs and building roads splits habitats into small islands. Specialist species (like capercaillie) cannot move between patches to find food or mates.' },
+    { n: 'Overexploitation', t: '<b>Overexploitation:</b> Harvesting fish, timber or wild animals faster than populations reproduce causes stocks to crash — as happened with North Sea cod before strict quotas were introduced.' },
+    { n: 'Pollution', t: '<b>Pollution &amp; eutrophication:</b> Fertiliser and sewage run-off feed rapid algal blooms in rivers and lochs. When bacteria decay dead algae, they use up dissolved oxygen, suffocating fish and water invertebrates.' },
+    { n: 'Climate change', t: '<b>Climate change:</b> Burning fossil fuels warms land and seas. Cold-adapted Scottish mountain species (like ptarmigan) lose suitable habitat as warmer conditions move uphill, and seabird food webs shift.' }
+  ];
+
+  const draw = () => {
+    const D = +dem.value, C = +con.value;
+    $('#hpDemV').textContent = D + '%';
+    $('#hpConV').textContent = C + '%';
+
+    const habitat = Math.round(clamp(96 - D * 0.82 + C * 0.36, 8, 98));
+    const pollution = Math.round(clamp(6 + D * 0.85 - C * 0.52, 4, 96));
+    const corridors = C >= 45;
+    const biodiv = Math.round(clamp(habitat * 0.62 + (100 - pollution) * 0.38 + (corridors ? 8 : -5), 6, 99));
+
+    // Draw landscape grid (woodland patches, town/farms, river, corridors)
+    let h = `<rect width="420" height="250" fill="#d3f9d8"/>`;
+    // Cleared farmland / urban area grows with D
+    const devW = Math.round(D * 3.1);
+    h += `<rect x="${420 - devW}" y="0" width="${devW}" height="175" fill="#e9d8a6"/>`;
+    // Roads fragmenting habitat when D > 30
+    if (D > 25) {
+      h += `<rect x="0" y="84" width="420" height="14" fill="#495057"/>`;
+      h += `<line x1="0" y1="91" x2="420" y2="91" stroke="#f8f9fa" stroke-width="1.5" stroke-dasharray="10 8"/>`;
+    }
+    // Wildlife corridor / green bridge when C >= 45
+    if (corridors && D > 25) {
+      h += `<rect x="92" y="76" width="48" height="30" rx="6" fill="#2f9e44" stroke="#fff" stroke-width="2"/>`;
+      h += `<text x="116" y="95" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">corridor</text>`;
+    }
+    // Trees proportional to habitat
+    const trees = Math.max(2, Math.round(habitat / 6));
+    for (let i = 0; i < trees; i++) {
+      const tx = 22 + (i * 37) % Math.max(80, 405 - devW + (corridors ? 55 : 0));
+      const ty = i % 2 === 0 ? 34 + (i * 13) % 34 : 122 + (i * 17) % 36;
+      h += `<circle cx="${tx}" cy="${ty}" r="13" fill="#2b8a3e" opacity=".9"/><circle cx="${tx - 4}" cy="${ty - 4}" r="6" fill="#51cf66" opacity=".6"/>`;
+    }
+    // Houses/factories in developed zone
+    const blds = Math.floor(D / 14);
+    for (let i = 0; i < blds; i++) {
+      const bx = 400 - i * 38 - 18, by = (i % 2 === 0 ? 30 : 120);
+      if (bx > 420 - devW + 8) h += `<rect x="${bx}" y="${by}" width="22" height="22" rx="3" fill="#868e96"/><polygon points="${bx - 2},${by} ${bx + 11},${by - 11} ${bx + 24},${by}" fill="#c92a2a"/>`;
+    }
+    // River along bottom (shifts from blue to algal green with pollution)
+    const rCol = pollution > 60 ? '#74b816' : pollution > 35 ? '#3bc9db' : '#228be6';
+    h += `<rect x="0" y="182" width="420" height="44" fill="${rCol}" opacity=".85"/>`;
+    h += `<text x="14" y="209" font-size="11.5" font-weight="700" fill="#fff">River (${pollution > 60 ? 'algal bloom · low O₂' : pollution > 35 ? 'moderate run-off' : 'clean &amp; oxygen-rich'})</text>`;
+    if (biodiv >= 60) h += `<text x="315" y="210" font-size="18">🐟 🦦</text>`;
+    else if (biodiv >= 35) h += `<text x="345" y="210" font-size="18">🐟</text>`;
+    h += `<rect x="0" y="226" width="420" height="24" fill="${CL.surface}" opacity=".9"/>`;
+    h += `<text x="210" y="242" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Biodiversity score: ${biodiv}/100 · ${corridors ? 'Wildlife corridors active' : 'Habitats isolated'}</text>`;
+    svg.innerHTML = h;
+
+    const status = biodiv >= 70 ? ['Healthy & resilient', 'g'] : biodiv >= 40 ? ['Under stress', 'w'] : ['Severe biodiversity loss', 'b'];
+    $('#hpInfo').innerHTML = `<h3><span class="badge ${status[1]}">${status[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${biodiv}</div><div class="l">Biodiversity / 100</div></div>
+        <div class="stat"><div class="n">${habitat}%</div><div class="l">Intact habitat</div></div>
+        <div class="stat"><div class="n">${pollution}%</div><div class="l">Water pollution</div></div>
+      </div>
+      <p class="small" style="margin:0">${biodiv >= 70 ? 'Connected habitats and clean water support specialist species (pine martens, otters, wildflowers) alongside people.' : biodiv >= 40 ? 'Specialist species are declining as patches shrink; only adaptable generalists (gulls, pigeons, rats) thrive.' : 'Heavy land conversion and polluted water collapse food webs. Try raising <b>Conservation</b> to add wildlife corridors and cut run-off!'}</p>`;
+  };
+  dem.addEventListener('input', draw);
+  con.addEventListener('input', draw);
+  onTheme(draw);
+
+  segOpts('#hpPres', PRESSURES.map(p => p.n), 0, i => { $('#hpPresBox').innerHTML = PRESSURES[i].t; });
+  $('#hpPresBox').innerHTML = PRESSURES[0].t;
+
+  quiz($('#hpQuiz'), [
+    qz('A seal slows its heart rate during a deep dive. Which type of adaptation is this?', 'Physiological', ['Structural', 'Behavioural'], 'It is an internal bodily process, not a visible body shape or an external action.'),
+    qz('How do wildlife corridors help biodiversity in a farmed or built-up landscape?', 'They connect fragmented patches so animals can move and breed safely', ['They increase fertiliser run-off', 'They remove all predators'], 'Connected populations stay larger and more genetically diverse.'),
+    qz('Why do algal blooms caused by fertiliser run-off kill fish?', 'Decomposing bacteria use up dissolved oxygen in the water', ['Algae freeze the water', 'Fish eat too much nitrogen directly'], 'This process is eutrophication.'),
+    qz('Which best explains why human population growth threatens biodiversity?', 'Higher demand for food, land, water and energy destroys or pollutes habitats', ['Humans breathe all the oxygen on Earth', 'Wildlife cannot live near any people'], 'Land-use change, overexploitation, pollution and climate change all rise with demand.')
+  ]);
+})();
+
+/* ---------- 5. Natural hazards, succession & resilience ---------- */
+(() => {
+  const HZ = [
+    {
+      n: '🔥 Wildfire', drop: 78, rate: 1.0,
+      y0: 'Flames burn heather, shrubs and young trees; animals flee or perish. Ash enriches the soil, and dormant seeds wait underground.',
+      pioneer: 'Fireweed (rosebay willowherb), mosses and grasses sprout quickly in the mineral-rich ash.',
+      mid: 'Birch, rowan and gorse shrubs return; insects, voles and nesting birds recolonise.',
+      late: 'Scots pine and heather woodland re-establishes — with richer patchwork habitats than before.'
+    },
+    {
+      n: '🌊 Severe flood', drop: 55, rate: 1.35,
+      y0: 'Raging floodwater strips riverbanks, washes away nests and buries invertebrate habitats in silt.',
+      pioneer: 'Silt banks are quickly colonised by grasses, reeds and fast-breeding aquatic insects.',
+      mid: 'Willow saplings stabilise the banks; fish, frogs and water voles return to the pools.',
+      late: 'Mature riverside woodland holds soil in place and slows down future floodwater.'
+    },
+    {
+      n: '🌋 Volcanic eruption', drop: 96, rate: 0.65,
+      y0: 'Lava and thick ash sterilise the ground — almost no living organisms or soil remain (primary succession).',
+      pioneer: 'Tough lichens and mosses grow on bare rock, slowly breaking it down into the very first thin soil.',
+      mid: 'Grasses, ferns and hardy shrubs take root in the young soil; wind-blown insects and birds arrive.',
+      late: 'Deeper soil finally supports trees and a complex, biodiverse food web.'
+    },
+    {
+      n: '🦠 Wildlife disease', drop: 62, rate: 0.9,
+      y0: 'A fast-spreading pathogen (such as ash dieback or avian flu) wipes out a large share of one dominant species.',
+      pioneer: 'Open canopy gaps let light reach the floor; resistant individuals and other native species begin to expand.',
+      mid: 'Alternative native trees (oak, rowan, birch) fill the spaces left behind.',
+      late: 'Where biodiversity was high, other species fill the gap. In a single-species monoculture, recovery stalls badly.'
+    }
+  ];
+  let hz = 0, highDiv = 1;
+  const sl = $('#hzYr'), svg = $('#hzSvg');
+
+  const curve = (yr, hObj, hi) => {
+    const start = hi ? 92 : 42;
+    const min = Math.max(4, start - hObj.drop * (hi ? 0.85 : 1.05));
+    const k = (hi ? 0.045 : 0.018) * hObj.rate;
+    return min + (start - min) * (1 - Math.exp(-k * yr));
+  };
+
+  const draw = () => {
+    const yr = +sl.value, hObj = HZ[hz];
+    $('#hzYrV').textContent = yr === 0 ? 'Year 0 (just struck)' : yr + ' years later';
+    const bio = Math.round(curve(yr, hObj, highDiv));
+    const stage = yr === 0 ? 'Immediate impact' : yr <= 15 ? 'Pioneer stage' : yr <= 45 ? 'Shrubs & young trees' : 'Mature recovered habitat';
+
+    // Top half: habitat cross-section; bottom half: recovery graph
+    let s = `<rect width="420" height="125" fill="${yr === 0 && hz === 0 ? '#ffe8cc' : yr === 0 && hz === 2 ? '#dee2e6' : '#e7f5ff'}"/>`;
+    const gCol = yr === 0 && (hz === 0 || hz === 2) ? '#495057' : yr === 0 && hz === 1 ? '#339af0' : '#8ce99a';
+    s += `<rect x="0" y="96" width="420" height="29" fill="${gCol}"/>`;
+
+    if (yr === 0) {
+      s += `<text x="210" y="64" text-anchor="middle" font-size="38">${hObj.n.split(' ')[0]}</text>`;
+      s += `<text x="210" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.ink}">Disturbance strikes — biodiversity drops sharply</text>`;
+    } else {
+      // Draw pioneers, shrubs, or mature trees based on bio & yr
+      const count = Math.max(2, Math.round(bio / 8));
+      for (let i = 0; i < count; i++) {
+        const x = 24 + (i * 38) % 375;
+        if (yr <= 15) {
+          s += `<path d="M${x},96 l-4,-14 M${x},96 l0,-18 M${x},96 l4,-13" stroke="#2f9e44" stroke-width="2.5"/>`;
+          if (highDiv && i % 3 === 0) s += `<circle cx="${x}" cy="76" r="3.5" fill="#e64980"/>`;
+        } else if (yr <= 45) {
+          s += `<circle cx="${x}" cy="84" r="14" fill="${i % 2 ? '#40c057' : '#2f9e44'}"/>`;
+        } else {
+          const th = highDiv ? 42 + (i % 3) * 8 : 40;
+          s += `<rect x="${x - 3}" y="${96 - th * .45}" width="6" height="${th * .45}" fill="#5c3d1e"/>`;
+          s += `<circle cx="${x}" cy="${96 - th * .7}" r="${highDiv ? 18 : 14}" fill="${highDiv ? ['#2b8a3e', '#099268', '#5c940d'][i % 3] : '#2b8a3e'}"/>`;
+        }
+      }
+      if (yr >= 20 && bio >= 45) s += `<text x="68" y="34" font-size="18">🐦</text>`;
+      if (yr >= 40 && bio >= 65) s += `<text x="330" y="36" font-size="18">🦋 🐿️</text>`;
+    }
+
+    // Graph area
+    const X = y => 44 + y * 3.5, Y = v => 232 - v * 0.9;
+    s += `<rect x="0" y="125" width="420" height="130" fill="${CL['surface-2']}"/>`;
+    s += `<line x1="44" y1="140" x2="44" y2="232" stroke="${CL['ink-2']}"/><line x1="44" y1="232" x2="394" y2="232" stroke="${CL['ink-2']}"/>`;
+    const path = hi => { let d = ''; for (let y = 0; y <= 100; y += 5) d += (y ? 'L' : 'M') + X(y).toFixed(1) + ',' + Y(curve(y, hObj, hi)).toFixed(1); return d; };
+    s += `<path d="${path(1)}" fill="none" stroke="#087f5b" stroke-width="${highDiv ? 3 : 1.5}" opacity="${highDiv ? 1 : .4}"/>`;
+    s += `<path d="${path(0)}" fill="none" stroke="#e03131" stroke-width="${!highDiv ? 3 : 1.5}" stroke-dasharray="5 3" opacity="${!highDiv ? 1 : .45}"/>`;
+    s += `<line x1="${X(yr)}" y1="140" x2="${X(yr)}" y2="232" stroke="${CL.ink}" stroke-dasharray="3 3"/>`;
+    s += `<circle cx="${X(yr)}" cy="${Y(bio)}" r="5.5" fill="${highDiv ? '#087f5b' : '#e03131'}" stroke="#fff" stroke-width="2"/>`;
+    s += `<text x="52" y="148" font-size="10.5" font-weight="700" fill="#087f5b">— High biodiversity</text>`;
+    s += `<text x="172" y="148" font-size="10.5" font-weight="700" fill="#e03131">-- Low biodiversity (monoculture)</text>`;
+    [0, 25, 50, 75, 100].forEach(y => s += `<text x="${X(y)}" y="247" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${y}y</text>`);
+    svg.innerHTML = s;
+
+    const desc = yr === 0 ? hObj.y0 : yr <= 15 ? hObj.pioneer : yr <= 45 ? hObj.mid : hObj.late;
+    $('#hzInfo').innerHTML = `<h3>${hObj.n} · ${stage}</h3>
+      <p style="margin:0 0 .5em">Biodiversity index: <b>${bio} / 100</b> (${highDiv ? 'diverse natural habitat' : 'low-diversity monoculture'})</p>
+      <p style="margin:0 0 .6em">${desc}</p>
+      <p class="small muted" style="margin:0">${highDiv ? 'Because this habitat started with <b>high biodiversity</b>, backup species and varied seed banks speed up ecological succession.' : 'A <b>low-diversity monoculture</b> has very few backup species — so recovery is slow and the ecosystem stays fragile.'}</p>`;
+  };
+
+  segOpts('#hzType', HZ.map(x => x.n), 0, i => { hz = i; draw(); });
+  segOpts('#hzDiv', ['High biodiversity', 'Low (monoculture)'], 0, i => { highDiv = i === 0 ? 1 : 0; draw(); });
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#hzQuiz'), [
+    qz('What are the first hardy organisms to colonise bare ash or rock after a hazard?', 'Pioneer species', ['Apex predators', 'Invasive mammals'], 'Lichens, mosses, grasses and fireweed begin rebuilding soil and shelter.'),
+    qz('Why does a mixed native forest survive a tree disease better than a single-species plantation?', 'Other tree species stay healthy and keep the food web going', ['Diseases never infect native trees', 'Mixed forests have no soil'], 'High biodiversity provides resilience against hazards and disease.'),
+    qz('What is the gradual natural rebuilding of a habitat after a wildfire or eruption called?', 'Ecological succession', ['Habitat fragmentation', 'Eutrophication'], 'Succession moves from pioneer species → shrubs → mature climax community.'),
+    qz('How can human pressures make natural hazards worse for wildlife?', 'Small, isolated populations cannot easily escape or recolonise after a hazard', ['Human buildings stop all rain', 'Natural hazards only happen in cities'], 'Fragmentation and pollution reduce an ecosystem’s ability to bounce back.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

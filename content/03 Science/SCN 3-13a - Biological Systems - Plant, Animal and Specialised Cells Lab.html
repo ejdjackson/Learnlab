@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plant, Animal and Specialised Cells Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Lab kit additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e6fcf5 0%,#96f2d7 18%,#20c997 42%,#087f5b 70%,#04261c 100%)}
+:root{--accent:#099268;--accent-soft:#e6f8f1}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#63e6be;--accent-soft:#0f2a22}}:root[data-theme="dark"]{--accent:#63e6be;--accent-soft:#0f2a22}:root[data-theme="dark"] .btn.primary{color:#06281d}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#06281d}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Science · Biological systems: body systems and cells · Biology · Third Level</div>
+    <h1>Plant, Animal and Specialised Cells</h1>
+    <p class="sub">Every living thing is made of cells. Use a virtual microscope, explore what is inside plant and animal cells, sort out their differences, and meet the cells with special jobs, from nerve cells a metre long to root hairs. Play with each model, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>×400</b> top school microscope power</span><span class="chip"><b>7</b> cell parts to know</span><span class="chip"><b>9</b> specialised cells</span><span class="chip"><b id="chipCards"></b> flashcards</span><span class="chip"><b id="chipParas"></b>-part final test</span></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroCells"></g></svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#microscope">1 · Microscope</a>
+    <a href="#cells">2 · Inside a cell</a>
+    <a href="#compare">3 · Plant vs animal</a>
+    <a href="#specialised">4 · Specialised cells</a>
+    <a href="#slides">5 · Making a slide</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+<main class="wrap">
+<!-- 1 MICROSCOPE -->
+<section class="topic" id="microscope">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Using a microscope</h2></div>
+  <div class="tags"><span class="tag">SCN 3-13a</span><span class="tag">MTH 3-07a link</span></div>
+  <p class="lead">Most cells are far too small to see with your eyes, so we use a <b>light microscope</b>. Its lenses magnify the image. <b>Total magnification = eyepiece lens × objective lens.</b> Here the eyepiece is <b>×10</b>. Choose an objective lens and focus on some onion cells stained with iodine.</p>
+  <div class="card">
+    <div class="seg" id="msSeg" role="group" aria-label="Objective lens"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <svg class="scene" id="msSvg" viewBox="0 0 400 300" role="img" aria-label="View down the microscope" style="background:#111"></svg>
+        <div class="slider"><div class="sl-head"><span>Focus knob</span><b id="msFV"></b></div><input type="range" id="msF" min="0" max="20" value="4"></div>
+      </div>
+      <div>
+        <div class="stat-grid">
+          <div class="stat"><div class="n" id="msM"></div><div class="l">total magnification</div></div>
+          <div class="stat"><div class="n" id="msW"></div><div class="l">width of the field of view</div></div>
+          <div class="stat"><div class="n" id="msN"></div><div class="l">cells across the field (by length)</div></div>
+        </div>
+        <div class="info" id="msInfo" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Estimating the size of a cell.</b> Measure (or look up) the width of the field of view, count how many cells fit across it, then divide: <b>cell length = field width ÷ number of cells</b>. Cells are measured in <b>micrometres</b> (µm). 1 mm = 1,000 µm.</div>
+  </div>
+  <div class="card">
+    <h3>Parts of the microscope</h3>
+    <div class="src-cards" id="mpCards"></div>
+    <div class="info" id="mpInfo" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <h3>Magnification practice</h3>
+    <div class="scen" id="mgQuiz"></div>
+  </div>
+</section>
+
+<!-- 2 INSIDE A CELL -->
+<section class="topic" id="cells">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Inside a cell</h2></div>
+  <div class="tags"><span class="tag">SCN 3-13a</span></div>
+  <p class="lead">Plant and animal cells have some parts in common and some differences. Each part (called an <b>organelle</b> or structure) has its own job. Pick a cell, then click any part of the diagram or a button to find out what it does.</p>
+  <div class="card">
+    <div class="seg" id="ceSeg" role="group" aria-label="Type of cell"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <svg class="scene" id="ceSvg" viewBox="0 0 400 300" role="img" aria-label="Diagram of a cell with clickable parts" style="background:var(--surface-2);cursor:pointer"></svg>
+        <div class="row" id="ceParts" style="margin-top:10px"></div>
+      </div>
+      <div class="info" id="ceInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 COMPARE -->
+<section class="topic" id="compare">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Plant cells vs animal cells</h2></div>
+  <div class="tags"><span class="tag">SCN 3-13a</span><span class="tag">SCN 3-02a photosynthesis link</span></div>
+  <p class="lead">Plant cells have <b>three extra parts</b> that animal cells do not: a <b>cell wall</b>, <b>chloroplasts</b> and a large permanent <b>vacuole</b>. Sort the features into the right box.</p>
+  <div class="card">
+    <div id="cmSorter"></div>
+  </div>
+  <div class="card">
+    <h3>Summary table</h3>
+    <table class="mag"><thead><tr><th>Part</th><th>Animal cell</th><th>Plant cell</th></tr></thead><tbody>
+      <tr><td>Nucleus</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Cytoplasm</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Cell membrane</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Mitochondria</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Cell wall</td><td>✗</td><td>✓</td></tr>
+      <tr><td>Chloroplasts</td><td>✗</td><td>✓ (in green parts)</td></tr>
+      <tr><td>Large permanent vacuole</td><td>✗</td><td>✓</td></tr>
+    </tbody></table>
+    <p class="small muted" style="margin:10px 0 0">Not every plant cell has chloroplasts: root cells live underground in the dark, so they have none.</p>
+  </div>
+</section>
+
+<!-- 4 SPECIALISED -->
+<section class="topic" id="specialised">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Specialised cells</h2></div>
+  <div class="tags"><span class="tag">SCN 3-13a</span><span class="tag">SCN 3-12a link</span></div>
+  <p class="lead">In a many-celled organism, cells <b>specialise</b>: their shape and contents are <b>adapted</b> to one particular job. This is how one fertilised egg grows into a body with about 200 kinds of cell. Pick a cell to see how its structure suits its job.</p>
+  <div class="card">
+    <div class="src-cards" id="spCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="spSvg" viewBox="0 0 400 220" role="img" aria-label="Drawing of the chosen specialised cell" style="background:var(--surface-2)"></svg>
+      <div class="info" id="spInfo"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Which cell?</h3>
+    <div class="scen" id="spQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 SLIDES -->
+<section class="topic" id="slides">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Making a slide</h2></div>
+  <div class="tags"><span class="tag">SCN 3-13a</span></div>
+  <p class="lead">To look at cells, you need a thin, flat sample on a glass <b>slide</b>, usually with a <b>stain</b> to make the parts show up. Put the steps for looking at onion cells in the right order: click them from first to last.</p>
+  <div class="card">
+    <div id="slBox"></div>
+  </div>
+  <div class="card">
+    <div class="grid2 even">
+      <div class="info"><h3>🧅 Onion cells</h3><p style="margin:0">Use the thin skin (epidermis) from inside an onion layer. Stain with <b>iodine</b>, which turns the nucleus a darker brown and shows up any starch. Onion skin cells have no chloroplasts, because they grow in the dark.</p></div>
+      <div class="info"><h3>👄 Cheek cells</h3><p style="margin:0">Gently scrape the inside of your cheek with a clean cotton bud and smear it on the slide. Stain with <b>methylene blue</b>, which turns the nucleus blue. Put used cotton buds straight into disinfectant.</p></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Microscope tips.</b> Always start on the <b>lowest power</b> objective. Look from the side as you bring the lens close to the slide, so you do not crash it into the glass. Then focus by moving the lens <b>away</b> from the slide. At high power use only the <b>fine focus</b>. Never point a mirror at the Sun.</div>
+  </div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Third and Fourth Level science benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 9 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or number that fits. Read the whole sentence first, because several options look right. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 3-13a: I understand the structure of cells and can describe how they are specialised to carry out different functions, using a microscope to observe them · Links: SCN 3-12a (cells to systems), SCN 3-02a (photosynthesis), SCN 3-13b (microorganisms), MTH 3-07a (multiplying), MTH 3-11a (measuring).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i>; Royal Society of Biology; SSERC practical guidance on microscopy. Cell sizes are typical values, simplified for learning.</p>
+    <p>S2 Science · Biological systems · Biology · Part of Conor's S2 study pages in the 03 Science folder. Related pages: <a href="SCN 3-12a - Biological Systems - Body Systems Lab.html" class="otherlink" data-file="SCN 3-12a - Biological Systems - Body Systems Lab.html">Body Systems</a> · <a href="SCN 3-12b - Biological Systems - Monitoring Health Lab.html" class="otherlink" data-file="SCN 3-12b - Biological Systems - Monitoring Health Lab.html">Monitoring Health</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper: one row per question, buttons for the options ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "plant-animal-cells", "name": "S2 Plant, Animal and Specialised Cells Lab", "file": "plant-animal-cells-progress.json", "topic": "plant, animal and specialised cells", "emoji": "🔬", "links": {"SCN 3-12a - Biological Systems - Body Systems Lab.html": "https://claude.ai/artifact/TfYv4n648qpjgxg46ArC1T", "SCN 3-12b - Biological Systems - Monitoring Health Lab.html": "https://claude.ai/artifact/WmpwKwNG6x8NWHgzMEbZi3"}};
+const FLASHCARDS = [
+  ['Microscope', 'How do you work out total magnification?', 'Eyepiece magnification × objective magnification.'],
+  ['Microscope', 'Eyepiece ×10 and objective ×40. Total magnification?', '×400.'],
+  ['Microscope', 'Which objective lens should you always start with?', 'The lowest power one (usually ×4).'],
+  ['Microscope', 'What is the difference between coarse and fine focus?', 'Coarse focus moves a long way for rough focusing. Fine focus moves a tiny amount for a sharp image, and is the only one to use at high power.'],
+  ['Microscope', 'What does the stage do?', 'Holds the slide, with stage clips to keep it still.'],
+  ['Microscope', 'What happens to the field of view at higher magnification?', 'It gets smaller: you see fewer cells, but each looks bigger.'],
+  ['Microscope', 'How many micrometres are in 1 mm?', '1,000 µm.'],
+  ['Microscope', 'How can you estimate the length of a cell?', 'Divide the width of the field of view by the number of cells that fit across it.'],
+  ['Cell parts', 'What does the nucleus do?', 'Controls the cell and contains the genetic information (DNA).'],
+  ['Cell parts', 'What is the cytoplasm?', 'A jelly-like liquid where most chemical reactions happen.'],
+  ['Cell parts', 'What does the cell membrane do?', 'Controls what enters and leaves the cell.'],
+  ['Cell parts', 'What happens in the mitochondria?', 'Respiration, which releases energy from glucose.'],
+  ['Cell parts', 'What is the cell wall made of, and what does it do?', 'Cellulose. It supports the cell and gives it a fixed shape.'],
+  ['Cell parts', 'What do chloroplasts do?', 'Absorb light using chlorophyll for photosynthesis, making glucose.'],
+  ['Cell parts', 'What does the vacuole do?', 'Holds cell sap and keeps the cell firm, which stops the plant wilting.'],
+  ['Plant vs animal', 'Name four parts found in both plant and animal cells.', 'Nucleus, cytoplasm, cell membrane, mitochondria.'],
+  ['Plant vs animal', 'Name the three parts found only in plant cells.', 'Cell wall, chloroplasts, large permanent vacuole.'],
+  ['Plant vs animal', 'Why do root cells have no chloroplasts?', 'They are underground in the dark, so they cannot photosynthesise.'],
+  ['Plant vs animal', 'Why do plant cells have a regular, box-like shape?', 'The rigid cell wall holds them in shape.'],
+  ['Specialised', 'What is a specialised cell?', 'A cell whose structure is adapted to do one particular job.'],
+  ['Specialised', 'How is a red blood cell adapted?', 'Full of haemoglobin, no nucleus, biconcave disc shape for a large surface, flexible.'],
+  ['Specialised', 'How is a nerve cell adapted?', 'Very long to carry messages far, with branched endings to connect to many cells.'],
+  ['Specialised', 'How is a sperm cell adapted?', 'A tail to swim, lots of mitochondria for energy, and a head with enzymes and a nucleus.'],
+  ['Specialised', 'How is an egg cell adapted?', 'Large, with food stores in the cytoplasm, and a coat that lets only one sperm in.'],
+  ['Specialised', 'What do ciliated cells do?', 'Use cilia (tiny hairs) to sweep mucus, dust and germs out of the airways.'],
+  ['Specialised', 'How is a root hair cell adapted?', 'A long hair gives a large surface area to absorb water and minerals. No chloroplasts.'],
+  ['Specialised', 'How is a palisade cell adapted?', 'Packed with chloroplasts and found near the top of the leaf, to absorb lots of light.'],
+  ['Specialised', 'What do guard cells do?', 'Open and close the stomata (holes) in a leaf to let gases in and out.'],
+  ['Slides', 'Which stain is used for onion cells?', 'Iodine.'],
+  ['Slides', 'Which stain is used for cheek cells?', 'Methylene blue.'],
+  ['Slides', 'Why lower the coverslip at an angle?', 'To stop air bubbles getting trapped.'],
+  ['Slides', 'Why do we stain cells?', 'To make parts like the nucleus show up more clearly.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Using a microscope', x: `The lens you look through is the [[eyepiece|objective|stage|mirror]] lens. Total magnification = eyepiece × [[objective|stage|focus|lamp]]. A ×10 eyepiece with a ×40 objective gives ×[[400|50|30|4,000]]. You should always start with the [[lowest|highest|middle|brightest]] power objective. At high power you should use only the [[fine|coarse|big|fast]] focus. There are [[1,000|100|10|1,000,000]] micrometres in a millimetre.` },
+  { h: 'Inside a cell', x: `The [[nucleus|vacuole|cell wall|cytoplasm]] controls the cell and contains genetic information. Most chemical reactions happen in the [[cytoplasm|cell wall|vacuole|nucleus]]. The cell [[membrane|wall|sap|nucleus]] controls what enters and leaves. Respiration happens in the [[mitochondria|chloroplasts|vacuole|cell wall]], releasing energy. Photosynthesis happens in the [[chloroplasts|mitochondria|nucleus|membrane]].` },
+  { h: 'Plant vs animal', x: `Plant cells have a cell wall made of [[cellulose|plastic|protein|fat]]. The cell wall [[supports|feeds|controls|colours]] the cell. Plant cells have a large permanent [[vacuole|nucleus|mitochondrion|tail]] full of cell sap. Animal cells do not have [[chloroplasts|mitochondria|cytoplasm|a nucleus]]. Root cells have no chloroplasts because they grow in the [[dark|light|water|air]].` },
+  { h: 'Specialised cells', x: `A cell whose shape suits one job is called a [[specialised|simple|random|basic]] cell. Red blood cells have no [[nucleus|membrane|cytoplasm|haemoglobin]], making more room to carry oxygen. A [[sperm|nerve|egg|muscle]] cell has a tail and lots of mitochondria. Root hair cells have a large [[surface area|mass|nucleus|tail]] to absorb water. Palisade cells are packed with [[chloroplasts|mitochondria|cilia|vacuoles]]. Cells lining the windpipe sweep mucus away using [[cilia|tails|roots|walls]].` },
+  { h: 'Making a slide', x: `Onion cells are stained with [[iodine|methylene blue|ink|water]]. Cheek cells are stained with [[methylene blue|iodine|salt|sugar]]. A thin piece of glass placed over the sample is called a [[coverslip|slide|stage|lens]]. It is lowered at an angle to avoid [[air bubbles|stains|light|dust]]. Staining makes parts such as the [[nucleus|wall|stage|lens]] easier to see.` }
+];
+
+const PAGE_CHECK = [
+  ['I can name the parts of a light microscope and use it to focus on cells, starting at low power.', 'SCN 3-13a'],
+  ['I can calculate total magnification and estimate the size of a cell.', 'SCN 3-13a'],
+  ['I can prepare a slide of onion or cheek cells and explain why stains are used.', 'SCN 3-13a'],
+  ['I can label the parts of a plant cell and an animal cell and say what each part does.', 'SCN 3-13a'],
+  ['I can describe the similarities and differences between plant and animal cells.', 'SCN 3-13a'],
+  ['I can explain what a specialised cell is and give examples from animals and plants.', 'SCN 3-13a'],
+  ['I can explain how the structure of a specialised cell suits its job.', 'SCN 3-13a']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Shared colours, refreshed when the theme changes ---------- */
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const GREEN = '#2f9e44', CHL = '#51cf66', NUC = '#7048e8', MITO = '#f76707', CYTO = '#fff3bf', WALL = '#94d82d', VAC = '#a5d8ff';
+
+/* ---------- Hero: drifting plant cells ---------- */
+(() => {
+  const g = $('#heroCells'); if (!g) return;
+  const C = [[225, 60, 112, 78, -7], [340, 52, 100, 72, 6], [300, 150, 120, 82, 3]];
+  const draw = t => {
+    g.innerHTML = C.map(([x, y, w, h, r], i) => { const dx = Math.sin(t / 2400 + i) * 4; let s = `<g transform="translate(${x + dx},${y}) rotate(${r})" opacity=".92"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="14" fill="#e6fcf5" stroke="#96f2d7" stroke-width="6"/><rect x="${-w / 2 + 16}" y="${-h / 2 + 14}" width="${w - 32}" height="${h - 28}" rx="10" fill="#c5f6fa" opacity=".9"/>`; for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + t / 3000; s += `<ellipse cx="${Math.cos(a) * (w / 2 - 9)}" cy="${Math.sin(a) * (h / 2 - 9)}" rx="6" ry="3.5" fill="${CHL}"/>`; } return s + `<circle cx="${w / 2 - 24}" cy="${-h / 2 + 22}" r="9" fill="#9775fa"/></g>`; }).join('');
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Virtual microscope ---------- */
+(() => {
+  const OBJ = [{ o: 4, w: 4000 }, { o: 10, w: 1600 }, { o: 40, w: 400 }], CW = 250, CH = 60, BEST = 12;
+  let cur = 0;
+  $('#msSeg').innerHTML = OBJ.map((o, i) => `<button type="button" data-i="${i}">×${o.o} objective</button>`).join('');
+  const draw = () => {
+    const O = OBJ[cur], f = +$('#msF').value, sc = 260 / O.w, blur = Math.abs(f - BEST) * (0.35 + cur * 0.35);
+    $$('#msSeg button').forEach((b, i) => b.classList.toggle('on', i === cur));
+    let cells = '';
+    const cw = CW * sc, ch = CH * sc, cols = Math.ceil(O.w / CW) + 2, rows = Math.ceil(O.w / CH) + 2;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = 70 + (c - cols / 2) * cw + (r % 2) * cw / 2 + 130, y = 150 + (r - rows / 2) * ch;
+      cells += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="#ffe8a3" stroke="#8a5a19" stroke-width="${Math.max(1, cw / 60).toFixed(2)}"/>`;
+      if (cw > 30) cells += `<ellipse cx="${(x + cw * (.3 + ((r * 7 + c * 3) % 5) * .1)).toFixed(1)}" cy="${(y + ch / 2).toFixed(1)}" rx="${(ch * .28).toFixed(1)}" ry="${(ch * .22).toFixed(1)}" fill="#8a5a19"/>`;
+    }
+    $('#msSvg').innerHTML = `<defs><clipPath id="msClip"><circle cx="200" cy="150" r="130"/></clipPath><filter id="msBlur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${blur.toFixed(2)}"/></filter></defs><circle cx="200" cy="150" r="130" fill="#fffdf0"/><g clip-path="url(#msClip)"><g filter="url(#msBlur)">${cells}</g></g><circle cx="200" cy="150" r="130" fill="none" stroke="#333" stroke-width="4"/>${cur === 2 ? `<text x="200" y="292" text-anchor="middle" font-size="11" fill="#ccc">dark spots = nuclei, stained by iodine</text>` : ''}`;
+    $('#msFV').textContent = blur < 0.4 ? 'sharp ✓' : f < BEST ? 'lens too close' : 'lens too far';
+    $('#msM').textContent = '×' + 10 * O.o; $('#msW').textContent = O.w >= 1000 ? nf(O.w / 1000, 1) + ' mm' : O.w + ' µm'; $('#msN').textContent = nf(O.w / CW, 1);
+    $('#msInfo').innerHTML = `<h3>🔬 ×10 eyepiece × ${O.o} objective = ×${10 * O.o}</h3><p style="margin:0 0 .4em">${['Low power: you see lots of cells at once, like bricks in a wall. Always start here.', 'Medium power: the cells look bigger, and you see fewer of them.', 'High power: only one or two cells fill the view, and you can see each nucleus. Use only the fine focus now.'][cur]}</p><p class="small muted" style="margin:0">Cell length ≈ ${fmt(O.w)} µm ÷ ${nf(O.w / CW, 1)} = <b>${CW} µm</b> (a quarter of a millimetre).</p>`;
+  };
+  $('#msSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; draw(); });
+  $('#msF').addEventListener('input', draw);
+  draw();
+
+  const MP = [
+    { e: '👁️', n: 'Eyepiece lens', d: 'The lens you look through. It usually magnifies ×10.' },
+    { e: '🔭', n: 'Objective lenses', d: 'The lenses close to the slide, usually ×4, ×10 and ×40. Turn the nosepiece to change between them.' },
+    { e: '🔄', n: 'Nosepiece', d: 'The rotating part that holds the objective lenses.' },
+    { e: '🟫', n: 'Stage', d: 'The flat platform where the slide sits, with a hole for light to pass through.' },
+    { e: '📎', n: 'Stage clips', d: 'Hold the slide still on the stage.' },
+    { e: '⚙️', n: 'Coarse focus', d: 'The large knob. Moves the stage (or lens) a long way, for rough focusing at low power.' },
+    { e: '🎚️', n: 'Fine focus', d: 'The small knob. Moves a tiny amount, for sharp focusing, and the only one to use at high power.' },
+    { e: '💡', n: 'Lamp (or mirror)', d: 'Shines light up through the slide. Older microscopes use a mirror to reflect light.' },
+    { e: '🔘', n: 'Diaphragm', d: 'Controls how much light gets through, to improve contrast.' }
+  ];
+  let mp = 0;
+  $('#mpCards').innerHTML = MP.map((m, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${m.e}</span>${m.n}</button>`).join('');
+  const show = () => { $$('#mpCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === mp)); $('#mpInfo').innerHTML = `<h3>${MP[mp].e} ${MP[mp].n}</h3><p style="margin:0">${MP[mp].d}</p>`; };
+  $('#mpCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; mp = +b.dataset.i; show(); });
+  show();
+  quiz($('#mgQuiz'), [
+    qz('Eyepiece ×10, objective ×10. Total magnification?', '×100', ['×20', '×1,000'], '10 × 10 = 100. Multiply, do not add.'),
+    qz('Eyepiece ×10, objective ×40. Total magnification?', '×400', ['×50', '×4,000'], '10 × 40 = 400.'),
+    qz('Eyepiece ×5, objective ×40. Total magnification?', '×200', ['×45', '×400'], '5 × 40 = 200.'),
+    qz('Total ×150 with a ×15 eyepiece. Which objective?', '×10', ['×135', '×15'], '150 ÷ 15 = 10.'),
+    qz('A 2 mm field of view holds 8 cells across. How long is each cell?', '250 µm', ['16 µm', '2,000 µm'], '2 mm = 2,000 µm, and 2,000 ÷ 8 = 250 µm.')
+  ]);
+})();
+
+/* ---------- 2. Inside a cell ---------- */
+(() => {
+  const P = {
+    nucleus: { n: 'Nucleus', d: 'Controls the cell and everything it does. It contains the <b>genetic information</b> (DNA, arranged in chromosomes), the instructions for making a new cell or a whole organism.', w: 'both' },
+    cytoplasm: { n: 'Cytoplasm', d: 'A jelly-like liquid where most of the cell\'s <b>chemical reactions</b> happen. The other parts sit in it.', w: 'both' },
+    membrane: { n: 'Cell membrane', d: 'A thin, flexible layer round the cell. It <b>controls what enters and leaves</b>, letting in food and oxygen and letting out waste.', w: 'both' },
+    mito: { n: 'Mitochondria', d: 'Where <b>respiration</b> happens, releasing <b>energy</b> from glucose. Very active cells, such as muscle cells, have lots of them. (One is a mitochondrion.)', w: 'both' },
+    wall: { n: 'Cell wall', d: 'A tough layer made of <b>cellulose</b>, outside the membrane. It <b>supports</b> the cell and gives it a fixed, box-like shape. Plant cells only.', w: 'plant' },
+    chloro: { n: 'Chloroplasts', d: 'Contain green <b>chlorophyll</b>, which absorbs light energy for <b>photosynthesis</b>: making glucose from carbon dioxide and water. Plant cells only, in the green parts.', w: 'plant' },
+    vacuole: { n: 'Vacuole', d: 'A large permanent space full of <b>cell sap</b> (water with sugars and salts). When full, it pushes out on the wall and keeps the cell <b>firm</b>, which stops the plant wilting. Plant cells only.', w: 'plant' }
+  };
+  const ORDER = ['nucleus', 'cytoplasm', 'membrane', 'mito', 'wall', 'chloro', 'vacuole'];
+  let plant = false, sel = 'nucleus';
+  $('#ceSeg').innerHTML = `<button type="button" data-p="0">🐾 Animal cell</button><button type="button" data-p="1">🌿 Plant cell</button>`;
+  const hi = k => sel === k ? `stroke="${CL.accent}" stroke-width="5"` : '';
+  const lab = (k, x, y, tx, ty, a = 'start') => `<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="${sel === k ? CL.accent : CL['ink-2']}" stroke-width="${sel === k ? 2.5 : 1.2}"/><text x="${tx + (a === 'end' ? -4 : a === 'middle' ? 0 : tx < x ? 0 : 4)}" y="${ty + (tx < x && a === 'start' ? -6 : 4)}" text-anchor="${a}" stroke="${CL['surface-2']}" stroke-width="4" paint-order="stroke" font-size="12" font-weight="${sel === k ? 800 : 600}" fill="${sel === k ? CL.accent : CL.ink}" data-k="${k}">${P[k].n}</text>`;
+  const mito = (x, y, r) => `<g data-k="mito" transform="translate(${x},${y}) rotate(${r})"><ellipse rx="13" ry="6" fill="${MITO}" ${hi('mito')}/><path d="M-9,0 l3,-3 l3,6 l3,-6 l3,6 l3,-3" fill="none" stroke="#fff" stroke-width="1.2"/></g>`;
+  const draw = () => {
+    $$('#ceSeg button').forEach(b => b.classList.toggle('on', +b.dataset.p === +plant));
+    let g = '';
+    if (!plant) {
+      g += `<path data-k="membrane" d="M200,40 C290,34 330,90 320,150 C312,215 260,262 190,258 C110,254 70,205 78,140 C86,78 130,44 200,40Z" fill="none" stroke="#c2255c" stroke-width="${sel === 'membrane' ? 7 : 3}" ${sel === 'membrane' ? `style="stroke:${CL.accent}"` : ''}/>`;
+      g += `<path data-k="cytoplasm" d="M200,44 C286,38 325,92 316,150 C308,212 258,256 190,254 C113,250 74,204 82,140 C90,80 132,48 200,44Z" fill="${CYTO}" ${hi('cytoplasm')}/>`;
+      g += `<circle data-k="nucleus" cx="190" cy="145" r="34" fill="${NUC}" ${hi('nucleus')}/><circle cx="198" cy="140" r="9" fill="#5f3dc4" pointer-events="none"/>`;
+      g += mito(130, 110, 30) + mito(260, 190, -20) + mito(250, 95, 60) + mito(140, 205, -40);
+      g += lab('nucleus', 205, 130, 330, 30) + lab('membrane', 240, 252, 262, 284) + lab('cytoplasm', 110, 160, 20, 232) + lab('mito', 130, 110, 20, 60);
+    } else {
+      g += `<rect data-k="wall" x="70" y="30" width="260" height="240" rx="12" fill="${WALL}" ${hi('wall')}/>`;
+      g += `<rect data-k="membrane" x="84" y="44" width="232" height="212" rx="8" fill="none" stroke="#c2255c" stroke-width="${sel === 'membrane' ? 7 : 3}" ${sel === 'membrane' ? `style="stroke:${CL.accent}"` : ''}/>`;
+      g += `<rect data-k="cytoplasm" x="87" y="47" width="226" height="206" rx="6" fill="${CYTO}" ${hi('cytoplasm')}/>`;
+      g += `<rect data-k="vacuole" x="120" y="80" width="160" height="140" rx="40" fill="${VAC}" ${hi('vacuole')}/>`;
+      g += `<circle data-k="nucleus" cx="290" cy="80" r="20" fill="${NUC}" ${hi('nucleus')}/>`;
+      [[100, 70], [100, 150], [100, 230], [180, 60], [240, 62], [300, 150], [300, 225], [220, 240], [150, 242]].forEach(([x, y], i) => { g += `<g data-k="chloro" transform="translate(${x},${y}) rotate(${i * 40})"><ellipse rx="11" ry="6" fill="${GREEN}" ${hi('chloro')}/><line x1="-6" y1="0" x2="6" y2="0" stroke="#b2f2bb" stroke-width="1.5"/></g>`; });
+      g += mito(104, 110, 80) + mito(298, 190, 90);
+      g += lab('wall', 328, 250, 340, 282) + lab('membrane', 300, 255, 250, 290) + lab('nucleus', 300, 70, 345, 40) + lab('vacuole', 200, 150, 200, 150, 'middle').replace(/<line[^>]*\/>/, '') + lab('chloro', 100, 70, 18, 20) + lab('cytoplasm', 95, 190, 18, 282) + lab('mito', 104, 110, 18, 175);
+    }
+    $('#ceSvg').innerHTML = g;
+    const parts = ORDER.filter(k => plant || P[k].w === 'both');
+    $('#ceParts').innerHTML = parts.map(k => `<button type="button" class="btn${k === sel ? ' primary' : ''}" data-k="${k}">${P[k].n}</button>`).join('');
+    const p = P[sel];
+    $('#ceInfo').innerHTML = `<h3>${p.n}</h3><p style="margin:0 0 .5em">${p.d}</p><p class="small" style="margin:0"><b>Found in:</b> ${p.w === 'both' ? 'plant and animal cells' : 'plant cells only'}.</p>`;
+  };
+  $('#ceSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; plant = b.dataset.p === '1'; if (!plant && P[sel].w === 'plant') sel = 'nucleus'; draw(); });
+  const pick = e => { const t = e.target.closest('[data-k]'); if (!t) return; sel = t.dataset.k; draw(); };
+  $('#ceSvg').addEventListener('click', pick); $('#ceParts').addEventListener('click', pick);
+  onTheme(draw);
+})();
+
+/* ---------- 3. Compare sorter ---------- */
+sorter($('#cmSorter'), [{ id: 'a', label: '🐾 Animal cells only' }, { id: 'b', label: '🤝 Both' }, { id: 'p', label: '🌿 Plant cells only' }], [
+  { t: 'nucleus', b: 'b' }, { t: 'cytoplasm', b: 'b' }, { t: 'cell membrane', b: 'b' }, { t: 'mitochondria', b: 'b' }, { t: 'carries out respiration', b: 'b' },
+  { t: 'cell wall', b: 'p' }, { t: 'chloroplasts', b: 'p' }, { t: 'large permanent vacuole', b: 'p' }, { t: 'fixed box-like shape', b: 'p' }, { t: 'carries out photosynthesis', b: 'p' },
+  { t: 'flexible, rounded shape', b: 'a' }, { t: 'stores glycogen, not starch', b: 'a' }
+]);
+
+/* ---------- 4. Specialised cells ---------- */
+(() => {
+  const nucleus = (x, y, r = 9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${NUC}"/>`;
+  const S = [
+    { e: '🩸', n: 'Red blood cell', k: 'animal', job: 'Carries oxygen round the body.', ad: ['Full of <b>haemoglobin</b>, which joins with oxygen.', '<b>No nucleus</b>, leaving more room for haemoglobin.', '<b>Biconcave disc</b> shape (dimpled on both sides) gives a large surface for oxygen to pass in and out.', 'Small and flexible, so it can squeeze through capillaries.'],
+      svg: () => `<circle cx="140" cy="110" r="70" fill="#e03131"/><circle cx="140" cy="110" r="34" fill="#ff8787"/><text x="140" y="205" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">from above</text><path d="M260,50 C310,50 310,90 290,110 C310,130 310,170 260,170 C220,170 225,130 245,110 C225,90 220,50 260,50Z" fill="#e03131" transform="translate(30,0)"/><text x="295" y="205" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">side view, cut in half</text>` },
+    { e: '⚡', n: 'Nerve cell', k: 'animal', job: 'Carries electrical messages (impulses) around the body.', ad: ['A very <b>long</b> fibre (the axon) carries messages a long way: some are over a metre long.', '<b>Branched endings</b> connect with many other cells.', 'A fatty coating (myelin) insulates the fibre and speeds up the message.'],
+      svg: () => { let s = `<circle cx="70" cy="110" r="30" fill="#ffd8a8" stroke="#e8590c" stroke-width="2"/>${nucleus(70, 110)}`; [[-60, -40], [-55, 20], [-30, 55], [-10, -60], [-50, -5]].forEach(([dx, dy]) => s += `<path d="M70,110 L${70 + dx},${110 + dy} l-12,-8 M${70 + dx},${110 + dy} l-6,12" stroke="#e8590c" stroke-width="3" fill="none"/>`); s += `<line x1="100" y1="110" x2="340" y2="110" stroke="#e8590c" stroke-width="5"/>`; for (let x = 115; x < 330; x += 45) s += `<rect x="${x}" y="100" width="36" height="20" rx="9" fill="#ffe066" stroke="#e8590c"/>`; [[-30], [0], [30]].forEach(([dy]) => s += `<path d="M340,110 L375,${110 + dy}" stroke="#e8590c" stroke-width="3"/><circle cx="377" cy="${110 + dy}" r="5" fill="#e8590c"/>`); return s + `<text x="220" y="160" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">long axon with fatty coating →</text>`; } },
+    { e: '🏊', n: 'Sperm cell', k: 'animal', job: 'Swims to the egg and joins with it (fertilisation).', ad: ['A <b>tail</b> to swim.', 'A middle section packed with <b>mitochondria</b> to release energy for swimming.', 'The head holds the <b>nucleus</b> with half the father\'s genetic information, and has enzymes to get into the egg.'],
+      svg: () => `<ellipse cx="110" cy="110" rx="40" ry="26" fill="#d0bfff" stroke="#7048e8" stroke-width="2"/>${nucleus(105, 110, 16)}<rect x="148" y="102" width="50" height="16" rx="6" fill="${MITO}"/><path d="M198,110 C230,80 250,140 280,110 S330,80 370,110" fill="none" stroke="#7048e8" stroke-width="4"/><text x="173" y="140" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">mitochondria</text><text x="300" y="160" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">tail</text>` },
+    { e: '🥚', n: 'Egg cell', k: 'animal', job: 'Joins with a sperm and provides food for the early embryo.', ad: ['<b>Large</b>, with lots of cytoplasm containing food stores.', 'A <b>nucleus</b> with half the mother\'s genetic information.', 'A jelly coat that changes after one sperm gets in, so no others can enter.'],
+      svg: () => `<circle cx="200" cy="110" r="95" fill="none" stroke="#ffd43b" stroke-width="10" opacity=".6"/><circle cx="200" cy="110" r="85" fill="${CYTO}" stroke="#f08c00" stroke-width="2"/>${nucleus(215, 100, 22)}<text x="200" y="215" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">one of the biggest human cells: about 0.1 mm across</text>` },
+    { e: '🧹', n: 'Ciliated cell', k: 'animal', job: 'Lines the windpipe and moves mucus (with trapped dust and germs) up and away from the lungs.', ad: ['Tiny hairs called <b>cilia</b> on top that beat together in waves.', 'Lots of mitochondria for the energy to move the cilia.'],
+      svg: () => { let s = ''; for (let i = 0; i < 3; i++) { const x = 70 + i * 90; s += `<rect x="${x}" y="80" width="86" height="120" rx="6" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"/>${nucleus(x + 43, 160, 12)}`; for (let c = 0; c < 9; c++) s += `<path d="M${x + 6 + c * 9},80 q4,-18 8,-34" stroke="#c92a2a" stroke-width="2" fill="none"/>`; } return s + `<rect x="60" y="14" width="290" height="24" rx="10" fill="#d8f5a2" opacity=".8"/><text x="205" y="31" text-anchor="middle" font-size="11" fill="#2b5a00">mucus moved along →</text>`; } },
+    { e: '💪', n: 'Muscle cell', k: 'animal', job: 'Contracts (gets shorter) to move parts of the body.', ad: ['Long, and contains <b>protein fibres</b> that slide over each other to contract.', 'Lots of <b>mitochondria</b> to release the energy needed.'],
+      svg: () => { let s = `<path d="M30,110 C100,60 300,60 370,110 C300,160 100,160 30,110Z" fill="#ffc9c9" stroke="#c92a2a" stroke-width="2"/>`; for (let x = 70; x < 340; x += 16) s += `<line x1="${x}" y1="${110 - (50 - Math.abs(x - 200) / 4) * .6}" x2="${x}" y2="${110 + (50 - Math.abs(x - 200) / 4) * .6}" stroke="#c92a2a" opacity=".45"/>`; return s + nucleus(200, 110, 10) + `<ellipse cx="130" cy="100" rx="9" ry="4" fill="${MITO}"/><ellipse cx="270" cy="118" rx="9" ry="4" fill="${MITO}"/>`; } },
+    { e: '🌱', n: 'Root hair cell', k: 'plant', job: 'Absorbs water and minerals from the soil.', ad: ['A long thin <b>root hair</b> gives a huge surface area for absorbing.', '<b>No chloroplasts</b>: it is underground, where there is no light for photosynthesis.', 'Thin wall, so water can pass in easily.'],
+      svg: () => `<rect x="0" y="150" width="400" height="70" fill="#d9a066" opacity=".35"/><path d="M40,60 L160,60 L160,110 L360,110 Q380,120 360,130 L160,130 L160,160 L40,160Z" fill="#f4fce3" stroke="${WALL}" stroke-width="6"/><rect x="60" y="78" width="80" height="64" rx="16" fill="${VAC}"/>${nucleus(150, 75, 8)}<text x="270" y="100" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">root hair reaches into soil</text><text x="200" y="200" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">soil with water and minerals</text>` },
+    { e: '🍃', n: 'Palisade cell', k: 'plant', job: 'Carries out most of the photosynthesis in a leaf.', ad: ['<b>Packed with chloroplasts</b> to absorb as much light as possible.', 'Tall and thin, packed tightly near the <b>top surface</b> of the leaf, where the light is.'],
+      svg: () => { let s = ''; for (let i = 0; i < 4; i++) { const x = 90 + i * 58; s += `<rect x="${x}" y="20" width="52" height="180" rx="12" fill="#f4fce3" stroke="${WALL}" stroke-width="5"/>`; for (let c = 0; c < 14; c++) s += `<ellipse cx="${x + 14 + (c % 2) * 24}" cy="${36 + c * 11.5}" rx="8" ry="5" fill="${GREEN}"/>`; } return s + `<text x="200" y="215" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">☀️ light comes from above</text>`; } },
+    { e: '👄', n: 'Guard cells', k: 'plant', job: 'Open and close the tiny holes (stomata) on the underside of a leaf.', ad: ['A pair of <b>sausage-shaped</b> cells that change shape to open or close the gap.', 'Let carbon dioxide in for photosynthesis and control how much water escapes.'],
+      svg: () => `<path d="M200,40 C140,40 120,110 140,160 C160,190 190,180 195,150 C200,120 195,90 200,40Z" fill="#d3f9d8" stroke="${GREEN}" stroke-width="3" transform="translate(-10,0)"/><path d="M200,40 C260,40 280,110 260,160 C240,190 210,180 205,150 C200,120 205,90 200,40Z" fill="#d3f9d8" stroke="${GREEN}" stroke-width="3" transform="translate(10,0)"/><ellipse cx="200" cy="110" rx="12" ry="55" fill="#343a40"/><ellipse cx="160" cy="100" rx="6" ry="4" fill="${GREEN}"/><ellipse cx="240" cy="100" rx="6" ry="4" fill="${GREEN}"/><ellipse cx="165" cy="140" rx="6" ry="4" fill="${GREEN}"/><ellipse cx="235" cy="140" rx="6" ry="4" fill="${GREEN}"/><text x="200" y="210" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">the gap between them is a stoma</text>` }
+  ];
+  let cur = 0;
+  $('#spCards').innerHTML = S.map((s, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${s.e}</span>${s.n}</button>`).join('');
+  const show = () => { $$('#spCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur)); const s = S[cur]; $('#spSvg').innerHTML = s.svg(); $('#spInfo').innerHTML = `<h3>${s.e} ${s.n} <span class="small muted">(${s.k})</span></h3><p style="margin:0 0 .4em"><b>Job:</b> ${s.job}</p><p style="margin:0 0 .2em"><b>How it is adapted:</b></p><ul style="margin:0;padding-left:20px">${s.ad.map(a => `<li>${a}</li>`).join('')}</ul>`; };
+  $('#spCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; show(); });
+  onTheme(show);
+  quiz($('#spQuiz'), [
+    qz('Has no nucleus, to make room for haemoglobin.', 'Red blood cell', ['Nerve cell', 'Egg cell'], 'The space carries more oxygen.'),
+    qz('Has a tail and lots of mitochondria for swimming.', 'Sperm cell', ['Ciliated cell', 'Muscle cell'], 'Mitochondria release energy for the tail.'),
+    qz('Has a long hair to absorb water from soil.', 'Root hair cell', ['Palisade cell', 'Guard cells'], 'The hair gives a large surface area.'),
+    qz('Is packed with chloroplasts near the top of a leaf.', 'Palisade cell', ['Root hair cell', 'Guard cells'], 'Most photosynthesis happens here.'),
+    qz('Is very long, to carry messages from your spine to your toes.', 'Nerve cell', ['Muscle cell', 'Red blood cell'], 'Some nerve cells are over a metre long.'),
+    qz('Has cilia that sweep mucus out of the airways.', 'Ciliated cell', ['Sperm cell', 'Nerve cell'], 'Cilia beat in waves.'),
+    qz('Opens and closes the holes in a leaf.', 'Guard cells', ['Palisade cell', 'Root hair cell'], 'The holes are called stomata.')
+  ]);
+})();
+
+/* ---------- 5. Slide order game ---------- */
+(() => {
+  const STEPS = ['Peel a thin layer of onion skin (epidermis) with forceps.', 'Lay it flat on a drop of water in the middle of a clean slide.', 'Add a drop of iodine stain.', 'Lower a coverslip at an angle with a mounted needle, to avoid air bubbles.', 'Clip the slide on the stage and choose the lowest power objective.', 'Focus with the coarse focus, then the fine focus.', 'Switch to a higher power and refocus with the fine focus only.'];
+  const box = $('#slBox');
+  let next = 0, miss = 0;
+  const render = () => { next = 0; miss = 0; box.innerHTML = `<div id="slPool" style="display:flex;flex-direction:column;gap:8px">${shuffle(STEPS.map((s, i) => i)).map(i => `<button class="btn" type="button" data-i="${i}" style="text-align:left;justify-content:flex-start">${STEPS[i]}</button>`).join('')}</div><ol id="slList" style="margin:14px 0 0;padding-left:22px"></ol><div class="row" style="margin-top:10px"><span class="fb" id="slFb"></span><button class="btn" type="button" id="slReset">Start again</button></div>`; };
+  box.addEventListener('click', e => {
+    if (e.target.closest('#slReset')) { render(); return; }
+    const b = e.target.closest('#slPool button'); if (!b) return;
+    const i = +b.dataset.i, fb = $('#slFb');
+    if (i === next) { b.remove(); $('#slList').insertAdjacentHTML('beforeend', `<li style="margin:4px 0">${STEPS[i]}</li>`); next++; fb.className = 'fb good'; fb.textContent = next === STEPS.length ? `All in order${miss ? ` (${miss} wrong ${miss === 1 ? 'try' : 'tries'})` : ' first time'}! 🎉` : '✓ Yes, next step?'; }
+    else { miss++; fb.className = 'fb bad'; fb.textContent = '✗ Not yet. What has to happen before that?'; }
+  });
+  render();
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  let autoOK = true;
+  try { localStorage.setItem(PAGE.key + '-test', '1'); autoOK = localStorage.getItem(PAGE.key + '-test') === '1'; localStorage.removeItem(PAGE.key + '-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || false) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 9. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') + '' : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signs and Rates of Reaction Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Lab kit additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#fff9db 0%,#ffe066 18%,#e0a800 42%,#8a6d00 70%,#241c00 100%)}
+:root{--accent:#806600;--accent-soft:#fbf6e3}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#ffd43b;--accent-soft:#2a2410}}:root[data-theme="dark"]{--accent:#ffd43b;--accent-soft:#2a2410}:root[data-theme="dark"] .btn.primary{color:#241c00}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#241c00}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Science · Materials: chemical changes · Chemistry · Third Level</div>
+    <h1>Signs and Rates of Reaction</h1>
+    <p class="sub">How can you tell a chemical reaction has happened, and how can you make one go faster? Spot the signs of a reaction, feel the energy changes, watch particles collide, race marble chips in acid, and see catalysts and enzymes at work. Play with each model, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>4</b> signs of a reaction</span><span class="chip"><b>4</b> ways to speed it up</span><span class="chip"><b>37 °C</b> body enzymes work best</span><span class="chip"><b id="chipCards"></b> flashcards</span><span class="chip"><b id="chipParas"></b>-part final test</span></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroFizz"></g></svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#signs">1 · Signs of a reaction</a>
+    <a href="#energy">2 · Energy changes</a>
+    <a href="#collide">3 · Collision theory</a>
+    <a href="#factors">4 · Changing the rate</a>
+    <a href="#catalysts">5 · Catalysts and enzymes</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+<main class="wrap">
+<!-- 1 SIGNS -->
+<section class="topic" id="signs">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Signs of a reaction</h2></div>
+  <div class="tags"><span class="tag">SCN 3-19a</span><span class="tag">Practical</span></div>
+  <p class="lead">In a <b>chemical reaction</b>, new substances are made. The starting substances are the <b>reactants</b> and the new ones are the <b>products</b>. Most chemical reactions are hard to reverse. In a <b>physical change</b>, such as melting or dissolving, no new substance is made and it is usually easy to reverse. Look out for the signs that a chemical reaction has happened: a <b>gas</b> given off, a <b>precipitate</b> (a solid forming in a solution), a <b>colour change</b>, or an <b>energy change</b> (getting hot or cold, or giving out light). Choose a reaction and run it.</p>
+  <div class="card">
+    <div class="seg" id="sgSeg" role="group" aria-label="Choose a reaction"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <svg class="scene" id="sgSvg" viewBox="0 0 400 260" role="img" aria-label="A reaction in a beaker" style="background:var(--surface-2)"></svg>
+        <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="sgGo">▶ Run</button><button class="btn" type="button" id="sgReset">Reset</button></div>
+      </div>
+      <div class="info" id="sgInfo"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Chemical reaction or physical change?</h3>
+    <p class="small muted">Sort each change. Click a card, then the box (or drag it).</p>
+    <div id="sgSorter"></div>
+  </div>
+</section>
+
+<!-- 2 ENERGY -->
+<section class="topic" id="energy">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Energy changes</h2></div>
+  <div class="tags"><span class="tag">SCN 3-19a</span><span class="tag">SCN 3-04a energy link</span></div>
+  <p class="lead">Reactions that <b>give out</b> heat energy to the surroundings, so they feel hot, are <b>exothermic</b>. Burning, neutralisation and hand warmers are exothermic. Reactions that <b>take in</b> heat energy from the surroundings, so they feel cold, are <b>endothermic</b>. Sherbet fizzing on your tongue and photosynthesis are endothermic. Choose a reaction and measure the temperature.</p>
+  <div class="card">
+    <div class="seg" id="enSeg" role="group" aria-label="Choose a reaction"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <svg class="scene" id="enSvg" viewBox="0 0 400 260" role="img" aria-label="A thermometer and a graph of temperature against time" style="background:var(--surface-2)"></svg>
+        <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="enGo">🌡️ Mix and measure</button></div>
+      </div>
+      <div class="info" id="enInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 COLLISIONS -->
+<section class="topic" id="collide">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Collision theory</h2></div>
+  <div class="tags"><span class="tag">SCN 3-19a</span><span class="tag">SCN 3-15a particles link</span></div>
+  <p class="lead">For two substances to react, their particles must <b>collide</b> (bump into each other), and they must hit <b>hard enough</b>: with enough energy. Collisions that are too gentle just bounce off. The <b>rate</b> of a reaction is how fast it happens, and it depends on how many <b>successful collisions</b> there are each second. Change the temperature and the concentration and watch the flashes.</p>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <div class="slider"><div class="sl-head"><span>Temperature</span><b id="clTV"></b></div><input type="range" id="clT" min="0" max="80" step="10" value="20"></div>
+        <div class="slider"><div class="sl-head"><span>Concentration of blue particles</span><b id="clCV"></b></div><input type="range" id="clC" min="1" max="5" value="2"></div>
+        <svg class="scene" id="clSvg" viewBox="0 0 400 250" role="img" aria-label="Moving particles colliding in a box" style="background:var(--surface-2);margin-top:10px"></svg>
+      </div>
+      <div class="info" id="clInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 FACTORS -->
+<section class="topic" id="factors">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Changing the rate</h2></div>
+  <div class="tags"><span class="tag">SCN 3-19a</span><span class="tag">MTH 3-21a graphs link</span></div>
+  <p class="lead">Marble chips (calcium carbonate) react with hydrochloric acid to make carbon dioxide gas. Collecting the gas in a <b>gas syringe</b> shows how fast the reaction goes. Four things speed up a reaction: smaller <b>particle size</b> (more surface area), higher <b>concentration</b>, higher <b>temperature</b>, and adding a <b>catalyst</b>. Choose a factor and run a fair test: only that one thing changes.</p>
+  <div class="card">
+    <div class="seg" id="ftSeg" role="group" aria-label="Choose a factor"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <svg class="scene" id="ftSvg" viewBox="0 0 400 270" role="img" aria-label="A graph of gas volume against time for two experiments" style="background:var(--surface-2)"></svg>
+        <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="ftGo">▶ Run both</button><button class="btn" type="button" id="ftReset">Reset</button></div>
+      </div>
+      <div class="info" id="ftInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Reading the graph.</b> The steeper the line, the faster the reaction. The line levels off when the reaction stops because one reactant has been used up. Here the same mass of marble is used each time, so the same total volume of gas is made in the end. <b>calcium carbonate + hydrochloric acid → calcium chloride + water + carbon dioxide</b></div>
+  </div>
+  <div class="card">
+    <h3>Quick check: speeding up</h3>
+    <div id="ftQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 CATALYSTS -->
+<section class="topic" id="catalysts">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Catalysts and enzymes</h2></div>
+  <div class="tags"><span class="tag">SCN 3-19a</span><span class="tag">SCN 3-12a body systems link</span></div>
+  <p class="lead">A <b>catalyst</b> speeds up a reaction without being used up, so it can be used again and again. <b>Enzymes</b> are biological catalysts made by living cells. Hydrogen peroxide slowly breaks down into water and oxygen. Add different catalysts and compare how much oxygen foam is made in one minute.</p>
+  <div class="card">
+    <div class="seg" id="cuSeg" role="group" aria-label="Choose what to add"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <svg class="scene" id="cuSvg" viewBox="0 0 400 260" role="img" aria-label="Foam rising in a measuring cylinder" style="background:var(--surface-2)"></svg>
+        <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="cuGo">▶ Add and time 1 minute</button><button class="btn" type="button" id="cuReset">Reset</button></div>
+      </div>
+      <div class="info" id="cuInfo"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Enzymes and temperature</h3>
+    <p class="small muted">Enzymes work fastest at their <b>optimum</b> temperature. Too cold and the particles move slowly. Too hot and the enzyme's shape is destroyed (it is <b>denatured</b>) and it stops working for good.</p>
+    <div class="grid2">
+      <div>
+        <div class="slider"><div class="sl-head"><span>Temperature</span><b id="ezTV"></b></div><input type="range" id="ezT" min="0" max="70" step="5" value="20"></div>
+        <svg class="scene" id="ezSvg" viewBox="0 0 400 220" role="img" aria-label="A graph of enzyme activity against temperature" style="background:var(--surface-2);margin-top:10px"></svg>
+      </div>
+      <div class="info" id="ezInfo"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check: catalysts</h3>
+    <div id="caQuiz"></div>
+  </div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Third and Fourth Level science benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 9 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or number that fits. Read the whole sentence first, because several options look right. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 3-19a (from the S2 Science guide): signs of chemical reactions (colour change, precipitate, gas, energy change) and how particle size, concentration, temperature and catalysts, including enzymes, affect the rate · Links: SCN 3-18a (acids), SCN 3-15b (word equations), SCN 3-12a (digestive enzymes).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i>; Royal Society of Chemistry; SSERC practical guidance. Graphs are simplified models.</p>
+    <p>S2 Science · Chemical changes · Chemistry · Part of Conor's S2 study pages in the 03 Science folder. Related pages: <a href="SCN 3-17b - Earth's Materials - Extracting Useful Substances Lab.html" class="otherlink" data-file="SCN 3-17b - Earth's Materials - Extracting Useful Substances Lab.html">Extracting Useful Substances</a> · <a href="SCN 3-18a - Chemical Changes - Acids, Alkalis and pH Lab.html" class="otherlink" data-file="SCN 3-18a - Chemical Changes - Acids, Alkalis and pH Lab.html">Acids, Alkalis and pH</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper: one row per question, buttons for the options ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "rates", "name": "S2 Rates of Reaction Lab", "file": "rates-progress.json", "topic": "signs and rates of reaction", "emoji": "⏱️", "links": {"SCN 3-17b - Earth's Materials - Extracting Useful Substances Lab.html": "https://claude.ai/artifact/9rAD5t2H7sLGxAFgZCZVW1", "SCN 3-18a - Chemical Changes - Acids, Alkalis and pH Lab.html": "https://claude.ai/artifact/CeFnvxrcesF9VNxGcAhNYU"}};
+const FLASHCARDS = [
+  ['Signs', 'What is a chemical reaction?', 'A change in which one or more new substances are made.'],
+  ['Signs', 'What are reactants and products?', 'Reactants are the starting substances; products are the new substances made.'],
+  ['Signs', 'Name four signs that a chemical reaction has happened.', 'A gas given off, a precipitate forms, a colour change, an energy change (heat, cold or light).'],
+  ['Signs', 'What is a precipitate?', 'A solid that forms when two solutions are mixed.'],
+  ['Signs', 'How is a physical change different from a chemical reaction?', 'No new substance is made, and it is usually easy to reverse (e.g. melting, dissolving).'],
+  ['Signs', 'Which gas is made when magnesium reacts with acid, and how is it tested?', 'Hydrogen: it burns with a squeaky pop.'],
+  ['Signs', 'What forms when an iron nail is left in copper sulfate solution?', 'Copper coats the nail and the solution turns pale green (iron sulfate).'],
+  ['Energy', 'What is an exothermic reaction?', 'One that gives out heat energy, so the surroundings get hotter.'],
+  ['Energy', 'What is an endothermic reaction?', 'One that takes in heat energy, so the surroundings get colder.'],
+  ['Energy', 'Give two examples of exothermic reactions.', 'Burning, neutralisation, hand warmers, magnesium with acid.'],
+  ['Energy', 'Give an example of an endothermic reaction.', 'Citric acid with baking soda (sherbet), or photosynthesis.'],
+  ['Collisions', 'What must happen for particles to react?', 'They must collide with enough energy.'],
+  ['Collisions', 'What is the rate of a reaction?', 'How fast the reactants are used up or the products are made.'],
+  ['Collisions', 'Why does raising the temperature speed up a reaction?', 'Particles move faster, so they collide more often and with more energy.'],
+  ['Collisions', 'Why does increasing concentration speed up a reaction?', 'More particles in the same space means more frequent collisions.'],
+  ['Factors', 'Why does powder react faster than lumps?', 'Smaller pieces have a larger surface area, so more collisions happen.'],
+  ['Factors', 'Name four factors that change the rate of a reaction.', 'Particle size (surface area), concentration, temperature and catalysts.'],
+  ['Factors', 'How can you tell from a graph which reaction is fastest?', 'Its line is steepest.'],
+  ['Factors', 'Why does a gas-volume graph level off?', 'The reaction has stopped because a reactant has been used up.'],
+  ['Factors', 'calcium carbonate + hydrochloric acid → ?', 'calcium chloride + water + carbon dioxide.'],
+  ['Factors', 'Why do fridges keep food fresh for longer?', 'Low temperature slows down the reactions that spoil food.'],
+  ['Catalysts', 'What is a catalyst?', 'A substance that speeds up a reaction without being used up.'],
+  ['Catalysts', 'What is an enzyme?', 'A biological catalyst, made by living cells.'],
+  ['Catalysts', 'Which enzyme in liver breaks down hydrogen peroxide?', 'Catalase.'],
+  ['Catalysts', 'hydrogen peroxide → ?', 'water + oxygen.'],
+  ['Catalysts', 'What is the optimum temperature for most human enzymes?', 'About 37 °C (body temperature).'],
+  ['Catalysts', 'What does "denatured" mean?', 'The enzyme\'s shape has been destroyed (e.g. by heat), so it no longer works.'],
+  ['Catalysts', 'Give a use of catalysts in everyday life.', 'Catalytic converters in cars; enzymes in biological washing powder.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Signs of a reaction', x: `In a chemical reaction a new [[substance|colour|shape|state]] is made. The starting substances are called [[reactants|products|catalysts|indicators]]. A solid forming when two solutions mix is a [[precipitate|solvent|crystal|catalyst]]. Magnesium in acid gives off [[hydrogen|oxygen|chlorine|nitrogen]] gas. Melting ice is a [[physical|chemical|biological|exothermic]] change.` },
+  { h: 'Energy changes', x: `A reaction that gives out heat is [[exothermic|endothermic|physical|neutral]]. A reaction that takes in heat is [[endothermic|exothermic|corrosive|catalysed]]. During an endothermic reaction the thermometer reading goes [[down|up|to zero|to 100]]. Burning is an [[exothermic|endothermic|physical|reversible]] reaction. Hand warmers contain [[iron|copper|gold|sugar]] powder.` },
+  { h: 'Collision theory', x: `For particles to react they must [[collide|dissolve|melt|evaporate]]. They must hit with enough [[energy|colour|water|mass]]. Heating makes particles move [[faster|slower|less|backwards]]. A higher [[concentration|surface|mass|colour]] means more particles in the same volume. The [[rate|pH|density|state]] of a reaction is how fast it happens.` },
+  { h: 'Changing the rate', x: `Powdered marble reacts faster because it has a larger [[surface area|mass|temperature|colour]]. On a gas-volume graph, the fastest reaction has the [[steepest|flattest|lowest|longest]] line. The line levels off when a reactant is [[used up|heated|dissolved|added]]. Marble and acid produce carbon [[dioxide|monoxide|chloride|fibre]] gas. Food is kept in a fridge to [[slow down|speed up|stop forever|reverse]] reactions.` },
+  { h: 'Catalysts and enzymes', x: `A catalyst speeds up a reaction without being [[used up|heated|cooled|dissolved]]. Enzymes are [[biological|metal|mineral|plastic]] catalysts. Liver contains the enzyme [[catalase|amylase|chlorophyll|haemoglobin]]. Human enzymes work best at about [[37|0|70|100]] °C. Boiling destroys an enzyme's shape, so it is [[denatured|neutralised|diluted|evaporated]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can identify signs of a chemical reaction: gas, precipitate, colour change and energy change.', 'SCN 3-19a'],
+  ['I can tell the difference between a chemical reaction and a physical change.', 'SCN 3-19a'],
+  ['I can describe exothermic and endothermic reactions and give examples.', 'SCN 3-19a'],
+  ['I can use collision theory to explain how reactions happen.', 'SCN 3-19a'],
+  ['I can explain how particle size, concentration and temperature change the rate of a reaction.', 'SCN 3-19a'],
+  ['I can read a graph of gas volume against time to compare rates.', 'SCN 3-19a'],
+  ['I can explain what catalysts and enzymes do and how temperature affects enzymes.', 'SCN 3-19a']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Shared colours, refreshed when the theme changes ---------- */
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const cards = (wrap, info, list, render) => {
+  let cur = 0;
+  $(wrap).innerHTML = list.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const show = () => { $$(wrap + ' .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur)); $(info).innerHTML = render(list[cur]); };
+  $(wrap).addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; show(); });
+  show();
+};
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init; $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(); });
+  mark(); return () => cur;
+};
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const mix = (a, b, t) => { const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join(''); };
+const beaker = (x, y, w, h, c) => `<path d="M${x},${y} L${x},${y + h - 8} Q${x},${y + h} ${x + 8},${y + h} L${x + w - 8},${y + h} Q${x + w},${y + h} ${x + w},${y + h - 8} L${x + w},${y}" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+
+/* ---------- Hero: a fizzing flask ---------- */
+(() => {
+  const g = $('#heroFizz'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000; let h = '';
+    h += `<clipPath id="hfClip"><path d="M250,120 L290,120 L290,180 L350,290 Q356,302 342,302 L198,302 Q184,302 190,290 L250,180 Z"/></clipPath>`;
+    h += `<path d="M250,120 L290,120 L290,180 L350,290 Q356,302 342,302 L198,302 Q184,302 190,290 L250,180 Z" fill="#fffbe6" fill-opacity=".15"/>`;
+    h += `<g clip-path="url(#hfClip)"><rect x="180" y="${215 + Math.sin(s * 2) * 3}" width="190" height="100" fill="#ffd43b" opacity=".75"/>`;
+    for (let i = 0; i < 14; i++) { const k = (s * .6 + i / 14) % 1, x = 220 + ((i * 53) % 100) + Math.sin(k * 10 + i) * 4; h += `<circle cx="${x}" cy="${298 - k * 90}" r="${2 + (i % 3)}" fill="#fff" opacity="${(1 - k).toFixed(2)}"/>`; }
+    h += `</g><path d="M250,120 L290,120 L290,180 L350,290 Q356,302 342,302 L198,302 Q184,302 190,290 L250,180 Z" fill="none" stroke="#fff3bf" stroke-width="3.5"/>`;
+    for (let i = 0; i < 6; i++) { const k = (s * .35 + i / 6) % 1; h += `<circle cx="${270 + Math.sin(k * 6 + i * 2) * (8 + k * 25)}" cy="${115 - k * 95}" r="${3 + k * 7}" fill="#fff" opacity="${((1 - k) * .55).toFixed(2)}"/>`; }
+    [[215, 260], [320, 250], [262, 280]].forEach(([x, y], i) => { const k = (s * .9 + i * .33) % 1; h += `<rect x="${x - 7}" y="${y - 5}" width="14" height="10" rx="3" fill="#e9ecef" opacity=".9" transform="rotate(${i * 30 + k * 20} ${x} ${y})"/>`; });
+    g.innerHTML = `<g transform="translate(40,40) scale(.85)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Signs of a reaction ---------- */
+(() => {
+  const R = [
+    { n: '🫧 Gas given off', d0: 'A strip of <b>magnesium</b> ribbon is dropped into dilute <b>hydrochloric acid</b>. Press Run.', d1: 'Fizzing! Bubbles of <b>hydrogen</b> gas are given off and the magnesium slowly disappears. The beaker also gets warm.<br><b>magnesium + hydrochloric acid → magnesium chloride + hydrogen</b><br>Test: hydrogen burns with a squeaky <b>pop</b> when a lit splint is held near.' },
+    { n: '☁️ Precipitate', d0: 'Clear blue <b>copper sulfate</b> solution is in the beaker. Colourless <b>sodium hydroxide</b> solution will be added. Press Run.', d1: 'A cloudy blue <b>solid</b> appears and slowly settles. A solid forming when two solutions are mixed is a <b>precipitate</b>. It is copper hydroxide.<br><b>copper sulfate + sodium hydroxide → copper hydroxide + sodium sulfate</b>' },
+    { n: '🎨 Colour change', d0: 'A shiny <b>iron nail</b> is placed in blue <b>copper sulfate</b> solution. Press Run (this one takes a few hours in real life).', d1: 'The nail is coated with pinky-brown <b>copper</b>, and the solution fades from blue to pale green. Iron is more reactive than copper, so it pushes the copper out of the solution (a <b>displacement</b> reaction).<br><b>iron + copper sulfate → iron sulfate + copper</b>' },
+    { n: '💡 Light and heat', d0: 'A strip of <b>magnesium</b> ribbon is held in tongs and heated in a Bunsen flame. Press Run. (Never look straight at burning magnesium.)', d1: 'The magnesium burns with a dazzling <b>white light</b> and gives out lots of <b>heat</b>, leaving a white powder: magnesium oxide. It cannot be turned back into magnesium ribbon.<br><b>magnesium + oxygen → magnesium oxide</b>' }
+  ];
+  const svg = $('#sgSvg'); let p = 0, run = false, t = 0;
+  const draw = () => {
+    const k = cur(), r = R[k]; let h = '';
+    if (k < 3) {
+      const liq = k === 0 ? '#d0ebff' : k === 1 ? mix('#4dabf7', '#a5d8ff', p) : mix('#4dabf7', '#c3fae8', p);
+      h += `<rect x="100" y="90" width="150" height="160" rx="8" fill="${CL.surface}" opacity=".5"/>`;
+      h += `<rect x="102" y="${k === 1 ? 140 - p * 14 : 140}" width="146" height="${k === 1 ? 108 + p * 14 : 108}" fill="${liq}" opacity=".85" rx="6"/>`;
+      if (k === 0) { const len = 70 * (1 - p * .85); h += `<rect x="168" y="${238 - len}" width="12" height="${len}" fill="#adb5bd" stroke="#868e96"/>`; if (run || (p > 0 && p < 1)) for (let i = 0; i < 16; i++) { const q = ((t / 1500) + i / 16) % 1; h += `<circle cx="${174 + Math.sin(q * 12 + i) * (8 + i % 5 * 3)}" cy="${238 - q * 98}" r="${2 + i % 3}" fill="#fff" stroke="#74c0fc"/>`; } }
+      if (k === 1) { if (run && p < .5) h += `<path d="M245,40 L215,120" stroke="#e9ecef" stroke-width="7" stroke-linecap="round"/><rect x="230" y="18" width="70" height="40" rx="6" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2" transform="rotate(-30 265 38)"/>`; const rnd = seeded(9); for (let i = 0; i < 90; i++) { const x = 106 + rnd() * 138, y0 = 150 + rnd() * 50, y = y0 + (240 - y0) * clamp(p * 1.6 - .6, 0, 1) * (rnd() * .3 + .7); if (rnd() < p * 1.3) h += `<circle cx="${x.toFixed(1)}" cy="${Math.min(y, 244).toFixed(1)}" r="${(2 + rnd() * 2).toFixed(1)}" fill="#1864ab" opacity=".9"/>`; } }
+      if (k === 2) { h += `<rect x="170" y="70" width="10" height="170" rx="2" fill="${mix('#adb5bd', '#c26a3d', clamp(p * 1.4, 0, 1))}"/><path d="M162,70 L188,70 L186,78 L164,78 Z" fill="#868e96"/>`; }
+      h += beaker(100, 90, 150, 160, CL.ink);
+    } else {
+      const glow = p > 0 && p < 1 ? 1 : 0, ash = p;
+      if (glow) h += `<circle cx="160" cy="120" r="${70 + Math.sin(t / 50) * 8}" fill="#fff" opacity=".85"/><circle cx="160" cy="120" r="110" fill="#fff9db" opacity=".55"/>`;
+      h += `<path d="M300,190 L190,128" stroke="#495057" stroke-width="6" stroke-linecap="round"/><path d="M300,198 L190,134" stroke="#495057" stroke-width="6" stroke-linecap="round"/>`;
+      h += `<path d="M190,130 L${190 - 60 * (1 - ash * .2)},${118}" stroke="${mix('#adb5bd', '#f8f9fa', ash)}" stroke-width="${6 + ash * 3}" stroke-linecap="round"/>`;
+      h += `<rect x="120" y="210" width="40" height="10" rx="3" fill="${CL['ink-2']}"/><rect x="132" y="170" width="16" height="42" fill="#868e96"/><path d="M140,${170 - 34} Q128,156 132,170 L148,170 Q152,156 140,${170 - 34} Z" fill="#4dabf7" opacity=".85"/>`;
+      if (p >= 1) h += `<text x="110" y="100" font-size="12" font-weight="700" fill="${CL.ink}">white magnesium oxide</text>`;
+    }
+    svg.innerHTML = h;
+    $('#sgInfo').innerHTML = `<h3>${r.n}</h3><p style="margin:0">${p >= 1 ? r.d1 : run ? 'Reacting…' : r.d0}</p>`;
+  };
+  const cur = segOpts('#sgSeg', R.map(r => r.n), 0, () => { p = 0; run = false; draw(); });
+  $('#sgGo').addEventListener('click', () => { if (reduceMotion.matches) { p = 1; run = false; } else { p = 0; run = true; } draw(); });
+  $('#sgReset').addEventListener('click', () => { p = 0; run = false; draw(); });
+  onTheme(draw);
+  visibleLoop(svg, dt => { if (!run) return; t += dt; p = Math.min(1, p + dt / 5000); if (p >= 1) run = false; draw(); });
+  sorter($('#sgSorter'), [{ id: 'c', label: '⚗️ Chemical reaction' }, { id: 'p', label: '🧊 Physical change' }], [
+    { t: 'burning wood', b: 'c' }, { t: 'baking a cake', b: 'c' }, { t: 'an iron gate rusting', b: 'c' }, { t: 'frying an egg', b: 'c' }, { t: 'fireworks exploding', b: 'c' }, { t: 'milk going sour', b: 'c' },
+    { t: 'ice melting', b: 'p' }, { t: 'sugar dissolving in tea', b: 'p' }, { t: 'water boiling', b: 'p' }, { t: 'chocolate melting', b: 'p' }, { t: 'breaking a window', b: 'p' }, { t: 'dew forming on grass', b: 'p' }
+  ]);
+})();
+
+/* ---------- 2. Energy changes ---------- */
+(() => {
+  const E = [
+    { n: '🧤 Hand warmer', dT: 28, tau: 14, d: 'Iron powder reacts with oxygen from the air (rusting, sped up with salt). It gives out heat for hours. <b>Exothermic.</b>' },
+    { n: '🧪 Acid + alkali', dT: 9, tau: 4, d: 'Neutralisation gives out heat, so the temperature rises. <b>Exothermic.</b>' },
+    { n: '🫧 Magnesium + acid', dT: 18, tau: 10, d: 'The fizzing reaction gives out heat: the test tube feels warm. <b>Exothermic.</b>' },
+    { n: '🍬 Sherbet', dT: -7, tau: 6, d: 'Citric acid reacting with sodium hydrogencarbonate (baking soda) takes in heat, which is why sherbet feels cool and fizzy on your tongue. <b>Endothermic.</b>' }
+  ];
+  const svg = $('#enSvg'); let p = 0, run = false;
+  const draw = () => {
+    const e = E[cur()], tt = p * 60, T = x => 20 + e.dT * (1 - Math.exp(-x / e.tau)), now = T(tt); let h = '';
+    const ty = v => 220 - (v - 0) * 3.4;
+    h += `<rect x="40" y="30" width="16" height="190" rx="8" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2"/><circle cx="48" cy="226" r="14" fill="#e03131" stroke="${CL.ink}" stroke-width="2"/><rect x="44" y="${ty(now)}" width="8" height="${226 - ty(now)}" fill="#e03131"/>`;
+    for (let v = 0; v <= 50; v += 10) h += `<line x1="56" y1="${ty(v)}" x2="62" y2="${ty(v)}" stroke="${CL['ink-2']}"/><text x="66" y="${ty(v) + 4}" font-size="10" fill="${CL['ink-2']}">${v}</text>`;
+    const GX = x => 130 + x * 4.2, GY = v => 220 - v * 3.4;
+    h += `<rect x="130" y="${GY(50)}" width="252" height="${GY(0) - GY(50)}" fill="${CL.surface}" opacity=".6"/>`;
+    for (let v = 0; v <= 50; v += 10) h += `<line x1="130" y1="${GY(v)}" x2="382" y2="${GY(v)}" stroke="${CL.line}"/><text x="124" y="${GY(v) + 4}" text-anchor="end" font-size="10" fill="${CL['ink-2']}">${v}</text>`;
+    for (let x = 0; x <= 60; x += 20) h += `<text x="${GX(x)}" y="236" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${x}</text>`;
+    h += `<text x="256" y="252" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">time (s)</text><text x="102" y="${GY(25)}" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}" transform="rotate(-90 102 ${GY(25)})">temperature (°C)</text><line x1="130" y1="${GY(20)}" x2="382" y2="${GY(20)}" stroke="${CL['ink-2']}" stroke-dasharray="4 3"/><text x="378" y="${GY(20) + 14}" text-anchor="end" font-size="10" fill="${CL['ink-2']}">room temperature</text>`;
+    let d = ''; for (let x = 0; x <= tt + 1e-9; x += .5) d += (x ? 'L' : 'M') + GX(x).toFixed(1) + ',' + GY(T(x)).toFixed(1);
+    if (p > 0) h += `<path d="${d}" fill="none" stroke="${e.dT > 0 ? '#e03131' : '#1c7ed6'}" stroke-width="3"/>`;
+    h += `<text x="256" y="22" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.ink}">${now.toFixed(1)} °C</text>`;
+    svg.innerHTML = h;
+    const exo = e.dT > 0;
+    $('#enInfo').innerHTML = `<h3>${e.n}</h3><p style="margin:0 0 .5em">${p >= 1 ? `The temperature ${exo ? 'rose' : 'fell'} by <b>${Math.abs(now - 20).toFixed(0)} °C</b>.` : run ? 'Measuring…' : 'Start temperature: 20 °C. Press Mix and measure.'}</p>${p >= 1 ? `<p style="margin:0">${e.d}</p><p class="small muted" style="margin:.5em 0 0">${exo ? 'Exothermic: heat energy is given out to the surroundings, so the thermometer reading goes up.' : 'Endothermic: heat energy is taken in from the surroundings, so the thermometer reading goes down.'}</p>` : ''}`;
+  };
+  const cur = segOpts('#enSeg', E.map(e => e.n), 0, () => { p = 0; run = false; draw(); });
+  $('#enGo').addEventListener('click', () => { if (reduceMotion.matches) { p = 1; run = false; } else { p = 0; run = true; } draw(); });
+  onTheme(draw);
+  visibleLoop(svg, dt => { if (!run) return; p = Math.min(1, p + dt / 5000); if (p >= 1) run = false; draw(); });
+})();
+
+/* ---------- 3. Collision theory ---------- */
+(() => {
+  const sT = $('#clT'), sC = $('#clC'), svg = $('#clSvg'), W = 400, H = 250, r = 7;
+  let P = [], flashes = [], hits = [], tot = 0;
+  const speed = () => 40 + +sT.value * 3;
+  const mk = (type) => { const a = Math.random() * Math.PI * 2, v = speed() * (.45 + Math.random() * 1.1); return { x: r + Math.random() * (W - 2 * r), y: r + Math.random() * (H - 2 * r), vx: Math.cos(a) * v, vy: Math.sin(a) * v, type }; };
+  const reset = () => { P = []; for (let i = 0; i < 8; i++) P.push(mk('a')); for (let i = 0; i < +sC.value * 5; i++) P.push(mk('b')); hits = []; tot = 0; };
+  const rescale = (old) => { const f = speed() / old; P.forEach(q => { q.vx *= f; q.vy *= f; }); };
+  let last = speed();
+  sT.addEventListener('input', () => { rescale(last); last = speed(); hits = []; show(); });
+  sC.addEventListener('input', () => { const want = +sC.value * 5, have = P.filter(q => q.type === 'b'); if (have.length < want) for (let i = have.length; i < want; i++) P.push(mk('b')); else { let n = have.length - want; P = P.filter(q => q.type !== 'b' || n-- <= 0); } hits = []; show(); });
+  const TH = 150;
+  const step = dt => {
+    const s = dt / 1000, now = performance.now();
+    P.forEach(q => { q.x += q.vx * s; q.y += q.vy * s; if (q.x < r) { q.x = r; q.vx = Math.abs(q.vx); } if (q.x > W - r) { q.x = W - r; q.vx = -Math.abs(q.vx); } if (q.y < r) { q.y = r; q.vy = Math.abs(q.vy); } if (q.y > H - r) { q.y = H - r; q.vy = -Math.abs(q.vy); } });
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+      if (d2 > 4 * r * r || d2 === 0) continue;
+      const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, rv = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+      if (rv <= 0) continue;
+      if (a.type !== b.type) { if (rv > TH) { flashes.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, t: now }); hits.push(now); tot++; } }
+      a.vx -= rv * nx; a.vy -= rv * ny; b.vx += rv * nx; b.vy += rv * ny;
+    }
+    flashes = flashes.filter(f => now - f.t < 400); hits = hits.filter(h => now - h < 5000);
+  };
+  const draw = () => {
+    const now = performance.now(); let h = '';
+    P.forEach(q => h += `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${r}" fill="${q.type === 'a' ? '#e03131' : '#1c7ed6'}" stroke="#fff" stroke-width="1.5"/>`);
+    flashes.forEach(f => { const k = (now - f.t) / 400; h += `<circle cx="${f.x}" cy="${f.y}" r="${8 + k * 18}" fill="#ffd43b" opacity="${(1 - k).toFixed(2)}"/><text x="${f.x}" y="${f.y + 5}" text-anchor="middle" font-size="16" opacity="${(1 - k).toFixed(2)}">💥</text>`; });
+    svg.innerHTML = h;
+  };
+  const show = () => {
+    const T = +sT.value, C = +sC.value; $('#clTV').textContent = T + ' °C'; $('#clCV').textContent = ['', 'very low', 'low', 'medium', 'high', 'very high'][C];
+    const rate = reduceMotion.matches ? null : (hits.length / 5 * 60).toFixed(0);
+    $('#clInfo').innerHTML = `<h3>${rate === null ? 'Collision theory' : `About <span style="color:var(--accent)">${rate}</span> successful collisions a minute`}</h3><p style="margin:0 0 .5em">💥 marks a <b>successful</b> collision: a red and a blue particle hitting hard enough to react. Gentle bumps just bounce off.</p><p style="margin:0 0 .5em"><b>Temperature ${T} °C:</b> ${T >= 50 ? 'the particles move fast, so they collide more often and much more of the collisions have enough energy. The rate is high.' : T <= 10 ? 'the particles move slowly. Few collisions are hard enough, so the reaction is slow.' : 'raise the temperature and the particles move faster: more collisions, and harder ones.'}</p><p style="margin:0"><b>Concentration:</b> more particles crowded into the same space means they bump into each other more often, so there are more successful collisions each second.</p><p class="small muted" style="margin:.5em 0 0">Total successful collisions: ${tot}</p>`;
+  };
+  reset(); draw(); show();
+  let acc = 0;
+  visibleLoop(svg, dt => { if (reduceMotion.matches) return; dt = Math.min(dt, 50); step(dt); draw(); acc += dt; if (acc > 500) { acc = 0; show(); } });
+})();
+
+/* ---------- 4. Changing the rate ---------- */
+(() => {
+  const F = [
+    { n: '🪨 Particle size', a: ['Large marble chips', .035], b: ['Powdered marble', .14], d: 'Powder reacts much faster. Breaking a lump into small pieces gives a much bigger <b>surface area</b>, so more acid particles can hit the marble at once.' },
+    { n: '🧪 Concentration', a: ['Dilute acid (0.5 mol/l)', .035], b: ['Concentrated acid (2 mol/l)', .12], d: 'The more concentrated acid reacts faster. There are more acid particles in the same volume, so <b>more collisions</b> happen each second.' },
+    { n: '🌡️ Temperature', a: ['Acid at 20 °C', .035], b: ['Acid at 40 °C', .13], d: 'The warmer acid reacts faster. The particles move faster, so they collide <b>more often</b> and <b>with more energy</b>. A rise of 10 °C roughly doubles the rate of many reactions.' }
+  ];
+  const svg = $('#ftSvg'); let p = 0, run = false;
+  const GX = x => 52 + x * 2.6, GY = v => 230 - v * 2.1, V = (k, x) => 80 * (1 - Math.exp(-k * x));
+  const draw = () => {
+    const f = F[cur()], tt = p * 120; let h = '';
+    h += `<rect x="52" y="${GY(100)}" width="312" height="${GY(0) - GY(100)}" fill="${CL.surface}" opacity=".6"/>`;
+    for (let v = 0; v <= 100; v += 20) h += `<line x1="52" y1="${GY(v)}" x2="364" y2="${GY(v)}" stroke="${CL.line}"/><text x="46" y="${GY(v) + 4}" text-anchor="end" font-size="10" fill="${CL['ink-2']}">${v}</text>`;
+    for (let x = 0; x <= 120; x += 20) h += `<text x="${GX(x)}" y="246" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${x}</text>`;
+    h += `<text x="208" y="262" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">time (s)</text><text x="16" y="${GY(50)}" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}" transform="rotate(-90 16 ${GY(50)})">volume of gas (cm³)</text>`;
+    [[f.a, '#868e96'], [f.b, CL.accent]].forEach(([[lab, k], c], i) => {
+      let d = ''; for (let x = 0; x <= tt + 1e-9; x += 1) d += (x ? 'L' : 'M') + GX(x).toFixed(1) + ',' + GY(V(k, x)).toFixed(1);
+      if (p > 0) h += `<path d="${d}" fill="none" stroke="${c}" stroke-width="3.5"/><circle cx="${GX(tt)}" cy="${GY(V(k, tt))}" r="4.5" fill="${c}"/>`;
+      h += `<rect x="${70}" y="${16 + i * 22}" width="14" height="6" rx="3" fill="${c}"/><text x="${90}" y="${23 + i * 22}" font-size="11.5" font-weight="700" fill="${CL.ink}">${lab}${p > 0 ? ': ' + V(k, tt).toFixed(0) + ' cm³' : ''}</text>`;
+    });
+    svg.innerHTML = h;
+    $('#ftInfo').innerHTML = `<h3>${f.n}</h3><p style="margin:0 0 .5em">Same mass of marble and same volume of acid each time. Only one thing changes: <b>${f.a[0].toLowerCase()}</b> compared with <b>${f.b[0].toLowerCase()}</b>.</p><p style="margin:0">${p >= 1 ? f.d : run ? 'Collecting gas…' : 'Press Run both.'}</p>`;
+  };
+  const cur = segOpts('#ftSeg', F.map(f => f.n), 0, () => { p = 0; run = false; draw(); });
+  $('#ftGo').addEventListener('click', () => { if (reduceMotion.matches) { p = 1; run = false; } else { p = 0; run = true; } draw(); });
+  $('#ftReset').addEventListener('click', () => { p = 0; run = false; draw(); });
+  onTheme(draw);
+  visibleLoop(svg, dt => { if (!run) return; p = Math.min(1, p + dt / 6000); if (p >= 1) run = false; draw(); });
+  quiz($('#ftQuiz'), [
+    qz('Why does powdered marble react faster than marble chips?', 'It has a larger surface area', ['It is a different chemical', 'It is heavier'], 'More surface means more places for acid particles to collide.'),
+    qz('Why do reactions go faster when they are heated?', 'Particles move faster and collide harder and more often', ['Particles get bigger', 'Heat is a catalyst'], 'Faster particles mean more collisions, and more of them have enough energy.'),
+    qz('On a graph of gas volume against time, the fastest reaction has…', 'the steepest line', ['the flattest line', 'the longest line'], 'A steep line means lots of gas made each second.'),
+    qz('Why do food stores keep food in fridges?', 'Low temperature slows down the reactions that make food go off', ['Cold kills all bacteria', 'Cold makes food heavier'], 'Cooling slows down the chemical reactions in bacteria and in the food.'),
+    qz('In a fair test of concentration, what must stay the same?', 'Temperature and the size and mass of the marble', ['Nothing', 'Only the beaker'], 'Change one thing, keep everything else the same.')
+  ]);
+})();
+
+/* ---------- 5. Catalysts and enzymes ---------- */
+(() => {
+  const C = [
+    { n: 'Nothing', v: 2, d: 'Hydrogen peroxide breaks down very slowly on its own: hardly any bubbles.' },
+    { n: 'Manganese dioxide', v: 85, d: 'A black powder that is a <b>catalyst</b>. Lots of oxygen foam quickly. At the end, the manganese dioxide can be filtered out, dried and weighed: it has <b>not been used up</b>.' },
+    { n: 'Fresh liver', v: 95, d: 'Liver cells contain an <b>enzyme</b> called <b>catalase</b>. Its job is to break down harmful hydrogen peroxide made in your cells. Very fast!' },
+    { n: 'Potato', v: 38, d: 'Potato also contains catalase, but less of it than liver, so the reaction is slower.' },
+    { n: 'Boiled liver', v: 3, d: 'Boiling has <b>denatured</b> the catalase: its shape is destroyed, so it no longer works. Almost no foam.' }
+  ];
+  const svg = $('#cuSvg'); let p = 0, run = false, t = 0;
+  const draw = () => {
+    const c = C[cur()], fh = c.v * (1 - Math.pow(1 - p, 2.5)); let h = '';
+    const Y = v => 230 - v * 1.9;
+    h += `<rect x="150" y="30" width="80" height="200" fill="${CL.surface}" fill-opacity=".5"/><rect x="152" y="${Y(0) - 20}" width="76" height="22" fill="#e7f5ff"/>`;
+    if (fh > .5) { h += `<rect x="152" y="${Y(fh) - 20}" width="76" height="${fh * 1.9}" fill="#f8f9fa"/>`; const rnd = seeded(4); for (let i = 0; i < fh * 1.6; i++) h += `<circle cx="${(156 + rnd() * 68).toFixed(1)}" cy="${(Y(fh) - 18 + rnd() * fh * 1.9).toFixed(1)}" r="${(2 + rnd() * 3).toFixed(1)}" fill="none" stroke="#adb5bd"/>`; }
+    if (run) for (let i = 0; i < 6; i++) { const q = ((t / 800) + i / 6) % 1; if (c.v > 10 || i < 1) h += `<circle cx="${165 + i * 10}" cy="${Y(0) - q * 18}" r="2" fill="none" stroke="#74c0fc"/>`; }
+    h += `<path d="M150,20 L150,230 Q150,236 156,236 L224,236 Q230,236 230,230 L230,20" fill="none" stroke="${CL.ink}" stroke-width="2.5"/>`;
+    for (let v = 0; v <= 100; v += 20) h += `<line x1="230" y1="${Y(v) - 20}" x2="240" y2="${Y(v) - 20}" stroke="${CL['ink-2']}"/><text x="244" y="${Y(v) - 16}" font-size="10" fill="${CL['ink-2']}">${v}</text>`;
+    h += `<text x="190" y="254" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">hydrogen peroxide + washing-up liquid</text><text x="300" y="${Y(fh) - 16}" font-size="13" font-weight="800" fill="${CL.ink}">${fh.toFixed(0)} cm³ foam</text>`;
+    svg.innerHTML = h;
+    $('#cuInfo').innerHTML = `<h3>${c.n}</h3><p style="margin:0">${p >= 1 ? c.d : run ? 'Timing one minute…' : 'Press Add and time 1 minute.'}</p><p class="small muted" style="margin:.5em 0 0">hydrogen peroxide → water + oxygen. Test: oxygen relights a glowing splint.</p>`;
+  };
+  const cur = segOpts('#cuSeg', C.map(c => c.n), 1, () => { p = 0; run = false; draw(); });
+  $('#cuGo').addEventListener('click', () => { if (reduceMotion.matches) { p = 1; run = false; } else { p = 0; run = true; } draw(); });
+  $('#cuReset').addEventListener('click', () => { p = 0; run = false; draw(); });
+  onTheme(draw);
+  visibleLoop(svg, dt => { if (!run) return; t += dt; p = Math.min(1, p + dt / 5000); if (p >= 1) run = false; draw(); });
+
+  const act = T => T <= 37 ? Math.pow(2, (T - 37) / 10) : Math.max(0, 1 - Math.pow((T - 37) / 18, 2));
+  const sl = $('#ezT'), es = $('#ezSvg');
+  const ed = () => {
+    const T = +sl.value, a = act(T); $('#ezTV').textContent = T + ' °C';
+    const GX = x => 50 + x * 4.6, GY = v => 180 - v * 150; let h = `<rect x="50" y="${GY(1)}" width="322" height="150" fill="${CL.surface}" opacity=".6"/>`;
+    for (let x = 0; x <= 70; x += 10) h += `<line x1="${GX(x)}" y1="${GY(0)}" x2="${GX(x)}" y2="${GY(0) + 5}" stroke="${CL['ink-2']}"/><text x="${GX(x)}" y="${GY(0) + 18}" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${x}</text>`;
+    h += `<text x="211" y="214" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">temperature (°C)</text><text x="30" y="${GY(.5)}" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}" transform="rotate(-90 30 ${GY(.5)})">rate of reaction</text>`;
+    let d = ''; for (let x = 0; x <= 70; x += .5) d += (x ? 'L' : 'M') + GX(x).toFixed(1) + ',' + GY(act(x)).toFixed(1);
+    h += `<path d="${d}" fill="none" stroke="${CL['ink-2']}" stroke-width="2" stroke-dasharray="5 4"/><line x1="${GX(37)}" y1="${GY(1) - 4}" x2="${GX(37)}" y2="${GY(0)}" stroke="#2f9e44" stroke-dasharray="3 3"/><text x="${GX(37)}" y="${GY(1) - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2f9e44">optimum 37 °C</text>`;
+    h += `<circle cx="${GX(T)}" cy="${GY(a)}" r="7" fill="${CL.accent}" stroke="#fff" stroke-width="2"/>`;
+    es.innerHTML = h;
+    $('#ezInfo').innerHTML = `<h3>${T} °C: ${(a * 100).toFixed(0)}% of top speed</h3><p style="margin:0">${T < 20 ? 'Cold: the enzyme and its substrate move slowly and meet less often, so the reaction is slow. The enzyme is not damaged, and will speed up again if warmed.' : T < 35 ? 'Getting warmer, so the reaction speeds up.' : T <= 40 ? 'Around <b>37 °C</b>, body temperature, human enzymes work fastest. This is their <b>optimum</b> temperature.' : T < 55 ? 'Too hot: the enzyme\'s shape starts to change, so it works more and more slowly.' : 'The enzyme is <b>denatured</b>: its shape is destroyed and it will not work again, even if it is cooled. This is why boiled liver does not work.'}</p>`;
+  };
+  sl.addEventListener('input', ed); onTheme(ed);
+  quiz($('#caQuiz'), [
+    qz('What is a catalyst?', 'A substance that speeds up a reaction without being used up', ['A reactant that is used up quickly', 'A substance that slows a reaction down'], 'It can be recovered unchanged at the end.'),
+    qz('What is an enzyme?', 'A biological catalyst made by living cells', ['A type of acid', 'A type of fuel'], 'Enzymes speed up reactions in living things, such as digestion.'),
+    qz('What happens to an enzyme at 70 °C?', 'It is denatured and stops working', ['It works twice as fast', 'It turns into a catalyst'], 'High temperature destroys its shape.'),
+    qz('Why are catalysts useful in industry?', 'They make products faster and save energy', ['They are always free', 'They make reactions explode'], 'Reactions can run at lower temperatures, saving fuel and money. Car catalytic converters also clean exhaust gases.'),
+    qz('Biological washing powders contain enzymes. Which wash temperature suits them best?', '30–40 °C', ['90 °C', '0 °C'], 'Too hot denatures them; too cold makes them slow.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  let autoOK = true;
+  try { localStorage.setItem(PAGE.key + '-test', '1'); autoOK = localStorage.getItem(PAGE.key + '-test') === '1'; localStorage.removeItem(PAGE.key + '-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || false) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 9. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') + '' : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

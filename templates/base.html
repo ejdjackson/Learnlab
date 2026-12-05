@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Learn Lab{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}?v=2">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/">🔬 Learn Lab</a>
+    {% if user %}<nav><span class="muted">Hi, {{ user.display_name or user.username }}</span><a href="/account">Account</a><form class="logout-form" method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="link-btn">Sign out</button></form></nav>{% endif %}
+  </div>
+</header>
+<main class="wrap">
+  {% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block body %}{% endblock %}
+</main>
+<footer class="wrap muted small">S2 Maths and Science · Scotland's Curriculum for Excellence, Third and Fourth level</footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Learn Lab: local stack (same shape as CMP: postgres + Flask web).
+#   docker compose -p learnlab up -d --build      then open http://localhost:5002
+services:
+  db:
+    image: postgres:14
+    restart: always
+    env_file: [.env]
+    ports: ["5434:5432"]
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    # Self-heal after an unclean shutdown (same fix as CMP): remove a stale postmaster lock.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        rm -f "$${PGDATA:-/var/lib/postgresql/data}/postmaster.pid"
+        rm -f /var/run/postgresql/.s.PGSQL.*.lock
+        exec docker-entrypoint.sh postgres
+
+  web:
+    build: .
+    command: sh -c "flask db upgrade && python app.py"
+    restart: unless-stopped
+    ports: ["5002:5002"]
+    env_file: [.env]
+    environment:
+      PYTHONUNBUFFERED: "1"
+    depends_on: [db]
+    volumes:
+      - .:/app
+
+volumes:
+  postgres-data:

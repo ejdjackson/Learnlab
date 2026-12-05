@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth Forces Interactive Guide</title>
+<style>
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink-2)}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Geography · Curriculum for Excellence · Third Level</div>
+    <h1>Earth Forces</h1>
+    <p class="sub">How the restless inside of our planet builds volcanoes, shakes the ground and sends giant waves across oceans, and how people respond when it happens.</p>
+    <div class="chips">
+      <span class="chip"><b>4.5 billion</b> years old</span>
+      <span class="chip"><b>6,400 km</b> to the centre</span>
+      <span class="chip"><b>4</b> case studies</span>
+      <span class="chip"><b>155</b> flashcards</span>
+      <span class="chip"><b>13</b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true">
+    <circle cx="200" cy="200" r="190" fill="#8d6e4f"/>
+    <circle cx="200" cy="200" r="178" fill="#e8590c"/>
+    <circle cx="200" cy="200" r="104" fill="#f59f00"/>
+    <circle cx="200" cy="200" r="40" fill="#ffd43b"/>
+    <path d="M200,200 L200,10 A190,190 0 1,0 390,200 Z" fill="#1c7ed6"/>
+    <path d="M60,120 q40,-40 90,-20 t40,60 q-30,40 -80,30 t-50,-70Z M90,260 q50,-10 70,30 t-20,60 q-50,0 -60,-40Z" fill="#40c057" opacity=".9"/>
+  </svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#layers">1 · Inside the Earth</a>
+    <a href="#plates">2 · Plate map</a>
+    <a href="#boundaries">3 · Boundaries</a>
+    <a href="#volcanoes">4 · Volcanoes</a>
+    <a href="#pompeii">5 · Pompeii</a>
+    <a href="#sthelens">6 · Mount St Helens</a>
+    <a href="#earthquakes">7 · Earthquakes</a>
+    <a href="#nepal">8 · Nepal 2015</a>
+    <a href="#tsunami">9 · Tsunamis</a>
+    <a href="#compare">10 · Comparing</a>
+    <a href="#aid">11 · Aid</a>
+    <a href="#checklist">12 · I can…</a>
+    <a href="#flashcards">13 · Flashcards</a>
+    <a href="#test">14 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 LAYERS -->
+<section class="topic" id="layers">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Inside the Earth</h2></div>
+  <div class="tags"><span class="tag">SOC 3-07a</span><span class="tag">SCN 3-17a link</span></div>
+  <p class="lead">The Earth is about <b>4.5 billion years old</b> and has four main layers. Click a layer in the cut-away, or drag the slider to travel down to the centre.</p>
+  <div class="card grid2">
+    <div>
+      <svg id="earthSvg" viewBox="0 0 560 400" role="img" aria-label="Cut-away diagram of the Earth's layers" style="width:100%;height:auto;display:block"></svg>
+    </div>
+    <div>
+      <div class="seg" id="layerBtns" role="tablist"></div>
+      <div class="info" id="layerInfo" style="margin-top:12px"></div>
+      <div style="margin-top:16px">
+        <label for="depth" class="small muted"><b>Journey to the centre:</b> depth <span id="depthVal">0</span> km</label>
+        <input type="range" id="depth" min="0" max="6400" step="10" value="0">
+        <div class="small" id="depthReadout"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>How deep have we really been?</h3>
+    <p class="muted small">The deepest hole ever drilled reaches about <b>12.3 km</b> (7.6 miles), and the centre is about <b>6,400 km</b> away. Both bars are drawn to the same scale.</p>
+    <div style="margin:10px 0 4px" class="small"><b>Distance to the centre: 6,400 km</b></div>
+    <div style="height:22px;border-radius:6px;background:linear-gradient(90deg,#8d6e4f 0 0.6%,#e8590c 0.6% 45%,#f59f00 45% 80%,#ffd43b 80% 100%)"></div>
+    <div style="margin:12px 0 4px" class="small"><b>Deepest hole: 12.3 km</b></div>
+    <div style="height:22px;border-radius:6px;background:var(--surface-2);position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:0.19%;min-width:2px;background:var(--bad)"></div><span class="small muted" style="position:absolute;left:10px;top:1px">← just 0.19% of the way!</span></div>
+    <p class="callout" style="margin-top:14px">If the journey to the centre were a <b>100 m running track</b>, the deepest hole ever drilled would go just <b>19 cm</b>. Squash the Earth’s 4.5 billion years into one day and humans show up only in the last <b>6 seconds</b>.</p>
+  </div>
+</section>
+
+<!-- 2 PLATES -->
+<section class="topic" id="plates">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Tectonic plates</h2></div>
+  <div class="tags"><span class="tag">SOC 3-14a</span><span class="tag">SOC 3-07a</span></div>
+  <p class="lead">The Earth’s rigid outer shell is cracked into huge moving pieces called <b>tectonic plates</b>. The theory that explains how they move is called <b>plate tectonics</b>. In 1912, <b>Alfred Wegener</b> suggested that the continents were once joined together and have slowly drifted apart. He called this <b>continental drift</b>. Plates can carry <b>continental crust</b> (land), <b>oceanic crust</b> (under the sea), or both. Where two plates meet is a <b>plate boundary</b>, and that is where most earthquakes, volcanoes and mountain ranges are found.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="row">
+        <label class="tog"><input type="checkbox" id="tBounds" checked> Boundaries</label>
+        <label class="tog"><input type="checkbox" id="tArrows" checked> Movement arrows</label>
+        <label class="tog"><input type="checkbox" id="tLabels" checked> Plate names</label>
+        <label class="tog"><input type="checkbox" id="tEvents" checked> Case studies</label>
+      </div>
+      <button class="btn primary" id="gameBtn" type="button">🎯 Find-the-plate game</button>
+    </div>
+    <svg id="mapSvg" viewBox="0 0 720 360" role="img" aria-label="Simplified world map of tectonic plates"></svg>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--map-bound)"></i> Plate boundary (the “thick lines”)</span>
+      <span>➜ Arrows show the direction a plate is moving</span>
+      <span>⚪ Click a plate</span>
+      <span><b style="color:#e8590c">▲</b> Volcano &nbsp;<b style="color:#7048e8">★</b> Earthquake</span>
+    </div>
+    <div class="info" id="mapInfo" style="margin-top:14px"><b>Click a plate or a case-study marker</b> to find out more. This is a simplified sketch map, not drawn to scale.</div>
+    <div id="gameBox" class="callout" style="margin-top:12px;display:none"></div>
+  </div>
+</section>
+
+<!-- 3 BOUNDARIES -->
+<section class="topic" id="boundaries">
+  <div class="sec-head"><span class="sec-num">03</span><h2>What happens at plate boundaries?</h2></div>
+  <div class="tags"><span class="tag">SOC 3-07a</span></div>
+  <p class="lead">Slow currents in the hot mantle drag the plates along, only a few centimetres a year (about as fast as your fingernails grow). Choose a boundary type and press play.</p>
+  <div class="card">
+    <div class="seg" id="bTabs" style="margin-bottom:12px">
+      <button data-b="constructive" class="on">Moving apart</button>
+      <button data-b="destructive">Pushing together (subduction)</button>
+      <button data-b="collision">Collision</button>
+      <button data-b="conservative">Sliding past</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <svg id="bSvg" class="scene" viewBox="0 0 600 300" role="img" aria-label="Animated plate boundary">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f1c18"/></marker>
+            <marker id="ahw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffe8cc"/></marker>
+            <linearGradient id="mantleG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f76707"/><stop offset="1" stop-color="#c92a2a"/></linearGradient>
+          </defs>
+          <g id="bScene"></g>
+        </svg>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary" id="bPlay" type="button">⏸ Pause</button>
+          <input type="range" id="bT" min="0" max="1000" value="0" style="flex:1" aria-label="Animation time">
+        </div>
+      </div>
+      <div class="info" id="bInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 VOLCANOES -->
+<section class="topic" id="volcanoes">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Volcanoes</h2></div>
+  <div class="tags"><span class="tag">SOC 3-07a</span><span class="tag">SCN 3-17a link</span></div>
+  <p class="lead"><b>Magma</b> is molten rock <i>underground</i>. Once it reaches the surface it is called <b>lava</b>. Magma rises through cracks and weaknesses in the crust and collects in a magma chamber. When the <b>pressure</b> of magma and trapped <b>gases</b> builds up enough, the volcano erupts. Lava cools and <b>solidifies</b> into new rock, and layer after layer of lava and ash builds the mountain higher.</p>
+  <div class="card grid2">
+    <div>
+      <svg id="volcSvg" class="scene" viewBox="0 0 640 440" role="img" aria-label="Labelled cross-section of a volcano">
+        <defs>
+          <radialGradient id="magG" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#ffd43b"/><stop offset=".5" stop-color="#ff6b00"/><stop offset="1" stop-color="#c92a2a"/></radialGradient>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5d8ff"/><stop offset="1" stop-color="#e7f5ff"/></linearGradient>
+          <clipPath id="bodyClip"><polygon points="70,295 285,110 355,110 570,295"/></clipPath>
+        </defs>
+        <rect width="640" height="300" fill="url(#skyG)"/>
+        <rect y="290" width="640" height="150" fill="#8a6f55" data-part="crust"/>
+        <g stroke="#6f5843" stroke-width="2" opacity=".6" pointer-events="none"><path d="M0,330 Q160,320 320,332 T640,328"/><path d="M0,372 Q160,362 320,374 T640,366"/><path d="M0,412 Q160,404 320,414 T640,410"/></g>
+        <ellipse class="glow" cx="320" cy="388" rx="125" ry="38" fill="url(#magG)" data-part="chamber"/>
+        <polygon points="70,295 285,110 355,110 570,295" fill="#7a6656" data-part="layers"/>
+        <g clip-path="url(#bodyClip)" stroke="#a08a72" stroke-width="5" fill="none" pointer-events="none" opacity=".7">
+          <polyline points="110,295 320,135 530,295"/><polyline points="150,295 320,165 490,295"/><polyline points="190,295 320,195 450,295"/><polyline points="230,295 320,225 410,295"/>
+        </g>
+        <polygon class="glow" points="311,370 329,370 327,112 313,112" fill="#ff6b00" data-part="mainvent"/>
+        <polygon class="glow" points="322,252 324,268 438,166 428,158" fill="#ff6b00" data-part="secvent"/>
+        <polygon points="404,184 425,156 439,156 466,208 430,200" fill="#8c7563" data-part="seccone"/>
+        <path d="M287,108 Q320,132 353,108 Z" fill="#3b2f2a" data-part="crater"/>
+        <polygon class="glow" points="290,112 299,119 244,170 205,216 176,262 156,282 140,276 160,252 190,206 232,160" fill="#ff6b00" data-part="lava"/>
+        <g class="ashc" data-part="ash">
+          <circle cx="300" cy="70" r="30" fill="#868e96"/><circle cx="337" cy="58" r="34" fill="#9aa1a8"/><circle cx="368" cy="78" r="24" fill="#868e96"/><circle cx="278" cy="44" r="24" fill="#adb5bd"/><circle cx="322" cy="26" r="26" fill="#adb5bd"/><circle cx="358" cy="32" r="20" fill="#9aa1a8"/>
+        </g>
+        <g data-part="bombs">
+          <circle class="bomb" cx="226" cy="64" r="8" fill="#343a40"/><circle class="bomb" cx="418" cy="52" r="9" fill="#343a40"/><circle class="bomb" cx="446" cy="100" r="7" fill="#343a40"/><circle class="bomb" cx="200" cy="106" r="7" fill="#343a40"/>
+        </g>
+        <g class="vlabel" pointer-events="none">
+          <line x1="300" y1="22" x2="170" y2="22"/><text x="20" y="27">Ash, steam &amp; gas</text>
+          <line x1="218" y1="66" x2="150" y2="66"/><text x="20" y="71">Volcanic bombs</text>
+          <line x1="300" y1="116" x2="150" y2="116"/><text x="20" y="121">Crater</text>
+          <line x1="185" y1="230" x2="120" y2="230"/><text x="20" y="235">Lava flow</text>
+          <line x1="470" y1="200" x2="520" y2="200"/><text x="525" y="196">Secondary</text><text x="525" y="211">cone</text>
+          <line x1="400" y1="196" x2="520" y2="245"/><text x="525" y="242">Secondary</text><text x="525" y="257">vent</text>
+          <line x1="327" y1="300" x2="470" y2="320"/><text x="475" y="325">Main vent</text>
+          <line x1="440" y1="390" x2="490" y2="400"/><text x="495" y="405">Magma chamber</text>
+          <line x1="240" y1="270" x2="120" y2="290"/><text x="20" y="295">Layers of lava &amp; ash</text>
+          <text x="20" y="425">Crust</text>
+        </g>
+      </svg>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="eruptBtn" type="button">🌋 Erupt!</button>
+        <button class="btn" id="labelBtn" type="button" aria-pressed="false">Hide labels</button>
+        <button class="btn" id="vQuizBtn" type="button">🎯 Label quiz</button>
+      </div>
+    </div>
+    <div>
+      <div class="info" id="volcInfo"><b>Click any part</b> of the volcano to find out what it is.</div>
+      <div id="vQuiz" class="callout" style="margin-top:12px;display:none"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Volcano shapes</h3>
+    <p class="muted small">The shape depends on how runny the lava is and what the volcano erupts.</p>
+    <div class="shape-cards" id="shapeCards"></div>
+    <div class="info" id="shapeInfo" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h3>Active, dormant or extinct?</h3>
+    <p class="muted small">An <b>active</b> volcano is erupting, has erupted in recent geological history, or is expected to erupt again. A <b>dormant</b> volcano is not erupting now but could erupt again, sometimes with little warning. An <b>extinct</b> volcano is not expected to erupt ever again. Classify each one:</p>
+    <div class="scen" id="scenList"></div>
+    <div class="fb" id="scenFb" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- 5 POMPEII -->
+<section class="topic" id="pompeii">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Case study: Vesuvius and Pompeii, AD 79</h2></div>
+  <div class="tags"><span class="tag">SOC 3-07a</span><span class="tag">SOC 3-08a</span></div>
+  <p class="lead">Mount Vesuvius, near <b>Naples</b> in Italy, erupted in <b>AD 79</b> and buried the Roman city of Pompeii. The traditional start date is <b>24 August</b>, although historians still debate the exact date. Step through the eruption.</p>
+  <div class="card">
+    <div class="tl" id="pTl"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg id="pSvg" class="scene" viewBox="0 0 600 300" role="img" aria-label="Pompeii eruption scene"></svg>
+      <div>
+        <div class="info" id="pInfo"></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="pPrev" type="button">◀ Back</button><button class="btn primary" id="pNext" type="button">Next ▶</button></div>
+        <p class="callout small" style="margin-top:12px">A <b>pyroclastic surge (or flow)</b> is a fast-moving, extremely hot mixture of volcanic gas, ash and rock fragments. You cannot outrun one, and that is what made Pompeii so deadly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 ST HELENS -->
+<section class="topic" id="sthelens">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Case study: Mount St Helens, 1980</h2></div>
+  <div class="tags"><span class="tag">SOC 3-07a</span><span class="tag">SOC 3-08a</span></div>
+  <p class="lead">Mount St Helens is a <b>composite volcano</b> (stratovolcano) in <b>Washington State, USA</b>. It had last erupted in the period around <b>1857</b>, then it lay dormant until <b>18 May 1980</b>.</p>
+  <div class="card">
+    <div class="tl" id="sTl"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg id="sSvg" class="scene" viewBox="0 0 600 300" role="img" aria-label="Mount St Helens eruption sequence"></svg>
+      <div>
+        <div class="info" id="sInfo"></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="sPrev" type="button">◀ Back</button><button class="btn primary" id="sNext" type="button">Next ▶</button></div>
+      </div>
+    </div>
+    <div class="stat-grid" style="margin-top:16px">
+      <div class="stat"><div class="n">57</div><div class="l">people died</div></div>
+      <div class="stat"><div class="n">18 May</div><div class="l">1980, 8:32 am</div></div>
+      <div class="stat"><div class="n">~400 m</div><div class="l">of the summit removed</div></div>
+      <div class="stat"><div class="n">Evacuated</div><div class="l">areas around the volcano were closed in advance</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 EARTHQUAKES -->
+<section class="topic" id="earthquakes">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Earthquakes</h2></div>
+  <div class="tags"><span class="tag">SOC 3-07a</span><span class="tag">SOC 3-14a</span></div>
+  <p class="lead">Most of the strongest earthquakes happen near <b>plate boundaries</b>. A <b>fault</b> is a crack in the crust where rocks can move. Step through what happens.</p>
+  <div class="card grid2">
+    <div>
+      <svg id="qSvg" class="scene" viewBox="0 0 600 300" role="img" aria-label="How an earthquake happens"></svg>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="qPrev" type="button">◀ Back</button>
+        <button class="btn primary" id="qNext" type="button">Next ▶</button>
+        <span class="small muted" id="qStep"></span>
+      </div>
+    </div>
+    <div>
+      <div class="info" id="qInfo"></div>
+      <div style="margin-top:14px"><div class="small muted" style="margin-bottom:4px"><b>Stored stress / elastic energy</b></div><div class="meter"><i id="qMeter" style="width:0"></i></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Magnitude explorer</h3>
+    <p class="muted small">An earthquake’s <b>magnitude</b> describes its size, which is linked to the <b>energy</b> it releases. School textbooks often name the <b>Richter scale</b>; scientists now report large earthquakes using the <b>moment magnitude scale (Mw)</b>. Ground motion is recorded by a <b>seismometer</b> (also called a seismograph). Each step up the scale means about <b>10×</b> bigger shaking on a seismograph and about <b>32×</b> more energy.</p>
+    <div class="grid2">
+      <div>
+        <div class="row" style="justify-content:space-between"><div class="mag-big" id="magVal">5.0</div><div style="text-align:right"><div id="magCat" style="font-weight:800;font-size:1.2rem"></div><div class="small muted" id="magEnergy"></div></div></div>
+        <input type="range" id="mag" min="1" max="9.5" step="0.1" value="5" aria-label="Magnitude">
+        <div class="row small" style="margin:4px 0 10px">Jump to: <button class="btn" data-m="7.8" type="button">Nepal 2015 (7.8)</button><button class="btn" data-m="9.3" type="button">Sumatra 2004 (9.3)</button><button class="btn" data-m="2.6" type="button">Typical Scottish quake (~2.5)</button></div>
+        <canvas id="seis" width="600" height="130" aria-label="Seismograph trace"></canvas>
+        <svg id="houseSvg" viewBox="0 0 600 120" style="width:100%;height:auto;margin-top:8px" aria-hidden="true">
+          <rect y="100" width="600" height="20" fill="#8a6f55"/>
+          <g class="house"><rect x="120" y="50" width="80" height="50" fill="#f1e3c8" stroke="#6b5844"/><polygon points="110,52 160,18 210,52" fill="#c0392b"/><rect x="150" y="72" width="20" height="28" fill="#6b5844"/></g>
+          <g class="house"><rect x="270" y="30" width="60" height="70" fill="#dee2e6" stroke="#6b5844"/><rect x="280" y="40" width="14" height="12" fill="#74c0fc"/><rect x="306" y="40" width="14" height="12" fill="#74c0fc"/><rect x="280" y="62" width="14" height="12" fill="#74c0fc"/><rect x="306" y="62" width="14" height="12" fill="#74c0fc"/></g>
+          <g class="house"><rect x="400" y="60" width="90" height="40" fill="#e9d8a6" stroke="#6b5844"/><polygon points="392,62 445,32 498,62" fill="#a0522d"/></g>
+        </svg>
+      </div>
+      <div>
+        <table class="mag" id="magTable">
+          <thead><tr><th>Magnitude</th><th>Class</th><th>Typical effects</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card chart">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">How much more energy?</h3><div class="seg" id="eScale"><button data-s="lin" class="on">Normal scale</button><button data-s="log">Log scale</button></div></div>
+    <p class="muted small">Energy released compared with a magnitude 5 earthquake. On a normal scale the smaller quakes almost vanish. A log scale gives each ×10 an equal step, so you can compare them all.</p>
+    <div id="eChart"></div>
+  </div>
+  <p class="callout"><b>Why so few big earthquakes in Scotland?</b> Scotland is far from an active major plate boundary (it sits in the middle of the Eurasian Plate). Small earthquakes still happen, usually below magnitude 3, but big destructive ones are very rare.</p>
+</section>
+
+<!-- 8 NEPAL -->
+<section class="topic" id="nepal">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Case study: Nepal earthquake, 2015</h2></div>
+  <div class="tags"><span class="tag">SOC 3-07a</span><span class="tag">SOC 3-08a</span></div>
+  <p class="lead">At <b>11:56 am on 25 April 2015</b>, a <b>magnitude 7.8</b> earthquake struck Nepal. Stress had built up as the <b>Indian Plate</b> pushed beneath the <b>Eurasian Plate</b>. That is the same collision that builds the Himalayas (see the <a href="#boundaries">collision animation</a>). A sudden slip released the energy. The capital, <b>Kathmandu</b>, was badly affected.</p>
+  <div class="stat-grid">
+    <div class="stat"><div class="n">7.8</div><div class="l">magnitude</div></div>
+    <div class="stat"><div class="n">~9,000</div><div class="l">people killed</div></div>
+    <div class="stat"><div class="n">~16,000</div><div class="l">injured (reported figures vary)</div></div>
+    <div class="stat"><div class="n">600,000+</div><div class="l">homes destroyed</div></div>
+    <div class="stat"><div class="n">19</div><div class="l">killed by the avalanche at Everest Base Camp</div></div>
+  </div>
+  <div class="card">
+    <h3>Why was Nepal so vulnerable?</h3>
+    <ul class="clean">
+      <li>It lies close to a <b>plate collision zone</b>.</li>
+      <li><b>Mountainous terrain</b> means landslides and avalanches, and blocked routes make it hard for rescuers to get in.</li>
+      <li>Many buildings were <b>not built to withstand earthquakes</b>.</li>
+      <li>Some areas have <b>limited resources</b> for rescue and rebuilding.</li>
+    </ul>
+    <p class="small muted" style="margin-top:10px">After the earthquake, survivors sheltered in open spaces such as school playgrounds. They struggled to find safe shelter, food, clean water and help among the rubble.</p>
+  </div>
+  <div class="card">
+    <h3>Sort the impacts</h3>
+    <p class="muted small">Click an impact, then click the box it belongs in (or drag it). Then press <b>Check</b>.</p>
+    <div id="nepalSorter"></div>
+  </div>
+</section>
+
+<!-- 9 TSUNAMI -->
+<section class="topic" id="tsunami">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Tsunamis and the 2004 Boxing Day tsunami</h2></div>
+  <div class="tags"><span class="tag">SOC 3-07a</span><span class="tag">SOC 3-08a</span></div>
+  <p class="lead">A <b>tsunami</b> is a series of large sea waves caused by a sudden displacement of water, often by an undersea earthquake. The earthquake is <i>not</i> the tsunami: the tsunami is the waves that result. Drag the slider or press play.</p>
+  <div class="card">
+    <svg id="tSvg" class="scene" viewBox="0 0 640 280" role="img" aria-label="Animated tsunami cross-section" style="background:#dbeefc"></svg>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary" id="tPlay" type="button">▶ Play</button>
+      <input type="range" id="tT" min="0" max="1000" value="0" style="flex:1" aria-label="Tsunami time">
+    </div>
+    <div class="info" id="tInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="grid2 even">
+    <div class="card">
+      <h3>26 December 2004: the facts</h3>
+      <dl class="kv">
+        <dt>Cause</dt><dd>Undersea earthquake, about magnitude 9.1–9.3 (the notes give 9.3), off Sumatra, Indonesia</dd>
+        <dt>Ocean</dt><dd>Indian Ocean</dd>
+        <dt>Countries hit</dt><dd>Indonesia, Thailand, Sri Lanka, India and more</dd>
+        <dt>Deaths</dt><dd>About 275,000 (estimates vary)</dd>
+        <dt>Damage</dt><dd>About US$9.9 billion</dd>
+        <dt>Wave height</dt><dd>Up to about 30 m on the worst-hit coasts</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>Effects</h3>
+      <ul class="clean">
+        <li>Boats and cars were swept away and buildings were destroyed.</li>
+        <li>Coastal areas were flooded, and some low-lying islands were temporarily submerged.</li>
+        <li>Resorts and infrastructure were wrecked, and tourism fell sharply.</li>
+        <li>Natural warning sign: the sea may suddenly <b>retreat</b> a long way and expose the seabed. Not every tsunami shows this sign.</li>
+        <li>There was <b>no Indian Ocean warning system</b> in 2004. One was built afterwards.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 COMPARE -->
+<section class="topic" id="compare">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Comparing the disasters</h2></div>
+  <div class="tags"><span class="tag">SOC 3-08a</span><span class="tag">SOC 3-14a</span></div>
+  <div class="card chart">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Deaths caused</h3><div class="seg" id="dScale"><button data-s="lin">Normal scale</button><button data-s="log" class="on">Log scale</button></div></div>
+    <p class="muted small">Switch to the normal scale: the 2004 tsunami is so large that the other bars almost disappear.</p>
+    <div id="dChart"></div>
+    <div class="grid2 even" style="margin-top:12px">
+      <div class="callout"><b>Why did Mount St Helens kill so few?</b> Scientists spotted the warning signs (earthquakes, steam and the bulge), so the area was evacuated and access was restricted.</div>
+      <div class="callout"><b>Why did 2004 kill so many?</b> There was no warning system, the coasts were crowded, and the waves crossed a whole ocean in a few hours.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 AID -->
+<section class="topic" id="aid">
+  <div class="sec-head"><span class="sec-num">11</span><h2>Responding: short-term and long-term aid</h2></div>
+  <div class="tags"><span class="tag">SOC 3-08a</span></div>
+  <p class="lead"><b>Short-term aid</b> is immediate help to meet basic needs and save lives. <b>Long-term aid</b> helps over months or years to rebuild infrastructure, restore services and improve lives.</p>
+  <div class="card">
+    <h3>Sort the aid</h3>
+    <p class="muted small">Click an item, then click the right box (or drag it). Then press <b>Check</b>.</p>
+    <div id="aidSorter"></div>
+  </div>
+  <div class="card chart">
+    <h3>Aid after the 2004 tsunami (£)</h3>
+    <div id="aidChart"></div>
+    <p class="small muted">Approximate figures from the class notes. Clean drinking water prevents dehydration and waterborne disease. Temporary shelters house people whose homes are destroyed or unsafe. Medical supplies treat injuries and reduce preventable deaths. A <b>tsunami early-warning system</b> gives coastal communities time to evacuate.</p>
+  </div>
+</section>
+
+<!-- 12 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">12</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These come from the Education Scotland Third Level benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 13 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">13</span><h2>Flashcards</h2></div>
+  <p class="lead">Every card from the class set. Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 14 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">14</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or number that fits. Read the whole sentence first, because several options look right. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SOC 3-07a: explain the impact of processes that form and shape landscapes · SOC 3-08a: consequences of an environmental issue and how to manage them · SOC 3-14a: maps and GIS · Extension: SOC 4-07a · Science link: SCN 3-17a.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Social Studies</i> (2017); class flashcard notes. Figures for deaths, damage and aid are approximate, and published estimates vary. The plate map is a simplified sketch.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const FLASHCARDS = [{"q": "Approximately how old is the Earth?", "a": "About 4.5 billion years old.", "t": "Structure of the Earth"}, {"q": "Approximately how far is it from the Earth's surface to its centre?", "a": "About 4,000 miles (6,400 km).", "t": "Structure of the Earth"}, {"q": "Approximately how deep is the deepest hole humans have drilled into the Earth?", "a": "About 7.6 miles (12.3 km).", "t": "Structure of the Earth"}, {"q": "Name the four main layers of the Earth from the outside in.", "a": "Crust, mantle, outer core, inner core.", "t": "Structure of the Earth"}, {"q": "What is the Earth's crust?", "a": "The thin, solid, rocky outer layer of the Earth.", "t": "Structure of the Earth"}, {"q": "Roughly how thick is the Earth's crust, according to the notes?", "a": "About 3–60 miles, depending on location.", "t": "Structure of the Earth"}, {"q": "Which two rocks are common in the Earth's crust?", "a": "Basalt and granite.", "t": "Structure of the Earth"}, {"q": "Which layer is directly beneath the crust?", "a": "The mantle.", "t": "Structure of the Earth"}, {"q": "Is the Earth's mantle a huge ocean of liquid magma?", "a": "No. The mantle is mostly solid rock, which can flow extremely slowly over long periods.", "t": "Structure of the Earth"}, {"q": "Which layer of the Earth is liquid and mainly made of iron and nickel?", "a": "The outer core.", "t": "Structure of the Earth"}, {"q": "Which layer of the Earth is solid and mainly made of iron and nickel?", "a": "The inner core.", "t": "Structure of the Earth"}, {"q": "Why is the inner core solid even though it is extremely hot?", "a": "The enormous pressure at the Earth's centre keeps it solid.", "t": "Structure of the Earth"}, {"q": "What temperature range is given for the Earth's centre in the notes?", "a": "About 4,000–5,500°C (an approximate classroom estimate).", "t": "Structure of the Earth"}, {"q": "Which of the four main layers lies between the mantle and the inner core?", "a": "The outer core.", "t": "Structure of the Earth"}, {"q": "What are tectonic plates?", "a": "Large moving sections of the Earth's rigid outer shell.", "t": "Plates & boundaries"}, {"q": "What is the name for the theory explaining the movement of Earth's plates?", "a": "Plate tectonics.", "t": "Plates & boundaries"}, {"q": "What is a plate boundary?", "a": "The place where two tectonic plates meet.", "t": "Plates & boundaries"}, {"q": "Name three geological events or features commonly associated with plate boundaries.", "a": "Earthquakes, volcanoes and mountain ranges.", "t": "Plates & boundaries"}, {"q": "What is oceanic crust?", "a": "The part of the Earth's crust that lies beneath the oceans.", "t": "Plates & boundaries"}, {"q": "What is continental crust?", "a": "The part of the Earth's crust that forms the continents.", "t": "Plates & boundaries"}, {"q": "Who proposed that the continents were once joined together and later moved apart?", "a": "Alfred Wegener.", "t": "Plates & boundaries"}, {"q": "What is continental drift?", "a": "The idea that the continents were once joined and have gradually drifted apart.", "t": "Plates & boundaries"}, {"q": "What happens at a plate boundary when plates move apart?", "a": "A gap can open, allowing magma to rise; new crust and volcanoes may form.", "t": "Plates & boundaries"}, {"q": "What happens when tectonic plates push together?", "a": "The crust may be compressed or one plate may sink beneath another, leading to mountains, earthquakes or volcanoes.", "t": "Plates & boundaries"}, {"q": "What is magma?", "a": "Molten rock beneath the Earth's surface.", "t": "Magma & eruptions"}, {"q": "What is lava?", "a": "Molten rock that has reached the Earth's surface.", "t": "Magma & eruptions"}, {"q": "What is the difference between magma and lava?", "a": "Magma is underground; once it reaches the surface, it is called lava.", "t": "Magma & eruptions"}, {"q": "How can magma travel towards the Earth's surface?", "a": "It rises through cracks and weaknesses in the crust.", "t": "Magma & eruptions"}, {"q": "What can help trigger a volcanic eruption?", "a": "A build-up of pressure from magma and trapped gases.", "t": "Magma & eruptions"}, {"q": "How can repeated eruptions build a volcanic mountain?", "a": "Lava and other erupted material accumulate in layers and build up the volcano.", "t": "Magma & eruptions"}, {"q": "How does lava help form new rock or crust?", "a": "It cools and solidifies into rock.", "t": "Magma & eruptions"}, {"q": "Name two ways moving tectonic plates can be linked to volcanic activity.", "a": "Plates can move apart or one can descend beneath another at a convergent boundary.", "t": "Magma & eruptions"}, {"q": "What is the crater of a volcano?", "a": "The bowl-shaped opening near the top of a volcano.", "t": "Volcano parts & types"}, {"q": "What is the main vent of a volcano?", "a": "The main passage through which magma rises to the surface.", "t": "Volcano parts & types"}, {"q": "What is a secondary vent?", "a": "A smaller passage through which magma can escape from the side of a volcano.", "t": "Volcano parts & types"}, {"q": "What is a secondary cone?", "a": "A smaller cone that forms around a secondary vent on a volcano's side.", "t": "Volcano parts & types"}, {"q": "What is a magma chamber?", "a": "An underground reservoir where magma collects beneath a volcano.", "t": "Volcano parts & types"}, {"q": "What is a lava flow?", "a": "Molten rock moving across the Earth's surface after an eruption.", "t": "Volcano parts & types"}, {"q": "What are volcanic bombs?", "a": "Large pieces of molten or partly molten rock thrown out during an eruption.", "t": "Volcano parts & types"}, {"q": "What materials can rise above a volcano during an eruption?", "a": "Ash, steam and other gases.", "t": "Volcano parts & types"}, {"q": "Which part of a volcano connects the magma chamber to its main crater?", "a": "The main vent.", "t": "Volcano parts & types"}, {"q": "What are the three activity categories used to describe volcanoes?", "a": "Active, dormant and extinct.", "t": "Volcano parts & types"}, {"q": "What is an active volcano?", "a": "A volcano that is erupting, has erupted in recent geological history, or is expected to erupt again.", "t": "Volcano parts & types"}, {"q": "Give an example of an active volcano mentioned in the notes.", "a": "Mount Etna in Italy.", "t": "Volcano parts & types"}, {"q": "What is a dormant volcano?", "a": "A volcano that is not currently erupting but could erupt again in the future.", "t": "Volcano parts & types"}, {"q": "Why can dormant volcanoes still be dangerous?", "a": "They can erupt again, sometimes with little warning.", "t": "Volcano parts & types"}, {"q": "What is an extinct volcano?", "a": "A volcano that is not expected to erupt again.", "t": "Volcano parts & types"}, {"q": "Name the four volcano shapes shown in the notes.", "a": "Lava dome, composite volcano, cinder cone and shield volcano.", "t": "Volcano parts & types"}, {"q": "What is the typical shape of a shield volcano?", "a": "Broad, with gently sloping sides.", "t": "Volcano parts & types"}, {"q": "What is the typical shape of a composite volcano?", "a": "A tall, fairly steep-sided cone built from layers of lava and ash.", "t": "Volcano parts & types"}, {"q": "What is the typical shape of a cinder cone?", "a": "A relatively small, steep-sided cone of erupted fragments.", "t": "Volcano parts & types"}, {"q": "What is a lava dome?", "a": "A rounded, steep-sided mound formed when thick lava piles up near a vent.", "t": "Volcano parts & types"}, {"q": "Which volcano erupted and buried the Roman city of Pompeii?", "a": "Mount Vesuvius.", "t": "Pompeii AD 79"}, {"q": "In which country is Mount Vesuvius?", "a": "Italy, near Naples.", "t": "Pompeii AD 79"}, {"q": "In what year did the eruption that destroyed Pompeii take place?", "a": "AD 79.", "t": "Pompeii AD 79"}, {"q": "What date does the classroom timeline use for the start of the AD 79 eruption?", "a": "24 August (the traditional date; historians debate the exact date).", "t": "Pompeii AD 79"}, {"q": "According to the notes, what happened at about 6:30 am on 24 August?", "a": "Small explosions produced smoke, ash and pumice; people in Pompeii could see them.", "t": "Pompeii AD 79"}, {"q": "According to the notes, what happened at about 1:00 pm on 24 August?", "a": "A major eruption sent a huge column of smoke, ash and pumice high into the air.", "t": "Pompeii AD 79"}, {"q": "How high did the eruption column rise in the classroom account of Pompeii?", "a": "About 10 miles (16 km).", "t": "Pompeii AD 79"}, {"q": "According to the notes, what had happened in Pompeii by about 5:00 pm?", "a": "Around three feet of ash and pumice covered the city, and roofs began to collapse.", "t": "Pompeii AD 79"}, {"q": "According to the notes, what happened at about 1:00 am on 25 August?", "a": "The eruption column collapsed and sent a fast, extremely hot cloud of ash and volcanic material towards Pompeii.", "t": "Pompeii AD 79"}, {"q": "What is a pyroclastic surge or flow?", "a": "A fast-moving, extremely hot mixture of volcanic gas, ash and rock fragments.", "t": "Pompeii AD 79"}, {"q": "Why were the hot volcanic surges at Pompeii so deadly?", "a": "They moved rapidly and carried dangerously hot gas, ash and volcanic material.", "t": "Pompeii AD 79"}, {"q": "According to the notes, what had happened by about 8:00 am on 25 August?", "a": "Six surges had occurred and the eruption was calming down.", "t": "Pompeii AD 79"}, {"q": "Approximately how many people does the notebook say were killed by the Pompeii eruption?", "a": "More than 2,000 (the exact death toll is uncertain).", "t": "Pompeii AD 79"}, {"q": "Where is Mount St Helens located?", "a": "Washington State, USA.", "t": "Mount St Helens 1980"}, {"q": "On what date did Mount St Helens erupt in 1980?", "a": "18 May 1980.", "t": "Mount St Helens 1980"}, {"q": "What type of volcano is Mount St Helens?", "a": "A composite volcano (also called a stratovolcano).", "t": "Mount St Helens 1980"}, {"q": "What year is given in the notes for a previous period of eruption at Mount St Helens?", "a": "1857", "t": "Mount St Helens 1980"}, {"q": "Name two warning signs before the 1980 Mount St Helens eruption.", "a": "Earthquakes and the release of steam, smoke or ash; a bulge also formed on its side.", "t": "Mount St Helens 1980"}, {"q": "What did the large bulge on the side of Mount St Helens suggest?", "a": "Magma was building up beneath the volcano and deforming its surface.", "t": "Mount St Helens 1980"}, {"q": "What precautions were taken near Mount St Helens before the 1980 eruption?", "a": "Areas around the volcano were evacuated and access was restricted.", "t": "Mount St Helens 1980"}, {"q": "What triggered the devastating sideways blast at Mount St Helens?", "a": "A large landslide removed part of the volcano, releasing pressure and causing a lateral eruption.", "t": "Mount St Helens 1980"}, {"q": "What was released into the air during the Mount St Helens eruption?", "a": "Large quantities of volcanic ash, hot gases and rock fragments.", "t": "Mount St Helens 1980"}, {"q": "Approximately how many people died in the 1980 Mount St Helens eruption?", "a": "57 people.", "t": "Mount St Helens 1980"}, {"q": "How did the 1980 eruption change the landscape around Mount St Helens?", "a": "It destroyed forests, spread ash and debris, and removed much of the volcano’s summit.", "t": "Mount St Helens 1980"}, {"q": "What does the eyewitness account from a plane near Mount St Helens describe?", "a": "The pilot turned the aircraft away from the erupting mountain to escape the danger.", "t": "Mount St Helens 1980"}, {"q": "Where do most of the strongest earthquakes occur?", "a": "Near tectonic plate boundaries.", "t": "Earthquakes"}, {"q": "What can cause tectonic plates to become stuck as they move?", "a": "Friction along a fault.", "t": "Earthquakes"}, {"q": "What builds up when rocks on either side of a locked fault continue to be stressed?", "a": "Stress and stored elastic energy.", "t": "Earthquakes"}, {"q": "What happens when the stress along a fault becomes too great?", "a": "The rocks suddenly slip along the fault, releasing energy.", "t": "Earthquakes"}, {"q": "What is a fault?", "a": "A fracture in the Earth’s crust along which rocks can move.", "t": "Earthquakes"}, {"q": "What are seismic waves?", "a": "Waves of energy that travel through the Earth after an earthquake.", "t": "Earthquakes"}, {"q": "Why does the ground shake during an earthquake?", "a": "Seismic waves travel through the ground and make it vibrate.", "t": "Earthquakes"}, {"q": "Put these earthquake stages in order: seismic waves, frictional locking, sudden slipping, stress builds.", "a": "Frictional locking → stress builds → sudden slipping → seismic waves.", "t": "Earthquakes"}, {"q": "What instrument records earthquake ground motion?", "a": "A seismometer (or seismograph).", "t": "Earthquakes"}, {"q": "What does an earthquake’s magnitude describe?", "a": "The size of an earthquake, related to the energy it releases.", "t": "Earthquakes"}, {"q": "Which earthquake magnitude scale is often named in school textbooks?", "a": "The Richter scale; modern large earthquakes are usually reported using the moment magnitude scale (Mw).", "t": "Earthquakes"}, {"q": "What does a magnitude below 2.0 mean in the classroom magnitude table?", "a": "A micro-earthquake, normally not felt.", "t": "Earthquakes"}, {"q": "Which magnitudes are described as minor in the classroom table?", "a": "Magnitude 3.0–3.9.", "t": "Earthquakes"}, {"q": "What effects are commonly linked to a magnitude 4.0–4.9 earthquake?", "a": "Noticeable shaking and rattling, usually without significant damage.", "t": "Earthquakes"}, {"q": "What effects can a magnitude 5.0–5.9 earthquake cause?", "a": "Damage, especially to poorly built buildings.", "t": "Earthquakes"}, {"q": "Which magnitudes are classified as strong, major and great in the notes?", "a": "Strong: 6.0–6.9; major: 7.0–7.9; great: 8.0 or above.", "t": "Earthquakes"}, {"q": "Name three possible human or economic effects of a damaging earthquake.", "a": "Deaths or injuries, collapsed homes or businesses, and expensive repairs or disruption.", "t": "Earthquakes"}, {"q": "Why are major earthquakes less common in Scotland than in many plate-boundary countries?", "a": "Scotland is far from an active major tectonic plate boundary, though small earthquakes still occur.", "t": "Earthquakes"}, {"q": "On what date did the major Nepal earthquake occur?", "a": "25 April 2015.", "t": "Nepal 2015"}, {"q": "At approximately what local time did the 2015 Nepal earthquake strike?", "a": "11:56 am", "t": "Nepal 2015"}, {"q": "What was the magnitude of the April 2015 Nepal earthquake?", "a": "Magnitude 7.8.", "t": "Nepal 2015"}, {"q": "Which major city in Nepal was badly affected by the 2015 earthquake?", "a": "Kathmandu.", "t": "Nepal 2015"}, {"q": "Which two tectonic plates were involved in the 2015 Nepal earthquake?", "a": "The Indian and Eurasian plates.", "t": "Nepal 2015"}, {"q": "How did plate movement cause the 2015 Nepal earthquake?", "a": "Stress built up as the Indian plate pushed beneath the Eurasian plate; a sudden slip released the energy.", "t": "Nepal 2015"}, {"q": "Approximately how many people died in the 2015 Nepal earthquake?", "a": "About 9,000 people.", "t": "Nepal 2015"}, {"q": "Approximately how many people were injured, according to the classroom notes?", "a": "About 16,000 (the notes’ estimate; reported figures vary).", "t": "Nepal 2015"}, {"q": "How many homes were destroyed in the 2015 Nepal earthquake, according to the notes?", "a": "More than 600,000 homes.", "t": "Nepal 2015"}, {"q": "What happened at Mount Everest following the 2015 Nepal earthquake?", "a": "An avalanche struck Everest Base Camp, killing climbers and others.", "t": "Nepal 2015"}, {"q": "Approximately how many people died in the Everest Base Camp avalanche mentioned in the notes?", "a": "19 people (the figure in the notes).", "t": "Nepal 2015"}, {"q": "Name two environmental impacts of the 2015 Nepal earthquake.", "a": "Avalanches and landslides that damaged mountain slopes and blocked routes.", "t": "Nepal 2015"}, {"q": "Name two impacts of the 2015 Nepal earthquake on people and communities.", "a": "Homes were destroyed and people were killed, injured, displaced or left without essential services.", "t": "Nepal 2015"}, {"q": "How did the 2015 earthquake affect Nepal’s historic buildings and culture?", "a": "Temples and other important historic structures were badly damaged or destroyed.", "t": "Nepal 2015"}, {"q": "Why did the 2015 earthquake create major economic difficulties for Nepal?", "a": "It destroyed buildings and infrastructure, disrupted tourism and business, and required costly rebuilding.", "t": "Nepal 2015"}, {"q": "Why can Nepal be especially vulnerable to major earthquake damage?", "a": "It lies near a plate collision zone and has mountainous terrain, vulnerable buildings and limited resources in some areas.", "t": "Nepal 2015"}, {"q": "Where did some survivors seek shelter after the Nepal earthquake, according to the notes?", "a": "In open spaces such as a school playground.", "t": "Nepal 2015"}, {"q": "What challenges did survivors face immediately after the Nepal earthquake?", "a": "Finding safe shelter, food, clean water and help amid rubble and damaged infrastructure.", "t": "Nepal 2015"}, {"q": "What is a tsunami?", "a": "A series of large sea waves caused by sudden displacement of water, often by an undersea earthquake.", "t": "Tsunamis & 2004"}, {"q": "Is a tsunami the same thing as an underwater earthquake?", "a": "No. An underwater earthquake can cause a tsunami, but the tsunami is the resulting series of waves.", "t": "Tsunamis & 2004"}, {"q": "How can an undersea earthquake produce a tsunami?", "a": "Sudden movement of the seabed displaces a large volume of water, sending waves across the sea.", "t": "Tsunamis & 2004"}, {"q": "What can happen to tsunami waves as they approach shallow coastal water?", "a": "They slow down and can grow much higher, causing serious coastal flooding.", "t": "Tsunamis & 2004"}, {"q": "On what date did the Boxing Day Indian Ocean tsunami occur?", "a": "26 December 2004.", "t": "Tsunamis & 2004"}, {"q": "Approximately what magnitude was the earthquake that caused the 2004 Indian Ocean tsunami?", "a": "About magnitude 9.1–9.3 (the notes give 9.3).", "t": "Tsunamis & 2004"}, {"q": "In which ocean did the 2004 Boxing Day tsunami occur?", "a": "The Indian Ocean.", "t": "Tsunamis & 2004"}, {"q": "Name four countries affected by the 2004 Indian Ocean tsunami.", "a": "Indonesia, Thailand, Sri Lanka and India.", "t": "Tsunamis & 2004"}, {"q": "Approximately how many people did the notes say died in the 2004 tsunami?", "a": "About 275,000 (the classroom figure; reported estimates vary).", "t": "Tsunamis & 2004"}, {"q": "Name three immediate destructive effects of the 2004 tsunami.", "a": "Boats and cars were swept away, buildings were destroyed, and coastal areas were flooded.", "t": "Tsunamis & 2004"}, {"q": "How did the 2004 tsunami affect tourism?", "a": "Damaged resorts and infrastructure led to a major fall in tourism in affected areas.", "t": "Tsunamis & 2004"}, {"q": "What effect did the 2004 tsunami have on some low-lying islands?", "a": "They were temporarily submerged or severely flooded.", "t": "Tsunamis & 2004"}, {"q": "Approximately how much financial damage is listed in the notes for the 2004 tsunami?", "a": "About US$9.9 billion (the figure given in the notes).", "t": "Tsunamis & 2004"}, {"q": "What natural warning sign may occur before a tsunami reaches the shore?", "a": "The sea may suddenly retreat a long way, exposing the seabed; not every tsunami shows this sign.", "t": "Tsunamis & 2004"}, {"q": "What is short-term aid after a natural disaster?", "a": "Immediate help to meet basic needs and save lives.", "t": "Aid"}, {"q": "Name four types of short-term aid after an earthquake or tsunami.", "a": "Food, clean water, temporary shelter and medical supplies.", "t": "Aid"}, {"q": "Why is clean drinking water an important form of short-term aid?", "a": "It prevents dehydration and reduces the risk of waterborne disease.", "t": "Aid"}, {"q": "Why might temporary shelters be needed immediately after a disaster?", "a": "Many people may have lost their homes or be unable to stay in damaged buildings.", "t": "Aid"}, {"q": "How do medical supplies help people immediately after a natural disaster?", "a": "They help treat injuries and illnesses and reduce preventable deaths.", "t": "Aid"}, {"q": "What is long-term aid after a natural disaster?", "a": "Help over months or years to rebuild infrastructure, restore services and improve lives.", "t": "Aid"}, {"q": "Name four examples of long-term aid after a natural disaster.", "a": "Rebuilding schools, hospitals, roads and water supplies.", "t": "Aid"}, {"q": "Why is rebuilding roads and railway links an example of long-term aid?", "a": "It restores transport connections so people, supplies and businesses can move again.", "t": "Aid"}, {"q": "How can rebuilding airports help a country recover from a disaster?", "a": "It restores transport for aid, people, goods and tourism.", "t": "Aid"}, {"q": "Why is repairing damaged water-supply systems long-term aid?", "a": "It restores reliable clean water for communities over the longer term.", "t": "Aid"}, {"q": "What long-term warning system was developed in the Indian Ocean after the 2004 tsunami?", "a": "A tsunami early-warning system.", "t": "Aid"}, {"q": "How can a tsunami early-warning system save lives?", "a": "It can warn coastal communities of a possible tsunami, giving people time to evacuate.", "t": "Aid"}, {"q": "What is the main difference between short-term and long-term aid?", "a": "Short-term aid meets urgent needs; long-term aid supports rebuilding and recovery.", "t": "Aid"}, {"q": "According to the class notes, roughly how much aid came from British charities after the 2004 tsunami?", "a": "Around £330 million (the approximate figure in the notes).", "t": "Aid"}, {"q": "According to the class notes, roughly how much aid was promised after the 2004 tsunami?", "a": "Around £7 billion (the approximate figure in the notes).", "t": "Aid"}, {"q": "Which major tectonic plate lies beneath much of the Pacific Ocean?", "a": "The Pacific Plate.", "t": "Plate map"}, {"q": "Which major tectonic plate includes most of Africa?", "a": "The African Plate.", "t": "Plate map"}, {"q": "Which major tectonic plate includes Europe and much of Asia?", "a": "The Eurasian Plate.", "t": "Plate map"}, {"q": "Which major tectonic plate includes most of North America?", "a": "The North American Plate.", "t": "Plate map"}, {"q": "Which mainly oceanic plate lies just west of South America?", "a": "The Nazca Plate.", "t": "Plate map"}, {"q": "Which major tectonic plate includes most of South America?", "a": "The South American Plate.", "t": "Plate map"}, {"q": "Which major tectonic plate includes Antarctica?", "a": "The Antarctic Plate.", "t": "Plate map"}, {"q": "Which major tectonic plate includes Australia?", "a": "The Australian Plate.", "t": "Plate map"}, {"q": "On a map of tectonic plates, what do arrows usually show?", "a": "The direction in which the plates are moving.", "t": "Plate map"}, {"q": "On a map of tectonic plates, what do the thick lines between plates represent?", "a": "Tectonic plate boundaries.", "t": "Plate map"}, {"q": "Which two major plates meet near the west coast of South America?", "a": "The Nazca Plate and the South American Plate.", "t": "Plate map"}, {"q": "Which two major plates are moving apart along the southern Mid-Atlantic Ridge?", "a": "The South American Plate and the African Plate.", "t": "Plate map"}, {"q": "Can a tectonic plate contain both continental and oceanic crust?", "a": "Yes. Some tectonic plates include both continents and ocean floor.", "t": "Plate map"}];
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('ef-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('ef-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- 1. Earth layers ---------- */
+(() => {
+  const L = [
+    { id: 'crust', name: 'Crust', r0: 170, r1: 180, color: '#8d6e4f', depth: '0 to about 35 km on average (roughly 3–60 miles, depending on location)', state: 'Solid rock', made: 'Rocks such as basalt (ocean floor) and granite (continents)', temp: 'From surface temperature up to about 1,000°C at its base', fact: 'The thinnest layer, like the skin on an apple. Oceanic crust lies beneath the oceans; continental crust forms the continents.' },
+    { id: 'mantle', name: 'Mantle', r0: 98, r1: 170, color: '#e8590c', depth: 'About 35 – 2,900 km', state: 'Mostly solid rock that can flow extremely slowly', made: 'Hot, dense rock rich in iron and magnesium', temp: 'About 1,000 – 3,700°C', fact: 'It is not an ocean of liquid magma! Over very long periods the rock creeps in slow convection currents, which help move the plates above.' },
+    { id: 'outer', name: 'Outer core', r0: 36, r1: 98, color: '#f59f00', depth: 'About 2,900 – 5,150 km', state: 'Liquid', made: 'Mainly iron and nickel', temp: 'About 4,000 – 5,000°C', fact: 'This swirling liquid metal produces the Earth’s magnetic field.' },
+    { id: 'inner', name: 'Inner core', r0: 0, r1: 36, color: '#ffd43b', depth: 'About 5,150 – 6,400 km (the centre)', state: 'Solid', made: 'Mainly iron and nickel', temp: 'About 4,000 – 5,500°C (estimates vary)', fact: 'It is about as hot as the surface of the Sun, but the enormous pressure at the centre keeps it solid.' }
+  ];
+  const svg = $('#earthSvg'), cx = 200, cy = 200, A = -Math.PI / 4;
+  let h = `<defs><clipPath id="landClip"><path d="M200,200 L200,20 A180,180 0 1,0 380,200 Z"/></clipPath></defs>`;
+  L.forEach(l => h += `<circle data-l="${l.id}" cx="${cx}" cy="${cy}" r="${l.r1}" fill="${l.color}" stroke="#00000022" style="cursor:pointer"/>`);
+  h += `<path d="M200,200 L200,20 A180,180 0 1,0 380,200 Z" fill="#1c7ed6"/>
+  <g clip-path="url(#landClip)" fill="#51cf66" opacity=".95"><path d="M40,120 q40,-50 100,-30 t50,60 q-30,50 -90,40 t-60,-70Z"/><path d="M70,270 q60,-20 90,30 t-20,70 q-60,0 -70,-50Z"/><path d="M240,300 q50,-20 90,10 t0,50 q-50,20 -80,-10Z"/></g>
+  <circle cx="200" cy="200" r="180" fill="none" stroke="#00000033"/>`;
+  // leader labels
+  const lab = [{ id: 'crust', r: 175, y: 40 }, { id: 'mantle', r: 135, y: 95 }, { id: 'outer', r: 68, y: 150 }, { id: 'inner', r: 16, y: 200 }];
+  lab.forEach(o => {
+    const l = L.find(x => x.id === o.id), ang = -Math.PI / 2 + 0.35 + (o.id === 'inner' ? 0.9 : o.id === 'outer' ? 0.6 : 0.2);
+    const px = cx + o.r * Math.cos(ang), py = cy + o.r * Math.sin(ang);
+    h += `<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="420" y2="${o.y}" stroke="currentColor" stroke-width="1" opacity=".55"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3" fill="currentColor"/>
+    <text x="426" y="${o.y + 5}" font-size="16" font-weight="700" fill="currentColor" data-l="${l.id}" style="cursor:pointer">${l.name}</text>`;
+  });
+  h += `<line id="dLine" x1="${cx}" y1="${cy}" x2="${cx + 180 * Math.cos(A)}" y2="${cy + 180 * Math.sin(A)}" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" opacity=".8"/>
+  <circle id="dDot" r="7" fill="#fff" stroke="#c92a2a" stroke-width="3"/>`;
+  svg.innerHTML = h;
+  svg.style.color = 'var(--ink)';
+  const btns = $('#layerBtns');
+  btns.innerHTML = L.map(l => `<button data-l="${l.id}">${l.name}</button>`).join('');
+  function show(id) {
+    const l = L.find(x => x.id === id);
+    $$('#layerBtns button').forEach(b => b.classList.toggle('on', b.dataset.l === id));
+    $$('#earthSvg circle[data-l]').forEach(c => { c.setAttribute('stroke', c.dataset.l === id ? '#fff' : '#00000022'); c.setAttribute('stroke-width', c.dataset.l === id ? 3 : 1); });
+    $('#layerInfo').innerHTML = `<h3 style="color:${l.color === '#ffd43b' ? '#e67700' : l.color}">${l.name}</h3><dl class="kv"><dt>Depth</dt><dd>${l.depth}</dd><dt>State</dt><dd>${l.state}</dd><dt>Made of</dt><dd>${l.made}</dd><dt>Temperature</dt><dd>${l.temp}</dd></dl><p class="small" style="margin:.6em 0 0">💡 ${l.fact}</p>`;
+  }
+  svg.addEventListener('click', e => { const t = e.target.closest('[data-l]'); if (t) show(t.dataset.l); });
+  btns.addEventListener('click', e => { const t = e.target.closest('[data-l]'); if (t) show(t.dataset.l); });
+  show('crust');
+  // Depth slider
+  const bands = [[0, 35, 180, 170, 'crust'], [35, 2900, 170, 98, 'mantle'], [2900, 5150, 98, 36, 'outer'], [5150, 6400, 36, 0, 'inner']];
+  const tpts = [[0, 15], [35, 900], [2900, 3700], [5150, 4800], [6400, 5400]];
+  function depthTo(d) {
+    const b = bands.find(b => d <= b[1]) || bands[3];
+    const r = b[2] + (b[3] - b[2]) * (d - b[0]) / (b[1] - b[0]);
+    let T = 15; for (let i = 1; i < tpts.length; i++) if (d <= tpts[i][0]) { const [d0, t0] = tpts[i - 1], [d1, t1] = tpts[i]; T = t0 + (t1 - t0) * (d - d0) / (d1 - d0); break; }
+    return { r, layer: b[4], T };
+  }
+  function upd() {
+    const d = +$('#depth').value, o = depthTo(d), l = L.find(x => x.id === o.layer);
+    $('#depthVal').textContent = fmt(d);
+    const dot = $('#dDot'); dot.setAttribute('cx', cx + o.r * Math.cos(A)); dot.setAttribute('cy', cy + o.r * Math.sin(A));
+    const note = d <= 12.3 ? ' Humans have drilled this deep!' : d < 40 ? ' Beyond the deepest hole ever drilled (12.3 km).' : '';
+    $('#depthReadout').innerHTML = `You are in the <b>${l.name}</b> (${l.state.toLowerCase()}), roughly <b>${fmt(Math.round(o.T / 50) * 50)}°C</b>.${note}`;
+    show(o.layer);
+  }
+  $('#depth').addEventListener('input', upd); upd();
+})();
+
+/* ---------- 2. Plate map ---------- */
+(() => {
+  const P = (lo, la) => [((lo + 180) * 2).toFixed(1), ((90 - la) * 2).toFixed(1)];
+  const pts = a => a.map(p => P(p[0], p[1]).join(',')).join(' ');
+  const LAND = [
+    [[-168,66],[-163,70],[-155,71],[-140,70],[-128,70],[-115,68],[-95,72],[-82,70],[-80,63],[-77,60],[-65,60],[-60,55],[-56,52],[-60,47],[-66,45],[-70,42],[-74,40],[-76,35],[-81,31],[-80,26],[-82,26],[-83,29],[-89,30],[-94,29],[-97,26],[-97,21],[-95,19],[-91,19],[-90,21],[-87,21],[-88,16],[-84,15],[-83,11],[-80,8],[-85,10],[-87,13],[-92,14.5],[-96,16],[-105,20],[-106,23],[-110,23],[-112,29],[-115,30],[-117,32],[-120,34],[-124,40],[-124,46],[-123,48],[-128,51],[-133,56],[-140,60],[-150,61],[-158,58],[-163,55],[-157,58],[-162,60],[-166,62]],
+    [[-73,78],[-60,82],[-30,83],[-18,79],[-20,72],[-24,69],[-35,66],[-43,60],[-50,64],[-55,70],[-60,76]],
+    [[-77,8],[-72,12],[-62,11],[-55,6],[-50,0],[-44,-2],[-35,-6],[-37,-12],[-40,-20],[-45,-24],[-49,-28],[-53,-34],[-57,-36],[-62,-40],[-65,-45],[-68,-50],[-69,-55],[-74,-53],[-75,-45],[-73,-37],[-71,-30],[-70,-18],[-76,-14],[-80,-7],[-81,-3],[-80,1],[-78,3]],
+    [[-9,37],[-9,43],[-2,43.5],[-1,46],[-4.5,48],[2,51],[5,53],[8,54],[8,57],[11,59],[5,59],[5,62],[15,69],[25,71],[40,67],[44,68],[60,69],[70,73],[80,73],[105,78],[140,72],[160,70],[180,69],[180,65],[170,60],[163,60],[156,51],[155,57],[143,59],[137,54],[141,48],[135,43],[130,42],[129,35],[126,35],[126,38],[122,40],[118,39],[121,37],[120,32],[122,30],[119,25],[110,21],[106,16],[109,11],[104,9],[100,13],[99,10],[101,6],[104,1.5],[101,3],[98,8],[98,16],[94,18],[92,22],[88,22],[86,20],[80,15],[80,10],[77,8],[73,17],[70,21],[67,24],[62,25],[57,26],[56,27],[50,30],[48,29],[51,25],[56,24],[58,22],[55,17],[52,16],[44,13],[39,21],[35,28],[35,32],[36,36],[30,36],[27,37],[26,40],[23,40],[22,37],[20,40],[19,42],[14,45],[13,44],[16,42],[18,40],[16,38],[15.6,38],[15,40],[12,42],[10,44],[8,44],[3,43],[0,39],[-2,37],[-6,36]],
+    [[-5,50],[1,51],[2,53],[-1,55],[-2,58],[-5,58],[-6,56],[-5,54],[-3,54],[-5,52]],
+    [[-10,52],[-6,52],[-6,55],[-8,55]],
+    [[-24,65],[-14,66],[-14,64],[-22,63]],
+    [[-17,21],[-16,28],[-10,30],[-9,33],[-6,36],[0,36],[10,37],[11,34],[20,31],[25,32],[32,31],[34,28],[35,24],[38,18],[43,12],[51,12],[49,6],[42,-1],[40,-10],[40,-16],[35,-24],[33,-28],[28,-33],[20,-35],[18,-32],[12,-18],[13,-10],[12,-5],[9,-1],[9,4],[5,5],[-4,5],[-8,4],[-13,8],[-17,14]],
+    [[44,-13],[50,-15],[47,-25],[44,-22]],
+    [[80,10],[82,7],[80,6]],
+    [[114,-22],[117,-20],[122,-17],[126,-14],[130,-12],[136,-12],[137,-16],[140,-17],[142,-11],[144,-14],[146,-19],[150,-22],[153,-26],[153,-30],[150,-37],[146,-39],[141,-38],[138,-35],[135,-35],[131,-31],[124,-33],[118,-35],[115,-34],[115,-30],[113,-25]],
+    [[173,-35],[178,-38],[174,-41],[171,-45],[167,-46],[172,-41]],
+    [[130,31],[135,34],[140,36],[142,41],[141,45],[144,43],[140,40],[139,35],[132,33]],
+    [[95,5],[98,3],[106,-6],[104,-6],[100,-2],[95,3]],
+    [[106,-6],[114,-7],[114,-8.5],[106,-7.5]],
+    [[109,1],[113,4],[117,7],[119,5],[118,1],[116,-4],[110,-3]],
+    [[131,-1],[138,-2],[141,-3],[147,-6],[150,-10],[143,-9],[138,-8],[135,-4]],
+    [[120,18],[122,18],[126,8],[122,7]],
+    [[-180,-90],[-180,-78],[-150,-77],[-120,-73],[-90,-72],[-65,-65],[-58,-63],[-60,-70],[-40,-78],[-20,-73],[0,-70],[30,-69],[60,-67],[90,-66],[120,-66],[150,-69],[170,-72],[180,-78],[180,-90]]
+  ];
+  const BOUNDS = [
+    [[-8,71],[-17,66],[-28,58],[-32,52],[-29,45],[-37,38],[-43,28],[-45,18],[-40,10],[-30,4],[-15,-1],[-13,-12],[-14,-25],[-15,-38],[-18,-50],[-5,-54],[10,-54],[25,-47],[40,-40],[55,-32],[67,-25]],
+    [[67,-25],[68,-10],[62,0],[58,10],[52,13],[43,12]],
+    [[43,12],[38,20],[34,28]],
+    [[41,10],[37,3],[35,-5],[34,-14]],
+    [[67,-25],[78,-35],[95,-42],[115,-49],[140,-52],[160,-60],[180,-63]],
+    [[-180,-63],[-160,-64],[-140,-58],[-120,-53],[-113,-40]],
+    [[-113,-40],[-112,-25],[-108,-10],[-104,0],[-104,10],[-108,20],[-112,28]],
+    [[-113,-40],[-95,-38],[-76,-46]],
+    [[-76,-50],[-75,-40],[-72,-30],[-71,-20],[-76,-13],[-81,-6],[-80,2],[-79,7],[-86,10],[-93,14],[-105,18]],
+    [[-104,1],[-82,1]],
+    [[-112,28],[-118,34],[-123,39],[-125,42],[-127,48],[-132,53],[-137,58],[-148,59],[-160,55],[-170,52],[-180,51]],
+    [[180,51],[170,53],[162,55],[158,51],[153,47],[146,43],[143,38],[142,33],[143,25],[146,15],[143,10],[135,5],[128,2]],
+    [[128,2],[127,-5],[120,-10],[110,-10],[103,-7],[97,-1],[94,5],[93,13],[94,20]],
+    [[94,20],[95,27],[88,28],[80,31],[73,35],[67,30],[62,26],[56,27],[50,31],[45,36],[38,37],[30,35],[22,35],[15,37],[8,37],[0,36],[-10,36],[-20,37],[-29,39]],
+    [[135,-3],[145,-4],[155,-6],[163,-11],[170,-15],[178,-17],[180,-19]],
+    [[-180,-19],[-174,-22],[-177,-30],[-180,-34]],
+    [[180,-34],[178,-38],[174,-42],[168,-46],[162,-52],[160,-60]]
+  ];
+  const PLATES = [
+    { n: 'Pacific Plate', at: [-145, 2], v: [-12, 6], info: 'The largest plate. It lies beneath much of the Pacific Ocean and is almost all oceanic crust. Its edges form the “Ring of Fire”, a loop of volcanoes and earthquakes.' },
+    { n: 'North American Plate', at: [-100, 50], v: [-10, -2], info: 'Includes most of North America and the western half of the North Atlantic. Mount St Helens sits near its western edge, where a small oceanic plate sinks beneath it.' },
+    { n: 'South American Plate', at: [-55, -12], v: [-12, 0], info: 'Includes most of South America. At the southern Mid-Atlantic Ridge it is moving apart from the African Plate.' },
+    { n: 'Nazca Plate', at: [-95, -20], v: [12, 0], info: 'A mainly oceanic plate just west of South America. It pushes east and sinks beneath the South American Plate, which builds the Andes mountains and their volcanoes.' },
+    { n: 'African Plate', at: [18, 5], v: [5, 6], info: 'Includes most of Africa plus a lot of ocean floor, so it carries both continental and oceanic crust. It is moving apart from the South American Plate.' },
+    { n: 'Eurasian Plate', at: [85, 55], v: [8, 0], info: 'Includes Europe and much of Asia, including Scotland. Scotland is far from an active boundary, so big earthquakes are rare here.' },
+    { n: 'Indian Plate', at: [78, 15], v: [2, 10], info: 'Pushing north into the Eurasian Plate. The collision builds the Himalayas and caused the 2015 Nepal earthquake. It is sometimes combined with the Australian Plate as the Indo-Australian Plate.' },
+    { n: 'Australian Plate', at: [132, -27], v: [8, 8], info: 'Includes Australia. It moves north, and its edge near Sumatra was where the earthquake that caused the 2004 tsunami happened.' },
+    { n: 'Antarctic Plate', at: [40, -76], v: null, info: 'Includes Antarctica and the surrounding ocean floor. It is almost completely surrounded by plates moving away from it.' }
+  ];
+  const EVENTS = [
+    { n: 'Mount Etna, Italy', at: [15, 37.7], k: 'v', info: 'An <b>active</b> volcano on Sicily and one of the most active in the world.' },
+    { n: 'Mount Vesuvius, Italy (AD 79)', at: [14.4, 40.8], k: 'v', info: 'Buried the Roman city of <b>Pompeii</b> in AD 79. It is near Naples and is still active. <a href="#pompeii">Go to case study →</a>' },
+    { n: 'Mount St Helens, USA (1980)', at: [-122.2, 46.2], k: 'v', info: 'Composite volcano in Washington State that erupted on 18 May 1980. 57 people died. <a href="#sthelens">Go to case study →</a>' },
+    { n: 'Arthur’s Seat, Edinburgh', at: [-3.2, 55.9], k: 'v', info: 'An <b>extinct</b> volcano that last erupted about 340 million years ago. Edinburgh Castle stands on another ancient volcanic plug.' },
+    { n: 'Nepal earthquake (2015)', at: [84.7, 28.2], k: 'q', info: 'Magnitude 7.8 on 25 April 2015. The Indian Plate pushes beneath the Eurasian Plate. <a href="#nepal">Go to case study →</a>' },
+    { n: 'Sumatra earthquake & tsunami (2004)', at: [95.9, 3.3], k: 'q', info: 'A magnitude 9.1–9.3 undersea earthquake on 26 December 2004 caused the Indian Ocean tsunami. <a href="#tsunami">Go to case study →</a>' }
+  ];
+  let h = '<g>';
+  for (let lo = -150; lo <= 150; lo += 30) h += `<line class="grat" x1="${(lo + 180) * 2}" y1="0" x2="${(lo + 180) * 2}" y2="360"/>`;
+  for (let la = -60; la <= 60; la += 30) h += `<line class="grat" x1="0" y1="${(90 - la) * 2}" x2="720" y2="${(90 - la) * 2}"/>`;
+  h += '</g>';
+  h += LAND.map(p => `<polygon class="land" points="${pts(p)}"/>`).join('');
+  h += BOUNDS.map(b => `<polyline class="bound" points="${pts(b)}"/>`).join('');
+  h += `<defs><marker id="mArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>`;
+  PLATES.forEach((p, i) => {
+    const [x, y] = P(p.at[0], p.at[1]).map(Number);
+    if (p.v) { const dx = p.v[0] * 2, dy = -p.v[1] * 2; h += `<line class="arrow" x1="${x - dx * 0.2 + 14 * Math.sign(dy || 1)}" y1="${y + 16}" x2="${x + dx * 1.6 + 14 * Math.sign(dy || 1)}" y2="${y + 16 + dy * 1.6}" marker-end="url(#mArr)" style="color:var(--ink)"/>`; }
+    h += `<g class="plate-dot" data-i="${i}" tabindex="0" role="button" aria-label="${p.n}"><circle cx="${x}" cy="${y}" r="7"/></g><text class="plate-label" x="${x + 10}" y="${y - 8}">${p.n.replace(' Plate', '')}</text>`;
+  });
+  EVENTS.forEach((e, i) => {
+    const [x, y] = P(e.at[0], e.at[1]).map(Number);
+    const shape = e.k === 'v' ? `<path d="M${x},${y - 8} L${x + 7},${y + 5} L${x - 7},${y + 5} Z" fill="#e8590c"/>` : `<path d="M${x},${y - 8} L${x + 2.4},${y - 2.5} L${x + 8},${y - 2.5} L${x + 3.5},${y + 1} L${x + 5},${y + 7} L${x},${y + 3.5} L${x - 5},${y + 7} L${x - 3.5},${y + 1} L${x - 8},${y - 2.5} L${x - 2.4},${y - 2.5} Z" fill="#7048e8"/>`;
+    h += `<g class="ev" data-e="${i}" tabindex="0" role="button" aria-label="${e.n}">${shape}</g>`;
+  });
+  const svg = $('#mapSvg'); svg.innerHTML = h;
+  const info = $('#mapInfo');
+  const tog = (id, cls) => $(id).addEventListener('change', e => svg.classList.toggle(cls, !e.target.checked));
+  tog('#tBounds', 'hide-bounds'); tog('#tArrows', 'hide-arrows'); tog('#tLabels', 'hide-labels'); tog('#tEvents', 'hide-events');
+  let game = null;
+  function pickPlate(i) {
+    $$('.plate-dot', svg).forEach(d => d.classList.toggle('sel', +d.dataset.i === i));
+    if (game) {
+      const ok = i === game.target, dot = $(`.plate-dot[data-i="${i}"]`, svg);
+      dot.classList.add(ok ? 'dot-good' : 'dot-bad'); setTimeout(() => dot.classList.remove('dot-good', 'dot-bad'), 700);
+      game.tries++; if (ok) { game.score++; game.round++; }
+      if (ok && game.round >= game.order.length) { endGame(); return; }
+      if (ok) game.target = game.order[game.round];
+      renderGame(ok ? '✅ Correct!' : `❌ That’s the ${PLATES[i].n}. Try again.`);
+      return;
+    }
+    info.innerHTML = `<h3>${PLATES[i].n}</h3><p style="margin:0">${PLATES[i].info}</p>`;
+  }
+  svg.addEventListener('click', e => {
+    const d = e.target.closest('.plate-dot'); if (d) return pickPlate(+d.dataset.i);
+    const ev = e.target.closest('.ev'); if (ev && !game) { const E = EVENTS[+ev.dataset.e]; info.innerHTML = `<h3>${E.n}</h3><p style="margin:0">${E.info}</p>`; }
+  });
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+  const box = $('#gameBox');
+  function renderGame(msg) { box.style.display = ''; box.innerHTML = `${msg ? msg + '<br>' : ''}<b>Click the ${PLATES[game.target].n}</b> <span class="muted small">(${game.round + 1}/${game.order.length}, correct first time so far: ${game.score}/${game.tries})</span>`; }
+  function endGame() { const s = game; game = null; svg.classList.remove('hide-labels'); $('#tLabels').checked = true; $('#gameBtn').textContent = '🎯 Play again'; box.innerHTML = `🏁 Finished! You found all ${s.order.length} plates in <b>${s.tries}</b> clicks.${s.tries === s.order.length ? ' Perfect! 🌟' : ''}`; }
+  $('#gameBtn').onclick = () => {
+    if (game) { game = null; box.style.display = 'none'; svg.classList.remove('hide-labels'); $('#tLabels').checked = true; $('#gameBtn').textContent = '🎯 Find-the-plate game'; return; }
+    const order = shuffle(PLATES.map((_, i) => i));
+    game = { order, round: 0, target: order[0], score: 0, tries: 0 };
+    svg.classList.add('hide-labels'); $('#tLabels').checked = false; $('#gameBtn').textContent = '✖ Stop game';
+    renderGame('');
+  };
+})();
+
+/* ---------- 3. Plate boundaries ---------- */
+(() => {
+  const INFO = {
+    constructive: { h: 'Constructive boundary: plates move apart', eg: 'Mid-Atlantic Ridge, Iceland', b: ['The plates pull apart and a gap opens.', 'Magma rises from the mantle to fill the gap.', 'It cools and solidifies, so <b>new crust</b> forms.', 'Gentle volcanoes and small earthquakes are common.'] },
+    destructive: { h: 'Destructive boundary: plates push together', eg: 'Nazca Plate under South America (Andes); Mount St Helens', b: ['Heavy oceanic crust meets lighter continental crust.', 'The oceanic plate <b>sinks beneath</b> the other plate (subduction).', 'Friction causes powerful <b>earthquakes</b>.', 'The sinking plate melts, and the magma rises to form explosive <b>volcanoes</b>.'] },
+    collision: { h: 'Collision boundary: two continents meet', eg: 'Indian Plate pushing into the Eurasian Plate: the Himalayas and the 2015 Nepal earthquake', b: ['Both plates are continental, so neither sinks easily.', 'The crust is <b>compressed</b> and pushed upwards into <b>fold mountains</b>.', 'Stress builds up, causing big <b>earthquakes</b>.', 'There are few or no volcanoes.'] },
+    conservative: { h: 'Conservative boundary: plates slide past each other', eg: 'San Andreas Fault, California', b: ['Plates slide past each other sideways.', 'Friction makes them <b>stick</b>, and stress builds up.', 'Suddenly they <b>slip</b>, causing an <b>earthquake</b>. Watch the road!', 'No crust is made or destroyed, so there are no volcanoes.'] }
+  };
+  let type = 'constructive', t = 0, playing = true;
+  const sc = $('#bScene');
+  const ARW = (x1, y1, x2, y2, w = '#1f1c18') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${w}" stroke-width="4" marker-end="url(#${w === '#1f1c18' ? 'ah' : 'ahw'})"/>`;
+  const TXT = (x, y, s, c = '#1f1c18', sz = 14, a = 'middle') => `<text x="${x}" y="${y}" font-size="${sz}" font-weight="700" fill="${c}" text-anchor="${a}" style="paint-order:stroke;stroke:${c === '#fff' ? '#0006' : '#ffffffaa'};stroke-width:3px">${s}</text>`;
+  function draw() {
+    let s = '';
+    if (type === 'constructive') {
+      const g = 10 + t * 50;
+      s += `<rect width="600" height="300" fill="#a5d8ff"/><rect y="60" width="600" height="50" fill="#4dabf7"/>${TXT(70, 85, 'Ocean', '#fff', 13)}`;
+      s += `<rect y="150" width="600" height="150" fill="url(#mantleG)"/>`;
+      s += `<path d="M290,285 Q290,175 200,175 Q110,175 110,260" fill="none" stroke="#ffe8cc" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ahw)"/><path d="M310,285 Q310,175 400,175 Q490,175 490,260" fill="none" stroke="#ffe8cc" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ahw)"/>`;
+      s += `<rect x="${300 - g}" y="110" width="${2 * g}" height="42" fill="#5c3d2e"/><rect x="292" y="104" width="16" height="50" fill="#ff6b00"/>`;
+      s += `<rect x="0" y="110" width="${300 - g}" height="40" fill="#8d6e4f"/><rect x="${300 + g}" y="110" width="${300 - g}" height="40" fill="#8d6e4f"/>`;
+      for (let k = 0; k < 7; k++) { const x1 = 300 - g - 30 - k * 50, x2 = 300 + g + 30 + k * 50; if (x1 > 0) s += `<line x1="${x1}" y1="114" x2="${x1}" y2="146" stroke="#6b5240" stroke-width="3"/>`; if (x2 < 600) s += `<line x1="${x2}" y1="114" x2="${x2}" y2="146" stroke="#6b5240" stroke-width="3"/>`; }
+      const vh = 8 + t * 18; s += `<polygon points="${300 - 18},110 300,${110 - vh} ${300 + 18},110" fill="#5c3d2e"/><circle cx="300" cy="${110 - vh}" r="4" fill="#ff6b00"/>`;
+      s += ARW(200, 135, 120, 135, '#fff') + ARW(400, 135, 480, 135, '#fff');
+      s += TXT(150, 178, 'Plate A', '#fff') + TXT(450, 178, 'Plate B', '#fff') + TXT(300, 275, 'Magma rises', '#fff') + TXT(300, 50, 'New crust forms in the gap');
+    } else if (type === 'destructive') {
+      s += `<rect width="600" height="300" fill="#a5d8ff"/><rect y="100" width="340" height="32" fill="#4dabf7"/>${TXT(80, 122, 'Ocean', '#fff', 13)}`;
+      s += `<rect y="150" width="600" height="150" fill="url(#mantleG)"/>`;
+      s += `<path d="M0,132 L320,132 Q362,138 470,300 L425,300 Q345,166 300,158 L0,158 Z" fill="#5f5f6e"/>`;
+      for (let k = 0; k < 8; k++) { const x = ((k * 50 + t * 100) % 400) - 40; if (x > 0 && x < 315) s += `<line x1="${x}" y1="136" x2="${x}" y2="154" stroke="#868e96" stroke-width="3"/>`; }
+      s += `<path d="M330,100 L600,100 L600,182 L430,182 Q375,160 330,132 Z" fill="#c9a66b"/>`;
+      const vh = 18 + t * 60; s += `<polygon points="${445 - 45},101 ${448},${100 - vh} ${452},${100 - vh} ${498},101" fill="#8c7563"/>`;
+      s += `<ellipse cx="420" cy="240" rx="40" ry="16" fill="#ffd43b" opacity=".85"/>`;
+      const my = 230 - t * 120; s += `<circle cx="${428 + t * 20}" cy="${my}" r="${7 + t * 3}" fill="#ff6b00"/>`;
+      if (t > 0.85) s += `<g class="flash"><circle cx="450" cy="${92 - vh}" r="14" fill="#868e96"/><circle cx="462" cy="${80 - vh}" r="12" fill="#adb5bd"/></g>`;
+      if ((t * 6) % 1 < 0.2) s += `<text x="372" y="168" font-size="26">💥</text>`;
+      s += ARW(150, 85, 240, 85) + ARW(560, 85, 520, 85);
+      s += TXT(140, 180, 'Oceanic plate (heavier)', '#fff') + TXT(520, 140, 'Continental plate', '#1f1c18') + TXT(330, 260, 'Plate sinks & melts', '#fff') + TXT(450, 20 + Math.max(0, 60 - vh), 'Volcano', '#1f1c18');
+    } else if (type === 'collision') {
+      const push = t * 26, mh = 18 + t * 115;
+      s += `<rect width="600" height="300" fill="#a5d8ff"/><rect y="200" width="600" height="100" fill="url(#mantleG)"/>`;
+      s += `<polygon points="0,150 ${270 + push},150 ${330 + push},${215 + t * 10} 0,205" fill="#c9a66b"/>`;
+      s += `<polygon points="600,150 ${330 - push},150 ${300 - push},205 600,205" fill="#b08d57"/>`;
+      s += `<polygon points="${200 + push * 0.4},151 ${245},${150 - mh * 0.55} ${282},${150 - mh} ${305},${150 - mh * 0.8} ${330},${150 - mh * 0.95} ${362},${150 - mh * 0.5} ${410 - push * 0.4},151" fill="#8c7563"/>`;
+      if (mh > 70) s += `<polygon points="${270},${150 - mh * 0.85} ${282},${150 - mh} ${295},${150 - mh * 0.86}" fill="#fff"/><polygon points="${320},${150 - mh * 0.85} ${330},${150 - mh * 0.95} ${340},${150 - mh * 0.82}" fill="#fff"/>`;
+      for (let k = 0; k < 6; k++) { const x = 40 + k * 40 + push; s += `<line x1="${x}" y1="160" x2="${x}" y2="196" stroke="#a88f5f" stroke-width="3"/>`; const x2 = 560 - k * 40 - push; s += `<line x1="${x2}" y1="160" x2="${x2}" y2="196" stroke="#94784a" stroke-width="3"/>`; }
+      if ((t * 5) % 1 < 0.15) s += `<text x="285" y="230" font-size="28">💥</text>`;
+      s += ARW(60, 230, 160, 230, '#fff') + ARW(540, 230, 450, 230, '#fff');
+      s += TXT(110, 140, 'Indian Plate') + TXT(500, 140, 'Eurasian Plate') + TXT(300, Math.max(16, 140 - mh), 'Fold mountains (Himalayas)');
+    } else {
+      const ph = (t * 3) % 1, cyc = Math.floor(t * 3 + 1e-9), sp = ph < 0.8 ? 0 : smooth((ph - 0.8) / 0.2);
+      const D = 40 * (cyc + sp), bend = ph < 0.8 ? (ph / 0.8) * 22 : 22 * (1 - sp);
+      const xt = 300 - D / 2, xb = 300 + D / 2;
+      s += `<rect width="600" height="150" fill="#b2c99b"/><rect y="150" width="600" height="150" fill="#c9b98f"/>`;
+      s += `<path d="M0,150 l20,-5 l20,8 l20,-6 l20,5 l20,-4 l20,6 l20,-7 l20,5 l20,-3 l20,6 l20,-6 l20,4 l20,-5 l20,7 l20,-6 l20,5 l20,-4 l20,6 l20,-6 l20,5 l20,-5 l20,6 l20,-5 l20,4 l20,-6 l20,7 l20,-5 l20,4 l20,-3" fill="none" stroke="#5c3d2e" stroke-width="3"/>`;
+      for (let k = -2; k < 9; k++) { const x1 = ((k * 80 - D / 2) % 640 + 640) % 640; s += `<text x="${x1}" y="60" font-size="22">🌲</text>`; const x2 = ((k * 90 + 40 + D / 2) % 640 + 640) % 640; s += `<text x="${x2}" y="250" font-size="20">🏠</text>`; }
+      s += `<path d="M${xt},0 L${xt},100 Q${xt},140 ${xt + bend},150" fill="none" stroke="#495057" stroke-width="24"/><path d="M${xb - bend},150 Q${xb},160 ${xb},200 L${xb},300" fill="none" stroke="#495057" stroke-width="24"/>`;
+      s += `<path d="M${xt},0 L${xt},100 Q${xt},140 ${xt + bend},150" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/><path d="M${xb - bend},150 Q${xb},160 ${xb},200 L${xb},300" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/>`;
+      s += ARW(560, 110, 470, 110) + ARW(40, 190, 130, 190);
+      if (sp > 0 && sp < 1) s += `<g>${TXT(300, 140, 'SLIP! Earthquake!', '#c92a2a', 22)}</g>`; else s += TXT(300, 140, ph < 0.8 ? 'Stuck: stress building…' : '', '#1f1c18', 14);
+      s += TXT(470, 30, 'Plate moving this way', '#1f1c18', 13) + TXT(130, 285, 'Plate moving this way', '#1f1c18', 13);
+    }
+    sc.innerHTML = s;
+    $('#bT').value = Math.round(t * 1000);
+  }
+  function info() { const I = INFO[type]; $('#bInfo').innerHTML = `<h3>${I.h}</h3><ul class="clean">${I.b.map(x => `<li>${x}</li>`).join('')}</ul><p class="small" style="margin:.7em 0 0"><b>Example:</b> ${I.eg}</p>`; }
+  $('#bTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; type = b.dataset.b; $$('#bTabs button').forEach(x => x.classList.toggle('on', x === b)); t = 0; info(); draw(); });
+  $('#bPlay').onclick = () => { playing = !playing; $('#bPlay').textContent = playing ? '⏸ Pause' : '▶ Play'; };
+  $('#bT').addEventListener('input', e => { t = e.target.value / 1000; playing = false; $('#bPlay').textContent = '▶ Play'; draw(); });
+  info(); draw();
+  visibleLoop($('#bSvg'), dt => { if (!playing) return; t += dt / 7000; if (t > 1) t = 0; draw(); });
+})();
+
+/* ---------- 4. Volcano anatomy ---------- */
+(() => {
+  const PARTS = {
+    crater: ['Crater', 'The bowl-shaped opening near the top of a volcano.'],
+    mainvent: ['Main vent', 'The main passage through which magma rises, connecting the magma chamber to the crater.'],
+    secvent: ['Secondary vent', 'A smaller passage through which magma can escape from the side of the volcano.'],
+    seccone: ['Secondary cone', 'A smaller cone that forms around a secondary vent on the volcano’s side.'],
+    chamber: ['Magma chamber', 'An underground reservoir where magma collects beneath the volcano. Pressure from magma and gases builds up here.'],
+    lava: ['Lava flow', 'Molten rock moving across the Earth’s surface after an eruption. It cools and solidifies into new rock.'],
+    bombs: ['Volcanic bombs', 'Large pieces of molten or partly molten rock thrown out during an eruption.'],
+    ash: ['Ash cloud', 'Ash, steam and other gases rising above the volcano. Ash clouds can block out the sun and ground aeroplanes.'],
+    layers: ['Layers of lava and ash', 'Repeated eruptions add layer upon layer of lava and ash, building the volcano higher (a composite volcano).'],
+    crust: ['Earth’s crust', 'Magma rises towards the surface through cracks and weaknesses in the crust.']
+  };
+  const svg = $('#volcSvg'), info = $('#volcInfo');
+  let quiz = null;
+  svg.addEventListener('click', e => {
+    const el = e.target.closest('[data-part]'); if (!el) return;
+    const k = el.dataset.part;
+    $$('[data-part]', svg).forEach(x => x.classList.toggle('pick', x === el));
+    if (quiz) {
+      const ok = k === quiz.order[quiz.i];
+      quiz.tries++;
+      if (ok) { quiz.score++; quiz.i++; }
+      if (quiz.i >= quiz.order.length) { $('#vQuiz').innerHTML = `🏁 Done! You labelled all ${quiz.order.length} parts in ${quiz.tries} clicks.`; quiz = null; svg.classList.remove('nolabels'); $('#vQuizBtn').textContent = '🎯 Label quiz'; return; }
+      $('#vQuiz').innerHTML = `${ok ? '✅ Correct!' : `❌ That’s the <b>${PARTS[k][0].toLowerCase()}</b>.`}<br><b>Click the ${PARTS[quiz.order[quiz.i]][0].toLowerCase()}</b> <span class="small muted">(${quiz.i + 1}/${quiz.order.length})</span>`;
+      return;
+    }
+    info.innerHTML = `<h3>${PARTS[k][0]}</h3><p style="margin:0">${PARTS[k][1]}</p>`;
+  });
+  $('#eruptBtn').onclick = () => { const on = svg.classList.toggle('erupting'); $('#eruptBtn').textContent = on ? '⏹ Stop' : '🌋 Erupt!'; };
+  $('#labelBtn').onclick = () => { const on = svg.classList.toggle('nolabels'); $('#labelBtn').setAttribute('aria-pressed', on); $('#labelBtn').textContent = on ? 'Show labels' : 'Hide labels'; };
+  $('#vQuizBtn').onclick = () => {
+    if (quiz) { quiz = null; $('#vQuiz').style.display = 'none'; svg.classList.remove('nolabels'); $('#vQuizBtn').textContent = '🎯 Label quiz'; return; }
+    const order = shuffle(Object.keys(PARTS).filter(k => k !== 'crust'));
+    quiz = { order, i: 0, score: 0, tries: 0 };
+    svg.classList.add('nolabels'); $('#vQuiz').style.display = ''; $('#vQuizBtn').textContent = '✖ Stop quiz';
+    $('#vQuiz').innerHTML = `Labels hidden! <b>Click the ${PARTS[order[0]][0].toLowerCase()}</b> <span class="small muted">(1/${order.length})</span>`;
+  };
+
+  // Shapes
+  const SH = [
+    { n: 'Shield volcano', svg: '<polygon points="5,90 80,56 120,56 195,90" fill="#7a6656"/><path d="M80,56 L60,90 M120,56 L150,90" stroke="#ff6b00" stroke-width="3"/>', d: 'Broad, with gently sloping sides. Built from runny lava that flows a long way before it cools.', eg: 'Mauna Loa, Hawaii' },
+    { n: 'Composite volcano', svg: '<polygon points="30,90 92,16 108,16 170,90" fill="#7a6656"/><polyline points="45,90 100,26 155,90" fill="none" stroke="#a08a72" stroke-width="3"/><polyline points="62,90 100,42 138,90" fill="none" stroke="#a08a72" stroke-width="3"/><circle cx="100" cy="10" r="8" fill="#adb5bd"/>', d: 'A tall, fairly steep-sided cone built from alternating layers of lava and ash. Often explosive. Also called a stratovolcano.', eg: 'Mount St Helens, Vesuvius, Etna' },
+    { n: 'Cinder cone', svg: '<polygon points="62,90 92,44 108,44 138,90" fill="#5c4a3d"/><g fill="#343a40"><circle cx="80" cy="80" r="2"/><circle cx="100" cy="60" r="2"/><circle cx="115" cy="75" r="2"/><circle cx="92" cy="70" r="2"/></g>', d: 'A relatively small, steep-sided cone made of erupted fragments (cinders) that pile up around the vent.', eg: 'Parícutin, Mexico' },
+    { n: 'Lava dome', svg: '<path d="M50,90 C52,38 148,38 150,90 Z" fill="#6b5a4c"/><path d="M80,60 q20,-10 40,0" stroke="#ff6b00" stroke-width="2" fill="none"/>', d: 'A rounded, steep-sided mound formed when thick, sticky lava piles up near a vent instead of flowing away.', eg: 'The dome that grew inside Mount St Helens’ crater after 1980' }
+  ];
+  $('#shapeCards').innerHTML = SH.map((s, i) => `<button class="shape-card" data-i="${i}" type="button"><svg viewBox="0 0 200 100"><rect width="200" height="100" fill="#e7f5ff" rx="8"/>${s.svg}<rect y="90" width="200" height="10" fill="#8a6f55"/></svg>${s.n}</button>`).join('');
+  const showShape = i => { $$('.shape-card').forEach(c => c.classList.toggle('on', +c.dataset.i === i)); $('#shapeInfo').innerHTML = `<h3>${SH[i].n}</h3><p style="margin:0">${SH[i].d}</p><p class="small" style="margin:.5em 0 0"><b>Example:</b> ${SH[i].eg}</p>`; };
+  $('#shapeCards').addEventListener('click', e => { const c = e.target.closest('.shape-card'); if (c) showShape(+c.dataset.i); });
+  showShape(0);
+
+  // Active / dormant / extinct
+  const SC = [
+    ['Mount Etna has erupted several times this year, and scientists expect more eruptions soon.', 'Active'],
+    ['Arthur’s Seat in Edinburgh last erupted about 340 million years ago and has no magma supply.', 'Extinct'],
+    ['Mount St Helens in 1979: quiet since the 1850s, but magma still lay deep beneath it.', 'Dormant'],
+    ['Vesuvius last erupted in 1944, and volcanologists expect it to erupt again.', 'Active'],
+    ['A worn-down volcanic hill whose magma supply was cut off millions of years ago.', 'Extinct'],
+    ['A volcano that has not erupted in 600 years, but gases still escape from vents near its summit.', 'Dormant']
+  ];
+  const order = shuffle(SC);
+  $('#scenList').innerHTML = order.map((s, i) => `<div class="scen-item"><p>${s[0]}</p><div class="seg" data-i="${i}">${['Active', 'Dormant', 'Extinct'].map(o => `<button type="button">${o}</button>`).join('')}</div></div>`).join('');
+  let done = 0, right = 0;
+  $('#scenList').addEventListener('click', e => {
+    const b = e.target.closest('button'), seg = e.target.closest('.seg'); if (!b || seg.dataset.done) return;
+    const ans = order[+seg.dataset.i][1], ok = b.textContent === ans;
+    seg.dataset.done = 1; done++; if (ok) right++;
+    $$('button', seg).forEach(x => { if (x.textContent === ans) x.classList.add('good'); else if (x === b) x.classList.add('bad'); });
+    $('#scenFb').className = 'fb ' + (ok ? 'good' : 'bad');
+    $('#scenFb').textContent = (ok ? 'Correct! ' : `Not quite: it’s ${ans.toLowerCase()}. `) + (done === order.length ? `You scored ${right}/${order.length}.` : '');
+  });
+})();
+
+/* ---------- 5. Pompeii ---------- */
+(() => {
+  const ST = [
+    { t: '6:30 am', d: '24 August', h: 'Small explosions', txt: 'Small explosions throw out smoke, ash and pumice. People in Pompeii can see them, but life carries on.', sky: '#bfe3ff', col: 0, ash: 0 },
+    { t: '1:00 pm', d: '24 August', h: 'Major eruption', txt: 'A huge column of smoke, ash and pumice shoots about <b>16 km</b> (10 miles) into the air. Pumice and ash begin to rain down.', sky: '#9fb0be', col: 1, ash: 5 },
+    { t: '5:00 pm', d: '24 August', h: 'Buried in ash', txt: 'Around <b>three feet</b> (about 1 m) of ash and pumice now covers the city. The weight makes <b>roofs collapse</b>. Some people flee; others shelter indoors.', sky: '#6b6f75', col: 1, ash: 20, roofs: 1 },
+    { t: '1:00 am', d: '25 August', h: 'Column collapses', txt: 'The eruption column collapses and sends a fast, extremely hot cloud of ash, gas and rock (a <b>pyroclastic surge</b>) racing down towards Pompeii.', sky: '#3b3a3d', col: 2, ash: 26, roofs: 1, surge: 1 },
+    { t: '8:00 am', d: '25 August', h: 'Six surges', txt: '<b>Six surges</b> have now swept over the area. Anyone still in the city has been killed. The eruption begins to calm down.', sky: '#55565a', col: 3, ash: 38, roofs: 1, cover: 1 },
+    { t: 'After', d: 'AD 79 →', h: 'Aftermath', txt: 'More than <b>2,000</b> people were killed (the exact number is uncertain). Pompeii lay buried and forgotten until excavations began in the 1700s, and the ash preserved the shapes of victims and buildings.', sky: '#a8b3bc', col: 4, ash: 52, roofs: 1 }
+  ];
+  let i = 0;
+  const tl = $('#pTl');
+  tl.innerHTML = ST.map((s, k) => `<button type="button" data-k="${k}"><span class="dot">${k + 1}</span><span class="t">${s.t}<br><span style="font-weight:400">${s.d}</span></span></button>`).join('');
+  function draw() {
+    const s = ST[i];
+    let h = `<rect width="600" height="300" fill="${s.sky}"/>`;
+    h += `<polygon points="20,245 170,105 200,100 230,105 360,245" fill="#6b5a4c"/><path d="M180,103 Q200,112 220,103" stroke="#3b2f2a" stroke-width="4" fill="none"/>`;
+    h += `<rect y="240" width="600" height="60" fill="#8a9a5b"/><rect x="0" y="262" width="140" height="38" fill="#4dabf7"/>`;
+    if (s.col === 0) h += `<g fill="#868e96"><circle cx="198" cy="88" r="9"/><circle cx="208" cy="74" r="12"/><circle cx="196" cy="58" r="10"/></g>`;
+    if (s.col === 1) h += `<path d="M188,100 L176,40 Q150,30 120,20 Q200,-6 290,18 Q250,30 224,40 L212,100 Z" fill="#5f6368"/><g fill="#495057">${Array.from({ length: 22 }, (_, k) => `<circle cx="${380 + (k * 37) % 210}" cy="${40 + (k * 53) % 180}" r="2.5"/>`).join('')}</g>${s.ash === 5 ? '' : ''}<text x="300" y="30" font-size="13" font-weight="700" fill="#fff">column ≈ 16 km high</text>`;
+    if (s.col === 2) h += `<path d="M186,100 L180,70 Q200,52 220,70 L214,100 Z" fill="#5f6368"/><g class="surge-anim"><path d="M210,120 Q260,110 300,170 Q320,200 360,235 L250,240 Q230,190 210,120 Z" fill="#adb5bd" opacity=".95"/><path d="M230,140 Q280,150 330,220 L280,236 Z" fill="#dee2e6"/></g><text x="270" y="100" font-size="14" font-weight="800" fill="#ffd43b">pyroclastic surge!</text>`;
+    if (s.col === 3) h += `<path d="M200,120 Q320,140 600,170 L600,245 L230,245 Z" fill="#adb5bd" opacity=".7"/>`;
+    // town
+    const houses = [400, 440, 480, 520, 560];
+    houses.forEach((x, k) => { const hh = 26 + (k % 2) * 10; h += `<rect x="${x}" y="${240 - hh}" width="32" height="${hh}" fill="#f1e3c8" stroke="#a0522d"/>`; h += s.roofs ? `<polygon points="${x - 2},${240 - hh + 6} ${x + 34},${240 - hh + 2} ${x + 30},${240 - hh + 10}" fill="#7f3b1d"/>` : `<polygon points="${x - 3},${240 - hh} ${x + 16},${240 - hh - 14} ${x + 35},${240 - hh}" fill="#c0392b"/>`; });
+    h += `<rect x="380" y="${240 - s.ash}" width="220" height="${s.ash}" fill="#8f8a83" opacity=".95"/>`;
+    h += `<text x="475" y="275" font-size="14" font-weight="800" fill="#1f1c18" text-anchor="middle">POMPEII</text><text x="190" y="160" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">VESUVIUS</text><text x="70" y="287" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Bay of Naples</text>`;
+    h += `<text x="590" y="24" font-size="20" font-weight="800" fill="#fff" text-anchor="end" style="paint-order:stroke;stroke:#0006;stroke-width:3px">${s.t} · ${s.d}</text>`;
+    $('#pSvg').innerHTML = h;
+    $('#pInfo').innerHTML = `<h3>${s.h}</h3><p style="margin:0">${s.txt}</p>`;
+    $$('#pTl button').forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('done', k < i); });
+    $('#pPrev').disabled = i === 0; $('#pNext').disabled = i === ST.length - 1;
+  }
+  tl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { i = +b.dataset.k; draw(); } });
+  $('#pPrev').onclick = () => { if (i > 0) { i--; draw(); } };
+  $('#pNext').onclick = () => { if (i < ST.length - 1) { i++; draw(); } };
+  draw();
+})();
+
+/* ---------- 6. Mount St Helens ---------- */
+(() => {
+  const ST = [
+    { t: 'Before', h: 'A quiet, snowy peak', txt: 'Mount St Helens is a beautiful, symmetrical <b>composite volcano</b>. Its last eruptions were in the period around <b>1857</b>, so it is <b>dormant</b>, not extinct.' },
+    { t: 'March 1980', h: 'Warning signs', txt: 'Hundreds of small <b>earthquakes</b> shake the mountain. <b>Steam and ash</b> start blasting from the summit. Scientists start monitoring closely.' },
+    { t: 'April 1980', h: 'The bulge', txt: 'A huge <b>bulge</b> grows on the north side, about 1.5 m a day, as <b>magma builds up</b> inside and deforms the surface. Areas around the volcano are <b>evacuated</b> and access is restricted.' },
+    { t: '18 May, 8:32 am', h: 'Landslide', txt: 'An earthquake shakes loose the bulging north side, and it collapses in a giant <b>landslide</b>. This suddenly releases the pressure on the magma inside.' },
+    { t: 'Seconds later', h: 'Sideways blast', txt: 'The released magma and gas explode <b>sideways</b> (a lateral blast), flattening forests for miles. Huge amounts of <b>ash, hot gases and rock fragments</b> are released. A pilot nearby turned his plane away to escape.' },
+    { t: 'Aftermath', h: 'A changed landscape', txt: '<b>57 people</b> died. Forests were destroyed, ash and debris spread for hundreds of kilometres, and much of the <b>summit was removed</b>, leaving a horseshoe-shaped crater.' }
+  ];
+  let i = 0;
+  $('#sTl').innerHTML = ST.map((s, k) => `<button type="button" data-k="${k}"><span class="dot">${k + 1}</span><span class="t">${s.t}</span></button>`).join('');
+  function draw() {
+    let h = `<rect width="600" height="300" fill="${i >= 4 ? '#9aa5ae' : '#bfe3ff'}"/><rect y="260" width="600" height="40" fill="#5c7a3a"/>`;
+    const trees = (flat) => Array.from({ length: 14 }, (_, k) => { const x = 20 + k * 42; if (x > 120 && x < 470) return ''; return flat && x > 300 ? `<line x1="${x}" y1="262" x2="${x + 16}" y2="258" stroke="#5c3d2e" stroke-width="3"/>` : `<polygon points="${x},262 ${x + 7},236 ${x + 14},262" fill="#2f6b2f"/>`; }).join('');
+    if (i <= 2) {
+      const b = i === 2 ? 1 : 0;
+      h += `<path d="M60,262 L270,70 L330,70 ${b ? 'Q370,90 395,120 Q450,140 440,190' : 'L440,170'} L540,262 Z" fill="#7a6656"/>`;
+      h += `<polygon points="270,70 330,70 360,98 300,92 240,98" fill="#fff"/>`;
+      if (b) h += `<ellipse cx="380" cy="150" rx="42" ry="30" fill="#ff6b00" opacity=".55"/><text x="470" y="130" font-size="13" font-weight="700" fill="#1f1c18">bulge</text><line x1="466" y1="126" x2="420" y2="135" stroke="#1f1c18"/>`;
+      if (i >= 1) h += `<g fill="#868e96"><circle cx="300" cy="58" r="10"/><circle cx="312" cy="44" r="8"/></g><text x="80" y="60" font-size="22" class="flash">〰〰 quakes</text>`;
+      h += `<rect x="285" y="220" width="30" height="40" fill="#ff6b00" opacity="${i === 0 ? 0.25 : 0.6}"/>`;
+    } else if (i === 3) {
+      h += `<path d="M60,262 L270,70 L320,72 L330,110 L360,160 L400,200 L540,262 Z" fill="#7a6656"/><polygon points="270,70 320,72 300,92 240,98" fill="#fff"/>`;
+      h += `<path d="M335,105 Q420,120 470,200 L560,250 L430,245 L380,200 Z" fill="#8c7563" class="surge-anim" style="animation-duration:3s"/><text x="440" y="110" font-size="15" font-weight="800" fill="#c92a2a">LANDSLIDE</text>`;
+      h += `<ellipse cx="320" cy="150" rx="26" ry="20" fill="#ff6b00"/>`;
+    } else {
+      const top = i === 5 ? 120 : 90;
+      h += `<path d="M60,262 L250,${top} L275,${top - 8} L300,${top + 20} L330,${top + 25} L355,${top + 5} L380,${top + 30} L540,262 Z" fill="#7a6656"/>`;
+      if (i === 4) h += `<path d="M320,130 Q420,100 600,140 L600,262 L380,262 Q350,190 320,130 Z" fill="#6c757d" opacity=".9"/><path d="M310,120 Q300,40 330,10 Q370,40 350,120 Z" fill="#868e96"/><text x="470" y="90" font-size="15" font-weight="800" fill="#c92a2a">SIDEWAYS BLAST</text>`;
+      if (i === 5) h += `<text x="300" y="${top - 18}" font-size="13" font-weight="700" fill="#1f1c18" text-anchor="middle">summit removed, crater left</text><rect x="0" y="252" width="600" height="10" fill="#adb5bd"/>`;
+    }
+    h += trees(i >= 4);
+    h += `<text x="590" y="24" font-size="18" font-weight="800" fill="#1f1c18" text-anchor="end" style="paint-order:stroke;stroke:#ffffffaa;stroke-width:3px">${ST[i].t}</text><text x="20" y="290" font-size="11" fill="#fff">North side →</text>`;
+    $('#sSvg').innerHTML = h;
+    $('#sInfo').innerHTML = `<h3>${ST[i].h}</h3><p style="margin:0">${ST[i].txt}</p>`;
+    $$('#sTl button').forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('done', k < i); });
+    $('#sPrev').disabled = i === 0; $('#sNext').disabled = i === ST.length - 1;
+  }
+  $('#sTl').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { i = +b.dataset.k; draw(); } });
+  $('#sPrev').onclick = () => { if (i > 0) { i--; draw(); } };
+  $('#sNext').onclick = () => { if (i < ST.length - 1) { i++; draw(); } };
+  draw();
+})();
+
+/* ---------- 7. Earthquakes ---------- */
+(() => {
+  const ST = [
+    { h: '1 · Frictional locking', txt: 'Two blocks of rock on either side of a <b>fault</b> are being pushed in opposite directions. <b>Friction</b> makes them stick together, so they cannot move.', m: 10 },
+    { h: '2 · Stress builds', txt: 'The plates keep moving, but the fault stays locked. The rocks bend and <b>stress</b> builds up, stored as <b>elastic energy</b> (like a stretched elastic band).', m: 90 },
+    { h: '3 · Sudden slipping', txt: 'The stress becomes too great. The rocks suddenly <b>slip</b> along the fault and release their stored energy in seconds. The fence is snapped and offset.', m: 0 },
+    { h: '4 · Seismic waves', txt: 'The energy travels out through the Earth as <b>seismic waves</b>, which make the ground shake. The point underground where the slip starts is the <b>focus</b>. The point on the surface directly above it is the <b>epicentre</b>, where shaking is usually strongest. A <b>seismometer</b> records the ground motion.', m: 0 }
+  ];
+  let i = 0;
+  function draw() {
+    let h = '';
+    if (i < 3) {
+      h += `<rect width="600" height="150" fill="#c8b08a"/><rect y="150" width="600" height="150" fill="#b39b78"/>`;
+      h += `<path d="M0,150 l25,-8 l25,10 l25,-9 l25,8 l25,-7 l25,9 l25,-10 l25,8 l25,-6 l25,9 l25,-9 l25,7 l25,-8 l25,10 l25,-9 l25,8 l25,-7 l25,9 l25,-9 l25,8 l25,-8 l25,9 l25,-8 l25,6" fill="none" stroke="#5c3d2e" stroke-width="4"/>`;
+      const fence = (pts) => `<polyline points="${pts}" fill="none" stroke="#7f3b1d" stroke-width="6"/>`;
+      if (i === 0) h += fence('300,10 300,290');
+      if (i === 1) h += `<path d="M260,10 Q285,120 300,150 Q315,180 340,290" fill="none" stroke="#7f3b1d" stroke-width="6"/>`;
+      if (i === 2) h += fence('260,10 260,150') + fence('340,150 340,290') + `<g class="flash"><polygon points="300,120 310,142 334,140 316,154 326,178 300,164 274,178 284,154 266,140 290,142" fill="#ffd43b" stroke="#c92a2a" stroke-width="2"/></g><text x="300" y="112" text-anchor="middle" font-size="22" font-weight="800" fill="#c92a2a">SNAP!</text>`;
+      h += `<line x1="560" y1="70" x2="440" y2="70" stroke="#1f1c18" stroke-width="5" marker-end="url(#qah)"/><line x1="40" y1="230" x2="160" y2="230" stroke="#1f1c18" stroke-width="5" marker-end="url(#qah)"/>`;
+      h += `<text x="500" y="100" font-size="13" font-weight="700" text-anchor="middle" fill="#1f1c18">plate pushed this way</text><text x="100" y="260" font-size="13" font-weight="700" text-anchor="middle" fill="#1f1c18">plate pushed this way</text><text x="590" y="170" font-size="13" font-weight="700" text-anchor="end" fill="#5c3d2e">FAULT</text><text x="12" y="22" font-size="12" fill="#1f1c18">View from above</text>`;
+    } else {
+      h += `<rect width="600" height="70" fill="#bfe3ff"/><rect y="70" width="600" height="230" fill="#b39b78"/><g stroke="#9c8462" stroke-width="2"><line x1="0" y1="120" x2="600" y2="120"/><line x1="0" y1="180" x2="600" y2="180"/><line x1="0" y1="240" x2="600" y2="240"/></g>`;
+      h += `<line x1="250" y1="70" x2="390" y2="300" stroke="#5c3d2e" stroke-width="4"/>`;
+      h += `<clipPath id="qclip"><rect y="0" width="600" height="300"/></clipPath><g clip-path="url(#qclip)"><circle class="wave-ring" cx="330" cy="200" r="4"/><circle class="wave-ring" cx="330" cy="200" r="4"/><circle class="wave-ring" cx="330" cy="200" r="4"/></g>`;
+      h += `<polygon points="330,188 334,197 344,197 336,203 339,213 330,207 321,213 324,203 316,197 326,197" fill="#c92a2a" stroke="#fff" stroke-width="1.5"/>`;
+      h += `<line x1="330" y1="70" x2="330" y2="188" stroke="#1f1c18" stroke-dasharray="4 4"/><circle cx="330" cy="70" r="7" fill="#c92a2a" stroke="#fff" stroke-width="2"/>`;
+      h += `<text x="350" y="225" font-size="14" font-weight="800" fill="#1f1c18">FOCUS (underground)</text><text x="330" y="55" font-size="14" font-weight="800" fill="#1f1c18" text-anchor="middle">EPICENTRE</text>`;
+      h += `<rect x="500" y="52" width="40" height="18" fill="#495057"/><text x="520" y="45" font-size="12" font-weight="700" text-anchor="middle" fill="#1f1c18">seismometer</text><text x="12" y="290" font-size="12" fill="#1f1c18">Side view (cross-section)</text>`;
+      h += `<g class="house shaking" style="--amp:3;--rot:1"><rect x="120" y="45" width="34" height="25" fill="#f1e3c8" stroke="#6b5844"/><polygon points="116,46 137,30 158,46" fill="#c0392b"/></g>`;
+    }
+    $('#qSvg').innerHTML = `<defs><marker id="qah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f1c18"/></marker></defs>` + h;
+    $('#qInfo').innerHTML = `<h3>${ST[i].h}</h3><p style="margin:0">${ST[i].txt}</p>`;
+    $('#qMeter').style.width = ST[i].m + '%';
+    $('#qStep').textContent = `Stage ${i + 1} of 4`;
+    $('#qPrev').disabled = i === 0; $('#qNext').disabled = i === ST.length - 1;
+  }
+  $('#qPrev').onclick = () => { if (i > 0) { i--; draw(); } };
+  $('#qNext').onclick = () => { if (i < ST.length - 1) { i++; draw(); } };
+  draw();
+
+  // Magnitude explorer
+  const CAT = [
+    [0, 2, 'Micro', 'Not normally felt; recorded by seismometers.'],
+    [2, 3, 'Very minor', 'Felt by a few people resting indoors.'],
+    [3, 4, 'Minor', 'Often felt, but rarely causes damage.'],
+    [4, 5, 'Light', 'Noticeable shaking and rattling, usually without significant damage.'],
+    [5, 6, 'Moderate', 'Damage, especially to poorly built buildings.'],
+    [6, 7, 'Strong', 'Can be destructive in populated areas.'],
+    [7, 8, 'Major', 'Serious damage over large areas (Nepal 2015: 7.8).'],
+    [8, 10, 'Great', 'Can destroy communities near the epicentre (Sumatra 2004: 9.1–9.3).']
+  ];
+  $('#magTable tbody').innerHTML = CAT.map((c, k) => `<tr data-k="${k}"><td>${k === 0 ? 'below 2.0' : k === 7 ? '8.0 +' : `${c[0]}.0 – ${c[0]}.9`}</td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join('');
+  let M = 5;
+  function setM(m) {
+    M = m; $('#mag').value = m;
+    const c = CAT.findIndex(x => m >= x[0] && m < x[1]);
+    $('#magVal').textContent = m.toFixed(1);
+    $('#magCat').textContent = CAT[c][2];
+    const e = Math.pow(10, 1.5 * (m - 5));
+    $('#magEnergy').textContent = e >= 1 ? `≈ ${fmt(Math.round(e))}× the energy of a magnitude 5` : `≈ 1/${fmt(Math.round(1 / e))} of the energy of a magnitude 5`;
+    $$('#magTable tr[data-k]').forEach(r => r.classList.toggle('hl', +r.dataset.k === c));
+    const amp = m < 3 ? 0 : Math.min(14, Math.pow(1.7, m - 3)), rot = m < 5 ? 0 : Math.min(6, (m - 5) * 1.6);
+    const hs = $('#houseSvg'); hs.classList.toggle('shaking', amp > 0); hs.style.setProperty('--amp', amp.toFixed(1)); hs.style.setProperty('--rot', rot.toFixed(1));
+  }
+  $('#mag').addEventListener('input', e => setM(+e.target.value));
+  $$('[data-m]').forEach(b => b.onclick = () => setM(+b.dataset.m));
+  setM(5);
+  // seismograph
+  const cv = $('#seis'), cx = cv.getContext('2d');
+  const buf = new Array(300).fill(0); let ph = 0;
+  visibleLoop(cv, () => {
+    const a = Math.min(58, 0.6 * Math.pow(1.75, M - 1));
+    for (let k = 0; k < 2; k++) { ph += 0.5; buf.push((Math.random() * 2 - 1) * a * (0.6 + 0.4 * Math.sin(ph * 0.07)) + (Math.random() * 2 - 1) * 0.8); buf.shift(); }
+    const W = cv.width, H = cv.height, css = getComputedStyle(document.documentElement);
+    cx.clearRect(0, 0, W, H);
+    cx.strokeStyle = css.getPropertyValue('--line'); cx.lineWidth = 1; cx.beginPath(); cx.moveTo(0, H / 2); cx.lineTo(W, H / 2); cx.stroke();
+    cx.strokeStyle = css.getPropertyValue('--accent'); cx.lineWidth = 1.6; cx.beginPath();
+    buf.forEach((v, k) => { const x = k * W / buf.length, y = H / 2 + v; k ? cx.lineTo(x, y) : cx.moveTo(x, y); }); cx.stroke();
+    cx.fillStyle = css.getPropertyValue('--ink-2'); cx.font = '12px system-ui'; cx.fillText('seismograph trace', 8, 16);
+  });
+})();
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '') {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+(() => {
+  const E = [5, 6, 7, 8, 9].map(m => ({ l: `Magnitude ${m}`, v: Math.round(Math.pow(10, 1.5 * (m - 5))), lab: `×${fmt(Math.round(Math.pow(10, 1.5 * (m - 5))))}` }));
+  const dE = log => barChart($('#eChart'), E, log); dE(false); scaleToggle('#eScale', dE);
+  const D = [
+    { l: 'Indian Ocean 2004', s: 'tsunami', v: 275000 },
+    { l: 'Nepal 2015', s: 'earthquake', v: 9000 },
+    { l: 'Pompeii AD 79', s: 'volcano', v: 2000, lab: '2,000+' },
+    { l: 'Mount St Helens 1980', s: 'volcano', v: 57 },
+    { l: 'Everest Base Camp 2015', s: 'avalanche (Nepal quake)', v: 19 }
+  ];
+  const dD = log => barChart($('#dChart'), D, log); dD(true); scaleToggle('#dScale', dD);
+  barChart($('#aidChart'), [{ l: 'Aid promised', s: 'by governments & others', v: 7000, lab: '≈ £7 billion' }, { l: 'British charities', s: 'raised', v: 330, lab: '≈ £330 million', alt: 1 }], false);
+})();
+
+/* ---------- 9. Tsunami ---------- */
+(() => {
+  const SEA = 90;
+  const bedBase = x => x < 330 ? 250 : x < 430 ? 250 - (x - 330) * 1.1 : x < 520 ? 140 - (x - 430) * (40 / 90) : x < 545 ? 100 - (x - 520) * (8 / 25) : x < 570 ? 92 - (x - 545) * (14 / 25) : 78 - (x - 570) * (18 / 70);
+  let t = 0, playing = false;
+  const g = z => Math.exp(-z * z);
+  function draw() {
+    const lift = t < 0.05 ? smooth(t / 0.05) * 10 : 10;
+    const bed = x => bedBase(x) - (x > 110 && x < 200 ? lift : 0);
+    let eta = () => 0, phase, xc = 120, depthPx = 160;
+    if (t < 0.12) { const a = 7 * smooth(t / 0.12); eta = x => -a * g((x - 155) / 40); phase = 0; }
+    else {
+      const s = clamp((t - 0.12) / 0.66, 0, 1);
+      xc = 155 + 395 * (1 - Math.pow(1 - s, 1.7));
+      depthPx = Math.max(2, bedBase(xc) - SEA);
+      const A = Math.min(46, 7 * Math.pow(160 / Math.max(depthPx, 6), 0.55)), w = Math.max(12, 42 * Math.sqrt(depthPx / 160));
+      eta = x => -A * g((x - xc) / w) + 0.6 * A * g((x - (xc + 1.7 * w)) / w);
+      phase = t < 0.5 ? 1 : t < 0.78 ? 2 : 3;
+    }
+    let s = `<rect width="640" height="280" fill="#cfe8fb"/>`;
+    // water
+    let top = '';
+    for (let x = 0; x <= 640; x += 4) top += `${x},${(SEA + eta(x)).toFixed(1)} `;
+    s += `<polygon points="${top} 640,280 0,280" fill="#1c7ed6"/>`;
+    // seabed/land
+    let bp = ''; for (let x = 0; x <= 640; x += 4) bp += `${x},${bed(x).toFixed(1)} `;
+    s += `<polygon points="${bp} 640,280 0,280" fill="#a68a64"/>`;
+    s += `<rect x="110" y="${250 - lift}" width="90" height="30" fill="#8c7350"/><line x1="110" y1="240" x2="110" y2="280" stroke="#5c3d2e" stroke-width="2"/>`;
+    // flood
+    if (t > 0.78) { const xi = 540 + smooth((t - 0.78) / 0.22) * 95; let fp = ''; for (let x = 530; x <= xi; x += 4) fp += `${x},${(bedBase(x) - 14 * (1 - (x - 530) / 120)).toFixed(1)} `; for (let x = Math.floor(xi / 4) * 4; x >= 530; x -= 4) fp += `${x},${bedBase(x).toFixed(1)} `; s += `<polygon points="${fp}" fill="#1c7ed6" opacity=".85"/>`; }
+    // houses + palms
+    [[585, 0], [615, 1]].forEach(([x, k]) => { const y = bedBase(x); const tilt = t > 0.85 ? (k ? 25 : 15) * smooth((t - 0.85) / 0.15) : 0; s += `<g transform="rotate(${tilt} ${x} ${y})"><rect x="${x - 10}" y="${y - 18}" width="20" height="18" fill="#f1e3c8" stroke="#6b5844"/><polygon points="${x - 13},${y - 17} ${x},${y - 28} ${x + 13},${y - 17}" fill="#c0392b"/></g>`; });
+    s += `<text x="560" y="${bedBase(560) - 4}" font-size="18">🌴</text>`;
+    if (t < 0.1) s += `<text x="155" y="235" text-anchor="middle" font-size="24" class="flash">💥</text>`;
+    // labels
+    const kmh = Math.round(Math.sqrt(9.81 * (depthPx / 160) * 4000) * 3.6);
+    s += `<text x="12" y="22" font-size="13" font-weight="700" fill="#1f1c18">Deep ocean</text><text x="628" y="22" font-size="13" font-weight="700" fill="#1f1c18" text-anchor="end">Coast</text>`;
+    if (phase >= 1) s += `<text x="${clamp(xc, 60, 560)}" y="${SEA - 52}" font-size="13" font-weight="800" fill="#c92a2a" text-anchor="middle">≈ ${fmt(kmh)} km/h</text>`;
+    s += `<text x="155" y="272" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">seabed jolts upward</text>`;
+    $('#tSvg').innerHTML = s;
+    const TX = [
+      ['1 · The seabed moves', 'An undersea <b>earthquake</b> suddenly pushes the seabed upwards. That lifts (displaces) a huge volume of water above it.'],
+      ['2 · Racing across the ocean', 'The waves spread out across the sea. In deep water they travel as fast as a jet plane (around 700 km/h), but they may be less than 1 m high, so ships barely notice them.'],
+      ['3 · Slowing and growing', 'As the waves reach <b>shallow coastal water</b> they <b>slow down</b> and pile up much <b>higher</b>. Watch the sea <b>retreat</b> from the beach first: that is a natural warning sign!'],
+      ['4 · Flooding the coast', 'The waves surge inland and cause serious coastal flooding. In 2004 waves reached up to about 30 m high on the worst-hit coasts. A tsunami is a <b>series</b> of waves, so the first wave is not always the biggest.']
+    ];
+    $('#tInfo').innerHTML = `<h3>${TX[phase][0]}</h3><p style="margin:0">${TX[phase][1]}</p>`;
+    $('#tT').value = Math.round(t * 1000);
+  }
+  $('#tPlay').onclick = () => { if (t >= 1) t = 0; playing = !playing; $('#tPlay').textContent = playing ? '⏸ Pause' : '▶ Play'; };
+  $('#tT').addEventListener('input', e => { t = e.target.value / 1000; playing = false; $('#tPlay').textContent = '▶ Play'; draw(); });
+  draw();
+  visibleLoop($('#tSvg'), dt => { if (!playing) return; t += dt / 12000; if (t >= 1) { t = 1; playing = false; $('#tPlay').textContent = '↺ Replay'; } draw(); });
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+sorter($('#nepalSorter'), [{ id: 's', label: '👥 Social (people & culture)' }, { id: 'e', label: '💷 Economic (money & jobs)' }, { id: 'v', label: '🏔️ Environmental (land)' }], [
+  { t: 'About 9,000 people killed', b: 's' }, { t: 'Over 600,000 homes destroyed', b: 's' }, { t: 'Survivors sleeping in school playgrounds', b: 's' }, { t: 'Shortage of food and clean water', b: 's' }, { t: 'Historic temples destroyed', b: 's' },
+  { t: 'Tourism disrupted', b: 'e' }, { t: 'Costly rebuilding of roads and buildings', b: 'e' }, { t: 'Businesses forced to close', b: 'e' },
+  { t: 'Avalanche at Everest Base Camp', b: 'v' }, { t: 'Landslides blocked mountain routes', b: 'v' }, { t: 'Mountain slopes damaged', b: 'v' }
+]);
+sorter($('#aidSorter'), [{ id: 's', label: '⏱️ Short-term aid (days & weeks)' }, { id: 'l', label: '🏗️ Long-term aid (months & years)' }], [
+  { t: 'Bottled water', b: 's' }, { t: 'Food parcels', b: 's' }, { t: 'Tents for temporary shelter', b: 's' }, { t: 'Medical supplies', b: 's' }, { t: 'Search and rescue teams', b: 's' }, { t: 'Blankets', b: 's' },
+  { t: 'Rebuilding schools', b: 'l' }, { t: 'Rebuilding hospitals', b: 'l' }, { t: 'Repairing roads and railways', b: 'l' }, { t: 'Rebuilding airports', b: 'l' }, { t: 'Repairing water-supply systems', b: 'l' }, { t: 'Tsunami early-warning system', b: 'l' }
+]);
+
+/* ---------- 12. Checklist ---------- */
+(() => {
+  const C = [
+    ['I can name and describe the four main layers of the Earth.', ''],
+    ['I can explain what tectonic plates are and locate the major plates on a map.', 'SOC 3-14a'],
+    ['I can explain what happens where plates move apart, push together and slide past each other.', 'SOC 3-07a'],
+    ['I can give a simple explanation of at least three processes that form a volcanic landscape.', 'SOC 3-07a'],
+    ['I can label the parts of a volcano and describe the four volcano shapes.', 'SOC 3-07a'],
+    ['I can describe a volcano case study (Pompeii or Mount St Helens) in detail.', 'SOC 3-07a'],
+    ['I can explain how an earthquake happens and how earthquakes are measured.', 'SOC 3-07a'],
+    ['I can describe the causes and effects of the 2015 Nepal earthquake.', 'SOC 3-08a'],
+    ['I can explain how a tsunami forms and describe the 2004 Indian Ocean tsunami.', 'SOC 3-07a'],
+    ['I can explain at least three consequences of a natural hazard and suggest how each could be managed.', 'SOC 3-08a'],
+    ['I can explain the difference between short-term and long-term aid, with examples.', 'SOC 3-08a'],
+    ['I can use maps and graphs together to reach a conclusion about natural hazards.', 'SOC 3-14a']
+  ];
+  let done = store.get('ef-check', []);
+  const draw = () => {
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}${c[1] ? `<span class="code">${c[1]}</span>` : ''}</span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%';
+    $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i; done = e.target.checked ? [...new Set([...done, i])] : done.filter(x => x !== i); store.set('ef-check', done); $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`; });
+  draw();
+})();
+
+/* ---------- 13. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(store.get('ef-known', [])), deck = [], i = 0;
+  const build = (shuf) => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck);
+    i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, fc.classList.contains('flip') ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); store.set('ef-known', [...known]); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  build(false);
+})();
+
+/* ---------- 14. Cloze test ---------- */
+(() => {
+  const PARAS = [
+    { h: 'Inside the Earth', x: `The Earth formed about [[4.5 billion|4.5 million|45 billion|450 million]] years ago. Its thin, rocky outer layer is the [[crust|mantle|bedrock|outer core]], made of rocks such as basalt and [[granite|limestone|sandstone|marble]]. Beneath it lies the [[mantle|outer core|inner core|magma layer]], which is mostly [[solid|liquid|gas|molten]] rock that can flow extremely slowly over long periods. The [[outer core|inner core|mantle|crust]] is liquid and made mainly of iron and [[nickel|copper|aluminium|silicon]]. At the very centre, the inner core stays solid despite temperatures of around 5,000°C because of the enormous [[pressure|gravity|density|magnetism]]. The centre is about [[6,400|640|64,000|12,300]] km beneath our feet, yet the deepest hole ever drilled reaches only about [[12.3|123|1.2|64]] km.` },
+    { h: 'Plate tectonics', x: `The Earth’s rigid outer shell is broken into large moving sections called [[tectonic plates|fault blocks|continental shelves|magma chambers]]. The theory that explains their movement is called [[plate tectonics|continental drift|seismology|convection theory]]. Long before this theory, [[Alfred Wegener|Charles Darwin|Isaac Newton|James Hutton]] suggested that the continents were once joined together and had slowly drifted apart. The crust beneath the oceans is called [[oceanic|continental|tectonic|mantle]] crust. The place where two plates meet is called a plate [[boundary|epicentre|hotspot|focus]], and earthquakes, volcanoes and [[mountain ranges|river valleys|sand dunes|glaciers]] are commonly found there. Where plates move apart, [[magma|ash|groundwater|pumice]] rises to fill the gap and forms new crust. Where they push together, one plate may [[sink beneath|slide past|move away from|float above]] the other.` },
+    { h: 'Reading a plate map', x: `On a map of tectonic plates, the arrows show the [[direction|age|thickness|temperature]] in which each plate is moving. Off the west coast of South America, the mainly oceanic [[Nazca|Cocos|Caribbean|Scotia]] Plate meets the South American Plate. Along the southern Mid-Atlantic Ridge, the South American Plate and the [[African|Eurasian|North American|Antarctic]] Plate are moving [[apart|together|past each other|downwards]]. The largest plate, lying beneath much of the Pacific Ocean, is the [[Pacific|Philippine|Nazca|Juan de Fuca]] Plate. Scotland, along with most of Europe and much of Asia, sits on the [[Eurasian|African|Indian|Arabian]] Plate. Some plates, like the African Plate, contain both continental and [[oceanic|volcanic|metamorphic|glacial]] crust.` },
+    { h: 'Magma and eruptions', x: `Molten rock beneath the Earth’s surface is called [[magma|lava|pumice|basalt]]. Once it reaches the surface it is called [[lava|magma|ash|tephra]]. It rises through [[cracks|caves|rivers|tunnels]] and weaknesses in the crust and collects in an underground [[magma chamber|crater|secondary cone|fault]]. An eruption is triggered when [[pressure|temperature|gravity|friction]] from the magma and trapped [[gases|water|crystals|rocks]] builds up. Repeated eruptions add [[layers|craters|faults|plates]] of lava and ash, building the volcano higher. When lava cools, it [[solidifies|evaporates|dissolves|melts]] to form new rock.` },
+    { h: 'Parts of a volcano', x: `Magma travels from the magma chamber up the [[main vent|secondary vent|crater|lava flow]] to the bowl-shaped [[crater|summit|vent|dome]] near the top of the volcano. Some magma escapes through a smaller passage called a [[secondary vent|main vent|fissure|fault]], which can build a [[secondary cone|lava dome|magma chamber|crater lake]] on the volcano’s side. Large lumps of molten or partly molten rock thrown out during an eruption are called volcanic [[bombs|boulders|pellets|plugs]], while [[ash|lava|magma|pumice]], steam and other gases rise in a cloud above the volcano. Molten rock moving across the ground after an eruption is called a lava [[flow|stream|field|dome]].` },
+    { h: 'Types of volcano', x: `Volcanoes are described as active, dormant or [[extinct|erupting|explosive|eroded]]. Mount Etna in [[Italy|Greece|Iceland|Spain]] is an example of an [[active|dormant|extinct|ancient]] volcano. A [[dormant|extinct|active|shield]] volcano is not erupting now but could erupt again, sometimes with little warning, while Arthur’s Seat in Edinburgh is [[extinct|dormant|active|erupting]]. A [[shield|composite|cinder|dome]] volcano is broad with gently sloping sides, whereas a [[composite|shield|cinder cone|lava dome]] volcano is a tall, steep cone built from layers of lava and ash. A small, steep cone of erupted fragments is a [[cinder cone|lava dome|shield volcano|secondary vent]], and thick lava piling up near a vent forms a [[lava dome|cinder cone|crater|composite volcano]].` },
+    { h: 'Vesuvius and Pompeii', x: `In AD [[79|179|1079|29]], Mount Vesuvius, near [[Naples|Rome|Venice|Milan]] in Italy, erupted and buried the Roman city of Pompeii. At about 6:30 am on 24 [[August|July|October|May]], small explosions produced smoke, ash and pumice. By 1:00 pm a huge column rose about [[16|6|60|160]] km into the air. By 5:00 pm around three [[feet|metres|inches|miles]] of ash and pumice covered the city and roofs began to [[collapse|burn|melt|float]]. At about 1:00 am the column collapsed, sending a fast, extremely hot pyroclastic [[surge|stream|plume|bomb]] towards the town. By 8:00 am [[six|two|ten|twenty]] surges had occurred, and more than [[2,000|200|20,000|200,000]] people had been killed.` },
+    { h: 'Mount St Helens', x: `Mount St Helens is a [[composite|shield|cinder cone|lava dome]] volcano in [[Washington|Oregon|Alaska|California]] State, USA. It had previously erupted in the period around [[1857|1957|1757|1907]]. Before it erupted on 18 May [[1980|1908|1990|1960]], scientists noticed small [[earthquakes|tsunamis|landslides|floods]], steam and ash, and a large [[bulge|crater|crack|lake]] growing on its side as [[magma|groundwater|ice|lava]] built up inside. The area around the volcano was [[evacuated|irrigated|fortified|reforested]]. A huge [[landslide|lahar|tsunami|lava flow]] removed part of the mountain, releasing the pressure and causing a [[sideways|vertical|underground|slow]] blast. [[57|570|5,700|7]] people died, forests were flattened and much of the summit was removed.` },
+    { h: 'How earthquakes happen', x: `Most of the strongest earthquakes happen near plate [[boundaries|centres|interiors|cores]]. As plates move, [[friction|gravity|magnetism|convection]] along a [[fault|vent|crater|trench]] can make the rocks stick. Stress and stored elastic [[energy|heat|magma|water]] build up until the rocks suddenly [[slip|melt|freeze|sink]]. The energy then travels through the Earth as [[seismic|sound|tidal|thermal]] waves, which make the ground shake. The point underground where the slip begins is the [[focus|epicentre|fault line|crater]], and the point on the surface directly above it is the [[epicentre|focus|fault line|vent]]. Ground motion is recorded by a [[seismometer|barometer|thermometer|anemometer]].` },
+    { h: 'Measuring earthquakes', x: `The size of an earthquake is described by its [[magnitude|frequency|velocity|altitude]], which is related to the [[energy|area|depth|duration]] it releases. School textbooks often name the [[Richter|Beaufort|Kelvin|Saffir-Simpson]] scale, although large earthquakes are now usually reported using the [[moment magnitude|Mercalli intensity|Beaufort wind|Fujita]] scale. An earthquake below magnitude 2.0 is a [[micro|minor|light|moderate]] earthquake that is not normally felt. A magnitude 5.0–5.9 earthquake can [[damage poorly built buildings|flatten whole cities|go completely unnoticed|cause only gentle rattling]], while 7.0–7.9 is classed as [[major|great|strong|moderate]] and 8.0 or above as [[great|major|extreme|severe]]. Each whole number up the scale releases roughly [[32|10|2|100]] times more energy. Scotland rarely has big earthquakes because it is far from an active plate [[boundary|volcano|ocean|hotspot]].` },
+    { h: 'Nepal 2015', x: `On 25 April [[2015|2005|2010|2018]], a magnitude [[7.8|6.8|8.8|5.8]] earthquake struck Nepal just before midday. Stress had built up as the [[Indian|African|Pacific|Arabian]] Plate pushed beneath the [[Eurasian|Australian|Pacific|Philippine]] Plate. The capital, [[Kathmandu|Pokhara|Lhasa|Delhi]], was badly affected. About [[9,000|900|90,000|275,000]] people died and more than [[600,000|60,000|6,000|6 million]] homes were destroyed. An [[avalanche|tsunami|lava flow|flood]] struck Everest Base Camp, killing 19 people, and landslides blocked mountain routes. Ancient [[temples|castles|bridges|stadiums]] were damaged, and the loss of [[tourism|oil exports|shipbuilding|car manufacturing]] made the economic impact even worse.` },
+    { h: 'Tsunamis', x: `A tsunami is a series of large sea [[waves|currents|tides|storms]] caused by a sudden displacement of water, often by an undersea [[earthquake|landslip|current|storm]]. In deep water the waves travel very fast, but as they reach shallow coastal water they [[slow down|speed up|shrink|disappear]] and grow much higher. A natural warning sign is that the sea may suddenly [[retreat|freeze|boil|rise slightly]], exposing the seabed. The Boxing Day tsunami struck on 26 December [[2004|2014|1994|2008]] in the [[Indian|Pacific|Atlantic|Arctic]] Ocean after a magnitude [[9.3|7.3|6.3|8.0]] earthquake near Sumatra in [[Indonesia|Thailand|India|Japan]]. Countries including Thailand, Sri Lanka and India were hit, and about [[275,000|27,500|2.75 million|2,750]] people died. Damage was estimated at about US$[[9.9 billion|99 million|990 billion|9.9 million]], tourist resorts were wrecked and some low-lying [[islands|mountains|deserts|plateaus]] were temporarily submerged.` },
+    { h: 'Responding to disasters', x: `Aid given immediately to meet basic needs and save lives is called [[short-term|long-term|development|bilateral]] aid. Examples include food, temporary [[shelter|schools|airports|roads]], medical supplies and clean [[water|concrete|steel|timber]]. Clean drinking water is vital because it prevents dehydration and reduces the risk of [[disease|flooding|looting|erosion]]. [[Long-term|Short-term|Emergency|Immediate]] aid helps a country rebuild over months or years, for example by rebuilding schools, hospitals, roads and [[airports|tents|food parcels|blankets]]. After 2004, an Indian Ocean tsunami [[early-warning system|flood barrier|coastal motorway|desalination plant]] was developed so that coastal communities could be warned in time to [[evacuate|rebuild|vote|insure]]. British charities raised around £[[330 million|33 million|3.3 billion|330,000]], and about £[[7 billion|700 million|70 billion|7 million]] of aid was promised.` }
+  ];
+  const blanks = [];
+  const root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => {
+      const opts = g.split('|'), id = blanks.length;
+      blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null });
+      return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`;
+    });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => {
+    const n = blanks.filter(b => b.val).length;
+    $('#tProg').style.width = (n / blanks.length * 100) + '%';
+    $('#tCount').textContent = `${n} / ${blanks.length} filled`;
+  };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return;
+    e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join('');
+    pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px';
+    $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open);
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans;
+      el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered Earth Forces! 🌋' : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the sections and flashcards above, then try again.';
+    const R = $('#tResult'); R.style.display = '';
+    R.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { checked = false; blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  progress();
+})();
+</script>
+</body>
+</html>

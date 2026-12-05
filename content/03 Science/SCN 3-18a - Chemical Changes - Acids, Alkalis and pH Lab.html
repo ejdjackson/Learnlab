@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acids, Alkalis and pH Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Lab kit additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#f3f0ff 0%,#d0bfff 18%,#845ef7 42%,#6a4c93 70%,#1a1028 100%)}
+:root{--accent:#6a4c93;--accent-soft:#f4f0fa}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#c0a6f0;--accent-soft:#221a30}}:root[data-theme="dark"]{--accent:#c0a6f0;--accent-soft:#221a30}:root[data-theme="dark"] .btn.primary{color:#1a1028}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#1a1028}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Science · Materials: chemical changes · Chemistry · Third Level</div>
+    <h1>Acids, Alkalis and pH</h1>
+    <p class="sub">Lemon juice, vinegar, soap and oven cleaner all have something in common: they are acids or alkalis. Use indicators to test them, place everyday substances on the pH scale, neutralise an acid drop by drop, and find out where neutralisation helps in real life. Play with each model, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>0–14</b> the pH scale</span><span class="chip"><b>pH 7</b> neutral</span><span class="chip"><b>acid + alkali</b> → salt + water</span><span class="chip"><b id="chipCards"></b> flashcards</span><span class="chip"><b id="chipParas"></b>-part final test</span></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroPH"></g></svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#indicators">1 · Indicators</a>
+    <a href="#scale">2 · The pH scale</a>
+    <a href="#neutral">3 · Neutralisation</a>
+    <a href="#everyday">4 · Neutralisation in real life</a>
+    <a href="#safety">5 · Hazards and safety</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+<main class="wrap">
+<!-- 1 INDICATORS -->
+<section class="topic" id="indicators">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Indicators</h2></div>
+  <div class="tags"><span class="tag">SCN 3-18a</span><span class="tag">Practical</span></div>
+  <p class="lead">Never taste or touch a chemical to find out what it is! Instead, use an <b>indicator</b>: a dye that changes colour in <b>acids</b> and <b>alkalis</b>. <b>Litmus</b> turns red in acids and blue in alkalis. <b>Universal indicator</b> has a whole rainbow of colours, so it shows <b>how</b> acidic or alkaline something is. You can even make your own indicator from <b>red cabbage</b>. Choose an indicator and change the pH.</p>
+  <div class="card">
+    <div class="seg" id="inSeg" role="group" aria-label="Choose an indicator"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <div class="slider"><div class="sl-head"><span>pH of the solution</span><b id="inPV"></b></div><input type="range" id="inP" min="0" max="14" value="3"></div>
+        <svg class="scene" id="inSvg" viewBox="0 0 400 250" role="img" aria-label="A test tube of solution with indicator added" style="background:var(--surface-2);margin-top:10px"></svg>
+      </div>
+      <div class="info" id="inInfo"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Make a red cabbage indicator</h3>
+    <ol style="margin:0;padding-left:1.3em;line-height:1.7">
+      <li>Chop a few red cabbage leaves and put them in a beaker.</li>
+      <li>Cover with hot water (from a kettle, with an adult) and leave for 10 minutes, stirring.</li>
+      <li>Filter the purple liquid: this is your indicator.</li>
+      <li>Add a few drops to small amounts of vinegar, lemon juice, water, baking soda solution and soapy water. Record the colours in a table.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 2 SCALE -->
+<section class="topic" id="scale">
+  <div class="sec-head"><span class="sec-num">02</span><h2>The pH scale</h2></div>
+  <div class="tags"><span class="tag">SCN 3-18a</span><span class="tag">Home Economics link</span></div>
+  <p class="lead">The <b>pH scale</b> runs from 0 to 14. Below 7 is <b>acidic</b>, and the lower the number the stronger the acid. Exactly 7 is <b>neutral</b>. Above 7 is <b>alkaline</b>, and the higher the number the stronger the alkali. Acids taste sour (think lemons and vinegar); alkalis feel soapy. An alkali is a <b>base</b> that dissolves in water. Choose a substance to see where it sits.</p>
+  <div class="card">
+    <div class="seg" id="phSeg" role="group" aria-label="Choose a substance"></div>
+    <svg class="scene" id="phSvg" viewBox="0 0 640 190" role="img" aria-label="The pH scale with the chosen substance marked" style="background:var(--surface-2);margin-top:12px"></svg>
+    <div class="info" id="phInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h3>Acid, neutral or alkali?</h3>
+    <p class="small muted">Sort each substance. Click a card, then the box (or drag it).</p>
+    <div id="phSorter"></div>
+  </div>
+</section>
+
+<!-- 3 NEUTRALISATION -->
+<section class="topic" id="neutral">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Neutralisation</h2></div>
+  <div class="tags"><span class="tag">SCN 3-18a</span><span class="tag">MTH 3-21a graphs link</span></div>
+  <p class="lead">When an alkali is added to an acid, they cancel each other out. This reaction is called <b>neutralisation</b>, and it makes a <b>salt</b> and <b>water</b>. Here, sodium hydroxide (an alkali) is added to 25 cm³ of hydrochloric acid with universal indicator, a little at a time. Watch the colour and the pH graph.</p>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <div class="slider"><div class="sl-head"><span>Sodium hydroxide added</span><b id="nuVV"></b></div><input type="range" id="nuV" min="0" max="50" value="0"></div>
+        <svg class="scene" id="nuSvg" viewBox="0 0 400 270" role="img" aria-label="A burette adding alkali to acid in a flask, with a graph of pH" style="background:var(--surface-2);margin-top:10px"></svg>
+      </div>
+      <div class="info" id="nuInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Word equations.</b> acid + alkali → salt + water. For example: <b>hydrochloric acid + sodium hydroxide → sodium chloride + water</b>. The salt's name comes from the metal in the alkali and the acid used: hydrochloric acid makes <b>chlorides</b>, sulfuric acid makes <b>sulfates</b>, nitric acid makes <b>nitrates</b>.</div>
+  </div>
+  <div class="card">
+    <h3>Quick check: name the salt</h3>
+    <div id="nuQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 EVERYDAY -->
+<section class="topic" id="everyday">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Neutralisation in real life</h2></div>
+  <div class="tags"><span class="tag">SCN 3-18a</span><span class="tag">SCN 3-19b acid rain link</span></div>
+  <p class="lead">Neutralisation is used every day: in your stomach, your mouth, your garden, and Scotland's lochs and fields. Click each card to find out how.</p>
+  <div class="card">
+    <div class="src-cards" id="evCards"></div>
+    <div class="info" id="evInfo" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- 5 SAFETY -->
+<section class="topic" id="safety">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Hazards and safety</h2></div>
+  <div class="tags"><span class="tag">SCN 3-18a</span><span class="tag">Lab safety</span></div>
+  <p class="lead">Strong acids and alkalis are <b>corrosive</b>: they can burn skin and damage eyes. Alkalis are especially dangerous to eyes. Bottles carry <b>hazard symbols</b> to warn you. A <b>concentrated</b> acid has lots of acid in a little water; a <b>dilute</b> acid has been mixed with lots of water and is less hazardous. Click a hazard symbol.</p>
+  <div class="card">
+    <div class="src-cards" id="hzCards"></div>
+    <div class="info" id="hzInfo" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <h3>Diluting an acid</h3>
+    <p class="small muted">Each time an acid is diluted ten times (1 part acid to 9 parts water), its pH goes up by about 1. It gets closer to 7, but never goes past it.</p>
+    <div class="grid2">
+      <div>
+        <div class="slider"><div class="sl-head"><span>Number of ten-times dilutions</span><b id="dlNV"></b></div><input type="range" id="dlN" min="0" max="6" value="0"></div>
+        <svg class="scene" id="dlSvg" viewBox="0 0 400 200" role="img" aria-label="Beakers showing the acid being diluted" style="background:var(--surface-2);margin-top:10px"></svg>
+      </div>
+      <div class="info" id="dlInfo"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check: staying safe</h3>
+    <div id="hzQuiz"></div>
+  </div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Third and Fourth Level science benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 9 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or number that fits. Read the whole sentence first, because several options look right. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 3-18a (from the S2 Science guide): indicators; the pH of everyday substances; acid, neutral and alkaline; neutralisation and its everyday uses · Links: SCN 3-19b (acid rain), SCN 3-16b (solutions), SCN 3-12a (digestion).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i>; Royal Society of Chemistry; CLEAPSS and SSERC safety guidance. pH values are typical and vary between brands.</p>
+    <p>S2 Science · Chemical changes · Chemistry · Part of Conor's S2 study pages in the 03 Science folder. Related pages: <a href="SCN 3-17b - Earth's Materials - Extracting Useful Substances Lab.html" class="otherlink" data-file="SCN 3-17b - Earth's Materials - Extracting Useful Substances Lab.html">Extracting Useful Substances</a> · <a href="SCN 3-19a - Chemical Changes - Signs and Rates of Reaction Lab.html" class="otherlink" data-file="SCN 3-19a - Chemical Changes - Signs and Rates of Reaction Lab.html">Signs and Rates of Reaction</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper: one row per question, buttons for the options ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "acids", "name": "S2 Acids and Alkalis Lab", "file": "acids-progress.json", "topic": "acids, alkalis and pH", "emoji": "🧪", "links": {"SCN 3-17b - Earth's Materials - Extracting Useful Substances Lab.html": "https://claude.ai/artifact/9rAD5t2H7sLGxAFgZCZVW1", "SCN 3-19a - Chemical Changes - Signs and Rates of Reaction Lab.html": "https://claude.ai/artifact/2QBh9EMuP574a6CPmx826N"}};
+const FLASHCARDS = [
+  ['Indicators', 'What is an indicator?', 'A dye that changes colour depending on whether a solution is acidic, neutral or alkaline.'],
+  ['Indicators', 'What colour is litmus in acid and in alkali?', 'Red in acid, blue in alkali.'],
+  ['Indicators', 'Why is universal indicator more useful than litmus?', 'It has a range of colours, so it shows the pH (how strong the acid or alkali is).'],
+  ['Indicators', 'Universal indicator colours for strong acid, neutral and strong alkali?', 'Red, green and purple.'],
+  ['Indicators', 'Name a natural indicator you can make at home.', 'Red cabbage juice.'],
+  ['Indicators', 'What colour is phenolphthalein in acid and in alkali?', 'Colourless in acid, pink in alkali.'],
+  ['pH scale', 'What range does the pH scale cover?', '0 to 14.'],
+  ['pH scale', 'What pH is neutral?', '7.'],
+  ['pH scale', 'Is pH 2 or pH 5 more acidic?', 'pH 2: the lower the number, the stronger the acid.'],
+  ['pH scale', 'Is pH 13 or pH 9 more alkaline?', 'pH 13: the higher the number, the stronger the alkali.'],
+  ['pH scale', 'Give three everyday acids.', 'Lemon juice, vinegar, cola (also stomach acid).'],
+  ['pH scale', 'Give three everyday alkalis.', 'Oven cleaner, bleach, baking soda (also toothpaste and soap).'],
+  ['pH scale', 'What is a base? What is an alkali?', 'A base neutralises an acid; an alkali is a base that dissolves in water.'],
+  ['pH scale', 'Why is ordinary rain water slightly acidic?', 'Carbon dioxide from the air dissolves in it.'],
+  ['Neutralisation', 'What is neutralisation?', 'The reaction between an acid and a base (such as an alkali) that cancels them out.'],
+  ['Neutralisation', 'acid + alkali → ?', 'salt + water.'],
+  ['Neutralisation', 'hydrochloric acid + sodium hydroxide → ?', 'sodium chloride + water.'],
+  ['Neutralisation', 'Which salts are made from sulfuric acid?', 'Sulfates.'],
+  ['Neutralisation', 'Which salts are made from nitric acid?', 'Nitrates.'],
+  ['Neutralisation', 'What happens to the pH as alkali is added to an acid?', 'It rises: slowly at first, then quickly through 7 near the neutral point.'],
+  ['Real life', 'How do indigestion tablets work?', 'They contain a base that neutralises excess stomach acid.'],
+  ['Real life', 'Why do farmers spread lime on fields?', 'To neutralise acidic soil so crops grow better.'],
+  ['Real life', 'Why does toothpaste help prevent tooth decay?', 'It is slightly alkaline and neutralises acids made by bacteria.'],
+  ['Real life', 'How were acidified lochs in Galloway treated?', 'By adding limestone to neutralise the acid.'],
+  ['Safety', 'What does the corrosive hazard symbol mean?', 'The substance can destroy skin, eyes and other materials.'],
+  ['Safety', 'What is the difference between a concentrated and a dilute acid?', 'Concentrated has lots of acid in little water; dilute has been mixed with lots of water.'],
+  ['Safety', 'What does diluting an acid ten times do to its pH?', 'Raises it by about 1, towards 7 (but never past 7).'],
+  ['Safety', 'What should you do if acid gets on your skin?', 'Wash with lots of running water and tell your teacher.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Indicators', x: `A dye that changes colour in acids and alkalis is called an [[indicator|catalyst|enzyme|electrolyte]]. Litmus turns [[red|blue|green|yellow]] in acids. Litmus turns [[blue|red|pink|orange]] in alkalis. Universal indicator is [[green|red|purple|colourless]] in a neutral solution. Phenolphthalein turns [[pink|blue|red|black]] in alkalis.` },
+  { h: 'The pH scale', x: `The pH scale runs from 0 to [[14|7|10|100]]. A solution with pH 7 is [[neutral|acidic|alkaline|corrosive]]. Lemon juice has a pH [[below|above|equal to|far above]] 7. The [[lower|higher|middle|closer to 7]] the pH, the stronger the acid. Oven cleaner is a strong [[alkali|acid|salt|indicator]].` },
+  { h: 'Neutralisation', x: `An acid reacts with an alkali in a [[neutralisation|decomposition|combustion|distillation]] reaction. The products are a salt and [[water|hydrogen|oxygen|carbon]]. Hydrochloric acid and sodium hydroxide make sodium [[chloride|sulfate|nitrate|carbonate]]. Sulfuric acid makes salts called [[sulfates|chlorides|nitrates|oxides]]. When exactly neutralised, the pH is [[7|0|14|1]].` },
+  { h: 'Neutralisation in real life', x: `Antacid tablets neutralise excess [[stomach|battery|soil|loch]] acid. Farmers spread [[lime|salt|sugar|sand]] on acidic soil. Bacteria on teeth make [[acids|alkalis|salts|indicators]]. Toothpaste is slightly [[alkaline|acidic|corrosive|neutral]]. Limestone was added to acidified [[lochs|stomachs|ovens|batteries]] in Galloway.` },
+  { h: 'Hazards and safety', x: `Substances that destroy skin are labelled [[corrosive|flammable|oxidising|neutral]]. A [[dilute|concentrated|pure|strong]] acid has been mixed with lots of water. Diluting an acid moves its pH towards [[7|0|14|1]]. Spilled acid should be washed off with lots of [[water|alkali|vinegar|oil]]. Always wear eye [[protection|drops|liner|shadow]] when using acids and alkalis.` }
+];
+
+const PAGE_CHECK = [
+  ['I can use indicators, including universal indicator, to test whether a solution is acidic, neutral or alkaline.', 'SCN 3-18a'],
+  ['I can use the pH scale to say how acidic or alkaline a substance is.', 'SCN 3-18a'],
+  ['I can name everyday acids and alkalis and place them on the pH scale.', 'SCN 3-18a'],
+  ['I can describe neutralisation and write the word equation acid + alkali → salt + water.', 'SCN 3-18a'],
+  ['I can name the salt made from a given acid and alkali.', 'SCN 3-18a'],
+  ['I can give everyday examples of neutralisation, such as antacids and liming soils.', 'SCN 3-18a'],
+  ['I can recognise hazard symbols and handle acids and alkalis safely.', 'SCN 3-18a']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Shared colours, refreshed when the theme changes ---------- */
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const cards = (wrap, info, list, render) => {
+  let cur = 0;
+  $(wrap).innerHTML = list.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const show = () => { $$(wrap + ' .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur)); $(info).innerHTML = render(list[cur]); };
+  $(wrap).addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; show(); });
+  show();
+};
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init; $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(); });
+  mark(); return () => cur;
+};
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const UIC = ['#d0021b', '#e8341c', '#f4581f', '#fa8124', '#fdaa2a', '#fdd33a', '#d9e04a', '#8cc63f', '#3cae52', '#1e9e74', '#1a8aa0', '#2160b6', '#2e3f9e', '#3b2a85', '#4a1e6e'];
+const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join(''); };
+const ui = p => { p = clamp(p, 0, 14); const i = Math.min(13, Math.floor(p)); return mix(UIC[i], UIC[i + 1], p - i); };
+const kind = p => p < 6.95 ? 'acidic' : p > 7.05 ? 'alkaline' : 'neutral';
+const tube = (x, y, w, h, col, op = 1) => `<path d="M${x},${y} L${x},${y + h - w / 2} A${w / 2},${w / 2} 0 0 0 ${x + w},${y + h - w / 2} L${x + w},${y}" fill="${col}" fill-opacity="${op}"/>`;
+
+/* ---------- Hero: a rack of universal-indicator tubes ---------- */
+(() => {
+  const g = $('#heroPH'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000; let h = '';
+    [1, 4, 7, 10, 13].forEach((p, i) => {
+      const x = 170 + i * 42, lv = 150 + Math.sin(s * 1.6 + i) * 3;
+      h += tube(x + 3, lv, 24, 280 - lv - 3, ui(p), .95) + `<path d="M${x},120 L${x},268 A15,15 0 0 0 ${x + 30},268 L${x + 30},120" fill="none" stroke="#f3f0ff" stroke-width="3" opacity=".9"/>`;
+      for (let b = 0; b < 2; b++) { const k = (s * .5 + b / 2 + i * .23) % 1; h += `<circle cx="${x + 15 + Math.sin(k * 8 + i) * 5}" cy="${270 - k * (270 - lv)}" r="2.5" fill="#fff" opacity="${(.7 * (1 - k)).toFixed(2)}"/>`; }
+      h += `<text x="${x + 15}" y="320" text-anchor="middle" font-size="16" font-weight="800" fill="#f3f0ff">${p}</text>`;
+    });
+    h += `<rect x="155" y="190" width="230" height="14" rx="4" fill="#3b2a5c" opacity=".85"/><rect x="155" y="292" width="230" height="10" rx="4" fill="#3b2a5c" opacity=".85"/>`;
+    g.innerHTML = `<g transform="translate(40,30) scale(.75)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Indicators ---------- */
+(() => {
+  const cab = ['#c2185b', '#d81b60', '#c2185b', '#ad1457', '#8e24aa', '#7b1fa2', '#5e35b1', '#3949ab', '#1e88e5', '#00897b', '#43a047', '#7cb342', '#c0ca33', '#fdd835', '#fbc02d'];
+  const I = [
+    { n: 'Universal indicator', c: p => ui(p), d: 'A mixture of dyes. Its colour tells you the pH: red and orange for strong acids, yellow for weak acids, green for neutral, blue for weak alkalis and purple for strong alkalis.' },
+    { n: 'Litmus', c: p => p < 6.5 ? '#e03131' : p > 7.5 ? '#1c7ed6' : '#9c36b5', d: 'Made from lichens. It only tells you <b>acid</b> (red) or <b>alkali</b> (blue), not how strong. Litmus paper is quick to use: blue litmus turns red in acid; red litmus turns blue in alkali.' },
+    { n: 'Red cabbage', c: p => cab[Math.round(clamp(p, 0, 14))], d: 'A natural indicator you can make at home. Pink-red in acids, purple when neutral, blue then green in alkalis, and yellow in very strong alkalis.' },
+    { n: 'Phenolphthalein', c: p => p < 8.3 ? '#ffffff' : mix('#fcc2d7', '#e64980', (p - 8.3) / 3), d: '<b>Colourless</b> in acids and neutral solutions, and bright <b>pink</b> in alkalis. Chemists use it to spot the exact moment an acid is neutralised.' }
+  ];
+  const sl = $('#inP'), svg = $('#inSvg');
+  const draw = () => {
+    const p = +sl.value, ind = I[cur()], c = ind.c(p); $('#inPV').textContent = 'pH ' + p;
+    let h = `<path d="M60,40 L60,190 A30,30 0 0 0 120,190 L120,40" fill="${CL.surface}" fill-opacity=".5"/>` + tube(62, 90, 56, 128, c, c === '#ffffff' ? .55 : .95) + `<path d="M60,40 L60,190 A30,30 0 0 0 120,190 L120,40" fill="none" stroke="${CL.ink}" stroke-width="2.5"/>`;
+    h += `<text x="90" y="244" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">pH ${p}: ${kind(p)}</text>`;
+    for (let k = 0; k <= 14; k++) { const x = 160 + k * 15.5, cc = ind.c(k); h += `<rect x="${x}" y="110" width="15" height="44" fill="${cc}" ${cc === '#ffffff' ? `stroke="${CL.line}"` : ''}/><text x="${x + 7.5}" y="172" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${k}</text>`; }
+    h += `<path d="M${160 + p * 15.5 + 7.5},104 l-7,-12 h14 z" fill="${CL.ink}"/><text x="160" y="80" font-size="12" font-weight="700" fill="${CL.ink}">${ind.n} colour chart</text><text x="160" y="196" font-size="11" fill="${CL['ink-2']}">acid</text><text x="276" y="196" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">neutral</text><text x="392" y="196" text-anchor="end" font-size="11" fill="${CL['ink-2']}">alkali</text>`;
+    svg.innerHTML = h;
+    $('#inInfo').innerHTML = `<h3>${ind.n}</h3><p style="margin:0 0 .5em">${ind.d}</p><p style="margin:0">At <b>pH ${p}</b> the solution is <b>${kind(p)}</b>${p < 7 ? (p <= 2 ? ' (a strong acid)' : p >= 5 ? ' (a weak acid)' : '') : p > 7 ? (p >= 12 ? ' (a strong alkali)' : p <= 9 ? ' (a weak alkali)' : '') : ''}.</p>`;
+  };
+  const cur = segOpts('#inSeg', I.map(i => i.n), 0, () => draw());
+  sl.addEventListener('input', draw); onTheme(draw);
+})();
+
+/* ---------- 2. The pH scale ---------- */
+(() => {
+  const S = [
+    ['🔋 Battery acid', .5, 'Sulfuric acid in car batteries. Extremely corrosive.'],
+    ['🫃 Stomach acid', 1.5, 'Hydrochloric acid in your stomach kills germs and helps digest food. Your stomach lining protects you from it.'],
+    ['🍋 Lemon juice', 2, 'Contains citric acid, which gives the sour taste.'],
+    ['🥤 Cola', 2.5, 'Contains phosphoric and carbonic acids. Sipping it all day can dissolve tooth enamel.'],
+    ['🍟 Vinegar', 3, 'A dilute solution of ethanoic (acetic) acid. Essential on chips.'],
+    ['☕ Black coffee', 5, 'Weakly acidic.'],
+    ['🌧️ Rain water', 5.6, 'Naturally slightly acidic because carbon dioxide dissolves in it. Acid rain has a pH below about 5.'],
+    ['🥛 Milk', 6.5, 'Very slightly acidic, almost neutral.'],
+    ['💧 Pure water', 7, 'Exactly neutral: neither acid nor alkali.'],
+    ['🩸 Blood', 7.4, 'Very slightly alkaline. Your body keeps it within a narrow range.'],
+    ['🌊 Sea water', 8.1, 'Slightly alkaline. Extra carbon dioxide from burning fossil fuels is slowly making the oceans less alkaline.'],
+    ['🧁 Baking soda', 9, 'Sodium hydrogencarbonate. A weak alkali used in baking and to neutralise acids.'],
+    ['🦷 Toothpaste', 9, 'Weakly alkaline to neutralise acids made by bacteria on your teeth.'],
+    ['💊 Antacid', 10, 'Milk of magnesia (magnesium hydroxide) neutralises excess stomach acid.'],
+    ['🧽 Ammonia cleaner', 11.5, 'An alkali used for cleaning glass and surfaces.'],
+    ['🧴 Bleach', 12.5, 'A strong alkali. Never mix bleach with acidic cleaners: a poisonous gas is made.'],
+    ['🔥 Oven cleaner', 13.5, 'Contains sodium hydroxide, a very strong alkali that dissolves grease. Corrosive.']
+  ];
+  const svg = $('#phSvg'), X = p => 40 + p * 40;
+  const draw = () => {
+    const [n, p, d] = S[cur()]; let h = '';
+    for (let k = 0; k < 14; k++) h += `<rect x="${X(k)}" y="90" width="40.5" height="34" fill="${ui(k + .5)}"/>`;
+    for (let k = 0; k <= 14; k++) h += `<line x1="${X(k)}" y1="124" x2="${X(k)}" y2="132" stroke="${CL['ink-2']}"/><text x="${X(k)}" y="146" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">${k}</text>`;
+    h += `<text x="${X(3.5)}" y="172" text-anchor="middle" font-size="13" font-weight="800" fill="#e03131">◀ more acidic</text><text x="${X(7)}" y="172" text-anchor="middle" font-size="13" font-weight="800" fill="#2f9e44">neutral</text><text x="${X(10.5)}" y="172" text-anchor="middle" font-size="13" font-weight="800" fill="#4263eb">more alkaline ▶</text>`;
+    S.forEach(s => h += `<circle cx="${X(s[1])}" cy="80" r="3" fill="${CL['ink-2']}" opacity=".5"/>`);
+    const x = X(p), lx = clamp(x, 90, 550);
+    h += `<line x1="${x}" y1="56" x2="${x}" y2="124" stroke="${CL.ink}" stroke-width="3"/><circle cx="${x}" cy="107" r="7" fill="#fff" stroke="${CL.ink}" stroke-width="3"/><rect x="${lx - 80}" y="16" width="160" height="34" rx="17" fill="${CL.ink}"/><text x="${lx}" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.surface}">${n.replace(/^\S+ /, '')}: pH ${p}</text>`;
+    svg.innerHTML = h;
+    $('#phInfo').innerHTML = `<h3>${n}: pH ${p}, ${kind(p)}</h3><p style="margin:0">${d}</p>`;
+  };
+  const cur = segOpts('#phSeg', S.map(s => s[0]), 2, () => draw());
+  onTheme(draw);
+  sorter($('#phSorter'), [{ id: 'a', label: '🍋 Acid (pH below 7)' }, { id: 'n', label: '💧 Neutral (pH 7)' }, { id: 'k', label: '🧼 Alkali (pH above 7)' }], [
+    { t: 'vinegar', b: 'a' }, { t: 'lemon juice', b: 'a' }, { t: 'stomach acid', b: 'a' }, { t: 'cola', b: 'a' }, { t: 'turns litmus red', b: 'a' },
+    { t: 'pure water', b: 'n' }, { t: 'sodium chloride solution', b: 'n' }, { t: 'turns universal indicator green', b: 'n' }, { t: 'sugar solution', b: 'n' },
+    { t: 'oven cleaner', b: 'k' }, { t: 'baking soda solution', b: 'k' }, { t: 'soap', b: 'k' }, { t: 'turns litmus blue', b: 'k' }
+  ]);
+})();
+
+/* ---------- 3. Neutralisation ---------- */
+(() => {
+  const pH = v => { const a = 2.5 - .1 * v, tot = 25 + v; if (Math.abs(a) < 1e-9) return 7; return a > 0 ? -Math.log10(a / tot) : 14 + Math.log10(-a / tot); };
+  const sl = $('#nuV'), svg = $('#nuSvg');
+  const draw = () => {
+    const v = +sl.value, p = pH(v), c = ui(p); $('#nuVV').textContent = v + ' cm³';
+    let h = `<rect x="52" y="10" width="14" height="110" rx="3" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2"/><rect x="54" y="${12 + v * 1.6}" width="10" height="${Math.max(0, 106 - v * 1.6)}" fill="#d0ebff"/><path d="M56,120 L62,120 L60,134 L58,134 Z" fill="${CL.ink}"/><text x="76" y="30" font-size="11" fill="${CL['ink-2']}">burette of</text><text x="76" y="44" font-size="11" fill="${CL['ink-2']}">sodium</text><text x="76" y="58" font-size="11" fill="${CL['ink-2']}">hydroxide</text>`;
+    const lv = 214 - Math.min(v, 50) * .5;
+    h += `<path d="M48,140 L70,140 L70,170 L100,226 Q104,236 92,236 L26,236 Q14,236 18,226 L48,170 Z" fill="${CL.surface}" fill-opacity=".5"/><clipPath id="nuClip"><path d="M48,140 L70,140 L70,170 L100,226 Q104,236 92,236 L26,236 Q14,236 18,226 L48,170 Z"/></clipPath><rect x="10" y="${lv}" width="100" height="40" fill="${c}" clip-path="url(#nuClip)"/><path d="M48,140 L70,140 L70,170 L100,226 Q104,236 92,236 L26,236 Q14,236 18,226 L48,170 Z" fill="none" stroke="${CL.ink}" stroke-width="2.5"/><text x="59" y="256" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">acid + indicator</text>`;
+    const GX = x => 160 + x * 4.4, GY = y => 230 - y * 14.5;
+    h += `<rect x="160" y="${GY(14)}" width="220" height="${GY(0) - GY(14)}" fill="${CL.surface}" opacity=".6"/>`;
+    for (let y = 0; y <= 14; y += 2) h += `<line x1="160" y1="${GY(y)}" x2="380" y2="${GY(y)}" stroke="${CL.line}"/><text x="154" y="${GY(y) + 4}" text-anchor="end" font-size="10" fill="${CL['ink-2']}">${y}</text>`;
+    for (let x = 0; x <= 50; x += 10) h += `<text x="${GX(x)}" y="246" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${x}</text>`;
+    h += `<line x1="160" y1="${GY(7)}" x2="380" y2="${GY(7)}" stroke="#2f9e44" stroke-dasharray="4 3"/><text x="270" y="262" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">alkali added (cm³)</text><text x="134" y="${GY(7)}" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}" transform="rotate(-90 134 ${GY(7)})">pH</text>`;
+    let d = ''; for (let x = 0; x <= v + 1e-9; x += .25) d += (x ? 'L' : 'M') + GX(x).toFixed(1) + ',' + GY(pH(x)).toFixed(1);
+    h += `<path d="${d}" fill="none" stroke="${CL.accent}" stroke-width="3"/><circle cx="${GX(v)}" cy="${GY(p)}" r="6" fill="${c}" stroke="${CL.ink}" stroke-width="2"/>`;
+    svg.innerHTML = h;
+    const msg = v === 0 ? 'Only acid in the flask: pH 1, so universal indicator is <b>red</b>.' : v < 25 ? `Some of the acid has been neutralised, but there is still acid left over, so the solution is still <b>acidic</b>. Notice how the pH hardly changes at first, then shoots up near 25 cm³.` : v === 25 ? 'Exactly enough alkali has been added to cancel out all the acid. The solution is <b>neutral</b> (pH 7, green). The flask now holds <b>sodium chloride</b> (salt) dissolved in water. Evaporating the water would leave salt crystals.' : 'Too much alkali! The acid is all used up, and the extra sodium hydroxide makes the solution <b>alkaline</b>.';
+    $('#nuInfo').innerHTML = `<h3>pH ${p.toFixed(1)}: ${kind(+p.toFixed(1))}</h3><p style="margin:0">${msg}</p>`;
+  };
+  sl.addEventListener('input', draw); onTheme(draw);
+  quiz($('#nuQuiz'), [
+    qz('hydrochloric acid + sodium hydroxide →', 'sodium chloride + water', ['sodium sulfate + water', 'hydrogen + oxygen'], 'Hydrochloric acid makes chlorides.'),
+    qz('sulfuric acid + potassium hydroxide →', 'potassium sulfate + water', ['potassium chloride + water', 'sulfur + water'], 'Sulfuric acid makes sulfates; the metal comes from the alkali.'),
+    qz('nitric acid + sodium hydroxide →', 'sodium nitrate + water', ['sodium chloride + water', 'nitrogen + water'], 'Nitric acid makes nitrates.'),
+    qz('What is the pH when an acid has been exactly neutralised by an alkali?', '7', ['0', '14'], 'Neutral solutions have pH 7.'),
+    qz('Which colour is universal indicator in a neutral solution?', 'Green', ['Red', 'Purple'], 'Red is a strong acid and purple a strong alkali.')
+  ]);
+})();
+
+/* ---------- 4. Everyday neutralisation ---------- */
+(() => {
+  cards('#evCards', '#evInfo', [
+    { e: '💊', n: 'Indigestion', p: 'Too much hydrochloric acid in the stomach causes indigestion and heartburn.', f: '<b>Antacid tablets</b> contain bases such as calcium carbonate or magnesium hydroxide, which neutralise the extra acid.' },
+    { e: '🦷', n: 'Tooth decay', p: 'Bacteria on your teeth feed on sugar and make acids, which dissolve tooth enamel.', f: '<b>Toothpaste</b> is slightly alkaline and helps neutralise the acid. Brushing also removes the bacteria. Cutting down on sugary drinks helps most of all.' },
+    { e: '🌾', n: 'Acidic soil', p: 'Much Scottish soil is naturally acidic, especially in the wet uplands, and rain washes out alkaline minerals. Most crops grow poorly in acidic soil.', f: 'Farmers spread <b>lime</b> (calcium oxide or crushed limestone) to neutralise the soil. Gardeners test soil pH with a kit. Some plants, such as heather and rhododendrons, actually like acid soil.' },
+    { e: '🏞️', n: 'Acidified lochs', p: 'In the 1970s and 1980s, acid rain from burning coal made many lochs in Galloway acidic, and fish such as trout died.', f: 'Limestone was added to some lochs and their catchments to neutralise them. Cleaner power stations have since cut acid rain, and many lochs are recovering.' },
+    { e: '🌿', n: 'Stings', p: 'Nettle stings contain methanoic acid, which makes your skin itch and burn.', f: 'Rubbing with a dock leaf is a famous folk remedy, though scientists are not sure it works! A weak alkali such as baking soda paste may help soothe some stings.' },
+    { e: '🏭', n: 'Factory waste', p: 'Factories can produce acidic waste water and gases.', f: 'Waste is neutralised with lime before it is released into rivers. Power station chimneys can be fitted with "scrubbers" that use limestone to remove acidic sulfur dioxide.' },
+    { e: '🧁', n: 'Baking', p: 'Scones and soda bread need to rise without yeast.', f: '<b>Baking soda</b> (an alkali) reacts with an acid such as buttermilk or cream of tartar. The neutralisation makes bubbles of <b>carbon dioxide</b> gas, which make the dough rise.' }
+  ], d => `<h3>${d.e} ${d.n}</h3><dl class="kv"><dt>The problem</dt><dd>${d.p}</dd><dt>Neutralisation</dt><dd>${d.f}</dd></dl>`);
+})();
+
+/* ---------- 5. Hazards and safety ---------- */
+(() => {
+  const dia = (g, sz) => `<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true" style="vertical-align:middle"><rect x="7" y="7" width="26" height="26" transform="rotate(45 20 20)" fill="#fff" stroke="#e03131" stroke-width="3"/><text x="20" y="${g === '!' ? 27 : 26}" text-anchor="middle" font-size="${g === '!' ? 18 : 17}" font-weight="900" fill="#111">${g}</text></svg>`;
+  const H = [
+    { g: '🧪', n: 'Corrosive', m: 'Destroys living tissue such as skin and eyes, and can eat into metals.', ex: 'Concentrated acids and alkalis: hydrochloric acid, sulfuric acid, sodium hydroxide, oven cleaner.', s: 'Wear eye protection and gloves. If it touches skin, wash with lots of running water and tell your teacher at once.' },
+    { g: '!', n: 'Harmful or irritant', m: 'Can irritate skin and eyes, or cause harm if swallowed or breathed in.', ex: 'Dilute acids and alkalis, many household cleaners.', s: 'Wear eye protection, avoid contact with skin, and wash your hands after practicals.' },
+    { g: '🔥', n: 'Flammable', m: 'Catches fire easily.', ex: 'Ethanol, petrol, acetone (nail varnish remover).', s: 'Keep away from flames and Bunsen burners. Use small amounts.' },
+    { g: '☠', n: 'Toxic', m: 'Can cause serious harm or death, even in small amounts.', ex: 'Some pesticides, methanol, mercury compounds.', s: 'Only used by teachers or technicians with special precautions.' },
+    { g: '🐟', n: 'Hazardous to the environment', m: 'Harmful to wildlife, especially in rivers and lochs.', ex: 'Copper sulfate, some weedkillers.', s: 'Never pour down the sink. Use the waste container your teacher provides.' },
+    { g: '⭕', n: 'Oxidising', m: 'Provides oxygen, making other things burn more fiercely.', ex: 'Hydrogen peroxide, potassium nitrate.', s: 'Keep away from flammable substances.' }
+  ];
+  cards('#hzCards', '#hzInfo', H.map(h => ({ ...h, e: dia(h.g, 34) })), d => `<div class="row" style="gap:14px;align-items:center;margin-bottom:.5em">${dia(d.g, 60)}<h3 style="margin:0">${d.n}</h3></div><dl class="kv"><dt>What it means</dt><dd>${d.m}</dd><dt>Examples</dt><dd>${d.ex}</dd><dt>Stay safe</dt><dd>${d.s}</dd></dl>`);
+  const sl = $('#dlN'), svg = $('#dlSvg');
+  const draw = () => {
+    const n = +sl.value, p = Math.min(1 + n, 6.9); $('#dlNV').textContent = n === 0 ? 'none' : n + (n === 1 ? ' (10 times)' : ` (${(10 ** n).toLocaleString('en-GB')} times)`);
+    let h = '';
+    for (let k = 0; k <= 6; k++) {
+      const x = 14 + k * 54, on = k === n, pp = Math.min(1 + k, 6.9);
+      h += `<path d="M${x},70 L${x},140 Q${x},146 ${x + 6},146 L${x + 36},146 Q${x + 42},146 ${x + 42},140 L${x + 42},70" fill="none" stroke="${on ? CL.ink : CL.line}" stroke-width="${on ? 3 : 2}"/><rect x="${x + 2}" y="96" width="38" height="48" rx="4" fill="${ui(pp)}" opacity="${on ? 1 : .55}"/><text x="${x + 21}" y="166" text-anchor="middle" font-size="11" font-weight="${on ? 800 : 400}" fill="${CL.ink}">pH ${pp.toFixed(pp >= 6.9 ? 1 : 0)}</text>`;
+      if (k < 6) h += arrow(x + 44, 110, x + 52, 110, 1.5, CL['ink-2'], .7);
+    }
+    h += `<text x="200" y="40" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">${n === 0 ? 'Concentrated acid' : 'Diluted ' + (10 ** n).toLocaleString('en-GB') + ' times'}</text><text x="200" y="190" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">each step: 1 part acid + 9 parts water</text>`;
+    svg.innerHTML = h;
+    $('#dlInfo').innerHTML = `<h3>pH about ${p.toFixed(p >= 6.9 ? 1 : 0)}</h3><p style="margin:0">${n === 0 ? 'Hydrochloric acid at pH 1 is corrosive.' : n < 3 ? 'The acid is more dilute and less hazardous, but it is still clearly acidic.' : n < 6 ? 'Now a weak acid. Dilution makes an acid <b>less acidic</b>, but it does not neutralise it.' : 'Even diluted a million times it is still very slightly acidic. Water alone can never push the pH past 7: only an alkali can neutralise an acid.'}</p>`;
+  };
+  sl.addEventListener('input', draw); onTheme(draw);
+  quiz($('#hzQuiz'), [
+    qz('You spill dilute acid on your hand. What should you do first?', 'Wash it with lots of running water', ['Wipe it with a paper towel and carry on', 'Add an alkali to it'], 'Water dilutes and washes it away. Tell your teacher too.'),
+    qz('Why must you wear eye protection with alkalis?', 'Alkalis can quickly damage eyes', ['Alkalis are flammable', 'Alkalis glow in the dark'], 'Alkalis attack the eye very quickly, so eye protection is essential.'),
+    qz('What does diluting an acid do to its pH?', 'Moves it closer to 7', ['Moves it closer to 0', 'Makes it 14'], 'Diluting makes it less acidic, so the pH rises towards 7.'),
+    qz('Why should you never test a chemical by tasting it?', 'It could be corrosive or toxic', ['It might change colour', 'It would waste the chemical'], 'Use an indicator instead.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  let autoOK = true;
+  try { localStorage.setItem(PAGE.key + '-test', '1'); autoOK = localStorage.getItem(PAGE.key + '-test') === '1'; localStorage.removeItem(PAGE.key + '-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || false) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 9. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') + '' : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

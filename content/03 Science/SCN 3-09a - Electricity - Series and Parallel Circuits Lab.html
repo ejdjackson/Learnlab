@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Series and Parallel Circuits Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Lab kit additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#fff3bf 0%,#ffd43b 18%,#22b8cf 46%,#1864ab 74%,#0b1d3a 100%)}
+:root{--accent:#0c8599;--accent-soft:#e3fafc}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#66d9e8;--accent-soft:#0f3038}}:root[data-theme="dark"]{--accent:#66d9e8;--accent-soft:#0f3038}:root[data-theme="dark"] .btn.primary{color:#06262c}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#06262c}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Science · Forces, electricity and waves: electricity · Physics · Third Level</div>
+    <h1>Series and Parallel Circuits</h1>
+    <p class="sub">Why fairy lights can all go out at once, why your house is wired in parallel, and how current and voltage behave in each kind of circuit. Build the circuits, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>2</b> circuit simulators</span><span class="chip"><b>12</b> circuit symbols</span><span class="chip"><b>230 V</b> in every UK socket</span><span class="chip"><b id="chipCards"></b> flashcards</span><span class="chip"><b id="chipParas"></b>-part final test</span></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g transform="translate(150,-10) scale(.55)"><g id="heroBulb"></g></g></svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#circuit">1 · Circuits and symbols</a>
+    <a href="#series">2 · Series circuits</a>
+    <a href="#parallel">3 · Parallel circuits</a>
+    <a href="#compare">4 · Series or parallel?</a>
+    <a href="#measure">5 · Current and voltage rules</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+<main class="wrap">
+<!-- 1 CIRCUIT -->
+<section class="topic" id="circuit">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Circuits and symbols</h2></div>
+  <div class="tags"><span class="tag">SCN 3-09a</span></div>
+  <p class="lead">A <b>circuit</b> is a complete loop that electricity can flow around. The cell or battery gives a <b>push</b> (the <b>voltage</b>), and this makes electric charge flow around the loop (the <b>current</b>). If there is a gap anywhere in the loop, the current stops.</p>
+  <div class="card">
+    <div class="grid2 even">
+      <div class="info"><h3>⚡ Current</h3><p style="margin:0">The <b>flow of electric charge</b> around a circuit. Measured in <b>amperes</b> (A, or amps) with an <b>ammeter</b>. The ammeter goes <b>in the loop</b> (in series), so the current flows through it.</p></div>
+      <div class="info"><h3>🔋 Voltage</h3><p style="margin:0">The <b>push</b> that drives the current, and a measure of the energy given to the charges. Measured in <b>volts</b> (V) with a <b>voltmeter</b>. The voltmeter goes <b>across</b> a component (in parallel), on a side loop.</p></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Think of water in pipes.</b> The cell is a pump, the current is how much water flows past each second, and the voltage is how hard the pump pushes. A bulb is like a narrow section of pipe that the water has to squeeze through.</div>
+  </div>
+  <div class="card">
+    <h3>Circuit symbols</h3>
+    <p class="small muted">Scientists draw circuits with symbols, joined by straight lines for wires. Pick a symbol to find out what it does.</p>
+    <div class="src-cards" id="syCards"></div>
+    <div class="info" id="syInfo" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <h3>Name that symbol</h3>
+    <div class="scen" id="syQuiz"></div>
+  </div>
+  <div class="card">
+    <h3>Will the bulb light?</h3>
+    <p class="small muted">Remember: there must be a complete loop from one end of the cell, through the bulb, and back to the other end.</p>
+    <div class="scen" id="lightQuiz"></div>
+  </div>
+</section>
+
+<!-- 2 SERIES -->
+<section class="topic" id="series">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Series circuits</h2></div>
+  <div class="tags"><span class="tag">SCN 3-09a</span></div>
+  <p class="lead">In a <b>series</b> circuit everything is joined in <b>one single loop</b>. The current has only one path, so it goes through every component in turn. Add bulbs, add cells, open the switch, or unscrew a bulb and see what happens.</p>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <svg class="scene" id="seSvg" viewBox="0 0 560 270" role="img" aria-label="A series circuit with a battery, bulbs, a switch and two ammeters"></svg>
+        <div class="slider"><div class="sl-head"><span>Number of cells (1.5 V each)</span><b id="seCV"></b></div><input type="range" id="seC" min="1" max="4" value="2"></div>
+        <div class="slider"><div class="sl-head"><span>Number of bulbs</span><b id="seBV"></b></div><input type="range" id="seB" min="1" max="4" value="1"></div>
+        <div class="row" style="margin-top:10px">
+          <div class="seg" id="seSw" role="group" aria-label="Switch"><button type="button" data-k="1" class="on">Switch closed</button><button type="button" data-k="0">Switch open</button></div>
+          <button class="btn" type="button" id="seBreak">🔧 Unscrew a bulb</button>
+        </div>
+      </div>
+      <div>
+        <div class="stat-grid">
+          <div class="stat"><div class="n" id="seI"></div><div class="l">current (both ammeters read the same)</div></div>
+          <div class="stat"><div class="n" id="seV"></div><div class="l">voltage across each bulb</div></div>
+        </div>
+        <div class="info" id="seInfo" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>In series, the bulbs share the voltage.</b> Two identical bulbs on a 3 V battery get 1.5 V each, so each one is dimmer. The current is the <b>same everywhere</b> in the loop, and it gets smaller as you add more bulbs.</div>
+  </div>
+</section>
+
+<!-- 3 PARALLEL -->
+<section class="topic" id="parallel">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Parallel circuits</h2></div>
+  <div class="tags"><span class="tag">SCN 3-09a</span></div>
+  <p class="lead">In a <b>parallel</b> circuit the current has <b>more than one path</b>. Each bulb sits on its own <b>branch</b>, connected straight across the battery. Add branches, then click a branch's switch to turn just that bulb off.</p>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <svg class="scene" id="paSvg" viewBox="0 0 560 270" role="img" aria-label="A parallel circuit with a battery and bulbs on separate branches"></svg>
+        <div class="slider"><div class="sl-head"><span>Number of cells (1.5 V each)</span><b id="paCV"></b></div><input type="range" id="paC" min="1" max="4" value="2"></div>
+        <div class="slider"><div class="sl-head"><span>Number of branches</span><b id="paBV"></b></div><input type="range" id="paB" min="1" max="4" value="2"></div>
+        <p class="small muted" style="margin:.4em 0 0">Tip: click a switch in the diagram to open or close that branch.</p>
+      </div>
+      <div>
+        <div class="stat-grid">
+          <div class="stat"><div class="n" id="paI"></div><div class="l">current from the battery (main ammeter)</div></div>
+          <div class="stat"><div class="n" id="paV"></div><div class="l">voltage across each bulb</div></div>
+        </div>
+        <div class="info" id="paInfo" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>In parallel, every branch gets the full voltage.</b> So each bulb is as bright as it would be on its own. The current <b>splits</b> at a junction and <b>joins up</b> again, so the branch currents add up to the current from the battery. More branches means more current, so the battery runs down faster.</div>
+  </div>
+</section>
+
+<!-- 4 COMPARE -->
+<section class="topic" id="compare">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Series or parallel?</h2></div>
+  <div class="tags"><span class="tag">SCN 3-09a</span></div>
+  <p class="lead">Both kinds of circuit are useful, but they behave very differently. That is why the lights and sockets in your home are all wired in <b>parallel</b>.</p>
+  <div class="card">
+    <div style="overflow-x:auto"><table class="mag">
+      <tr><th></th><th>➰ Series</th><th>🔀 Parallel</th></tr>
+      <tr><td><b>Paths for the current</b></td><td>One loop only</td><td>Two or more branches</td></tr>
+      <tr><td><b>Current</b></td><td>The same everywhere</td><td>Splits between the branches, then adds back up</td></tr>
+      <tr><td><b>Voltage</b></td><td>Shared between the components</td><td>Each branch gets the full supply voltage</td></tr>
+      <tr><td><b>Add another bulb</b></td><td>All the bulbs get dimmer</td><td>The others stay just as bright</td></tr>
+      <tr><td><b>One bulb breaks</b></td><td>They all go out</td><td>The others stay on</td></tr>
+      <tr><td><b>Switches</b></td><td>One switch controls everything</td><td>Each branch can have its own switch</td></tr>
+      <tr><td><b>Battery life</b></td><td>Lasts longer (less current)</td><td>Runs down faster (more current)</td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <h3>Why your house is wired in parallel</h3>
+    <div class="src-cards" id="hoCards"></div>
+    <div class="info" id="hoInfo" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <h3>Sort the facts</h3>
+    <p class="small muted">Click a card, then click the box it belongs in (or drag it).</p>
+    <div id="cmSorter"></div>
+  </div>
+  <div class="card">
+    <h3>Which would you use?</h3>
+    <div class="scen" id="cmQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 MEASURE -->
+<section class="topic" id="measure">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Current and voltage rules</h2></div>
+  <div class="tags"><span class="tag">SCN 3-09a</span><span class="tag">MNU 3-03a calculation link</span></div>
+  <p class="lead">Four rules let you work out any reading in a simple circuit. Learn them, then try the practice questions.</p>
+  <div class="card">
+    <div class="grid2 even">
+      <div class="info"><h3>➰ In series</h3><p style="margin:0 0 .4em"><b>Current:</b> the same at every point. I = I₁ = I₂</p><p style="margin:0"><b>Voltage:</b> the supply voltage is shared. V = V₁ + V₂</p></div>
+      <div class="info"><h3>🔀 In parallel</h3><p style="margin:0 0 .4em"><b>Current:</b> the branch currents add up to the total. I = I₁ + I₂</p><p style="margin:0"><b>Voltage:</b> every branch gets the same voltage. V = V₁ = V₂</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Practice: find the missing reading</h3>
+    <div id="mqBox"></div>
+  </div>
+  <div class="card">
+    <h3>Looking ahead: resistance</h3>
+    <p style="margin:0 0 .5em">A bulb <b>resists</b> the current. In S3 (SCN 4-09a) you will measure resistance with an ammeter and a voltmeter and use <b>R = V ÷ I</b>, in ohms (Ω).</p>
+    <p class="small muted" style="margin:0">Example: a bulb has 3 V across it and 0.5 A through it. R = 3 ÷ 0.5 = <b>6 Ω</b>. The bulbs in the simulators above are 5 Ω each.</p>
+  </div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Third and Fourth Level science benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 9 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or number that fits. Read the whole sentence first, because several options look right. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 3-09a: building series and parallel circuits, comparing how current and voltage behave in each, and explaining the advantages of parallel circuits in everyday use · Links: SCN 3-10a (chemical cells), SCN 4-09a (resistance, R = V ÷ I), SCN 4-09b (electronic devices), MNU 3-03a (calculations with decimals).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i>; circuit symbols follow BS EN 60617 as used in Scottish schools. Bulb resistance is treated as fixed, which is simplified for learning.</p>
+    <p>S2 Science · Electricity · Physics · Part of Conor's S2 study pages in the 03 Science folder. Related pages: <a href="SCN 3-10a - Electricity - Chemical Cells Lab.html" class="otherlink" data-file="SCN 3-10a - Electricity - Chemical Cells Lab.html">Chemical Cells</a> · <a href="SCN 3-04b - Planet Earth - Energy Sources and Sustainability Lab.html" class="otherlink" data-file="SCN 3-04b - Planet Earth - Energy Sources and Sustainability Lab.html">Energy Sources and Sustainability</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper: one row per question, buttons for the options ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "series-parallel", "name": "S2 Series and Parallel Circuits Lab", "file": "series-parallel-progress.json", "topic": "series and parallel circuits", "emoji": "💡", "links": {"SCN 3-10a - Electricity - Chemical Cells Lab.html": "https://claude.ai/artifact/7WxmMe1A5Yu5JLqZEQELYr", "SCN 3-04b - Planet Earth - Energy Sources and Sustainability Lab.html": "https://claude.ai/artifact/9grJ7y1SqQZCuHJFEhT2CM"}};
+const FLASHCARDS = [
+  ['Circuits', 'What is needed for a current to flow?', 'A complete loop (a closed circuit) with a source of voltage, such as a cell or battery.'],
+  ['Circuits', 'What is electric current?', 'The flow of electric charge around a circuit.'],
+  ['Circuits', 'What unit is current measured in?', 'Amperes (amps), A.'],
+  ['Circuits', 'What is voltage?', 'The push that drives the current around a circuit (a measure of the energy given to the charges).'],
+  ['Circuits', 'What unit is voltage measured in?', 'Volts, V.'],
+  ['Circuits', 'Which meter measures current, and how is it connected?', 'An ammeter, connected in series (in the loop).'],
+  ['Circuits', 'Which meter measures voltage, and how is it connected?', 'A voltmeter, connected in parallel (across the component).'],
+  ['Circuits', 'What is the difference between a cell and a battery?', 'A battery is two or more cells joined together.'],
+  ['Circuits', 'What is a conductor? Give an example.', 'A material that lets current flow through it, such as copper or any metal.'],
+  ['Circuits', 'What is an insulator? Give an example.', 'A material that does not let current flow, such as plastic, rubber, wood or glass.'],
+  ['Symbols', 'What does a fuse do?', 'It melts and breaks the circuit if the current gets too big, preventing overheating and fires.'],
+  ['Symbols', 'Which end of a cell symbol is positive?', 'The longer line.'],
+  ['Symbols', 'What does an LED do, and why is it better than a filament bulb?', 'It gives out light and only lets current flow one way. It wastes much less energy as heat.'],
+  ['Symbols', 'What does a variable resistor do?', 'It lets you change the resistance, and so control the current (for example in a dimmer switch).'],
+  ['Symbols', 'What energy change happens in a motor?', 'Electrical energy to kinetic (movement) energy.'],
+  ['Series', 'What is a series circuit?', 'A circuit where all the components are joined in one single loop, so there is only one path for the current.'],
+  ['Series', 'How does current behave in a series circuit?', 'It is the same at every point in the circuit.'],
+  ['Series', 'How does voltage behave in a series circuit?', 'It is shared between the components. The voltages add up to the supply voltage.'],
+  ['Series', 'What happens when you add more bulbs in series?', 'They all get dimmer, because each gets a smaller share of the voltage and the current gets smaller.'],
+  ['Series', 'What happens if one bulb breaks in a series circuit?', 'They all go out, because the only path for the current is broken.'],
+  ['Series', 'Two identical bulbs are in series with a 6 V battery. What is the voltage across each?', '3 V (6 ÷ 2).'],
+  ['Series', 'Why are cells in a torch joined in series?', 'Cells in series add their voltages, for example 1.5 V + 1.5 V = 3 V.'],
+  ['Series', 'Where must a switch go to control a bulb?', 'In series with the bulb, in the same loop.'],
+  ['Parallel', 'What is a parallel circuit?', 'A circuit with two or more branches, so the current has more than one path.'],
+  ['Parallel', 'How does current behave in a parallel circuit?', 'It splits between the branches. The branch currents add up to the total current from the supply.'],
+  ['Parallel', 'How does voltage behave in a parallel circuit?', 'Each branch gets the full supply voltage.'],
+  ['Parallel', 'What happens when you add more bulbs in parallel?', 'They stay just as bright, but the battery supplies more current, so it runs down faster.'],
+  ['Parallel', 'What happens if one bulb breaks in a parallel circuit?', 'The other bulbs stay on, because they still have their own complete path.'],
+  ['Parallel', 'Two branches carry 0.3 A and 0.5 A. What is the current from the battery?', '0.8 A (0.3 + 0.5).'],
+  ['Parallel', 'Three bulbs are in parallel on a 9 V battery. What is the voltage across each?', '9 V. Each branch gets the full supply voltage.'],
+  ['In the home', 'Why is household wiring connected in parallel?', 'Each appliance gets the full 230 V, each can be switched on and off on its own, and one fault does not switch everything off.'],
+  ['In the home', 'What is the voltage of the UK mains supply?', '230 V.'],
+  ['In the home', 'Why does a house need fuses or circuit breakers?', 'Plugging in more appliances in parallel draws more current, and too much current makes wires dangerously hot.'],
+  ['In the home', 'Give one disadvantage of a parallel circuit.', 'It draws more current, so a battery runs down faster, and it needs more wire.'],
+  ['Looking ahead', 'What is the formula for resistance?', 'Resistance = voltage ÷ current (R = V ÷ I), measured in ohms (Ω).'],
+  ['Looking ahead', 'A bulb has 6 V across it and 0.5 A through it. What is its resistance?', '6 ÷ 0.5 = 12 Ω.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Circuits and symbols', x: `A current can only flow if there is a complete [[loop|switch|bulb|battery]]. Current is the flow of electric [[charge|light|heat|air]] and is measured in [[amps|volts|ohms|newtons]]. The push from the battery is the [[voltage|current|resistance|power]], measured in [[volts|amps|watts|joules]]. An ammeter is connected in [[series|parallel|reverse|a separate circuit]], and a voltmeter is connected in [[parallel|series|place of the bulb|reverse]]. Plastic does not let current through, because it is an [[insulator|conductor|electrolyte|electrode]].` },
+  { h: 'Series circuits', x: `In a series circuit there is only [[one|two|three|no]] path for the current. The current is the [[same|different|zero|largest]] at every point. The voltage of the battery is [[shared|doubled|lost|stored]] between the bulbs. If you add another bulb, all the bulbs get [[dimmer|brighter|hotter|bigger]]. If one bulb breaks, [[all the bulbs go out|the others get brighter|nothing changes|only that bulb goes out]]. Two identical bulbs on a 6 V battery each get [[3|6|12|1.5]] V.` },
+  { h: 'Parallel circuits', x: `In a parallel circuit each bulb is on its own [[branch|cell|fuse|loop of plastic]]. Each branch gets the [[full|half the|no|a tiny]] supply voltage. The current [[splits|stops|doubles|reverses]] at a junction, and the branch currents [[add up|cancel out|multiply|stay the same]] to give the total current. If one bulb breaks, the others [[stay on|go out|get dimmer|blow]]. Branch currents of 0.2 A and 0.4 A mean the battery supplies [[0.6|0.2|0.8|0.08]] A.` },
+  { h: 'Series or parallel?', x: `The lights and sockets in a house are wired in [[parallel|series|a single loop|reverse]]. This means each appliance gets the full [[230|12|1.5|2,300]] V. It also means each light can have its own [[switch|battery|ammeter|voltmeter]]. A switch that controls a bulb must be in [[series|parallel|a different circuit|the plug]] with it. Adding more bulbs in parallel makes a battery run down [[faster|slower|never|backwards]]. A [[fuse|resistor|voltmeter|cell]] melts to cut the power if the current gets too big.` },
+  { h: 'Current and voltage rules', x: `In series, the voltages across the components [[add up to|are each equal to|are less than half|cancel out]] the supply voltage. In parallel, the [[currents|voltages|resistances|bulbs]] in the branches add up to the total. A 9 V battery with three identical bulbs in series gives [[3|9|27|1.5]] V across each bulb. With the same three bulbs in parallel, each gets [[9|3|27|0]] V. Resistance is found using R = V ÷ [[I|R|W|m]] and is measured in [[ohms|volts|amps|newtons]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can explain what current and voltage are, with their units and the meters that measure them.', 'SCN 3-09a'],
+  ['I can recognise and draw the common circuit symbols.', 'SCN 3-09a'],
+  ['I can build and draw a series circuit and a parallel circuit.', 'SCN 3-09a'],
+  ['I can describe how current and voltage behave in series and in parallel circuits.', 'SCN 3-09a'],
+  ['I can predict what happens when a bulb is added or removed in each type of circuit.', 'SCN 3-09a'],
+  ['I can explain the advantages of parallel circuits in everyday use, such as wiring in a house.', 'SCN 3-09a'],
+  ['I can calculate missing currents and voltages using the series and parallel rules.', 'SCN 3-09a']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Shared colours, refreshed when the theme changes ---------- */
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const r2 = x => Math.round(x * 100) / 100;
+const RB = 5; // resistance of each bulb, ohms
+
+/* ---------- Hero: a glowing bulb ---------- */
+(() => {
+  const g = $('#heroBulb'); if (!g) return;
+  const draw = t => {
+    const p = .75 + Math.sin(t / 700) * .25;
+    let rays = '';
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, r1 = 130, r2 = 130 + 26 * p; rays += `<line x1="${200 + r1 * Math.cos(a)}" y1="${180 + r1 * Math.sin(a)}" x2="${200 + r2 * Math.cos(a)}" y2="${180 + r2 * Math.sin(a)}" stroke="#fff3bf" stroke-width="8" stroke-linecap="round" opacity="${.5 + .4 * p}"/>`; }
+    g.innerHTML = `<circle cx="200" cy="180" r="${150 + 20 * p}" fill="#fff3bf" opacity="${.18 * p}"/>${rays}<circle cx="200" cy="180" r="100" fill="#fff9db" opacity=".95"/><circle cx="200" cy="180" r="100" fill="#ffd43b" opacity="${.35 * p}"/>
+      <path d="M160,262 Q160,240 150,226 L250,226 Q240,240 240,262Z" fill="#fff9db" opacity=".95"/><rect x="160" y="262" width="80" height="50" rx="8" fill="#adb5bd"/><path d="M160,276 h80 M160,290 h80 M160,304 h80" stroke="#868e96" stroke-width="4"/><path d="M186,312 h28 l-6,16 h-16z" fill="#495057"/>
+      <path d="M180,262 L180,200 M220,262 L220,200" stroke="#868e96" stroke-width="4"/><path d="M180,200 l6,-14 l6,14 l6,-14 l6,14 l6,-14 l6,14 l4,-10" fill="none" stroke="#f76707" stroke-width="5" stroke-linejoin="round"/>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- Drawing helpers ---------- */
+// Moving dots along a straight wire. off is a distance in px that grows with time × current.
+const DOT = 24;
+function dots(x1, y1, x2, y2, off) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 1) return '';
+  let s = '', d = ((off % DOT) + DOT) % DOT;
+  for (; d < L; d += DOT) s += `<circle cx="${x1 + (x2 - x1) * d / L}" cy="${y1 + (y2 - y1) * d / L}" r="3.4" fill="${CL.accent}"/>`;
+  return s;
+}
+function bulb(x, y, br, broken) {
+  let s = '';
+  if (br > 0.01 && !broken) { const r = 18 + 26 * Math.min(Math.sqrt(br), 1.6); s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd43b" opacity="${Math.min(.18 + .32 * br, .7)}"/>`; }
+  const fill = broken ? CL['surface-2'] : br > 0.01 ? `rgba(255,224,102,${Math.min(.35 + .5 * br, 1)})` : CL.surface;
+  s += `<circle cx="${x}" cy="${y}" r="16" fill="${fill}" stroke="${CL.ink}" stroke-width="2.5" ${broken ? 'stroke-dasharray="5 4"' : ''}/>`;
+  if (!broken) s += `<path d="M${x - 11},${y - 11} L${x + 11},${y + 11} M${x + 11},${y - 11} L${x - 11},${y + 11}" stroke="${CL.ink}" stroke-width="2"/>`;
+  return s;
+}
+const meter = (x, y, l) => `<circle cx="${x}" cy="${y}" r="15" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2.5"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="${CL.ink}">${l}</text>`;
+// A vertical stack of n cells centred on (x, cy); long plate (+) on top
+function cellsV(x, cy, n, bg) {
+  const h = n * 16, y0 = cy - h / 2;
+  let s = `<rect x="${x - 24}" y="${y0 - 2}" width="48" height="${h + 4}" fill="${bg}"/>`;
+  for (let i = 0; i < n; i++) { const y = y0 + i * 16 + 3; s += `<line x1="${x - 20}" y1="${y}" x2="${x + 20}" y2="${y}" stroke="${CL.ink}" stroke-width="2.5"/><line x1="${x - 10}" y1="${y + 8}" x2="${x + 10}" y2="${y + 8}" stroke="${CL.ink}" stroke-width="5"/>`; if (i < n - 1) s += `<line x1="${x}" y1="${y + 8}" x2="${x}" y2="${y + 16}" stroke="${CL.ink}" stroke-width="2.5"/>`; }
+  s += `<text x="${x + 26}" y="${y0 + 8}" font-size="14" font-weight="800" fill="${CL.bad}">+</text>`;
+  return { s, y0: y0 + 3, y1: y0 + (n - 1) * 16 + 11 };
+}
+const brWord = b => b <= 0.01 ? 'off' : b < 0.15 ? 'very dim' : b < 0.5 ? 'dim' : b < 1.4 ? 'normal brightness' : b < 2.6 ? 'bright' : 'very bright (it could blow!)';
+
+/* ---------- 1. Symbols ---------- */
+const SYM = {
+  cell: c => `<path d="M0,20 H34 M46,20 H80" stroke="${c}" stroke-width="2.5"/><path d="M34,4 V36" stroke="${c}" stroke-width="2.5"/><path d="M46,11 V29" stroke="${c}" stroke-width="5"/>`,
+  battery: c => `<path d="M0,20 H22 M30,20 H48 M56,20 H80" stroke="${c}" stroke-width="2.5"/><path d="M22,4 V36 M48,4 V36" stroke="${c}" stroke-width="2.5"/><path d="M30,11 V29 M56,11 V29" stroke="${c}" stroke-width="5"/>`,
+  lamp: c => `<path d="M0,20 H26 M54,20 H80" stroke="${c}" stroke-width="2.5"/><circle cx="40" cy="20" r="14" fill="none" stroke="${c}" stroke-width="2.5"/><path d="M30,10 L50,30 M50,10 L30,30" stroke="${c}" stroke-width="2"/>`,
+  open: c => `<path d="M0,20 H26 M54,20 H80 M27,20 L52,6" stroke="${c}" stroke-width="2.5"/><circle cx="27" cy="20" r="3" fill="${c}"/><circle cx="53" cy="20" r="3" fill="${c}"/>`,
+  closed: c => `<path d="M0,20 H80" stroke="${c}" stroke-width="2.5"/><circle cx="27" cy="20" r="3" fill="${c}"/><circle cx="53" cy="20" r="3" fill="${c}"/>`,
+  resistor: c => `<path d="M0,20 H22 M58,20 H80" stroke="${c}" stroke-width="2.5"/><rect x="22" y="12" width="36" height="16" fill="none" stroke="${c}" stroke-width="2.5"/>`,
+  variable: c => `<path d="M0,20 H22 M58,20 H80" stroke="${c}" stroke-width="2.5"/><rect x="22" y="12" width="36" height="16" fill="none" stroke="${c}" stroke-width="2.5"/><path d="M18,36 L60,4" stroke="${c}" stroke-width="2"/><path d="M60,4 l-10,2 l5,6z" fill="${c}"/>`,
+  led: c => `<path d="M0,20 H30 M50,20 H80" stroke="${c}" stroke-width="2.5"/><path d="M30,8 L30,32 L50,20Z" fill="none" stroke="${c}" stroke-width="2.5"/><path d="M50,8 V32" stroke="${c}" stroke-width="2.5"/><path d="M44,6 l8,-8 M52,10 l8,-8" stroke="${c}" stroke-width="2"/><path d="M52,-2 l-5,1 l4,4z M60,2 l-5,1 l4,4z" fill="${c}"/>`,
+  motor: c => `<path d="M0,20 H26 M54,20 H80" stroke="${c}" stroke-width="2.5"/><circle cx="40" cy="20" r="14" fill="none" stroke="${c}" stroke-width="2.5"/><text x="40" y="26" text-anchor="middle" font-size="16" font-weight="800" fill="${c}">M</text>`,
+  fuse: c => `<path d="M0,20 H22 M58,20 H80" stroke="${c}" stroke-width="2.5"/><rect x="22" y="12" width="36" height="16" fill="none" stroke="${c}" stroke-width="2.5"/><path d="M22,20 H58" stroke="${c}" stroke-width="2"/>`,
+  ammeter: c => `<path d="M0,20 H26 M54,20 H80" stroke="${c}" stroke-width="2.5"/><circle cx="40" cy="20" r="14" fill="none" stroke="${c}" stroke-width="2.5"/><text x="40" y="26" text-anchor="middle" font-size="16" font-weight="800" fill="${c}">A</text>`,
+  voltmeter: c => `<path d="M0,20 H26 M54,20 H80" stroke="${c}" stroke-width="2.5"/><circle cx="40" cy="20" r="14" fill="none" stroke="${c}" stroke-width="2.5"/><text x="40" y="26" text-anchor="middle" font-size="16" font-weight="800" fill="${c}">V</text>`
+};
+const symSvg = (k, w = 80) => `<svg viewBox="-2 -6 84 48" width="${w}" height="${w * .57}" aria-hidden="true" style="display:block;margin:0 auto 4px;overflow:visible">${SYM[k]('currentColor')}</svg>`;
+(() => {
+  const S = [
+    ['cell', 'Cell', 'Turns chemical energy into electrical energy and gives the push (voltage) that drives the current. The long line is the positive (+) end.', 'A typical AA cell gives 1.5 V.'],
+    ['battery', 'Battery', 'Two or more cells joined together. Joining cells in series adds their voltages.', 'Two 1.5 V cells in series give 3 V. In everyday speech we call a single cell a "battery" too.'],
+    ['lamp', 'Bulb (lamp)', 'Turns electrical energy into light (and quite a lot of heat).', 'The more current passes through it, the brighter it glows.'],
+    ['open', 'Switch (open)', 'An open switch makes a gap in the circuit, so no current can flow.', 'The circuit is "broken" or incomplete.'],
+    ['closed', 'Switch (closed)', 'A closed switch completes the circuit so current can flow.', 'A switch must be in series with whatever it controls.'],
+    ['resistor', 'Resistor', 'Makes it harder for current to flow, to control the size of the current.', 'Used to protect LEDs from too much current.'],
+    ['variable', 'Variable resistor', 'A resistor you can adjust, to change the current.', 'Dimmer switches and volume controls use them.'],
+    ['led', 'LED', 'A light-emitting diode. Gives out light, and only lets current flow one way.', 'LEDs waste far less energy as heat than old filament bulbs.'],
+    ['motor', 'Motor', 'Turns electrical energy into movement (kinetic energy).', 'Found in fans, drills, toy cars and electric cars.'],
+    ['fuse', 'Fuse', 'A thin wire that melts and breaks the circuit if the current gets too big.', 'It protects wiring and appliances from overheating and fires. UK plugs have one inside.'],
+    ['ammeter', 'Ammeter', 'Measures current in amps (A).', 'Always connected in series, in the loop, so the current flows through it.'],
+    ['voltmeter', 'Voltmeter', 'Measures voltage in volts (V).', 'Always connected in parallel, across the component you are measuring.']
+  ];
+  let cur = 0;
+  $('#syCards').innerHTML = S.map((x, i) => `<button type="button" class="src-card" data-i="${i}">${symSvg(x[0], 64)}${x[1]}</button>`).join('');
+  const draw = () => { $$('#syCards .src-card').forEach(b => b.classList.toggle('on', +b.dataset.i === cur)); const x = S[cur]; $('#syInfo').innerHTML = `<div style="color:var(--ink);max-width:160px">${symSvg(x[0], 120)}</div><h3>${x[1]}</h3><dl class="kv"><dt>What it does</dt><dd>${x[2]}</dd><dt>Good to know</dt><dd>${x[3]}</dd></dl>`; };
+  $('#syCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  draw();
+})();
+const symQ = k => `<span style="display:inline-block;color:var(--ink);width:80px;vertical-align:middle;margin-right:8px">${symSvg(k, 80)}</span>What is this symbol?`;
+quiz($('#syQuiz'), [
+  { q: symQ('lamp'), opts: ['Bulb', 'Motor', 'Ammeter'], a: 0, why: 'A circle with a cross in it is a bulb (lamp).' },
+  { q: symQ('voltmeter'), opts: ['Ammeter', 'Voltmeter', 'Motor'], a: 1, why: 'V for voltmeter. It measures voltage and goes across a component.' },
+  { q: symQ('battery'), opts: ['Cell', 'Battery', 'Fuse'], a: 1, why: 'Two cells joined together make a battery.' },
+  { q: symQ('open'), opts: ['Open switch', 'Closed switch', 'Resistor'], a: 0, why: 'The lever is up, leaving a gap, so no current flows.' },
+  { q: symQ('led'), opts: ['Motor', 'Fuse', 'LED'], a: 2, why: 'A triangle and bar (a diode) with arrows for the light it gives out.' },
+  { q: symQ('ammeter'), opts: ['Ammeter', 'Voltmeter', 'Bulb'], a: 0, why: 'A for ammeter. It measures current in amps and goes in series.' }
+]);
+quiz($('#lightQuiz'), [
+  { q: '🔋 A bulb joined to both ends of a cell with two wires', opts: ['Lights', 'Stays off'], a: 0, why: 'There is a complete loop from + through the bulb to −.' },
+  { q: '➰ Both wires from the bulb go to the same end of the cell', opts: ['Lights', 'Stays off'], a: 1, why: 'The current has no way back to the other end of the cell, so there is no complete loop.' },
+  { q: '🔘 Cell, bulb and an open switch in a loop', opts: ['Lights', 'Stays off'], a: 1, why: 'The open switch leaves a gap in the loop.' },
+  { q: '📏 A plastic ruler bridges a gap in the loop', opts: ['Lights', 'Stays off'], a: 1, why: 'Plastic is an insulator: it does not let current flow.' },
+  { q: '📎 A steel paperclip bridges a gap in the loop', opts: ['Lights', 'Stays off'], a: 0, why: 'Metals are conductors, so the loop is complete.' },
+  { q: '💡 Two bulbs in series, and one has a broken filament', opts: ['The other lights', 'Both stay off'], a: 1, why: 'In series there is only one path, so one break stops the current everywhere.' }
+]);
+
+/* ---------- 2. Series circuit ---------- */
+(() => {
+  const svg = $('#seSvg'), L = 60, Rr = 500, T = 50, B = 220, CY = 135, SWX = 350, A2X = 150;
+  let sw = true, broken = false, q = 0;
+  const vals = () => {
+    const nC = +$('#seC').value, nB = +$('#seB').value, V = 1.5 * nC, on = sw && !broken, I = on ? V / (RB * nB) : 0, Vb = on ? V / nB : 0;
+    return { nC, nB, V, on, I, Vb, br: Vb * Vb / 9 };
+  };
+  const info = () => {
+    const { nC, nB, V, on, I, Vb, br } = vals();
+    $('#seCV').textContent = `${nC} (${nf(V, 1)} V)`; $('#seBV').textContent = nB;
+    $('#seI').textContent = nf(I, 2) + ' A'; $('#seV').textContent = nf(Vb, 2) + ' V';
+    $('#seBreak').textContent = broken ? '🔧 Put the bulb back' : '🔧 Unscrew a bulb';
+    let msg;
+    if (!sw) msg = 'The switch is <b>open</b>, so there is a gap in the only loop. No current flows anywhere and every bulb is off.';
+    else if (broken) msg = `You unscrewed one bulb. That breaks the only path, so <b>${nB > 1 ? 'all the other bulbs go out too' : 'the circuit stops'}</b>. This is the big drawback of series circuits.`;
+    else msg = `${nB === 1 ? `All ${nf(V, 1)} V from the battery goes across the one bulb.` : `The ${nf(V, 1)} V from the battery is <b>shared</b> between ${nB} bulbs, so each gets ${nf(Vb, 2)} V.`} The bulb${nB > 1 ? 's are' : ' is'} <b>${brWord(br)}</b>. ${nB > 1 ? `Check: ${Array(nB).fill(nf(Vb, 2)).join(' + ')} = ${nf(V, 1)} V.` : 'Add another bulb and watch them all dim.'}`;
+    $('#seInfo').innerHTML = `<p style="margin:0 0 .5em">${msg}</p><p class="small muted" style="margin:0">Current = ${nf(V, 1)} V ÷ (${nB} × ${RB} Ω) = ${on ? nf(I, 2) : 0} A. Both ammeters show the same reading, because the current is the same at every point in a series circuit.</p>`;
+  };
+  const draw = () => {
+    const { nB, nC, I, br } = vals(), bg = CL['surface-2'];
+    const cv = cellsV(L, CY, nC, bg);
+    let g = `<rect width="560" height="270" fill="${bg}"/><path d="M${L},${cv.y0} V${T} H${Rr} V${B} H${L} V${cv.y1}" fill="none" stroke="${CL.ink}" stroke-width="2.5"/>`;
+    // dots along the loop, starting from + going clockwise
+    const segs = [[L, cv.y0, L, T], [L, T, Rr, T], [Rr, T, Rr, B], [Rr, B, L, B], [L, B, L, cv.y1]];
+    let acc = 0; segs.forEach(([a, b, c, d]) => { g += dots(a, b, c, d, q - acc); acc += Math.hypot(c - a, d - b); });
+    g += `<rect x="${SWX - 20}" y="${B - 30}" width="40" height="34" fill="${bg}"/>` + cv.s;
+    g += `<circle cx="${SWX - 18}" cy="${B}" r="3.5" fill="${CL.ink}"/><circle cx="${SWX + 18}" cy="${B}" r="3.5" fill="${CL.ink}"/><line x1="${SWX - 18}" y1="${B}" x2="${sw ? SWX + 18 : SWX + 14}" y2="${sw ? B : B - 22}" stroke="${CL.ink}" stroke-width="2.5"/><text x="${SWX}" y="${B + 24}" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">switch</text>`;
+    for (let i = 0; i < nB; i++) {
+      const x = L + (Rr - L) * (i + 1) / (nB + 1), bk = broken && i === 0;
+      g += bulb(x, T, br, bk);
+      g += `<text x="${x}" y="${T + 36}" text-anchor="middle" font-size="12" font-weight="700" fill="${CL['ink-2']}">${bk ? 'unscrewed' : nf(vals().Vb, 2) + ' V'}</text>`;
+    }
+    g += meter(Rr, CY, 'A') + `<text x="${Rr - 22}" y="${CY + 5}" text-anchor="end" font-size="13" font-weight="800" fill="${CL.accent}">${nf(I, 2)} A</text>`;
+    g += meter(A2X, B, 'A') + `<text x="${A2X}" y="${B + 34}" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.accent}">${nf(I, 2)} A</text>`;
+    g += `<text x="${L - 30}" y="${CY + 5}" text-anchor="end" font-size="13" font-weight="800" fill="${CL.ink}">${nf(1.5 * nC, 1)} V</text>`;
+    svg.innerHTML = g;
+  };
+  $('#seSw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sw = b.dataset.k === '1'; $$('#seSw button').forEach(z => z.classList.toggle('on', z === b)); info(); draw(); });
+  $('#seBreak').addEventListener('click', () => { broken = !broken; info(); draw(); });
+  ['#seC', '#seB'].forEach(s => $(s).addEventListener('input', () => { info(); draw(); }));
+  info(); onTheme(draw);
+  if (!reduceMotion.matches) visibleLoop(svg, dt => { q += dt / 1000 * vals().I * 110; draw(); });
+})();
+
+/* ---------- 3. Parallel circuit ---------- */
+(() => {
+  const svg = $('#paSvg'), L = 60, T = 40, B = 226, CY = 133, AX = 125, BY = 100, SY = 172;
+  const sw = [true, true, true, true];
+  let q = 0;
+  const vals = () => {
+    const nC = +$('#paC').value, n = +$('#paB').value, V = 1.5 * nC;
+    const Ib = [...Array(n)].map((_, i) => sw[i] ? V / RB : 0);
+    return { nC, n, V, Ib, I: Ib.reduce((a, b) => a + b, 0), br: V * V / 9 };
+  };
+  const xs = n => [...Array(n)].map((_, i) => 210 + 270 * (i + 0.5) / n);
+  const info = () => {
+    const { nC, n, V, Ib, I, br } = vals(), on = Ib.filter(x => x > 0).length;
+    $('#paCV').textContent = `${nC} (${nf(V, 1)} V)`; $('#paBV').textContent = n;
+    $('#paI').textContent = nf(I, 2) + ' A'; $('#paV').textContent = nf(V, 1) + ' V';
+    const sum = Ib.map(x => nf(x, 2)).join(' + ');
+    let msg = on === 0 ? 'Every branch switch is open, so no current flows from the battery.' : `Each bulb that is switched on gets the <b>full ${nf(V, 1)} V</b>, so it is <b>${brWord(br)}</b>, just as bright as one bulb on its own. `;
+    if (on && on < n) msg += `${n - on} branch${n - on > 1 ? 'es are' : ' is'} switched off, but the other bulbs <b>stay on</b>: they have their own path.`;
+    else if (on && n > 1) msg += 'Turn off one branch with its switch: the others stay on.';
+    else if (on) msg += 'Add another branch and see what happens to the brightness and the current.';
+    $('#paInfo').innerHTML = `<p style="margin:0 0 .5em">${msg}</p><p class="small muted" style="margin:0">Each branch takes ${nf(V, 1)} V ÷ ${RB} Ω = ${nf(V / RB, 2)} A when its switch is closed. The battery supplies the total: ${n > 1 ? sum + ' = ' : ''}<b>${nf(I, 2)} A</b>. More branches → more current → the battery runs down faster.</p>`;
+  };
+  const draw = () => {
+    const { nC, n, V, Ib, I, br } = vals(), bg = CL['surface-2'], X = xs(n), last = X[n - 1];
+    const cv = cellsV(L, CY, nC, bg);
+    let g = `<rect width="560" height="270" fill="${bg}"/><path d="M${L},${cv.y0} V${T} H${last} M${L},${cv.y1} V${B} H${last}" fill="none" stroke="${CL.ink}" stroke-width="2.5"/>`;
+    X.forEach(x => g += `<line x1="${x}" y1="${T}" x2="${x}" y2="${B}" stroke="${CL.ink}" stroke-width="2.5"/>`);
+    // dots: current in each piece of wire
+    const after = i => Ib.slice(i).reduce((a, b) => a + b, 0);
+    g += dots(L, cv.y0, L, T, q * I) + dots(L, T, X[0], T, q * I) + dots(X[0], B, L, B, q * I) + dots(L, B, L, cv.y1, q * I);
+    for (let i = 1; i < n; i++) { const c = after(i); g += dots(X[i - 1], T, X[i], T, q * c) + dots(X[i], B, X[i - 1], B, q * c); }
+    X.forEach((x, i) => g += dots(x, T, x, B, q * Ib[i]));
+    g += cv.s;
+    X.forEach((x, i) => {
+      g += `<rect x="${x - 14}" y="${SY - 18}" width="28" height="36" fill="${bg}"/><circle cx="${x}" cy="${SY - 15}" r="3.5" fill="${CL.ink}"/><circle cx="${x}" cy="${SY + 15}" r="3.5" fill="${CL.ink}"/><line x1="${x}" y1="${SY + 15}" x2="${sw[i] ? x : x + 18}" y2="${sw[i] ? SY - 15 : SY - 10}" stroke="${CL.ink}" stroke-width="2.5"/>`;
+      g += `<rect x="${x - 26}" y="${SY - 26}" width="52" height="52" rx="8" fill="transparent" stroke="${CL.accent}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".55" data-br="${i}" style="cursor:pointer"><title>Click to ${sw[i] ? 'open' : 'close'} this switch</title></rect>`;
+      g += bulb(x, BY, sw[i] ? br : 0, false);
+      g += `<text x="${x + 22}" y="${BY + 32}" font-size="12" font-weight="800" fill="${CL.accent}">${nf(Ib[i], 2)} A</text>`;
+    });
+    g += meter(AX, B, 'A') + `<text x="${AX}" y="${B + 34}" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.accent}">${nf(I, 2)} A total</text>`;
+    g += `<text x="${L - 30}" y="${CY + 5}" text-anchor="end" font-size="13" font-weight="800" fill="${CL.ink}">${nf(V, 1)} V</text>`;
+    svg.innerHTML = g;
+  };
+  svg.addEventListener('click', e => { const r = e.target.closest('[data-br]'); if (!r) return; const i = +r.dataset.br; sw[i] = !sw[i]; info(); draw(); });
+  ['#paC', '#paB'].forEach(s => $(s).addEventListener('input', () => { info(); draw(); }));
+  info(); onTheme(draw);
+  if (!reduceMotion.matches) visibleLoop(svg, dt => { q += dt / 1000 * 110; if (q > 1e6) q = 0; draw(); });
+})();
+
+/* ---------- 4. Series or parallel ---------- */
+(() => {
+  const H = [
+    ['🎚️', 'Separate switches', 'Each light and socket is on its own branch with its own switch, so you can turn the kitchen light off without plunging the whole house into darkness.'],
+    ['🔌', 'Full voltage for everything', 'Every branch gets the full 230 V from the mains, so a kettle works just as well whether or not the TV is on.'],
+    ['💡', 'One fault doesn\'t stop the rest', 'If a bulb blows in the hall, the other lights stay on, because their branches are still complete.'],
+    ['➕', 'Add more without dimming', 'Plug in another lamp and the others stay just as bright. In series, every extra bulb would dim them all.'],
+    ['⚠️', 'The catch: more current', 'Every extra appliance draws more current from the mains. Too much current makes wires hot, so fuses and circuit breakers cut the power before it becomes dangerous.']
+  ];
+  let cur = 0;
+  $('#hoCards').innerHTML = H.map((x, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${x[0]}</span>${x[1]}</button>`).join('');
+  const draw = () => { $$('#hoCards .src-card').forEach(b => b.classList.toggle('on', +b.dataset.i === cur)); const x = H[cur]; $('#hoInfo').innerHTML = `<h3>${x[0]} ${x[1]}</h3><p style="margin:0">${x[2]}</p>`; };
+  $('#hoCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  draw();
+})();
+sorter($('#cmSorter'), [{ id: 's', label: '➰ Series' }, { id: 'p', label: '🔀 Parallel' }], [
+  { t: 'Only one path for the current', b: 's' }, { t: 'The bulbs share the voltage', b: 's' }, { t: 'One broken bulb makes them all go out', b: 's' }, { t: 'Adding a bulb makes them all dimmer', b: 's' }, { t: 'The current is the same everywhere', b: 's' },
+  { t: 'Each bulb gets the full supply voltage', b: 'p' }, { t: 'Each branch can have its own switch', b: 'p' }, { t: 'The current splits at a junction', b: 'p' }, { t: 'Used for the lights and sockets in a house', b: 'p' }, { t: 'Adding bulbs makes the battery run down faster', b: 'p' }
+]);
+quiz($('#cmQuiz'), [
+  { q: '🏠 The kitchen and living room lights, which you want to switch on separately', opts: ['Series', 'Parallel'], a: 1, why: 'Each light is on its own branch with its own switch.' },
+  { q: '🔘 Where does a switch go so that it controls a bulb?', opts: ['In series with the bulb', 'In parallel with the bulb'], a: 0, why: 'The switch must be in the same loop, so opening it breaks the path through the bulb.' },
+  { q: '🚗 Car headlights: if one blows, the other must stay on', opts: ['Series', 'Parallel'], a: 1, why: 'Each headlight is on a separate branch.' },
+  { q: '🔦 Joining two 1.5 V cells in a torch to get 3 V', opts: ['Series', 'Parallel'], a: 0, why: 'Cells in series add their voltages: 1.5 + 1.5 = 3 V.' },
+  { q: '🎄 Old fairy lights where one dead bulb makes the whole string go out', opts: ['Series', 'Parallel'], a: 0, why: 'There is only one path, so one break stops them all.' },
+  { q: '🔌 Plug sockets around a house, each giving 230 V', opts: ['Series', 'Parallel'], a: 1, why: 'Every socket gets the full mains voltage because each is on its own branch.' }
+]);
+
+/* ---------- 5. Practice: missing readings ---------- */
+(() => {
+  const box = $('#mqBox'); let Q = null;
+  const make = () => {
+    const t = pick(['sI', 'sV', 'sV2', 'pI', 'pI2', 'pV']);
+    if (t === 'sI') { const a = pick([0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6]); Q = { q: `Two bulbs are connected in <b>series</b>. An ammeter next to the battery reads <b>${nf(a, 2)} A</b>. What does an ammeter placed between the two bulbs read?`, ans: a, unit: 'A', work: [['In series, the current is the same everywhere', ''], [`<b>I = ${nf(a, 2)} A</b>`, '']] }; }
+    if (t === 'sV') { const [V, n] = pick([[3, 2], [6, 2], [9, 2], [4.5, 3], [6, 3], [9, 3], [12, 2], [12, 3], [12, 4], [6, 4]]); Q = { q: `A <b>${nf(V, 1)} V</b> battery is connected to <b>${n} identical bulbs</b> in <b>series</b>. What is the voltage across each bulb?`, ans: r2(V / n), unit: 'V', work: [['In series, the voltage is shared', ''], [`V each = ${nf(V, 1)} ÷ ${n}`, 'identical bulbs share it equally'], [`<b>V = ${nf(V / n, 2)} V</b>`, '']] }; }
+    if (t === 'sV2') { const V = pick([3, 4.5, 6, 9, 12]), a = r2(R(1, V * 2 - 1) / 2); Q = { q: `Two different bulbs are in <b>series</b> with a <b>${nf(V, 1)} V</b> battery. The voltage across bulb 1 is <b>${nf(a, 1)} V</b>. What is the voltage across bulb 2?`, ans: r2(V - a), unit: 'V', work: [['In series, V = V₁ + V₂', 'the voltages add up to the supply'], [`V₂ = ${nf(V, 1)} − ${nf(a, 1)}`, ''], [`<b>V₂ = ${nf(V - a, 1)} V</b>`, '']] }; }
+    if (t === 'pI') { const a = R(1, 9) / 10, b = R(1, 9) / 10; Q = { q: `Two bulbs are in <b>parallel</b>. The current in one branch is <b>${nf(a, 1)} A</b> and in the other is <b>${nf(b, 1)} A</b>. What does the ammeter next to the battery read?`, ans: r2(a + b), unit: 'A', work: [['In parallel, I = I₁ + I₂', 'the branch currents add up'], [`I = ${nf(a, 1)} + ${nf(b, 1)}`, ''], [`<b>I = ${nf(a + b, 1)} A</b>`, '']] }; }
+    if (t === 'pI2') { const a = R(1, 8) / 10, b = R(1, 8) / 10, tot = r2(a + b); Q = { q: `A battery supplies <b>${nf(tot, 1)} A</b> to two bulbs in <b>parallel</b>. The current through bulb 1 is <b>${nf(a, 1)} A</b>. What is the current through bulb 2?`, ans: b, unit: 'A', work: [['In parallel, I = I₁ + I₂', ''], [`I₂ = ${nf(tot, 1)} − ${nf(a, 1)}`, ''], [`<b>I₂ = ${nf(b, 1)} A</b>`, '']] }; }
+    if (t === 'pV') { const V = pick([1.5, 3, 4.5, 6, 9, 12]), n = R(2, 4); Q = { q: `<b>${n} bulbs</b> are connected in <b>parallel</b> to a <b>${nf(V, 1)} V</b> battery. What is the voltage across each bulb?`, ans: V, unit: 'V', work: [['In parallel, every branch gets the full supply voltage', ''], [`<b>V = ${nf(V, 1)} V</b>`, 'not shared!']] }; }
+    box.innerHTML = `<p>${Q.q}</p><div class="row"><input class="num-in" id="mqIn" inputmode="decimal" aria-label="Your answer"> <span>${Q.unit}</span><button class="btn primary" type="button" id="mqGo">Check</button><button class="btn" type="button" id="mqNew">New question</button></div><p class="fb" id="mqFb" style="margin-top:8px"></p><div class="steps" id="mqWork" style="display:none"></div>`;
+    $('#mqGo').onclick = check; $('#mqNew').onclick = make; $('#mqIn').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  };
+  const check = () => {
+    const v = parseFloat($('#mqIn').value.replace(/,/g, '')), ok = Math.abs(v - Q.ans) <= Math.max(Math.abs(Q.ans) * 0.02, 0.005);
+    $('#mqFb').className = 'fb ' + (ok ? 'good' : 'bad');
+    $('#mqFb').textContent = isNaN(v) ? 'Type a number first.' : ok ? '✓ Correct! Try another one.' : '✗ Not quite. Here is the working:';
+    $('#mqWork').style.display = ok || isNaN(v) ? 'none' : ''; $('#mqWork').innerHTML = steps(Q.work);
+  };
+  make();
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  let autoOK = true;
+  try { localStorage.setItem(PAGE.key + '-test', '1'); autoOK = localStorage.getItem(PAGE.key + '-test') === '1'; localStorage.removeItem(PAGE.key + '-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || false) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 9. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') + '' : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rounding, Decimals and Negatives Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Lab kit additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+/* ---- Maths Lab additions ---- */
+:root{--x:#1c7ed6;--one:#e67700;--x2:#7048e8;--muted:var(--ink-2);--sunk:var(--surface-2);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--x:#74c0fc;--one:#ffc078;--x2:#b197fc}}
+:root[data-theme="dark"]{--x:#74c0fc;--one:#ffc078;--x2:#b197fc}
+.alg{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.v{color:var(--x)}.v2{color:var(--x2)}.k{color:var(--one)}
+.model{background:var(--surface-2);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.model h3{margin:0;font-size:1.02rem}
+.notes{display:grid;gap:12px;align-content:start;min-width:0}
+.notes p{margin:0}
+.watch{border-left:4px solid var(--bad);padding:9px 14px;background:var(--bad-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.watch b:first-child{color:var(--bad)}
+.tip{border-left:4px solid var(--good);padding:9px 14px;background:var(--good-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.scroll{overflow-x:auto;max-width:100%}
+.steps{font-family:var(--mono);font-size:1.02rem;gap:6px}
+.steps .why{font-family:inherit;font-family:system-ui,sans-serif}
+.big{font-family:var(--mono);font-size:2rem;font-weight:700;letter-spacing:.02em}
+.result{font-family:var(--mono);font-size:1.3rem;font-weight:700}
+.model select,.model input[type=text],.model input[type=number]{font:inherit;font-family:var(--mono);padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.model label{font-size:.92rem;color:var(--ink-2)}
+table.mt{border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.mt td,table.mt th{border:1px solid var(--line);padding:6px 10px;text-align:center}
+table.mt th{background:var(--surface-2);font-weight:600;font-size:.85rem;color:var(--ink-2)}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.flip{border:1px dashed var(--line);border-radius:12px;padding:12px;text-align:left;background:var(--surface);min-height:72px;display:grid;gap:4px;color:var(--ink);cursor:pointer;font:inherit}
+.flip .ans{font-family:var(--mono);font-weight:700;font-size:1.15rem;color:var(--x)}
+.flip[aria-pressed="false"] .ans{color:transparent;text-shadow:0 0 8px color-mix(in srgb,var(--ink-2) 70%,transparent)}
+.tile{display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;border-radius:8px;color:#fff;min-width:40px;height:40px;padding:0 10px}
+.pq-list{display:grid;gap:10px}
+.pq{display:grid;grid-template-columns:minmax(0,1fr) 160px 28px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media (max-width:560px){.pq{grid-template-columns:minmax(0,1fr) 28px}.pq label{grid-column:1/-1}}
+.pq input{font-family:var(--mono);font-size:1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.mark{font-weight:800;text-align:center}.mark.ok{color:var(--good)}.mark.no{color:var(--bad)}
+.stat .n.mono{font-family:var(--mono)}
+
+.pr-box{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
+.pr-q{font-size:1.15rem;font-weight:600;margin:6px 0 4px;line-height:1.5}
+.pr-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pr-sk{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.85rem;cursor:pointer}
+.pr-sk span{margin-left:6px;color:var(--ink-2);font-family:var(--mono);font-size:.78rem}
+.pr-sk.sec{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface));font-weight:600}
+.mq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.mq-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mq-n{font-family:var(--mono);font-weight:800;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:2px 8px}
+.mq-l{font-size:.8rem;color:var(--ink-2);flex:1}
+.mq-q{line-height:1.5}
+.mq-a{margin-top:8px}
+.mq-in{width:min(220px,100%)}
+.mq-opts button.good{background:var(--good);color:#fff}
+.mq-opts button.bad{background:var(--bad);color:#fff}
+.mq-sol .steps,#prSol .steps{margin-top:8px}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#a5d8ff 0%,#4dabf7 22%,#1c7ed6 46%,#364fc7 72%,#1b1f5e 100%)}
+:root{--accent:#364fc7;--accent-soft:#e7ecff}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#91a7ff;--accent-soft:#1d2550}}:root[data-theme="dark"]{--accent:#91a7ff;--accent-soft:#1d2550}:root[data-theme="dark"] .btn.primary{color:#10163a}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#10163a}}
+.pv{font-family:var(--mono)}
+.pv td,.pv th{min-width:34px;padding:6px 4px}
+.pv td.pt,.pv th.pt{min-width:12px;border-left:none;border-right:none;color:var(--bad);font-weight:700}
+.pv .hit{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+pre.col{font-family:var(--mono);font-size:1.25rem;line-height:1.5;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 16px;overflow-x:auto}
+.dig-dec{color:var(--one);text-decoration:underline;text-underline-offset:4px}
+.dig-keep{color:var(--x)}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Maths · Number, money and measure · Third Level · Block 1</div>
+    <h1>Rounding, Decimals and Negatives</h1>
+    <p class="sub">Rounding and estimating, calculating with decimals, quick number facts, negative numbers and the order of operations. These are the tools every other maths topic uses, so it pays to make them fast and accurate. Play with each model, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>3 dp</b> rounding</span><span class="chip"><b>12 × 12</b> facts drill</span><span class="chip"><b>BIDMAS</b> step by step</span><span class="chip"><b id="chipCards"></b> practice skills</span><span class="chip"><b>10</b>-question mastery test</span></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"><path d="M30 250H370"/><path d="M70 232v36M130 238v24M190 232v36M250 238v24M310 232v36"/></g><g fill="#fff" font-family="ui-monospace,Menlo,monospace" font-weight="800" opacity=".8"><text x="50" y="170" font-size="64">3.14</text><text x="210" y="120" font-size="48">−7</text><text x="230" y="330" font-size="44">≈ 250</text></g><circle cx="190" cy="250" r="14" fill="#ffd43b"/></svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#round">1 · Rounding</a>
+    <a href="#dec">2 · Decimals</a>
+    <a href="#facts">3 · Number facts</a>
+    <a href="#negs">4 · Negatives</a>
+    <a href="#bidmas">5 · BIDMAS</a>
+    <a href="#practice">6 · Check yourself</a>
+    <a href="#checklist">7 · I can…</a>
+    <a href="#pract">8 · Practice</a>
+    <a href="#mastery">9 · Mastery test</a>
+  </div>
+</nav>
+<main class="wrap">
+<!-- 1 ROUNDING -->
+<section class="topic" id="round">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Rounding and estimating</h2></div>
+  <div class="tags"><span class="tag">MNU 3-01a</span></div>
+  <p class="lead">To round to a number of <b>decimal places</b> (dp), find the last digit you are keeping, then look at the <b>next digit only</b>. If it is 5 or more, round <b>up</b>. If it is 4 or less, <b>keep</b> the digit as it is. Type a number and see which two values it sits between.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row"><label for="rn">Number</label><input type="text" id="rn" value="3.14159" size="10" inputmode="decimal">
+          <label for="rdp">round to</label><select id="rdp"><option value="0">nearest whole</option><option value="1">1 dp</option><option value="2" selected>2 dp</option><option value="3">3 dp</option></select></div>
+        <div class="big" id="rdigits"></div>
+        <div class="scroll"><svg id="rline" class="scene" viewBox="0 0 440 110" role="img" aria-label="Number line zoomed in between the two possible rounded values"></svg></div>
+        <div class="steps" id="rsteps"></div>
+      </div>
+      <div class="notes">
+        <div class="tip"><b>Estimate first.</b> Round each number to something easy: 48.7 × 5.2 ≈ 50 × 5 = 250. If your calculator then says 25.3 or 2530, you know something went wrong.</div>
+        <div class="watch"><b>Watch out:</b> 3.96 to 1 dp is <span class="alg">4.0</span>, not 4. The zero shows you rounded to 1 dp. And only look at the next digit: 2.3496 to 2 dp is 2.35, not 2.36. Never round in a chain.</div>
+        <p class="small muted">The <span class="alg" style="color:var(--x)">blue</span> digits are kept. The <span class="alg" style="color:var(--one)">orange</span> digit decides.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="rQuiz"></div>
+  </div>
+</section>
+
+<!-- 2 DECIMALS -->
+<section class="topic" id="dec">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Calculating with decimals</h2></div>
+  <div class="tags"><span class="tag">MNU 3-03a</span></div>
+  <p class="lead"><b>Adding and subtracting:</b> line up the decimal points, fill gaps with zeros, then work as normal. <b>Multiplying and dividing by 10, 100 and 1000:</b> the digits move left (bigger) or right (smaller) one place for each zero, while the decimal point stays still.</p>
+  <div class="card">
+    <div class="grid2 even">
+      <div class="model">
+        <h3>Line up the points</h3>
+        <div class="row"><input type="text" id="da" value="12.85" size="8" inputmode="decimal" aria-label="First number"><select id="dop" aria-label="Operation"><option>+</option><option>−</option></select><input type="text" id="db" value="4.7" size="8" inputmode="decimal" aria-label="Second number"></div>
+        <pre class="col" id="dcol"></pre>
+      </div>
+      <div class="model">
+        <h3>Move the digits</h3>
+        <div class="row"><select id="pn" aria-label="Number"><option>3.42</option><option>56</option><option>0.7</option><option>12.5</option><option>4.08</option></select>
+          <select id="pvop" aria-label="Operation"><option value="1">× 10</option><option value="2">× 100</option><option value="3">× 1000</option><option value="-1">÷ 10</option><option value="-2">÷ 100</option><option value="-3">÷ 1000</option></select></div>
+        <div class="scroll"><table class="pv mt" id="pvt"></table></div>
+        <div class="steps" id="pvs"></div>
+      </div>
+    </div>
+    <div class="watch" style="margin-top:14px"><b>Watch out:</b> 3.42 × 10 is 34.2, not 3.420. "Adding a zero" only works for whole numbers.</div>
+  </div>
+  <div class="card">
+    <h3>Multiplying and dividing decimals</h3>
+    <p class="small muted">Pick a calculation and step through the method.</p>
+    <div class="seg" id="mdSeg" role="group" aria-label="Calculation"></div>
+    <div class="steps" id="mdSteps" style="margin-top:12px"></div>
+    <div class="callout" style="margin-top:12px" id="mdNote"></div>
+  </div>
+</section>
+
+<!-- 3 FACTS -->
+<section class="topic" id="facts">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Number facts at speed</h2></div>
+  <div class="tags"><span class="tag">MNU 3-03b</span></div>
+  <p class="lead">The Benchmark is to <b>recall</b> times tables and division facts up to 10 × 10 quickly, and use them up to 12 × 12. Instant recall frees your brain for the harder part of a problem. Every multiplication fact gives you two division facts: 7 × 8 = 56 means 56 ÷ 8 = 7 and 56 ÷ 7 = 8.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="big" id="dq" aria-live="polite"></div>
+        <div class="row"><input type="number" id="dans" class="num-in" aria-label="Your answer"><button class="btn primary" type="button" id="dgo">Check</button><button class="btn" type="button" id="d60">⏱️ 60-second challenge</button></div>
+        <div class="fb" id="dfb" aria-live="polite"></div>
+        <div class="stat-grid">
+          <div class="stat"><div class="n" id="dright">0</div><div class="l">right</div></div>
+          <div class="stat"><div class="n" id="dstreak">0</div><div class="l">streak</div></div>
+          <div class="stat"><div class="n" id="dtime">–</div><div class="l">timer</div></div>
+          <div class="stat"><div class="n" id="dbest">–</div><div class="l">best in 60 s</div></div>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="tip"><b>Stuck on one?</b> Build it from one you know. 7 × 8 = 7 × 4 doubled = 28 × 2 = 56. And 9 × 7 = 10 × 7 − 7 = 63.</div>
+        <p>Type the answer and press <b>Enter</b>. Aim to beat your best score in the 60-second challenge each session.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 NEGATIVES -->
+<section class="topic" id="negs">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Negative numbers</h2></div>
+  <div class="tags"><span class="tag">MNU 3-04a</span></div>
+  <p class="lead"><b>Adding</b> moves you right on the number line. <b>Subtracting</b> moves you left. Subtracting a negative is the same as adding: 5 − (−3) = 5 + 3 = 8. Think of temperature: taking away 3 degrees of cold makes it warmer.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="slider"><div class="sl-head"><span>Start at</span><b id="nav"></b></div><input type="range" id="na" min="-10" max="10" value="-3"></div>
+        <div class="seg" id="nopSeg" role="group" aria-label="Operation"><button type="button" data-k="+">add</button><button type="button" data-k="-" class="on">subtract</button></div>
+        <div class="slider"><div class="sl-head"><span>this number</span><b id="nbv"></b></div><input type="range" id="nb" min="-10" max="10" value="-5"></div>
+        <div class="scroll"><svg id="nline" class="scene" viewBox="0 0 620 120" role="img" aria-label="Number line showing the move"></svg></div>
+        <div class="steps" id="nsteps"></div>
+      </div>
+      <div class="notes">
+        <h3 style="margin:0">Multiplying and dividing</h3>
+        <div class="scroll"><table class="mt"><tr><th>× or ÷</th><th>+</th><th>−</th></tr><tr><th>+</th><td class="ok">+</td><td class="no">−</td></tr><tr><th>−</th><td class="no">−</td><td class="ok">+</td></tr></table></div>
+        <p>Same signs give a positive. Different signs give a negative. So −6 × −4 = 24 and −20 ÷ 5 = −4.</p>
+        <div class="watch"><b>Watch out:</b> the sign rule is for × and ÷ only. −7 + −2 is −9, not +9.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Negative numbers in real life</h3>
+    <p class="small muted">The temperature in Aviemore at 6 am and 2 pm. Drag the sliders to change them.</p>
+    <div class="grid2 even">
+      <div>
+        <div class="slider"><div class="sl-head"><span>6 am temperature</span><b id="t1v"></b></div><input type="range" id="t1" min="-15" max="10" value="-6"></div>
+        <div class="slider"><div class="sl-head"><span>2 pm temperature</span><b id="t2v"></b></div><input type="range" id="t2" min="-15" max="15" value="4"></div>
+      </div>
+      <div class="info" id="tInfo"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="nQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 BIDMAS -->
+<section class="topic" id="bidmas">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Order of operations: BIDMAS</h2></div>
+  <div class="tags"><span class="tag">MTH 4-03b extension</span></div>
+  <p class="lead">When a calculation has more than one operation, do them in this order: <b>B</b>rackets, <b>I</b>ndices (powers like ² and ³), <b>D</b>ivision and <b>M</b>ultiplication (left to right), then <b>A</b>ddition and <b>S</b>ubtraction (left to right).</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row"><label for="bsel">Calculation</label><select id="bsel"></select></div>
+        <div class="steps" id="bsteps" style="font-size:1.2rem"></div>
+        <div class="row"><button class="btn primary" type="button" id="bnext">Next step ▶</button><button class="btn" type="button" id="breset">Start again</button></div>
+      </div>
+      <div class="notes">
+        <div class="scroll"><table class="mt">
+          <tr><td class="alg">B</td><td style="text-align:left">Brackets first</td></tr>
+          <tr><td class="alg">I</td><td style="text-align:left">Indices (powers)</td></tr>
+          <tr><td class="alg">D M</td><td style="text-align:left">Divide and multiply, left to right</td></tr>
+          <tr><td class="alg">A S</td><td style="text-align:left">Add and subtract, left to right</td></tr>
+        </table></div>
+        <div class="watch"><b>Watch out:</b> D and M have equal rank, so work left to right: 18 ÷ 6 × 3 = 3 × 3 = 9, not 18 ÷ 18 = 1. The same goes for A and S: 10 − 4 + 2 = 8.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="bQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 PRACTICE -->
+<section class="topic" id="practice">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Check yourself</h2></div>
+  <p class="lead">No calculator. Type your answer and press <b>Mark my answers</b>. Use - for a minus sign.</p>
+  <div class="card" id="qz"></div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">07</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland numeracy and mathematics benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 PRACTICE -->
+<section class="topic" id="pract">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Practice: endless questions</h2></div>
+  <p class="lead">Every question has fresh numbers, so you can practise as long as you like. Pick a skill (or leave it on mixed) and a level. Get <b>3 right in a row</b> at Core or Exam level and that skill is marked <b>secure ✓</b>. Get one wrong and you'll see a worked solution.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;gap:10px">
+      <select id="prSkill" aria-label="Skill"></select>
+      <div class="seg" id="prLevel" role="group" aria-label="Level"><button type="button" data-l="1">Starter</button><button type="button" data-l="2" class="on">Core</button><button type="button" data-l="3">Exam style</button></div>
+    </div>
+    <div class="pr-box">
+      <div class="small muted" id="prTopic"></div>
+      <div class="pr-q" id="prQ" aria-live="polite"></div>
+      <div class="row" style="margin-top:8px"><div id="prA"></div><button class="btn primary" type="button" id="prCheck">Check</button><button class="btn" type="button" id="prNext">Next question ▶</button></div>
+      <div class="fb" id="prFb" aria-live="polite"></div>
+      <div id="prSol"></div>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="prBar" style="width:0"></i></div>
+    <div class="small muted" id="prStat" style="margin-top:6px"></div>
+    <div class="pr-skills" id="prSkills"></div>
+  </div>
+</section>
+
+<!-- 9 MASTERY -->
+<section class="topic" id="mastery">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Mastery test</h2></div>
+  <p class="lead">Ten exam-style questions that get harder as you go, mixing every skill on this page. Work them out on paper, type your answers, then press <b>Mark my test</b>. Your best score is saved. <b>New test</b> gives you fresh numbers.</p>
+  <div class="card" id="mList"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="mProg" style="width:0"></i></div>
+    <span class="small" id="mCount"></span>
+    <button class="btn primary" id="mCheck" type="button">Mark my test</button>
+    <button class="btn" id="mNew" type="button">🔄 New test</button>
+    <span class="small muted" id="mBest"></span>
+  </div>
+  <div class="card" id="mResult" style="display:none"></div>
+</section>
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> MNU 3-01a: rounding to a suitable accuracy and estimating · MNU 3-03a: calculating with whole numbers and decimals to 3 dp · MNU 3-03b: recalling number facts quickly · MNU 3-04a: negative numbers in context · Extension: MTH 4-03b order of operations, including brackets.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Numeracy and Mathematics</i>.</p>
+    <p>S2 Maths · Block 1: Number · Part of Conor's S2 study pages in the 01 Maths folder. Related pages: <a href="MTH 3-05a, 3-05b, 3-06a - Number - Factors, Primes and Powers Lab.html" class="otherlink" data-file="MTH 3-05a, 3-05b, 3-06a - Number - Factors, Primes and Powers Lab.html">Factors, Primes and Powers</a> · <a href="MTH 3-13a, 3-14a, 3-15a, 3-15b - Algebra - Sequences, Expressions and Equations Lab.html" class="otherlink" data-file="MTH 3-13a, 3-14a, 3-15a, 3-15b - Algebra - Sequences, Expressions and Equations Lab.html">Sequences, Expressions and Equations</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Maths helpers (on top of the Lab kit) ---------- */
+const byId = id => document.getElementById(id);
+const mcss = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const neg = n => n < 0 ? '−' + Math.abs(n) : String(n);
+const br = n => n < 0 ? '(' + neg(n) + ')' : String(n);
+const rnd = (x, dp) => { const f = Math.pow(10, dp); return Math.round((x + Number.EPSILON) * f) / f; };
+const mnf = (x, dp) => (dp === undefined ? String(rnd(x, 6)) : x.toFixed(dp)).replace('-', '−');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+function onDraw(fn) { onTheme(fn); }
+function flips(id, list) {
+  const el = byId(id);
+  el.innerHTML = list.map(([w, a]) => `<button type="button" class="flip" aria-pressed="false"><span>${w}</span><span class="ans">${a}</span></button>`).join('');
+  el.addEventListener('click', e => { const b = e.target.closest('.flip'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+}
+/* Typed practice questions: [question, [accepted answers]] */
+const _norm = s => s.toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/×|\*/g, 'x').replace(/\^(\d)/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).replace(/£/g, '').replace(/,(?=\d{3}\b)/g, '').replace(/^[a-z]=(?=-?[\d.]+$)/, '').replace(/\.00$/, '');
+const _units = s => s.replace(/(%|cm²|cm³|m²|m³|mm²|km\/h|mph|cm|mm|km|kg|miles|mins|minutes|min|hours|hrs|hr|h|°|degrees|ml|litres|l|g|m|p)$/, '');
+function practice(id, qs) {
+  const el = byId(id);
+  el.innerHTML = `<div class="pq-list">${qs.map((q, i) => `<div class="pq"><label for="${id}q${i}">${i + 1}. ${q[0]}</label><input id="${id}q${i}" autocomplete="off" spellcheck="false" autocapitalize="off"><span class="mark" id="${id}m${i}"></span></div>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="${id}mark">Mark my answers</button><button class="btn" type="button" id="${id}show">Show answers</button><button class="btn" type="button" id="${id}clr">Clear</button><span class="fb" id="${id}score" aria-live="polite"></span></div>`;
+  const accept = qs.map(q => q[1].map(_norm));
+  byId(id + 'mark').onclick = () => {
+    let s = 0;
+    qs.forEach((q, i) => { const v = _norm(byId(id + 'q' + i).value), ok = !!v && (accept[i].includes(v) || accept[i].includes(_units(v))); if (ok) s++; const m = byId(id + 'm' + i); m.textContent = v ? (ok ? '✓' : '✗') : ''; m.className = 'mark ' + (ok ? 'ok' : 'no'); });
+    const n = qs.length, sc = byId(id + 'score'); sc.className = 'fb ' + (s >= n * 0.6 ? 'good' : 'bad');
+    sc.textContent = `${s} / ${n} · ` + (s >= n * 0.9 ? 'Secure: well done!' : s >= n * 0.6 ? 'Nearly there: revisit the ones you missed.' : 'Work back through the models above.');
+  };
+  byId(id + 'show').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = q[1][0].replace(/-/g, '−'); });
+  byId(id + 'clr').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = ''; byId(id + 'score').textContent = ''; });
+}
+/* Worked examples: a .seg of buttons that each show a set of steps. list = [{k: label, s: [[step, why], ...], n: note html}] */
+function worked(segId, stepsId, noteId, list) {
+  const seg = byId(segId);
+  seg.innerHTML = list.map((m, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}">${m.k}</button>`).join('');
+  const show = i => { byId(stepsId).innerHTML = steps(list[i].s); if (noteId) byId(noteId).innerHTML = list[i].n || ''; seg.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i)); };
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  show(0);
+}
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper: one row per question, buttons for the options ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+/* Maths: if every question in a quiz() call lists its right answer first, mix up the options
+   (seeded by the question text, so the order is the same on every visit). */
+quiz = (function (orig) {
+  const seed = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const mix = it => {
+    let h = seed(it.q), idx = it.opts.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    if (idx[0] === it.a && idx.length > 1) idx.push(idx.shift());
+    return Object.assign({}, it, { opts: idx.map(i => it.opts[i]), a: idx.indexOf(it.a) });
+  };
+  return function (el, items) { return orig(el, items.every(it => it.a === 0) ? items.map(mix) : items); };
+})(quiz);
+
+const PAGE = {"key": "maths-number", "name": "S2 Maths Number Lab", "file": "maths-number-progress.json", "topic": "rounding, decimals and negative numbers", "emoji": "🔢", "links": {"MTH 3-05a, 3-05b, 3-06a - Number - Factors, Primes and Powers Lab.html": "", "MTH 3-13a, 3-14a, 3-15a, 3-15b - Algebra - Sequences, Expressions and Equations Lab.html": ""}, "codes": ["MNU 3-01a", "MNU 3-03a", "MNU 3-03b", "MNU 3-04a", "MTH 4-03b"]};
+const PAGE_CHECK = [
+  ['I can round numbers to the nearest whole number and to 1, 2 or 3 decimal places.', 'MNU 3-01a'],
+  ['I can estimate an answer by rounding, and use it to check a calculation.', 'MNU 3-01a'],
+  ['I can add and subtract whole numbers and decimals with up to 3 decimal places.', 'MNU 3-03a'],
+  ['I can multiply and divide whole numbers and decimals, including by 10, 100 and 1000.', 'MNU 3-03a'],
+  ['I can recall multiplication and division facts to 10 × 10 quickly, and use them to 12 × 12.', 'MNU 3-03b'],
+  ['I can add, subtract, multiply and divide with negative numbers, including in real-life contexts.', 'MNU 3-04a'],
+  ['I can use the order of operations (BIDMAS), including brackets.', 'MTH 4-03b']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Question generators ----------
+   GEN[code] = [{ t: 'skill name', f: L => question }], L = level 1 (starter), 2 (core), 3 (exam style).
+   A question is { q, a: [accepted answers], sol: [[step, why], ...] } for typed answers,
+   or { q, opts: [...], a: index, sol } for a choice. exact: true turns off number matching (e.g. "simplest form"). */
+const GEN = {};
+let _rand = Math.random;
+const ri = (a, b) => a + Math.floor(_rand() * (b - a + 1));
+const pick = arr => arr[Math.floor(_rand() * arr.length)];
+const shuf = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(_rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const seeded = (seed, fn) => { let s = (seed >>> 0) || 1; const old = _rand; _rand = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; try { return fn(); } finally { _rand = old; } };
+const ns = x => mnf(rnd(x, 6));                                  // number to show, with a proper minus sign
+const dp = (x, d) => rnd(x, d).toFixed(d);                        // fixed decimal places as text
+const gbp = x => '£' + rnd(x, 2).toFixed(2);
+const choice = (q, right, wrong, sol) => { const o = shuf([right, ...wrong]); return { q, opts: o, a: o.indexOf(right), sol }; };
+const _num = s => { s = String(s).replace(/[−–]/g, '-').replace(/[£,\s]/g, ''); const f = s.match(/^(-?\d+)\/(\d+)$/); if (f) return +f[1] / +f[2]; return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; };
+function gcheck(Q, raw) {
+  if (Q.opts) return +raw === Q.a;
+  if (Q.check) { try { return !!Q.check(String(raw)); } catch (e) { return false; } }
+  if (Q.alg) return algSame(raw, Q.a[0], Q.alg);
+  if (Q.tol != null) { const n = _num(_units(_norm(String(raw)))); return !isNaN(n) && Q.a.some(x => Math.abs(_num(String(x)) - n) <= Q.tol); }
+  const v = _norm(String(raw)); if (!v) return false;
+  const acc = Q.a.map(x => _norm(String(x)));
+  if (acc.includes(v) || acc.includes(_units(v))) return true;
+  if (Q.exact) return false;
+  const n = _num(_units(v)); if (isNaN(n)) return false;
+  return acc.some(x => { const m = _num(_units(x)); return !isNaN(m) && Math.abs(m - n) < 1e-9 * Math.max(1, Math.abs(m)); });
+}
+const shownAns = Q => { if (Q.opts) return Q.opts[Q.a]; let s = String(Q.a[0]); if (Q.alg) s = s.replace(/\s+/g, '').replace(/(^|[+\-])1(?=[a-z])/g, '$1').replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/(.)([+\-])/g, '$1 $2 '); return s.replace(/-/g, '−'); };
+
+/* ---------- algebra answers: compare by value at random points ---------- */
+// Q.alg = { vars: 'xy', terms: max number of terms (for "simplify"), nob: true (no brackets allowed) }
+function algFn(str, vars) {
+  let s = String(str).toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3');
+  if (!s || !/^[0-9a-z+\-*/^().]+$/.test(s)) return null;
+  if ([...s].some(c => /[a-z]/.test(c) && !vars.includes(c))) return null;
+  s = s.replace(/(\d|[a-z]|\))(?=[a-z(])/g, '$1*').replace(/\)(?=\d)/g, ')*');
+  s = s.replace(/([a-z]|\d+(?:\.\d+)?)\^(\d)/g, '($1**$2)');
+  if (s.includes('^')) return null;
+  s = s.replace(/[a-z]/g, c => `V.${c}`);
+  try { const f = new Function('V', `return (${s});`); f(Object.fromEntries([...vars].map(c => [c, 1.3]))); return f; } catch (e) { return null; }
+}
+const algTerms = s => { s = String(s).replace(/\s+/g, '').replace(/[−–]/g, '-'); let d = 0, n = 1; [...s].forEach((c, i) => { if (c === '(') d++; else if (c === ')') d--; else if ((c === '+' || c === '-') && d === 0 && i > 0 && !/[(*/^+\-]/.test(s[i - 1])) n++; }); return n; };
+function algSame(raw, ans, o) {
+  const v = o.vars || 'x', f = algFn(raw, v), g = algFn(ans, v); if (!f || !g) return false;
+  if (o.nob && /[()]/.test(raw)) return false;
+  if (o.terms && algTerms(raw) > o.terms) return false;
+  for (let k = 0; k < 4; k++) { const V = Object.fromEntries([...v].map(c => [c, Math.round((Math.random() * 6 - 3) * 1000) / 1000 + 0.17 * (k + 1)])); const a = f(V), b = g(V); if (!isFinite(a) || Math.abs(a - b) > 1e-6 * Math.max(1, Math.abs(b))) return false; }
+  return true;
+}
+const alg = (q, ans, sol, o = {}) => ({ q, a: [ans], alg: o, sol });
+/* expression text helpers: term(3,'x') = '3x', join terms with signs */
+const term = (c, v, first) => { if (c === 0) return ''; const m = Math.abs(c), cs = v ? (m === 1 ? '' : m) + v : String(m); return first ? (c < 0 ? '−' : '') + cs : (c < 0 ? ' − ' : ' + ') + cs; };
+const expr = list => { let out = '', f = true; list.forEach(([c, v]) => { const t = term(c, v, f); if (t) { out += t; f = false; } }); return out || '0'; };
+/* fractions: parse "3/4", "2 3/4", "1.5"; fr(n,d) shows simplest; frac check for simplest form */
+const fparse = s => { s = String(s).trim().replace(/[−–]/g, '-'); let m = s.match(/^(-?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/); if (m) return { n: (+m[2] * +m[4] + +m[3]) * (m[1] ? -1 : 1), d: +m[4], mixed: true, proper: +m[3] < +m[4] };
+  m = s.match(/^(-?\d+)\s*\/\s*(\d+)$/); if (m) return { n: +m[1], d: +m[2] }; m = s.match(/^-?\d+$/); if (m) return { n: +s, d: 1 }; return null; };
+const fsimp = (n, d) => { const g = gcd(n, d) || 1; return [n / g, d / g]; };
+const fr = (n, d) => { [n, d] = fsimp(n, d); return d === 1 ? String(n) : `${n}/${d}`; };
+const mixed = (n, d) => { [n, d] = fsimp(n, d); if (d === 1) return String(n); const w = Math.trunc(n / d), r = Math.abs(n % d); return w ? `${w} ${r}/${d}` : `${n}/${d}`; };
+const cop = d => { let n; do n = ri(1, d - 1); while (gcd(n, d) !== 1); return n; };   // numerator in lowest terms
+const an = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+const fhtml = s => String(s).replace(/(\d+)\/(\d+)/g, '<sup>$1</sup>&frasl;<sub>$2</sub>');
+// accept any equal fraction in lowest terms (mixed or improper) unless o.form = 'mixed' | 'improper'
+const fracQ = (q, n, d, sol, o = {}) => ({ q, a: [o.form === 'improper' ? fr(n, d) : mixed(n, d)], sol, check: raw => { const p = fparse(raw); if (!p || !p.d) return false; if (p.n * d !== n * p.d) return false; if (gcd(p.n, p.d) !== 1 && !(p.mixed)) return false; if (p.mixed) { const r = Math.abs(p.n) % p.d; if (gcd(r, p.d) !== 1 || !p.proper) return false; } if (o.form === 'mixed' && Math.abs(n) > d && n % d && !p.mixed) return false; if (o.form === 'improper' && p.mixed) return false; return true; } });
+/* coordinates */
+const _ptCheck = (x, y) => raw => { const m = raw.replace(/[()\s]/g, '').replace(/[−–]/g, '-').match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/); return !!m && +m[1] === x && +m[2] === y; };
+const _pt = (x, y) => `(${ns(x)}, ${ns(y)})`;
+
+GEN['MNU 3-01a'] = [
+ { t: 'Round to decimal places', f: L => {
+   const d = L === 1 ? ri(0, 1) : ri(1, 3), x = rnd(ri(1, L === 3 ? 999 : 99) + _rand(), 5), r = dp(x, d), nx = String(x.toFixed(5))[String(x.toFixed(5)).indexOf('.') + d + 1];
+   return { q: `Round <b>${x.toFixed(5).replace(/\.?0+$/, '')}</b> to ${d ? d + ' decimal place' + (d > 1 ? 's' : '') : 'the nearest whole number'}.`, a: [r], exact: true,
+     sol: [[`keep ${d || 'no'} decimal place${d === 1 ? '' : 's'}`, ''], [`the next digit is ${nx}`, +nx >= 5 ? '5 or more: round up' : '4 or less: keep'], [`= ${r}`, '']] }; } },
+ { t: 'Round to 10, 100 or 1000', f: L => {
+   const p = pick(L === 1 ? [10, 100] : [10, 100, 1000]); let x; do x = ri(L === 1 ? 100 : 1000, L === 3 ? 99999 : 9999); while (x % p === 0); const r = Math.round(x / p) * p;
+   return { q: `Round <b>${fmt(x)}</b> to the nearest ${fmt(p)}.`, a: [r], sol: [[`${fmt(x)} is between ${fmt(Math.floor(x / p) * p)} and ${fmt(Math.floor(x / p) * p + p)}`, ''], [`= ${fmt(r)}`, 'nearer one (halfway goes up)']] }; } },
+ { t: 'Estimate a calculation', f: L => {
+   const s1 = x => { const p = Math.pow(10, Math.floor(Math.log10(x))); return Math.round(x / p) * p; };
+   let a = rnd(ri(11, 98) + ri(0, 9) / 10, 1), b = rnd(ri(2, 9) + ri(1, 9) / 10, 1);
+   if (L === 3) { a = ri(110, 980); b = rnd(ri(11, 49) + ri(0, 9) / 10, 1); }
+   const op = L === 1 ? '×' : pick(['×', '÷']);
+   if (op === '÷') { let A0, B0; do { B0 = ri(2, 9) * (L === 3 ? 10 : 1); A0 = B0 * pick([2, 3, 4, 5, 10, 20, 30, 50, 100]); } while (s1(A0) !== A0);
+     do a = rnd(A0 * (1 + ri(-12, 12) / 100), A0 >= 100 ? 0 : 1); while (s1(a) !== A0 || a === A0); do b = rnd(B0 + ri(-3, 3) * B0 / 20, 1); while (s1(b) !== B0 || b === B0); }
+   const A = s1(a), B = s1(b), e = rnd(op === '×' ? A * B : A / B, 6);
+   return { q: `Estimate <b>${ns(a)} ${op} ${ns(b)}</b> by rounding each number to one non-zero digit.`, a: [e], sol: [[`${ns(a)} ≈ ${ns(A)}, ${ns(b)} ≈ ${ns(B)}`, 'one non-zero digit'], [`${ns(A)} ${op} ${ns(B)} = ${ns(e)}`, '']] }; } },
+ { t: 'Round up, down or nearest?', f: L => {
+   const k = pick(['bus', 'box', 'money', 'paint']);
+   if (k === 'bus') { const s = pick([16, 24, 35, 52]), n = ri(2, 9) * s + ri(1, s - 1); return { q: `${n} people need minibuses that seat ${s}. How many minibuses?`, a: [Math.ceil(n / s)], sol: [[`${n} ÷ ${s} = ${dp(n / s, 2)}`, ''], [`${Math.ceil(n / s)} minibuses`, 'round UP so nobody is left behind']] }; }
+   if (k === 'box') { const s = pick([6, 8, 12]), n = ri(3, 12) * s + ri(1, s - 1); return { q: `Eggs go in boxes of ${s}. How many <b>full</b> boxes can you fill with ${n} eggs?`, a: [Math.floor(n / s)], sol: [[`${n} ÷ ${s} = ${dp(n / s, 2)}`, ''], [`${Math.floor(n / s)} full boxes`, 'round DOWN: the last box is not full']] }; }
+   if (k === 'money') { const m = ri(10, L === 3 ? 200 : 60), p = pick([3, 6, 7, 9]); const v = m / p; return { q: `£${m} is shared equally between ${p} people. How much does each get, to the nearest penny?`, a: [dp(v, 2)], sol: [[`${m} ÷ ${p} = ${dp(v, 4)}…`, ''], [`£${dp(v, 2)}`, 'money: 2 decimal places']] }; }
+   const c = pick([10, 12, 15]), w = ri(3, 9) * c + ri(1, c - 1); return { q: `A wall is ${w} m². One tin of paint covers ${c} m². How many tins are needed?`, a: [Math.ceil(w / c)], sol: [[`${w} ÷ ${c} = ${dp(w / c, 2)}`, ''], [`${Math.ceil(w / c)} tins`, 'round UP or you run out']] }; } }
+];
+
+GEN['MNU 3-03a'] = [
+ { t: 'Add and subtract decimals', f: L => {
+   const d1 = ri(1, L === 1 ? 1 : 3), d2 = ri(0, L === 1 ? 1 : 3), a = rnd(ri(1, L === 3 ? 500 : 50) + ri(1, 999) / 1000, d1), b = rnd(ri(1, 30) + ri(1, 999) / 1000, d2);
+   const sub = L > 1 && _rand() < .5, [x, y] = sub ? [Math.max(a, b), Math.min(a, b)] : [a, b], r = rnd(sub ? x - y : x + y, 3), D = Math.max(d1, d2);
+   return { q: `<b>${ns(x)} ${sub ? '−' : '+'} ${ns(y)}</b>`, a: [r], sol: [[`${x.toFixed(D)}`, 'line up the points'], [`${sub ? '−' : '+'} ${y.toFixed(D)}`, 'fill gaps with zeros'], [`= ${r.toFixed(D)}`, '']] }; } },
+ { t: '× and ÷ by 10, 100, 1000', f: L => {
+   const k = pick(L === 1 ? [1, 2, -1, -2] : [1, 2, 3, -1, -2, -3]), x = rnd(ri(1, 999) / Math.pow(10, ri(0, 2)), 3), r = rnd(x * Math.pow(10, k), 6), f = Math.pow(10, Math.abs(k));
+   if (L === 3) { const u = pick([['km', 'm', 1000], ['m', 'cm', 100], ['kg', 'g', 1000], ['litres', 'ml', 1000]]), back = _rand() < .5, v = back ? ri(5, 9999) : x; const res = rnd(back ? v / u[2] : v * u[2], 6);
+     return { q: `Change <b>${ns(v)} ${back ? u[1] : u[0]}</b> to ${back ? u[0] : u[1]}.`, a: [res], sol: [[`1 ${u[0]} = ${fmt(u[2])} ${u[1]}`, ''], [`${ns(v)} ${back ? '÷' : '×'} ${fmt(u[2])} = ${ns(res)}`, back ? 'small → big: divide' : 'big → small: multiply']] }; }
+   return { q: `<b>${ns(x)} ${k > 0 ? '×' : '÷'} ${fmt(f)}</b>`, a: [r], sol: [[`digits move ${Math.abs(k)} place${Math.abs(k) > 1 ? 's' : ''} ${k > 0 ? 'left' : 'right'}`, 'the point stays still'], [`= ${ns(r)}`, '']] }; } },
+ { t: 'Multiply decimals', f: L => {
+   const a = L === 1 ? rnd(ri(11, 99) / 10, 1) : rnd(ri(2, 99) / pick([10, 100]), 2), b = L === 1 ? ri(2, 9) : L === 2 ? pick([ri(2, 9), rnd(ri(2, 9) / 10, 1)]) : rnd(ri(11, 49) / 10, 1);
+   const r = rnd(a * b, 6), da = (String(a).split('.')[1] || '').length, db = (String(b).split('.')[1] || '').length;
+   return { q: `<b>${ns(a)} × ${ns(b)}</b>`, a: [r], sol: [[`${String(a).replace('.', '')} × ${String(b).replace('.', '')} = ${Math.round(a * Math.pow(10, da)) * Math.round(b * Math.pow(10, db))}`, 'ignore the points'], [`${da + db} decimal place${da + db === 1 ? '' : 's'} in total`, ''], [`= ${ns(r)}`, '']] }; } },
+ { t: 'Divide decimals', f: L => {
+   if (L < 3) { const d = ri(2, 9), q = rnd(ri(11, 999) / 100, 2), n = rnd(q * d, 2); return { q: `<b>${ns(n)} ÷ ${d}</b>`, a: [q], sol: [[`${d} ) ${ns(n)}`, 'divide as normal, point stays in line'], [`= ${ns(q)}`, ''], [`check: ${ns(q)} × ${d} = ${ns(n)}`, '']] }; }
+   const d = pick([0.2, 0.3, 0.4, 0.5, 0.6, 0.8]), q = ri(3, 40), n = rnd(q * d, 2);
+   return { q: `<b>${ns(n)} ÷ ${ns(d)}</b>`, a: [q], sol: [[`× both by 10: ${ns(n * 10)} ÷ ${d * 10}`, 'make the divisor whole'], [`= ${q}`, '']] }; } },
+ { t: 'Money problems', f: L => {
+   const k = pick(L === 1 ? ['many', 'share'] : ['many', 'share', 'change']);
+   if (k === 'many') { const p = rnd(ri(105, 1299) / 100, 2), n = ri(3, L === 3 ? 12 : 8); return { q: `Tickets cost ${gbp(p)} each. How much do ${n} tickets cost (£)?`, a: [dp(p * n, 2)], sol: [[`${gbp(p)} × ${n}`, 'same amount many times: multiply'], [`= ${gbp(p * n)}`, '']] }; }
+   if (k === 'share') { const n = ri(3, 8), e = rnd(ri(120, 1500) / 100, 2), t = rnd(e * n, 2); return { q: `${gbp(t)} is shared equally between ${n} friends. How much does each get (£)?`, a: [dp(e, 2)], sol: [[`${gbp(t)} ÷ ${n}`, 'sharing: divide'], [`= ${gbp(e)}`, '']] }; }
+   const items = [ri(120, 899), ri(120, 899), ri(99, 699)].map(v => v / 100), tot = rnd(items.reduce((s, v) => s + v, 0), 2), paid = tot < 20 ? 20 : 50;
+   return { q: `You buy items costing ${items.map(gbp).join(', ')} and pay with a £${paid} note. How much change (£)?`, a: [dp(paid - tot, 2)], sol: [[`${items.map(gbp).join(' + ')} = ${gbp(tot)}`, 'add the shopping'], [`£${paid}.00 − ${gbp(tot)} = ${gbp(paid - tot)}`, 'subtract']] }; } }
+];
+
+GEN['MNU 3-03b'] = [
+ { t: 'Multiplication facts', f: L => { const m = L === 1 ? 10 : 12, a = ri(2, m), b = ri(L === 1 ? 2 : 6, m); return { q: `<b>${a} × ${b}</b>`, a: [a * b], sol: [[`${a} × ${b} = ${a * b}`, b === 9 ? `10 × ${a} − ${a}` : b === 12 ? `10 × ${a} + 2 × ${a}` : '']] }; } },
+ { t: 'Division facts', f: L => { const m = L === 1 ? 10 : 12, a = ri(2, m), b = ri(L === 1 ? 2 : 6, m); return { q: `<b>${a * b} ÷ ${a}</b>`, a: [b], sol: [[`think: ${a} × ? = ${a * b}`, ''], [`${a} × ${b} = ${a * b}, so the answer is ${b}`, '']] }; } },
+ { t: 'Missing numbers', f: L => { const a = ri(3, 12), b = ri(3, 12), k = pick(['a', 'b', 'd']); if (k === 'd') return { q: `<b>${a * b} ÷ ? = ${b}</b>`, a: [a], sol: [[`${b} × ? = ${a * b}`, ''], [`? = ${a}`, '']] }; return { q: k === 'a' ? `<b>? × ${b} = ${a * b}</b>` : `<b>${a} × ? = ${a * b}</b>`, a: [k === 'a' ? a : b], sol: [[`${a * b} ÷ ${k === 'a' ? b : a} = ${k === 'a' ? a : b}`, 'use the division fact']] }; } },
+ { t: 'Using facts in problems', f: L => {
+   const a = ri(3, 12), b = ri(6, 12), k = pick(['rows', 'share', 'big']);
+   if (k === 'rows' || L === 1) return { q: `A hall has ${a} rows of ${b} chairs. How many chairs?`, a: [a * b], sol: [[`${a} × ${b} = ${a * b}`, '']] };
+   if (k === 'share') return { q: `${a * b} stickers are shared equally between ${a} pupils. How many each?`, a: [b], sol: [[`${a * b} ÷ ${a} = ${b}`, '']] };
+   const t = pick([10, 100]); return { q: `Use a times-table fact: <b>${a * t} × ${b}</b>`, a: [a * b * t], sol: [[`${a} × ${b} = ${a * b}`, 'the fact you know'], [`${a * b} × ${t} = ${fmt(a * b * t)}`, '']] }; } }
+];
+
+GEN['MNU 3-04a'] = [
+ { t: 'Add and subtract negatives', f: L => {
+   const R = L === 1 ? 10 : L === 2 ? 20 : 50; let a = ri(-R, R), b = ri(-R, R); if (b === 0) b = -3;
+   const op = pick(['+', '−']), r = op === '+' ? a + b : a - b, bs = b < 0 ? `(${ns(b)})` : ns(b);
+   const why = op === '−' && b < 0 ? 'subtracting a negative = adding' : op === '+' && b < 0 ? 'adding a negative = subtracting' : 'count along the number line';
+   return { q: `<b>${ns(a)} ${op} ${bs}</b>`, a: [r], sol: [[`${ns(a)} ${op} ${bs}`, why], [`= ${ns(r)}`, '']] }; } },
+ { t: 'Multiply and divide negatives', f: L => {
+   const R = L === 1 ? 6 : L === 2 ? 10 : 12; let a = ri(2, R) * pick([1, -1]), b = ri(2, R) * pick([1, -1]); if (a > 0 && b > 0) b = -b;
+   const div = L > 1 && _rand() < .5, p = a * b, sign = (a < 0) !== (b < 0) ? 'signs different: negative' : 'signs the same: positive';
+   if (div) return { q: `<b>${ns(p)} ÷ ${b < 0 ? '(' + ns(b) + ')' : b}</b>`, a: [a], sol: [[`${Math.abs(p)} ÷ ${Math.abs(b)} = ${Math.abs(a)}`, ''], [`= ${ns(a)}`, (p < 0) !== (b < 0) ? 'signs different: negative' : 'signs the same: positive']] };
+   return { q: `<b>${ns(a)} × ${b < 0 ? '(' + ns(b) + ')' : b}</b>`, a: [p], sol: [[`${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(p)}`, ''], [`= ${ns(p)}`, sign]] }; } },
+ { t: 'Negatives in context', f: L => {
+   const k = pick(['temp', 'bank', 'lift', 'drop']);
+   if (k === 'temp') { const a = ri(-12, 8), b = ri(a + 3, a + 20); return { q: `At night it is ${ns(a)}°C. By midday it is ${ns(b)}°C. How many degrees did it rise?`, a: [b - a], sol: [[`${ns(b)} − (${ns(a)})`, 'rise = higher − lower'], [`= ${b - a}°C`, '']] }; }
+   if (k === 'bank') { const a = ri(20, 150), s = ri(a + 10, a + 200); return { q: `Mia has £${a} in her account and spends £${s} with an overdraft. What is her balance (£)?`, a: [a - s], sol: [[`${a} − ${s}`, ''], [`= ${ns(a - s)}`, 'a negative balance means she owes the bank']] }; }
+   if (k === 'lift') { const a = ri(-3, 2), m = ri(3, 9) * pick([1, -1]); return { q: `A lift is at floor ${ns(a)}. It moves ${Math.abs(m)} floors ${m > 0 ? 'up' : 'down'}. Which floor is it on now?`, a: [a + m], sol: [[`${ns(a)} ${m > 0 ? '+' : '−'} ${Math.abs(m)}`, ''], [`= ${ns(a + m)}`, 'below ground floors are negative']] }; }
+   const a = ri(-8, 3), d = ri(2, 5), h = ri(2, L === 3 ? 8 : 4); return { q: `The temperature is ${ns(a)}°C and falls by ${d}°C every hour. What is it after ${h} hours?`, a: [a - d * h], sol: [[`fall = ${d} × ${h} = ${d * h}`, ''], [`${ns(a)} − ${d * h} = ${ns(a - d * h)}°C`, '']] }; } }
+];
+
+GEN['MTH 4-03b'] = [
+ { t: 'Order of operations', f: L => {
+   const a = ri(2, 12), b = ri(2, 9), c = ri(2, 9), d = ri(2, 6);
+   const forms = [
+     () => [`${a} + ${b} × ${c}`, a + b * c, [[`${b} × ${c} = ${b * c}`, 'multiply first'], [`${a} + ${b * c} = ${a + b * c}`, '']]],
+     () => [`${a * d + b * c} − ${b} × ${c}`, a * d, [[`${b} × ${c} = ${b * c}`, 'multiply before subtracting'], [`${a * d + b * c} − ${b * c} = ${a * d}`, '']]],
+     () => [`${a * d} ÷ ${d} + ${b}`, a + b, [[`${a * d} ÷ ${d} = ${a}`, 'divide first'], [`${a} + ${b} = ${a + b}`, '']]],
+     () => [`${a} × ${b} − ${c} × ${d}`, a * b - c * d, [[`${a} × ${b} = ${a * b}, ${c} × ${d} = ${c * d}`, 'both multiplications first'], [`${a * b} − ${c * d} = ${ns(a * b - c * d)}`, '']]]];
+   const [e, r, sol] = pick(L === 1 ? forms.slice(0, 3) : forms)();
+   return { q: `<b>${e}</b>`, a: [r], sol }; } },
+ { t: 'Brackets first', f: L => {
+   const a = ri(2, 12), b = ri(2, 9), c = ri(2, 9), d = ri(2, 5);
+   const forms = [
+     () => [`(${a} + ${b}) × ${c}`, (a + b) * c, [[`${a} + ${b} = ${a + b}`, 'brackets first'], [`${a + b} × ${c} = ${(a + b) * c}`, '']]],
+     () => [`${c} × (${a + b} − ${b})`, c * a, [[`${a + b} − ${b} = ${a}`, 'brackets first'], [`${c} × ${a} = ${c * a}`, '']]],
+     () => [`${(a + b) * d} ÷ (${a} + ${b})`, d, [[`${a} + ${b} = ${a + b}`, 'brackets first'], [`${(a + b) * d} ÷ ${a + b} = ${d}`, '']]],
+     () => [`(${a} + ${b})² − ${c}`, (a + b) ** 2 - c, [[`${a} + ${b} = ${a + b}`, 'brackets'], [`${a + b}² = ${(a + b) ** 2}`, 'then indices (powers)'], [`${(a + b) ** 2} − ${c} = ${(a + b) ** 2 - c}`, '']]],
+     () => [`${a} − ${b} × (${c} − ${c + d})`, a + b * d, [[`${c} − ${c + d} = −${d}`, 'brackets'], [`${b} × (−${d}) = −${b * d}`, 'then multiply'], [`${a} − (−${b * d}) = ${a + b * d}`, 'subtracting a negative adds']]]];
+   const [e, r, sol] = pick(L === 1 ? forms.slice(0, 2) : L === 2 ? forms.slice(0, 4) : forms.slice(2))();
+   return { q: `<b>${e}</b>`, a: [r], sol }; } },
+ { t: 'Fraction lines and powers', f: L => {
+   const a = ri(2, 9), b = ri(2, 9), d = ri(2, 6), top = d * ri(2, 9);
+   if (L === 1 || _rand() < .5) { const x = top - a; return { q: `<b>(${x} + ${a}) ÷ ${d}</b>`, a: [top / d], sol: [[`${x} + ${a} = ${top}`, 'brackets'], [`${top} ÷ ${d} = ${top / d}`, '']] }; }
+   const n = ri(2, 3), e = `${b} + ${a}${sup(n)} × ${d}`, r = b + a ** n * d;
+   return { q: `<b>${e}</b>`, a: [r], sol: [[`${a}${sup(n)} = ${a ** n}`, 'indices first'], [`${a ** n} × ${d} = ${a ** n * d}`, 'then multiply'], [`${b} + ${a ** n * d} = ${r}`, 'add last']] }; } },
+ { t: 'Where do the brackets go?', f: L => {
+   const a = ri(2, 9), b = ri(2, 9), c = ri(2, 9), w = a + b * c, rr = (a + b) * c;
+   return choice(`Where must brackets go so that <b>${a} + ${b} × ${c} = ${rr}</b>?`, `(${a} + ${b}) × ${c}`, [`${a} + (${b} × ${c})`, 'No brackets needed'],
+     [[`without brackets: ${a} + ${b * c} = ${w}`, 'multiply first'], [`(${a} + ${b}) × ${c} = ${a + b} × ${c} = ${rr}`, 'brackets make the add happen first']]); } }
+];
+
+/* ---------- 1. Rounding ---------- */
+onDraw(function drawRound() {
+  const raw = byId('rn').value.trim(), x = parseFloat(raw), dp = +byId('rdp').value;
+  if (!isFinite(x) || x < 0 || !/^\d*\.?\d*$/.test(raw)) { byId('rdigits').textContent = 'Type a positive number'; byId('rline').innerHTML = ''; byId('rsteps').innerHTML = ''; return; }
+  const step = Math.pow(10, -dp), lower = rnd(Math.floor(rnd(x / step, 6)) * step, dp), upper = rnd(lower + step, dp), r = rnd(x, dp);
+  let s = raw; if (!s.includes('.')) s += '.'; const p = s.indexOf('.'); while (s.length < p + dp + 2) s += '0';
+  const keepEnd = dp === 0 ? p : p + dp + 1, decIdx = dp === 0 ? p + 1 : p + dp + 1, dec = s[decIdx];
+  byId('rdigits').innerHTML = `<span class="dig-keep">${s.slice(0, keepEnd)}</span>` + s.slice(keepEnd, decIdx) + `<span class="dig-dec">${dec}</span>${s.slice(decIdx + 1)}`;
+  const X = v => 40 + (v - lower) / step * 360, mut = mcss('--ink-2'), ink = mcss('--ink');
+  let g = '';
+  for (let i = 0; i <= 10; i++) { const xx = 40 + i * 36; g += `<line x1="${xx}" y1="${i % 5 ? 54 : 46}" x2="${xx}" y2="66" stroke="${mut}"/>`; }
+  g += `<line x1="40" y1="60" x2="400" y2="60" stroke="${ink}" stroke-width="2"/>`;
+  g += `<text x="40" y="88" text-anchor="middle" font-size="13" fill="${ink}">${lower.toFixed(dp)}</text><text x="400" y="88" text-anchor="middle" font-size="13" fill="${ink}">${upper.toFixed(dp)}</text><text x="220" y="102" text-anchor="middle" font-size="11" fill="${mut}">halfway</text>`;
+  g += `<line x1="220" y1="30" x2="220" y2="66" stroke="${mut}" stroke-dasharray="3 3"/>`;
+  const px = clamp(X(x), 40, 400), tgt = r === upper ? 400 : 40;
+  g += `<circle cx="${tgt}" cy="60" r="9" fill="none" stroke="${mcss('--accent')}" stroke-width="3"/><circle cx="${px}" cy="60" r="6" fill="${mcss('--one')}"/><text x="${px}" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="${mcss('--one')}">${raw}</text>`;
+  byId('rline').innerHTML = g;
+  const up = +dec >= 5;
+  byId('rsteps').innerHTML = steps([[`next digit is ${dec}`, up ? '5 or more: round up' : '4 or less: keep'], [`${raw} ≈ <strong>${r.toFixed(dp)}</strong>`, dp ? `to ${dp} dp` : 'to the nearest whole number']]);
+});
+byId('rn').addEventListener('input', redrawAll); byId('rdp').addEventListener('change', redrawAll);
+quiz($('#rQuiz'), [
+  { q: 'Round 6.4827 to 2 decimal places.', opts: ['6.48', '6.49', '6.5', '6.483'], a: 0, why: 'The next digit after 6.48 is 2, which is 4 or less, so keep 6.48.' },
+  { q: 'Round 12.995 to 2 decimal places.', opts: ['12.99', '13.00', '13', '12.10'], a: 1, why: 'The next digit is 5, so 12.99 rounds up to 13.00. Keep both zeros to show 2 dp.' },
+  { q: 'Which is the best estimate for 31.8 × 4.9?', opts: ['16', '120', '160', '1600'], a: 2, why: '31.8 ≈ 32 and 4.9 ≈ 5, so 32 × 5 = 160. (The exact answer is 155.82.)' }
+]);
+
+/* ---------- 2. Decimals ---------- */
+onDraw(function drawCol() {
+  const as = byId('da').value.trim(), bs = byId('db').value.trim(), a = parseFloat(as), b = parseFloat(bs), minus = byId('dop').value === '−';
+  if (!isFinite(a) || !isFinite(b) || a < 0 || b < 0) { byId('dcol').textContent = 'Type two positive numbers'; return; }
+  const dps = s => s.includes('.') ? s.split('.')[1].length : 0, d = Math.max(dps(as), dps(bs));
+  const res = rnd(minus ? a - b : a + b, d), A = a.toFixed(d), B = b.toFixed(d), C = (res < 0 ? '−' : '') + Math.abs(res).toFixed(d);
+  const w = Math.max(A.length, B.length, C.length) + 2, pad = s => s.padStart(w);
+  byId('dcol').textContent = `${pad(A)}\n${(minus ? '−' : '+')}${B.padStart(w - 1)}\n${'─'.repeat(w)}\n${pad(C)}`;
+});
+['da', 'db'].forEach(i => byId(i).addEventListener('input', redrawAll)); byId('dop').addEventListener('change', redrawAll);
+const PVC = [4, 3, 2, 1, 0, -1, -2, -3, -4, -5], PVN = { 4: 'TTh', 3: 'Th', 2: 'H', 1: 'T', 0: 'U', '-1': 't', '-2': 'h', '-3': 'th', '-4': 'tth', '-5': 'hth' };
+function pvRow(v) {
+  const s = v.toFixed(5), [ip, fp] = s.split('.'), cells = {};
+  for (let i = 0; i < ip.length; i++) cells[ip.length - 1 - i] = ip[i];
+  for (let i = 0; i < 5; i++) cells[-(i + 1)] = fp[i];
+  const firstSig = PVC.find(c => cells[c] && cells[c] !== '0'), lastSig = [...PVC].reverse().find(c => cells[c] && cells[c] !== '0');
+  return PVC.map(c => { let d = cells[c] || ''; if (c > 0 && (firstSig === undefined || c > firstSig)) d = ''; if (c < 0 && (lastSig === undefined || c < lastSig)) d = ''; if (c === 0 && d === '') d = '0'; return d; });
+}
+onDraw(function drawPV() {
+  const n = parseFloat(byId('pn').value), k = +byId('pvop').value, res = rnd(n * Math.pow(10, k), 6);
+  const r1 = pvRow(n), r2 = pvRow(res);
+  const head = '<tr>' + PVC.map(c => (c === -1 ? '<th class="pt">.</th>' : '') + `<th>${PVN[c]}</th>`).join('') + '</tr>';
+  const row = (r, hl) => '<tr>' + r.map((d, i) => (PVC[i] === -1 ? '<td class="pt">.</td>' : '') + `<td class="${hl && d ? 'hit' : ''}">${d}</td>`).join('') + '</tr>';
+  byId('pvt').innerHTML = head + row(r1) + row(r2, true);
+  const sym = k > 0 ? '×' : '÷', f = Math.pow(10, Math.abs(k));
+  byId('pvs').innerHTML = steps([[`${mnf(n)} ${sym} ${fmt(f)} = <strong>${mnf(res)}</strong>`, `digits move ${Math.abs(k)} place${Math.abs(k) > 1 ? 's' : ''} ${k > 0 ? 'left' : 'right'}`]]);
+});
+byId('pn').addEventListener('change', redrawAll); byId('pvop').addEventListener('change', redrawAll);
+(() => {
+  const MD = [
+    { k: '6.3 × 4', s: [['6.3 × 4', 'ignore the point: 63 × 4'], ['63 × 4 = 252', ''], ['= <strong>25.2</strong>', '1 decimal place in the question, so 1 in the answer']], n: 'Estimate to check: 6 × 4 = 24, so 25.2 makes sense.' },
+    { k: '0.3 × 0.4', s: [['0.3 × 0.4', 'ignore the points: 3 × 4 = 12'], ['2 decimal places in total', '0.3 has 1, 0.4 has 1'], ['= <strong>0.12</strong>', 'put 2 dp back']], n: 'Multiplying by a number smaller than 1 makes the answer <b>smaller</b>: 0.12 is less than 0.3.' },
+    { k: '2.5 × 1.2', s: [['25 × 12 = 300', 'ignore the points'], ['2 decimal places in total', ''], ['3.00 = <strong>3</strong>', 'put 2 dp back']], n: 'Estimate: 2.5 × 1 = 2.5, a bit more gives 3. ✓' },
+    { k: '4.56 ÷ 3', s: [['3 ) 4.56', 'divide as normal, point stays in line'], ['4 ÷ 3 = 1 r 1, 15 ÷ 3 = 5, 6 ÷ 3 = 2', 'carry the remainders'], ['= <strong>1.52</strong>', '']], n: 'Dividing by a whole number: keep the decimal point directly above the one in the question.' },
+    { k: '7.2 ÷ 0.3', s: [['7.2 ÷ 0.3', 'make the divisor a whole number'], ['= 72 ÷ 3', 'multiply both by 10'], ['= <strong>24</strong>', '']], n: 'Dividing by a number smaller than 1 makes the answer <b>bigger</b>.' }
+  ];
+  const seg = byId('mdSeg'); seg.innerHTML = MD.map((m, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}">${m.k}</button>`).join('');
+  const show = i => { byId('mdSteps').innerHTML = steps(MD[i].s); byId('mdNote').innerHTML = MD[i].n; $$('button', seg).forEach((b, k) => b.classList.toggle('on', k === i)); };
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  show(0);
+})();
+
+/* ---------- 3. Number facts drill ---------- */
+(() => {
+  let dq = null, right = 0, streak = 0, timer = null, tleft = 0, best = store.get('maths-number-best', null);
+  const showBest = () => byId('dbest').textContent = best == null ? '–' : best;
+  const next = () => { const a = R(2, 12), b = R(2, 12); dq = Math.random() < .6 ? { t: `${a} × ${b}`, ans: a * b } : { t: `${a * b} ÷ ${a}`, ans: b }; byId('dq').textContent = dq.t + ' = ?'; byId('dans').value = ''; };
+  const check = () => {
+    const v = byId('dans').value; if (v === '') return; const ok = +v === dq.ans, fb = byId('dfb');
+    if (ok) { right++; streak++; fb.className = 'fb good'; fb.textContent = `✓ ${dq.t} = ${dq.ans}`; } else { streak = 0; fb.className = 'fb bad'; fb.textContent = `✗ ${dq.t} = ${dq.ans}`; }
+    byId('dright').textContent = right; byId('dstreak').textContent = streak; next(); byId('dans').focus();
+  };
+  byId('dgo').onclick = check; byId('dans').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  byId('d60').onclick = () => {
+    clearInterval(timer); right = 0; streak = 0; tleft = 60; byId('dright').textContent = 0; byId('dstreak').textContent = 0; byId('dtime').textContent = '60s'; byId('dfb').className = 'fb'; byId('dfb').textContent = 'Go!'; next(); byId('dans').focus();
+    timer = setInterval(() => {
+      tleft--; byId('dtime').textContent = tleft + 's';
+      if (tleft <= 0) { clearInterval(timer); byId('dtime').textContent = 'done'; const fb = byId('dfb'); fb.className = 'fb good'; fb.textContent = `Time! You got ${right} right in 60 seconds.` + (best == null || right > best ? ' New best! 🎉' : ''); if (best == null || right > best) { best = right; store.set('maths-number-best', best); showBest(); } }
+    }, 1000);
+  };
+  next(); showBest();
+})();
+
+/* ---------- 4. Negatives ---------- */
+let nOp = '-';
+onDraw(function drawNeg() {
+  const a = +byId('na').value, b = +byId('nb').value, op = nOp; byId('nav').textContent = neg(a); byId('nbv').textContent = neg(b);
+  const move = op === '+' ? b : -b, end = a + move;
+  const X = v => 310 + v * 14, mut = mcss('--ink-2'), ink = mcss('--ink');
+  let g = `<line x1="20" y1="80" x2="600" y2="80" stroke="${ink}" stroke-width="2"/>`;
+  for (let v = -20; v <= 20; v++) { g += `<line x1="${X(v)}" y1="${v % 5 ? 75 : 70}" x2="${X(v)}" y2="85" stroke="${mut}"/>`; if (v % 5 === 0) g += `<text x="${X(v)}" y="104" text-anchor="middle" font-size="12" fill="${v === 0 ? ink : mut}">${neg(v)}</text>`; }
+  const col = move >= 0 ? mcss('--x') : mcss('--one');
+  if (move !== 0) {
+    const mid = (X(a) + X(end)) / 2, h = Math.min(60, 16 + Math.abs(move) * 4);
+    g += `<path d="M${X(a)},74 Q${mid},${74 - h * 1.4} ${X(end)},74" fill="none" stroke="${col}" stroke-width="3"/><polygon points="${X(end)},76 ${X(end) - (move > 0 ? 9 : -9)},64 ${X(end) + (move > 0 ? 2 : -2)},62" fill="${col}"/>`;
+    g += `<text x="${mid}" y="${74 - h * 0.7 - 6}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${move > 0 ? '+' : '−'}${Math.abs(move)}</text>`;
+  }
+  g += `<circle cx="${X(a)}" cy="80" r="6" fill="${ink}"/><circle cx="${X(end)}" cy="80" r="7" fill="${mcss('--accent')}"/>`;
+  byId('nline').innerHTML = g;
+  const rows = [[`${neg(a)} ${op === '+' ? '+' : '−'} ${br(b)}`, '']];
+  if (op === '-' && b < 0) rows.push([`= ${neg(a)} + ${-b}`, 'taking away a negative = adding']);
+  if (op === '+' && b < 0) rows.push([`= ${neg(a)} − ${-b}`, 'adding a negative = subtracting']);
+  rows.push([`= <strong>${neg(end)}</strong>`, move > 0 ? `move ${move} right` : move < 0 ? `move ${-move} left` : 'no move']);
+  byId('nsteps').innerHTML = steps(rows);
+});
+['na', 'nb'].forEach(i => byId(i).addEventListener('input', redrawAll));
+byId('nopSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nOp = b.dataset.k; $$('#nopSeg button').forEach(x => x.classList.toggle('on', x === b)); redrawAll(); });
+(() => {
+  const draw = () => {
+    const t1 = +byId('t1').value, t2 = +byId('t2').value, d = t2 - t1;
+    byId('t1v').textContent = neg(t1) + ' °C'; byId('t2v').textContent = neg(t2) + ' °C';
+    byId('tInfo').innerHTML = `<h3 style="margin:0 0 .3em">${d > 0 ? 'Rise' : d < 0 ? 'Fall' : 'No change'} of ${Math.abs(d)} °C</h3><div class="steps"><div><span>${neg(t2)} − ${br(t1)}</span><span class="why">later − earlier</span></div><div><span>= ${neg(t2)}${t1 < 0 ? ' + ' + (-t1) : ' − ' + t1}</span><span class="why">${t1 < 0 ? 'minus a negative = plus' : ''}</span></div><div><span>= <strong>${neg(d)}</strong></span><span class="why">${d > 0 ? 'it got warmer' : d < 0 ? 'it got colder' : ''}</span></div></div>`;
+  };
+  ['t1', 't2'].forEach(i => byId(i).addEventListener('input', draw)); draw();
+})();
+quiz($('#nQuiz'), [
+  { q: '−4 − 6 = ?', opts: ['−10', '2', '−2', '10'], a: 0, why: 'Start at −4 and move 6 left to −10.' },
+  { q: '3 − (−5) = ?', opts: ['−2', '8', '−8', '2'], a: 1, why: 'Taking away a negative is adding: 3 + 5 = 8.' },
+  { q: '−24 ÷ −6 = ?', opts: ['−4', '4', '−18', '18'], a: 1, why: 'Same signs give a positive: 24 ÷ 6 = 4.' },
+  { q: 'A freezer is at −18 °C. The kitchen is 21 °C. What is the difference?', opts: ['3 °C', '39 °C', '−39 °C', '18 °C'], a: 1, why: '21 − (−18) = 21 + 18 = 39 degrees.' }
+]);
+
+/* ---------- 5. BIDMAS ---------- */
+(() => {
+  const H = s => `<mark style="background:color-mix(in srgb,var(--one) 35%,transparent);color:inherit;border-radius:4px;padding:0 3px">${s}</mark>`;
+  const BID = [
+    ['3 + 4 × 2', [[`3 + ${H('4 × 2')}`, 'M before A'], ['3 + 8', ''], ['<strong>11</strong>', '']]],
+    ['(3 + 4) × 2', [[`${H('(3 + 4)')} × 2`, 'B first'], ['7 × 2', ''], ['<strong>14</strong>', '']]],
+    ['20 − 12 ÷ 4', [[`20 − ${H('12 ÷ 4')}`, 'D before S'], ['20 − 3', ''], ['<strong>17</strong>', '']]],
+    ['5 + 2 × 3²', [[`5 + 2 × ${H('3²')}`, 'I: powers'], [`5 + ${H('2 × 9')}`, 'M'], ['5 + 18', ''], ['<strong>23</strong>', '']]],
+    ['18 ÷ (2 + 4) × 3', [[`18 ÷ ${H('(2 + 4)')} × 3`, 'B'], [`${H('18 ÷ 6')} × 3`, 'D and M: left to right'], ['3 × 3', ''], ['<strong>9</strong>', '']]],
+    ['4 × (6 − 2)² − 10', [[`4 × ${H('(6 − 2)')}² − 10`, 'B'], [`4 × ${H('4²')} − 10`, 'I'], [`${H('4 × 16')} − 10`, 'M'], ['64 − 10', 'S'], ['<strong>54</strong>', '']]]
+  ];
+  byId('bsel').innerHTML = BID.map((b, i) => `<option value="${i}">${b[0]}</option>`).join('');
+  let st = 0;
+  const strip = s => s.replace(/<mark[^>]*>|<\/mark>/g, '');
+  const draw = () => { const b = BID[+byId('bsel').value][1], rows = []; for (let i = 0; i <= st; i++) rows.push([(i ? '= ' : '') + (i < st ? strip(b[i][0]) : b[i][0]), i === st ? b[i][1] : '']); byId('bsteps').innerHTML = steps(rows); byId('bnext').disabled = st >= b.length - 1; };
+  byId('bnext').onclick = () => { st++; draw(); }; byId('breset').onclick = () => { st = 0; draw(); }; byId('bsel').onchange = () => { st = 0; draw(); };
+  draw();
+})();
+quiz($('#bQuiz'), [
+  { q: '10 − 2 × 3 = ?', opts: ['24', '4', '16', '6'], a: 1, why: 'Multiply first: 2 × 3 = 6, then 10 − 6 = 4.' },
+  { q: '(10 − 2) × 3 = ?', opts: ['24', '4', '16', '30'], a: 0, why: 'Brackets first: 8 × 3 = 24.' },
+  { q: '2 + 3² = ?', opts: ['25', '11', '8', '13'], a: 1, why: 'Indices before adding: 3² = 9, then 2 + 9 = 11.' }
+]);
+
+/* ---------- 6. Check yourself ---------- */
+practice('qz', [
+  ['Round 3.14159 to 2 decimal places', ['3.14']],
+  ['Round 7.0496 to 3 decimal places', ['7.050']],
+  ['4.7 + 12.85', ['17.55']],
+  ['15 − 6.38', ['8.62']],
+  ['6.3 × 4', ['25.2']],
+  ['3.42 × 100', ['342']],
+  ['56 ÷ 1000', ['0.056', '.056']],
+  ['8 × 7', ['56']],
+  ['−7 + 3', ['-4']],
+  ['−5 − (−8)', ['3']],
+  ['−6 × −4', ['24']],
+  ['20 − 3 × 4 + 1', ['9']],
+  ['Estimate 39.6 × 5.1 by rounding 39.6 to the nearest 10 and 5.1 to the nearest whole number', ['200']],
+  ['(8 − 3)² ÷ 5', ['5']]
+]);
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', prac: PAGE.key + '-prac', mast: PAGE.key + '-mast' };
+  let autoOK = true;
+  try { localStorage.setItem(PAGE.key + '-test', '1'); autoOK = localStorage.getItem(PAGE.key + '-test') === '1'; localStorage.removeItem(PAGE.key + '-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), prac: store.get(KEYS.prac, { sec: [], st: {} }), mast: store.get(KEYS.mast, {}) };
+  if (!MEM.prac.sec) MEM.prac = { sec: [], st: {} };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+
+/* ---------- Practice: endless questions with fresh numbers ---------- */
+const SKILLS = PAGE.codes.flatMap(c => (GEN[c] || []).map((s, i) => ({ t: s.t, f: s.f, id: c + '#' + i, code: c })));
+const qHTML = (Q, name) => Q.opts ? `<div class="seg mq-opts" role="group" data-name="${name}">${Q.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div>` : `<input class="num-in mq-in" id="${name}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Your answer">`;
+const solHTML = Q => `<div class="steps">${steps((Q.sol || []).map(s => Array.isArray(s) ? s : [s, '']))}</div><p class="small" style="margin:.4em 0 0">Answer: <b>${shownAns(Q)}</b></p>`;
+(() => {
+  if (!SKILLS.length) return;
+  let level = 2, cur = null, done = false, pickVal = null;
+  const P = () => PROG.MEM.prac, st = id => (P().st[id] = P().st[id] || [0, 0, 0]);
+  const sel = $('#prSkill');
+  sel.innerHTML = `<option value="">All skills, mixed</option>` + SKILLS.map((s, i) => `<option value="${i}">${s.t}</option>`).join('');
+  const drawSkills = () => {
+    const sec = new Set(P().sec);
+    $('#prSkills').innerHTML = SKILLS.map((s, i) => { const [r, t] = st(s.id); return `<button type="button" class="pr-sk${sec.has(s.id) ? ' sec' : ''}" data-i="${i}">${sec.has(s.id) ? '✓ ' : ''}${s.t}<span>${r}/${t}</span></button>`; }).join('');
+    const n = SKILLS.filter(s => sec.has(s.id)).length;
+    $('#prBar').style.width = (n / SKILLS.length * 100) + '%'; $('#prStat').textContent = `${n} of ${SKILLS.length} skills secure`;
+  };
+  const next = () => {
+    const sec = new Set(P().sec);
+    let i = sel.value === '' ? null : +sel.value;
+    if (i === null) { const open = SKILLS.map((s, k) => k).filter(k => !sec.has(SKILLS[k].id)); i = open.length && Math.random() < .75 ? pick(open) : ri(0, SKILLS.length - 1); }
+    const s = SKILLS[i]; cur = { s, Q: s.f(level) }; done = false; pickVal = null;
+    $('#prTopic').textContent = s.t + ' · ' + ['', 'Starter', 'Core', 'Exam style'][level];
+    $('#prQ').innerHTML = cur.Q.q; $('#prA').innerHTML = qHTML(cur.Q, 'prIn');
+    $('#prFb').textContent = ''; $('#prFb').className = 'fb'; $('#prSol').innerHTML = ''; $('#prCheck').disabled = false;
+    const inp = $('#prIn'); if (inp) { inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done ? next() : check(); } }); }
+  };
+  const check = () => {
+    if (done || !cur) return;
+    const raw = cur.Q.opts ? pickVal : $('#prIn').value; if (raw === null || raw === '') return;
+    const ok = gcheck(cur.Q, raw), a = st(cur.s.id); done = true;
+    a[1]++; if (ok) { a[0]++; a[2]++; } else a[2] = 0;
+    const sec = new Set(P().sec); let newly = false;
+    if (ok && level >= 2 && a[2] >= 3 && !sec.has(cur.s.id)) { sec.add(cur.s.id); newly = true; }
+    PROG.put('prac', { sec: [...sec], st: P().st });
+    const fb = $('#prFb'); fb.className = 'fb ' + (ok ? 'good' : 'bad');
+    fb.textContent = ok ? (newly ? '✓ Correct! Three in a row: skill secure 🎉' : `✓ Correct!${a[2] > 1 ? ' ' + a[2] + ' in a row.' : ''}`) : '✗ Not quite. Here is a worked solution:';
+    if (!ok) $('#prSol').innerHTML = solHTML(cur.Q);
+    if (cur.Q.opts) $$('#prA .mq-opts button').forEach((b, k) => { b.classList.toggle('good', k === cur.Q.a); b.classList.toggle('bad', k === +raw && !ok); });
+    drawSkills(); $('#prNext').focus();
+  };
+  $('#prA').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || done) return; pickVal = b.dataset.k; $$('#prA .mq-opts button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#prCheck').onclick = check; $('#prNext').onclick = next;
+  $('#prLevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; level = +b.dataset.l; $$('#prLevel button').forEach(x => x.classList.toggle('on', x === b)); next(); });
+  sel.onchange = next;
+  $('#prSkills').addEventListener('click', e => { const b = e.target.closest('.pr-sk'); if (!b) return; sel.value = b.dataset.i; next(); $('#prQ').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  window.PRQ = () => cur && cur.Q;
+  PROG.onLoad(drawSkills); drawSkills(); next();
+})();
+
+/* ---------- Mastery test: 10 questions, getting harder ---------- */
+(() => {
+  if (!SKILLS.length) return;
+  const LV = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
+  let QS = [], marked = false;
+  const M = () => PROG.MEM.mast;
+  const make = seed => seeded(seed, () => { let order = []; while (order.length < 10) order = order.concat(shuf(SKILLS.map((s, i) => i))); return LV.map((l, k) => ({ s: SKILLS[order[k]], Q: SKILLS[order[k]].f(l), l })); });
+  const render = () => {
+    if (!M().seed) PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} }));
+    QS = make(M().seed); marked = false; const ans = M().ans || {};
+    $('#mList').innerHTML = QS.map((x, i) => `<div class="mq" data-i="${i}"><div class="mq-h"><span class="mq-n">${i + 1}</span><span class="mq-l">${x.s.t} · ${['', 'Starter', 'Core', 'Exam style'][x.l]}</span><span class="mark" id="mMark${i}"></span></div><div class="mq-q">${x.Q.q}</div><div class="mq-a">${qHTML(x.Q, 'mIn' + i)}</div><div class="mq-sol" id="mSol${i}"></div></div>`).join('');
+    QS.forEach((x, i) => { const v = ans[i]; if (v == null) return; if (x.Q.opts) { const b = $(`#mList .mq[data-i="${i}"] .mq-opts button[data-k="${v}"]`); if (b) b.classList.add('on'); } else $('#mIn' + i).value = v; });
+    $('#mResult').style.display = 'none'; count();
+    $('#mBest').textContent = M().best != null ? `Best so far: ${M().best}%` : 'Not taken yet';
+  };
+  const count = () => { const a = M().ans || {}, n = QS.filter((x, i) => a[i] != null && a[i] !== '').length; $('#mProg').style.width = n * 10 + '%'; $('#mCount').textContent = `${n} / 10 answered`; };
+  const setAns = (i, v) => { const a = Object.assign({}, M().ans || {}); a[i] = v; PROG.put('mast', Object.assign({}, M(), { ans: a })); count(); };
+  $('#mList').addEventListener('input', e => { const m = e.target.id.match(/^mIn(\d+)$/); if (m) setAns(+m[1], e.target.value); });
+  $('#mList').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || marked) return; const i = +b.closest('.mq').dataset.i; $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b)); setAns(i, b.dataset.k); });
+  const mark = () => {
+    marked = true; const a = M().ans || {}; let ok = 0;
+    QS.forEach((x, i) => {
+      const v = a[i], good = v != null && v !== '' && gcheck(x.Q, v); if (good) ok++;
+      const mk = $('#mMark' + i); mk.textContent = good ? '✓' : '✗'; mk.className = 'mark ' + (good ? 'ok' : 'no');
+      $('#mSol' + i).innerHTML = good ? '' : solHTML(x.Q);
+      if (x.Q.opts) $$(`#mList .mq[data-i="${i}"] .mq-opts button`).forEach((b, k) => { b.classList.toggle('good', k === x.Q.a); b.classList.toggle('bad', String(k) === String(v) && !good); });
+    });
+    const pct = ok * 10, best = Math.max(pct, M().best || 0);
+    PROG.put('mast', Object.assign({}, M(), { last: pct, best }));
+    const msg = pct >= 90 ? 'Outstanding: you have mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 70 ? 'Great work. Study the worked solutions for the ones you missed, then try a new test.' : pct >= 50 ? 'Good effort. Use Practice on the skills you dropped, then try a new test.' : 'Keep going! Work through the models and Practice above, then try again.';
+    const R2 = $('#mResult'); R2.style.display = ''; R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / 10 (${pct}%)</h3><p style="margin:.4em 0 0">${msg}</p>`;
+    $('#mBest').textContent = `Best so far: ${best}%`; R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  window.MQ = () => QS.map(x => x.Q);
+  $('#mCheck').onclick = mark;
+  $('#mNew').onclick = () => { PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} })); render(); $('#mastery').scrollIntoView({ behavior: 'smooth' }); };
+  PROG.onLoad(render); render();
+})();
+
+$('#chipCards').textContent = SKILLS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

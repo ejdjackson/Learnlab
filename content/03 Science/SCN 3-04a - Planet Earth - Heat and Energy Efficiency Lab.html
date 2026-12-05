@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heat and Energy Efficiency Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Energy page additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ffd43b 0%,#38d9a9 26%,#0b7285 58%,#073642 85%,#04222b 100%)}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ffd43b 0%,#ff922b 24%,#e8590c 48%,#a61e4d 74%,#3b0a1e 100%)}
+.partlink{display:inline-flex;gap:8px;align-items:center;margin-top:18px;color:#fff;font-weight:700;text-decoration:none;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:.9rem;position:relative;z-index:1}
+.partlink:hover{background:rgba(0,0,0,.32)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Science · Planet Earth · Part 1 of 2 · Third Level</div>
+    <h1>Heat and Energy Efficiency</h1>
+    <p class="sub">How heat moves, why homes lose it, and how to waste less energy. Play with each model, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>3</b> ways heat moves</span><span class="chip"><b>4</b> home upgrades</span><span class="chip"><b>7</b> devices compared</span><span class="chip"><b id="chipCards"></b> flashcards</span><span class="chip"><b id="chipParas"></b>-part final test</span></div>
+    <a class="partlink" id="partLink" href="SCN 3-04b - Planet Earth - Energy Sources and Sustainability Lab.html">Part 2: Energy Sources and Sustainability →</a>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g transform="translate(40,70) scale(.85)">
+    <circle cx="210" cy="230" r="170" fill="#ffd43b" opacity=".12"/>
+    <polygon points="60,200 210,80 360,200" fill="#ffd43b"/>
+    <polygon points="100,190 210,104 320,190" fill="#fff3bf" opacity=".7"/>
+    <rect x="85" y="200" width="250" height="200" fill="#d6336c"/>
+    <rect x="120" y="240" width="70" height="60" fill="#fff3bf"/>
+    <rect x="235" y="280" width="55" height="120" fill="#f76707"/>
+    <path d="M150,70 q12,-14 0,-28 t0,-28 M210,56 q12,-14 0,-28 t0,-28 M270,70 q12,-14 0,-28 t0,-28" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".85"/>
+  </g></svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#heat">1 · How heat moves</a>
+    <a href="#house">2 · Keeping heat in</a>
+    <a href="#efficiency">3 · Efficiency</a>
+    <a href="#checklist">4 · I can…</a>
+    <a href="#flashcards">5 · Flashcards</a>
+    <a href="#test">6 · Final test</a>
+  </div>
+</nav>
+<main class="wrap">
+<!-- 1 HEAT -->
+<section class="topic" id="heat">
+  <div class="sec-head"><span class="sec-num">01</span><h2>How heat moves</h2></div>
+  <div class="tags"><span class="tag">SCN 3-04a</span></div>
+  <p class="lead">Heat always flows from a <b>hotter</b> place to a <b>colder</b> place, and it can travel in three ways. Pick one to watch it happen.</p>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <div class="seg" id="htSeg" role="group" aria-label="Way heat moves">
+          <button type="button" class="on" data-k="cond">Conduction</button><button type="button" data-k="conv">Convection</button><button type="button" data-k="rad">Radiation</button>
+        </div>
+        <svg class="scene" id="htSvg" viewBox="0 0 560 320" style="margin-top:12px" role="img" aria-label="Animation of heat moving"></svg>
+      </div>
+      <div class="info" id="htInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Conductor race</h3>
+    <p class="small muted">Each rod is heated at the left end. Watch how fast the far end warms up: that speed shows how good a conductor the material is.</p>
+    <div class="grid2">
+      <div>
+        <div class="row" style="justify-content:space-between">
+          <div class="seg" id="rodSeg" role="group" aria-label="Material"></div>
+          <div class="row"><button class="btn primary" id="rodPlay" type="button">▶ Heat it</button><button class="btn" id="rodReset" type="button">Reset</button></div>
+        </div>
+        <svg class="scene" id="rodSvg" viewBox="0 0 560 170" style="margin-top:12px;background:var(--surface-2)" role="img" aria-label="A rod heated at one end"></svg>
+        <div class="stat-grid" style="margin-top:12px">
+          <div class="stat"><div class="n">100°C</div><div class="l">hot end</div></div>
+          <div class="stat"><div class="n" id="rodFar">20°C</div><div class="l">far end</div></div>
+          <div class="stat"><div class="n" id="rodTime">0 s</div><div class="l">time heating</div></div>
+        </div>
+      </div>
+      <div>
+        <table class="mag">
+          <tr><th>Good conductors</th><th>Good insulators</th></tr>
+          <tr><td>Copper</td><td>Wood</td></tr>
+          <tr><td>Aluminium</td><td>Plastic</td></tr>
+          <tr><td>Steel and other metals</td><td>Wool and fibreglass</td></tr>
+          <tr><td>Stone (fairly good)</td><td><b>Trapped air</b> (best of all)</td></tr>
+        </table>
+        <div class="callout" style="margin-top:12px"><b>Why do metals feel cold?</b> A metal railing and a wooden bench outside are the same temperature. The metal feels colder because it conducts heat away from your hand much faster.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Sort it: conduction, convection or radiation?</h3>
+    <p class="small muted">Click a card, then click the box it belongs in (or drag it). Press <b>Check</b> when you're done.</p>
+    <div id="htSorter"></div>
+  </div>
+</section>
+
+<!-- 2 HOUSE -->
+<section class="topic" id="house">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Keeping the heat in</h2></div>
+  <div class="tags"><span class="tag">SCN 3-04a</span><span class="tag">MNU 3-09a money link</span></div>
+  <p class="lead">A warm house leaks heat through its roof, walls, windows and gaps. How fast depends on the <b>temperature difference</b> between inside and out, and on how well each part <b>insulates</b>. Most insulation works by <b>trapping air</b>: air is a poor conductor, and if it can't move it can't carry heat away by convection either.</p>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <svg class="scene" id="hsSvg" viewBox="0 0 560 360" role="img" aria-label="A house losing heat"></svg>
+        <div class="row" style="margin-top:10px">
+          <label class="tog"><input type="checkbox" id="hsThermal"> 🌡️ Thermal camera view</label>
+        </div>
+      </div>
+      <div>
+        <h3>Upgrade the house</h3>
+        <div class="upg" id="hsUpg"></div>
+        <div class="slider"><div class="sl-head"><span>Inside temperature</span><b id="hsInV"></b></div><input type="range" id="hsIn" min="16" max="24" value="20"></div>
+        <div class="slider"><div class="sl-head"><span>Outside temperature</span><b id="hsOutV"></b></div><input type="range" id="hsOut" min="-5" max="15" value="5"></div>
+        <div class="stat-grid" style="margin-top:12px">
+          <div class="stat"><div class="n" id="hsKw"></div><div class="l">heat lost right now</div></div>
+          <div class="stat"><div class="n" id="hsDay"></div><div class="l">gas cost per day at these temperatures</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="info" id="hsSteps" style="margin-top:16px"></div>
+  </div>
+
+  <div class="card chart">
+    <h3>Where is the heat going?</h3>
+    <p class="small muted">Heat lost each second through each part of the house, in watts (joules per second), with your current upgrades and temperatures.</p>
+    <div id="hsChart"></div>
+  </div>
+
+  <div class="card">
+    <h3>Which upgrade pays for itself fastest?</h3>
+    <p class="small muted">Rough figures for this house over a Scottish heating season, with gas at about 6p per kWh. Payback time = cost ÷ saving per year.</p>
+    <div style="overflow-x:auto"><table class="mag" id="hsPay"></table></div>
+    <div class="callout" style="margin-top:12px"><b>The lesson:</b> cheap upgrades like loft insulation and draught-proofing pay for themselves in a year or two. Double glazing saves the least money for what it costs, though it also makes a home quieter and less draughty by the windows.</div>
+  </div>
+</section>
+
+<!-- 3 EFFICIENCY -->
+<section class="topic" id="efficiency">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Energy efficiency</h2></div>
+  <div class="tags"><span class="tag">SCN 3-04a</span><span class="tag">SCN 3-07a link</span></div>
+  <p class="lead">Energy is never made or destroyed, only changed from one type to another. Every joule that goes into a device comes out again, but only some of it is <b>useful</b>. The rest is <b>wasted</b>, usually as heat spreading into the surroundings.</p>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <label class="small muted" for="efDev">Choose a device</label><br>
+        <select id="efDev" style="margin:4px 0 10px"></select>
+        <svg class="scene" id="efSvg" viewBox="0 0 560 300" style="background:var(--surface-2)" role="img" aria-label="Energy flow diagram"></svg>
+      </div>
+      <div class="info">
+        <h3>Working out efficiency</h3>
+        <div class="formula">efficiency = <span class="frac"><span>useful energy out</span><span>total energy in</span></span> × 100%</div>
+        <div id="efSteps" class="steps"></div>
+        <p class="small" style="margin-top:.8em"><b>Ways to waste less:</b> insulate to keep heat where you want it, lubricate moving parts to cut friction, and streamline vehicles to cut air resistance.</p>
+        <p class="small" style="margin:0"><b>⚠️ Watch out:</b> efficiency can never be more than 100%. If you get more, you've divided the wrong way round.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card chart">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">How do they compare?</h3></div>
+    <p class="small muted">Efficiency of each device, from most to least efficient.</p>
+    <div id="efChart"></div>
+  </div>
+  <div class="card">
+    <h3>Your turn</h3>
+    <p id="efQ" style="font-size:1.1rem"></p>
+    <div class="row"><input type="number" id="efA" step="any" class="num-in" aria-label="Your answer in percent"> <b>%</b> <button class="btn primary" id="efCheck" type="button">Check</button><button class="btn" id="efNew" type="button">New question</button><span class="small muted" id="efStreak"></span></div>
+    <p class="fb" id="efFb" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">04</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Third and Fourth Level science benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 9 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or number that fits. Read the whole sentence first, because several options look right. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 3-04a: heat transfer, the effect of temperature difference on heat loss, and improving energy efficiency in buildings (for example insulation and double glazing) · Links: SCN 3-07a (reducing friction), MNU 3-09a (money).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i>; Energy Saving Trust. House heat-loss and cost figures are simplified estimates for learning, not a home energy survey.</p>
+    <p>S2 Science · Planet Earth · Part 1 of 2 · Part of Conor's S2 study pages in the 03 Science folder. The other part: <a href="SCN 3-04b - Planet Earth - Energy Sources and Sustainability Lab.html" class="otherlink">Energy Sources and Sustainability</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+const PAGE = {"key": "heat-eff", "name": "S2 Heat and Energy Efficiency Lab", "file": "heat-efficiency-progress.json", "topic": "heat and energy efficiency", "otherUrl": "https://claude.ai/artifact/9grJ7y1SqQZCuHJFEhT2CM"};
+const FLASHCARDS = [
+  ['Heat transfer', 'Which way does heat always flow?', 'From hotter places to colder places.'],
+  ['Heat transfer', 'Name the three ways heat can move.', 'Conduction, convection and radiation.'],
+  ['Heat transfer', 'In which state of matter does conduction mostly happen?', 'Solids (especially metals).'],
+  ['Heat transfer', 'How does heat travel by conduction?', 'Hot particles vibrate more and bump into neighbouring particles, passing the energy along.'],
+  ['Heat transfer', 'What is a good conductor of heat? Give an example.', 'A material that lets heat pass through easily, such as copper or another metal.'],
+  ['Heat transfer', 'What is an insulator?', 'A material that heat passes through slowly, such as wood, plastic, wool or trapped air.'],
+  ['Heat transfer', 'In which states of matter does convection happen?', 'Liquids and gases (fluids).'],
+  ['Heat transfer', 'Why does warm air or water rise?', 'It expands and becomes less dense than the cooler fluid around it.'],
+  ['Heat transfer', 'What is a convection current?', 'A loop of moving fluid: warm fluid rises, cools, sinks and is heated again.'],
+  ['Heat transfer', 'How does a radiator heat a whole room?', 'Mostly by convection: warm air rises, spreads across the ceiling and sinks as it cools.'],
+  ['Heat transfer', 'What kind of waves carry heat by radiation?', 'Infrared waves.'],
+  ['Heat transfer', 'Which way of moving heat can travel through empty space?', 'Radiation. It needs no particles.'],
+  ['Heat transfer', 'Which surfaces absorb and give out the most radiation?', 'Dark, matt surfaces.'],
+  ['Heat transfer', 'Why are survival blankets shiny?', 'Shiny surfaces reflect infrared radiation back towards the body.'],
+  ['Heat transfer', 'Why does a metal railing feel colder than a wooden bench at the same temperature?', 'Metal is a good conductor, so it carries heat away from your hand faster.'],
+  ['Insulating homes', 'What two things decide how fast a house loses heat?', 'The temperature difference between inside and outside, and how well the house is insulated.'],
+  ['Insulating homes', 'If the temperature difference doubles, what happens to the rate of heat loss?', 'It doubles too.'],
+  ['Insulating homes', 'Why is trapped air a good insulator?', 'Air is a poor conductor, and if it can\'t move it can\'t carry heat by convection.'],
+  ['Insulating homes', 'How does loft insulation work?', 'Thick fibre layers trap air, cutting heat loss through the roof by conduction and convection.'],
+  ['Insulating homes', 'How does cavity wall insulation work?', 'It fills the gap between the two walls so air can\'t circulate, cutting convection.'],
+  ['Insulating homes', 'How does double glazing reduce heat loss?', 'A layer of air or argon trapped between two panes is a poor conductor.'],
+  ['Insulating homes', 'What does draught-proofing stop?', 'Warm air escaping through gaps around doors and windows (heat loss by convection).'],
+  ['Insulating homes', 'Which home upgrade usually pays for itself fastest?', 'Loft insulation or draught-proofing: they are cheap and save a lot.'],
+  ['Insulating homes', 'What does a thermal camera show?', 'Where a building is losing the most heat: those parts glow brightest.'],
+  ['Efficiency', 'Can energy be created or destroyed?', 'No. It can only be changed from one type to another.'],
+  ['Efficiency', 'Write the efficiency equation.', 'Efficiency = useful energy out ÷ total energy in × 100%.'],
+  ['Efficiency', 'Where does most wasted energy end up?', 'As heat, spreading into the surroundings.'],
+  ['Efficiency', 'Why is an LED bulb better than a filament bulb?', 'It turns far more of its energy into light and wastes much less as heat.'],
+  ['Efficiency', 'A device takes in 500 J and gives out 400 J of useful energy. What is its efficiency?', '80%.'],
+  ['Efficiency', 'Can any device be more than 100% efficient?', 'No. You can never get out more energy than you put in.'],
+  ['Efficiency', 'Give two ways to reduce energy wasted by friction.', 'Lubrication (oil or grease) and streamlining.'],
+  ['Heat transfer', 'Why do saucepans have plastic or wooden handles?', 'Plastic and wood are insulators, so the handle stays cool enough to hold.'],
+  ['Heat transfer', 'Why do birds fluff up their feathers in winter?', 'To trap more air, which is a good insulator.'],
+  ['Heat transfer', 'How does a vacuum flask keep drinks hot?', 'The vacuum between its walls stops conduction and convection, and the shiny walls reduce radiation.'],
+  ['Heat transfer', 'Why does a hot drink cool faster in a cold room?', 'The temperature difference is bigger, so heat flows out faster.'],
+  ['Insulating homes', 'Name two ways heat escapes from a house.', 'Any two of: through the roof, walls, windows, floor, or draughts through gaps.'],
+  ['Insulating homes', 'How do thick curtains help keep a room warm?', 'They trap a layer of air by the window, reducing heat loss.'],
+  ['Insulating homes', 'What unit is heat loss per second measured in?', 'Watts (W). 1 watt = 1 joule per second.'],
+  ['Efficiency', 'What is the unit of energy?', 'The joule (J).'],
+  ['Efficiency', 'A kettle is 90% efficient and takes in 2,000 J. How much energy heats the water?', '1,800 J.'],
+  ['Efficiency', 'Why does a petrol car engine get so hot?', 'It is only about 25% efficient, so most of the fuel\'s energy is wasted as heat.']
+].map(([t, q, a]) => ({ t, q, a }));
+const PAGE_PARAS = [
+    { h: 'How heat moves', x: `Heat always flows from a [[hotter|colder|smaller|darker]] place to a colder one. In solids, heat moves mainly by [[conduction|convection|radiation|evaporation]]: particles at the hot end [[vibrate|melt|stop|shrink]] more and pass the energy to their neighbours. Metals such as [[copper|wood|plastic|wool]] are good conductors, while materials that heat passes through slowly are called [[insulators|conductors|radiators|absorbers]]. In liquids and gases, warm fluid becomes less [[dense|heavy|hot|solid]] and rises, setting up a convection [[current|wave|field|charge]]. Heat from the Sun reaches us by [[radiation|conduction|convection|reflection]], carried by [[infrared|ultraviolet|sound|radio]] waves, which can even cross empty space.` },
+    { h: 'Keeping the heat in', x: `A house loses heat faster when the [[temperature difference|wind direction|house colour|room size]] between inside and outside is bigger. Most insulation works by trapping [[air|water|metal|steam]], which is a poor conductor. Thick fibre in the roof space is called [[loft|cavity|window|floor]] insulation. Foam pumped between the two layers of brick is [[cavity wall|loft|double glazed|draught]] insulation, and it stops air circulating by [[convection|radiation|conduction|reflection]]. Double glazing has two panes of glass with a layer of air or [[argon|oxygen|water|carbon dioxide]] between them. Seals around doors stop warm air escaping, which is called [[draught-proofing|double glazing|lagging|ventilation]].` },
+    { h: 'Energy efficiency', x: `Energy cannot be created or [[destroyed|stored|moved|measured]]; it can only change from one type to another. The energy that is not useful is [[wasted|saved|recycled|doubled]], usually as heat spreading into the surroundings. Efficiency = useful energy out ÷ [[total energy in|wasted energy|useful energy in|time taken]] × 100%. A filament bulb is about [[5%|50%|95%|100%]] efficient, so it is mostly a heater. A motor that is given 1,000 J and gives out 750 J of movement is [[75%|25%|133%|7.5%]] efficient. Oiling moving parts cuts energy lost to [[friction|gravity|light|sound waves]], and streamlining a car reduces [[air resistance|weight|engine size|tyre pressure]].` },
+    { h: 'Conductors and insulators', x: `Metals are good [[conductors|insulators|absorbers|reflectors]] of heat. Saucepan handles are made of plastic or wood because these are [[insulators|conductors|metals|liquids]]. A metal railing feels colder than a wooden bench because the metal carries heat away from your [[hand|feet|coat|breath]] faster. Birds fluff up their feathers to trap more [[air|water|heat|light]]. A vacuum flask has a vacuum between its walls, which stops conduction and [[convection|radiation|reflection|evaporation]], and its shiny walls reduce heat loss by [[radiation|conduction|convection|friction]].` },
+    { h: 'Temperature difference and cost', x: `A cup of tea cools [[faster|slower|at the same rate|not at all]] in a cold room than in a warm one, because the temperature difference is bigger. If it is 20°C inside and 10°C outside, the difference is [[10°C|30°C|2°C|200°C]]. If the outside temperature falls to 0°C, the difference doubles, so the heat loss [[doubles|halves|stays the same|stops]]. Heat loss is measured in watts, where one watt is one [[joule|newton|degree|metre]] every second. Loft insulation costs about £500 and saves over £400 a year, so it pays for itself in about [[1 year|10 years|50 years|100 years]]. Double glazing costs much more, so it takes about [[50 years|1 year|5 years|6 months]] to pay for itself through savings alone.` }
+];
+const PAGE_CHECK = [
+    ['I can explain conduction, convection and radiation, and give an everyday example of each.', 'SCN 3-04a'],
+    ['I can explain how loft insulation, cavity wall insulation, double glazing and draught-proofing reduce heat loss.', 'SCN 3-04a'],
+    ['I can explain why a bigger temperature difference means faster heat loss.', 'SCN 3-04a'],
+    ['I can calculate the efficiency of a device and say where the wasted energy goes.', 'SCN 3-04a'],
+    ['I can give examples of good conductors and insulators and explain how they are used.', 'SCN 3-04a']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- Hero turbines ---------- */
+(() => {
+  const b1 = $('#heroBlades'), b2 = $('#heroBlades2'); let a = 0; if (!b1) return;
+  if (reduceMotion.matches) return;
+  visibleLoop($('.hero'), dt => { a = (a + dt * 0.04) % 360; b1.setAttribute('transform', `translate(170,165) rotate(${a})`); b2.setAttribute('transform', `translate(310,278) scale(.5) rotate(${a * 1.3})`); });
+})();
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- 1. How heat moves ---------- */
+(() => {
+  const INFO = {
+    cond: { h: 'Conduction', kv: [['Happens in', 'Mostly <b>solids</b>, especially metals'], ['How', 'Particles at the hot end vibrate more and bump into their neighbours, passing the energy along, particle by particle.'], ['Example', 'The handle of a metal pan gets hot.'], ['Slow it down', 'Use an <b>insulator</b>: wood, plastic, wool or trapped air.']], tip: 'Particles don\'t travel along the rod. They stay in place and pass the vibration on.' },
+    conv: { h: 'Convection', kv: [['Happens in', '<b>Liquids and gases</b> (fluids)'], ['How', 'Warm fluid expands, becomes <b>less dense</b> and rises. Cooler, denser fluid sinks to take its place. This loop is a <b>convection current</b>.'], ['Example', 'A radiator warms a whole room by convection: warm air rises, spreads across the ceiling and sinks as it cools.'], ['Slow it down', 'Stop the fluid moving: trap the air in small pockets (fibreglass, foam, feathers).']], tip: 'Convection can\'t happen in a solid, because the particles can\'t flow.' },
+    rad: { h: 'Radiation', kv: [['Happens in', 'Anywhere, even <b>empty space</b> (a vacuum)'], ['How', 'Hot objects give out <b>infrared</b> waves. No particles are needed, so it travels at the speed of light.'], ['Example', 'The Sun warms the Earth across 150 million km of space. You feel a bonfire\'s heat on your face.'], ['Slow it down', '<b>Shiny</b> surfaces reflect infrared. <b>Dark, matt</b> surfaces absorb and give out the most.']], tip: 'That is why survival blankets and the inside of a flask are shiny.' }
+  };
+  let kind = 'cond', t = 0;
+  const svg = $('#htSvg');
+  const info = () => { const I = INFO[kind]; $('#htInfo').innerHTML = `<h3>${I.h}</h3><dl class="kv">${I.kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="small" style="margin:.8em 0 0">💡 ${I.tip}</p>`; };
+  const draw = () => {
+    let g = '';
+    if (kind === 'cond') {
+      const L = 20 + (t % 9) * 52, x0 = 70, x1 = 520;
+      g += `<rect width="560" height="320" fill="#e7f5ff"/><rect y="250" width="560" height="70" fill="#d8c3a5"/>`;
+      g += `<rect x="${x0}" y="120" width="${x1 - x0}" height="64" rx="8" fill="#adb5bd" stroke="#495057" stroke-width="2"/>`;
+      for (let c = 0; c < 18; c++) for (let r = 0; r < 3; r++) {
+        const x = x0 + 14 + c * 25.5, T = Math.exp(-(x - x0) / L), a = reduceMotion.matches ? 0 : T * 4.5;
+        g += `<circle cx="${x + (Math.random() - .5) * 2 * a}" cy="${134 + r * 18 + (Math.random() - .5) * 2 * a}" r="6.5" fill="${tcol(T)}" stroke="#343a40" stroke-width="1"/>`;
+      }
+      g += `<rect x="86" y="236" width="34" height="64" rx="3" fill="#495057"/><path d="M78,236 q25,-${48 + 6 * Math.sin(t * 9)} 50,0Z" fill="#ff922b"/><path d="M90,236 q13,-${30 + 5 * Math.sin(t * 11)} 26,0Z" fill="#ffd43b"/>`;
+      g += arrow(220, 86, 430, 86, 4, '#c92a2a') + `<text x="325" y="72" text-anchor="middle" font-size="15" font-weight="700" fill="#1f1c18">heat flows this way</text>`;
+      g += `<text x="140" y="214" font-size="13" fill="#1f1c18">← hot particles vibrate a lot</text><text x="520" y="214" text-anchor="end" font-size="13" fill="#1f1c18">cool particles: hardly at all</text>`;
+    } else if (kind === 'conv') {
+      g += `<rect width="560" height="320" fill="#e7f5ff"/><rect y="278" width="560" height="42" fill="#868e96"/>`;
+      g += `<path d="M110,90 L110,262 Q110,272 120,272 L440,272 Q450,272 450,262 L450,90" fill="none" stroke="#343a40" stroke-width="8"/>`;
+      g += `<rect x="114" y="100" width="332" height="168" fill="#74c0fc" opacity=".55"/>`;
+      g += `<rect x="230" y="276" width="100" height="8" rx="3" fill="#fa5252"/><text x="280" y="306" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">heat from the hob</text>`;
+      const rolls = [[205, 1], [355, -1]];
+      rolls.forEach(([cx, d]) => { g += `<ellipse cx="${cx}" cy="185" rx="70" ry="58" fill="none" stroke="#1864ab" stroke-width="1.5" stroke-dasharray="5 5" opacity=".6"/>`; });
+      for (let i = 0; i < 18; i++) rolls.forEach(([cx, d]) => {
+        const th = t * 0.9 + i * Math.PI * 2 / 18, x = cx + d * 70 * Math.cos(th), y = 185 - 58 * Math.sin(th);
+        const T = (1 + Math.cos(th - 0.6)) / 2;
+        g += `<circle cx="${x}" cy="${y}" r="6" fill="${tcol(T)}" stroke="#343a40" stroke-width=".8"/>`;
+      });
+      g += arrow(280, 250, 280, 132, 4, '#c92a2a') + arrow(130, 140, 130, 236, 4, '#1864ab') + arrow(430, 140, 430, 236, 4, '#1864ab');
+      g += `<text x="280" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#c92a2a">hot water rises</text><text x="62" y="60" font-size="14" font-weight="700" fill="#1864ab">cool water sinks</text><text x="498" y="60" text-anchor="end" font-size="14" font-weight="700" fill="#1864ab">cool water sinks</text>`;
+    } else {
+      g += `<rect width="560" height="320" fill="#0b1d33"/>`;
+      for (let i = 0; i < 40; i++) g += `<circle cx="${(i * 97) % 560}" cy="${(i * 53) % 320}" r="${i % 3 ? 1 : 1.6}" fill="#fff" opacity=".6"/>`;
+      g += `<circle cx="40" cy="160" r="110" fill="#ffd43b" opacity=".18"/><circle cx="40" cy="160" r="85" fill="#fab005"/><circle cx="40" cy="160" r="70" fill="#ffd43b"/>`;
+      g += `<circle cx="480" cy="160" r="48" fill="#1c7ed6"/><path d="M450,140 q20,-20 40,-5 t10,30 q-25,15 -40,0Z M470,185 q20,-5 30,10 t-15,20 q-20,-5 -15,-30Z" fill="#40c057"/>`;
+      [-1, 0, 1].forEach(k => {
+        let p = ''; for (let x = 130; x <= 420; x += 4) { const y = 160 + k * 52 + 9 * Math.sin((x - t * 120) / 14); p += `${x},${y} `; }
+        g += `<polyline points="${p}" fill="none" stroke="#ff6b6b" stroke-width="3" stroke-linecap="round"/>` + arrow(410, 160 + k * 52, 428, 160 + k * 52, 3, '#ff6b6b', 1);
+      });
+      g += `<text x="275" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#ffc9c9">infrared radiation</text><text x="275" y="296" text-anchor="middle" font-size="13" fill="#dee2e6">empty space: no particles needed</text><text x="40" y="296" text-anchor="middle" font-size="13" font-weight="700" fill="#ffe066">Sun</text><text x="480" y="236" text-anchor="middle" font-size="13" font-weight="700" fill="#d0ebff">Earth warms up</text>`;
+    }
+    svg.innerHTML = g;
+  };
+  $('#htSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#htSeg button').forEach(x => x.classList.toggle('on', x === b)); kind = b.dataset.k; t = 0; info(); draw(); });
+  info(); draw();
+  visibleLoop(svg, dt => { t += dt / 1000; draw(); });
+})();
+
+/* Conductor race */
+(() => {
+  const MATS = [['Copper', 0.45], ['Aluminium', 0.3], ['Steel', 0.07], ['Glass', 0.012], ['Wood', 0.0025]], N = 18;
+  let m = 0, T, run = false, ticks = 0;
+  $('#rodSeg').innerHTML = MATS.map((x, i) => `<button type="button" class="${i ? '' : 'on'}" data-m="${i}">${x[0]}</button>`).join('');
+  const draw = () => {
+    const x0 = 80, cw = 25; let g = `<rect x="14" y="44" width="56" height="64" rx="10" fill="${cssv('--bad')}"/><text x="42" y="81" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">HEAT</text>`;
+    for (let i = 0; i < N; i++) {
+      g += `<rect x="${x0 + i * cw}" y="52" width="${cw}" height="48" fill="${tcol((T[i] - 20) / 80)}" stroke="${cssv('--line')}" stroke-width=".5"/>`;
+      const a = reduceMotion.matches ? 0 : (T[i] - 20) / 80 * 4.5;
+      g += `<circle cx="${x0 + i * cw + cw / 2 + (Math.random() - .5) * 2 * a}" cy="${76 + (Math.random() - .5) * 2 * a}" r="6" fill="#fff" stroke="#343a40"/>`;
+    }
+    g += `<text x="${x0}" y="128" font-size="13" fill="${cssv('--ink-2')}">hot end</text><text x="${x0 + N * cw}" y="128" text-anchor="end" font-size="13" fill="${cssv('--ink-2')}">far end</text><text x="${x0}" y="36" font-size="14" font-weight="700" fill="${cssv('--ink')}">${MATS[m][0]} rod</text>`;
+    $('#rodSvg').innerHTML = g; $('#rodFar').textContent = Math.round(T[N - 1]) + '°C'; $('#rodTime').textContent = Math.floor(ticks / 60) + ' s';
+  };
+  const reset = () => { T = Array(N).fill(20); T[0] = 100; ticks = 0; run = false; $('#rodPlay').textContent = '▶ Heat it'; draw(); };
+  const loop = () => {
+    if (!run) return; const k = MATS[m][1];
+    for (let s = 0; s < 2; s++) { const n = T.slice(); for (let i = 1; i < N; i++) { const r = i === N - 1 ? T[i - 1] : T[i + 1]; n[i] = T[i] + k * (T[i - 1] - 2 * T[i] + r); } T = n; }
+    ticks++; draw(); if (ticks < 60 * 180) requestAnimationFrame(loop); else { run = false; $('#rodPlay').textContent = '▶ Heat it'; }
+  };
+  $('#rodSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#rodSeg button').forEach(x => x.classList.toggle('on', x === b)); m = +b.dataset.m; reset(); });
+  $('#rodPlay').onclick = () => { run = !run; $('#rodPlay').textContent = run ? '⏸ Pause' : '▶ Heat it'; if (run) requestAnimationFrame(loop); };
+  $('#rodReset').onclick = reset;
+  T = Array(N).fill(20); T[0] = 100; onTheme(draw);
+})();
+
+/* ---------- 2. House ---------- */
+const HOUSE = (() => {
+  const RT = [
+    { k: 'roof', n: 'Roof', how: 'conduction', up: 'Loft insulation', em: '🧶', u0: 2.3, u1: 0.16, a: 50, cost: 500 },
+    { k: 'walls', n: 'Walls', how: 'conduction', up: 'Cavity wall insulation', em: '🧱', u0: 1.5, u1: 0.5, a: 80, cost: 1500 },
+    { k: 'win', n: 'Windows', how: 'conduction and radiation', up: 'Double glazing', em: '🪟', u0: 5.0, u1: 2.8, a: 15, cost: 7000 },
+    { k: 'gaps', n: 'Draughts', how: 'convection', up: 'Draught-proofing', em: '🚪', u0: 82.5, u1: 49.5, a: 1, cost: 200 }
+  ];
+  const DD = 2800, P = 0.06, yr = wk => wk * DD * 24 / 1000;
+  $('#hsUpg').innerHTML = RT.map(r => `<label><input type="checkbox" data-k="${r.k}"> <span>${r.em} ${r.up}</span><span class="cost">about £${fmt(r.cost)}</span></label>`).join('');
+  const on = k => $(`#hsUpg input[data-k="${k}"]`).checked;
+  const thermal = f => { // f = heat flux 0..1
+    const st = [[0, [43, 29, 110]], [.25, [123, 44, 191]], [.5, [214, 51, 108]], [.7, [247, 103, 7]], [.88, [255, 212, 59]], [1, [255, 243, 191]]];
+    f = clamp(f, 0, 1); let i = 0; while (i < st.length - 2 && f > st[i + 1][0]) i++;
+    const [p0, c0] = st[i], [p1, c1] = st[i + 1], u = (f - p0) / (p1 - p0);
+    return `rgb(${c0.map((c, j) => Math.round(c + (c1[j] - c) * u)).join(',')})`;
+  };
+  const draw = () => {
+    const tin = +$('#hsIn').value, tout = +$('#hsOut').value, dT = tin - tout, th = $('#hsThermal').checked;
+    $('#hsInV').textContent = tin + '°C'; $('#hsOutV').textContent = String(tout).replace('-', '−') + '°C';
+    const U = RT.map(r => on(r.k) ? r.u1 : r.u0), WK = RT.map((r, i) => U[i] * r.a), W = WK.map(w => Math.max(0, w * dT)), tot = WK.reduce((a, b) => a + b, 0);
+    const flux = i => clamp(U[i] * Math.max(dT, 0) / 75, 0, 1);
+    const ink = '#1f1c18', hot = '#e03131'; let g = '';
+    if (th) g += `<rect width="560" height="360" fill="#120c2c"/>`;
+    else { const cold = tout <= 0; g += `<rect width="560" height="360" fill="${cold ? '#dfe7ef' : '#d0ebff'}"/><rect y="300" width="560" height="60" fill="${cold ? '#f8f9fa' : '#8ce99a'}"/>`; if (cold) for (let i = 0; i < 30; i++) g += `<circle cx="${(i * 71) % 560}" cy="${(i * 37) % 290}" r="2" fill="#fff"/>`; }
+    const roofF = th ? thermal(flux(0)) : '#c92a2a', wallF = th ? thermal(flux(1)) : '#f1e3c6', winF = th ? thermal(flux(2)) : '#a5d8ff', doorF = th ? thermal(on('gaps') ? .35 : .8) : '#8d6e4f';
+    g += `<polygon points="96,172 280,66 464,172" fill="${roofF}" stroke="${th ? 'none' : ink}" stroke-width="2"/>`;
+    if (on('roof') && !th) g += `<rect x="150" y="152" width="260" height="18" fill="#ffd43b"/><path d="${Array.from({ length: 21 }, (_, i) => `M${152 + i * 12.2},168 l6,-13 l6,13`).join(' ')}" stroke="#e67700" stroke-width="1.2" fill="none"/>`;
+    g += `<rect x="120" y="172" width="320" height="128" fill="${wallF}" stroke="${th ? 'none' : ink}" stroke-width="2"/>`;
+    if (!th) [[120, 138], [422, 440]].forEach(([a, b]) => { g += `<rect x="${a}" y="172" width="${b - a}" height="128" fill="${on('walls') ? '#ffd43b' : '#ced4da'}" stroke="${ink}" stroke-width="1.5"/>`; if (!on('walls')) g += `<line x1="${(a + b) / 2}" y1="175" x2="${(a + b) / 2}" y2="297" stroke="#868e96" stroke-dasharray="4 4"/>`; });
+    g += `<rect x="170" y="200" width="84" height="58" fill="${winF}" stroke="${th ? 'none' : ink}" stroke-width="2.5"/>`;
+    if (!th) { g += `<line x1="212" y1="200" x2="212" y2="258" stroke="${ink}" stroke-width="2"/>`; if (on('win')) g += `<rect x="175" y="205" width="74" height="48" fill="none" stroke="${ink}" stroke-width="1.5"/>`; }
+    g += `<rect x="350" y="228" width="46" height="72" fill="${doorF}" stroke="${th ? 'none' : ink}" stroke-width="2"/>`;
+    if (!th) { g += `<circle cx="388" cy="266" r="3" fill="#ffd43b"/><rect x="270" y="270" width="56" height="22" rx="3" fill="#f8f9fa" stroke="${ink}"/><text x="298" y="216" text-anchor="middle" font-size="16" font-weight="800" fill="${ink}">${tin}°C</text>`; if (!on('gaps')) g += `<path d="M398,240 q6,-5 12,0 t12,0 M398,256 q6,-5 12,0 t12,0 M398,272 q6,-5 12,0 t12,0" stroke="#1971c2" stroke-width="2" fill="none"/>`; }
+    if (!th) g += `<text x="548" y="26" text-anchor="end" font-size="15" font-weight="700" fill="${ink}">outside ${String(tout).replace('-', '−')}°C</text>`;
+    if (!th && dT > 0) { const w = x => clamp(x / 220, 1.5, 16); g += arrow(280, 104, 280, 18, w(W[0]), hot) + arrow(440, 236, 540, 236, w(W[1]), hot) + arrow(212, 229, 40, 229, w(W[2]), hot) + arrow(396, 290, 480, 336, w(W[3]), hot); }
+    if (th) g += `<text x="16" y="28" font-size="14" font-weight="700" fill="#fff">Thermal camera: bright = losing heat fast</text>`;
+    $('#hsSvg').innerHTML = g;
+    $('#hsKw').textContent = dT > 0 ? nf(tot * dT / 1000) + ' kW' : '0 kW';
+    $('#hsDay').textContent = '£' + (Math.max(0, tot * dT / 1000) * 24 * P).toFixed(2);
+    const bare = RT.reduce((a, r) => a + r.u0 * r.a, 0);
+    $('#hsSteps').innerHTML = dT <= 0 ? '<b>No temperature difference, so no heat flows.</b> Heat only flows from hot to cold.' : `<h3>The working</h3><div class="steps">${steps([[`temperature difference = ${tin} − ${String(tout).replace('-', '−')} = <b>${dT}°C</b>`, ''], [`heat loss = ${Math.round(tot)} W per °C × ${dT}`, 'add up every part of the house'], [`= <b>${nf(tot * dT / 1000)} kW</b>`, '1 kW = 1,000 joules every second'], [`a year of heating ≈ <b>£${fmt(Math.round(yr(tot) / 1000 * 1000 * P))}</b>`, `the bare house: £${fmt(Math.round(yr(bare) * P))}`]])}</div>`;
+    if (dT > 0) barChart($('#hsChart'), RT.map((r, i) => ({ l: r.n, s: r.how, v: Math.max(1, Math.round(W[i])), lab: fmt(Math.round(W[i])) + ' W' })), false);
+    else $('#hsChart').innerHTML = '<p class="muted">Make it colder outside than inside to see the heat flow.</p>';
+    $$('#hsPay tr[data-k]').forEach(tr => tr.classList.toggle('fitted', on(tr.dataset.k)));
+  };
+  const pay = RT.map(r => { const save = yr((r.u0 - r.u1) * r.a) * P; return { ...r, save, yrs: r.cost / save }; }).sort((a, b) => a.yrs - b.yrs);
+  $('#hsPay').innerHTML = '<tr><th>Upgrade</th><th>Rough cost</th><th>Saving per year</th><th>Pays for itself in</th></tr>' + pay.map(r => `<tr data-k="${r.k}"><td>${r.em} ${r.up}</td><td>£${fmt(r.cost)}</td><td>£${fmt(Math.round(r.save / 10) * 10)}</td><td><b>${r.yrs < 2 ? 'about ' + nf(r.yrs) + ' years' : 'about ' + Math.round(r.yrs) + ' years'}</b></td></tr>`).join('');
+  ['hsIn', 'hsOut'].forEach(id => $('#' + id).addEventListener('input', draw));
+  $('#hsUpg').addEventListener('change', draw); $('#hsThermal').addEventListener('change', draw);
+  onTheme(draw);
+})();
+
+/* ---------- 3. Efficiency ---------- */
+(() => {
+  const DEVS = [['Filament light bulb', 60, 3, 'light', 'heat'], ['LED light bulb', 10, 4, 'light', 'heat'], ['Electric kettle', 2000, 1800, 'heating the water', 'heating the kettle and air'], ['Petrol car engine', 1000, 250, 'movement', 'heat and sound'], ['Electric car motor', 1000, 850, 'movement', 'heat and sound'], ['Gas power station', 1000, 500, 'electricity', 'heat to air and water'], ['Person cycling', 400, 100, 'movement', 'body heat']];
+  $('#efDev').innerHTML = DEVS.map((d, i) => `<option value="${i}">${d[0]}</option>`).join('');
+  const draw = () => {
+    const [nm, tin, use, uw, ww] = DEVS[+$('#efDev').value], waste = tin - use, f = use / tin, ink = cssv('--ink'), mut = cssv('--ink-2'), gd = cssv('--good'), bd = cssv('--bad'), bl = cssv('--blue');
+    const top = 50, H = 150, y0 = top + f * H, bot = top + H, r = 24, wt = bot - y0, Rr = r + wt, x0 = 210;
+    let g = `<rect x="20" y="${top}" width="${x0 - 20}" height="${H}" fill="${bl}" opacity=".9"/><text x="24" y="${top - 12}" font-size="14" font-weight="700" fill="${ink}">In: ${fmt(tin)} J</text>`;
+    g += `<rect x="${x0}" y="${top}" width="290" height="${Math.max(1, y0 - top)}" fill="${gd}"/><polygon points="500,${top - 8} 545,${(top + y0) / 2} 500,${y0 + 8}" fill="${gd}"/>`;
+    g += `<text x="545" y="${top - 12}" text-anchor="end" font-size="14" font-weight="700" fill="${gd}">Useful: ${fmt(use)} J ${uw}</text>`;
+    g += `<path d="M${x0},${y0} Q${x0 + Rr},${y0} ${x0 + Rr},${y0 + Rr} L${x0 + Rr},262 L${x0 + r},262 L${x0 + r},${bot + r} Q${x0 + r},${bot} ${x0},${bot} Z" fill="${bd}" opacity=".9"/>`;
+    g += `<polygon points="${x0 + r - 8},262 ${x0 + Rr + 8},262 ${x0 + (r + Rr) / 2},292" fill="${bd}" opacity=".9"/>`;
+    g += `<text x="${x0 + Rr + 14}" y="250" font-size="14" font-weight="700" fill="${bd}">Wasted: ${fmt(waste)} J</text><text x="${x0 + Rr + 14}" y="268" font-size="12" fill="${mut}">${ww}</text>`;
+    $('#efSvg').innerHTML = g;
+    $('#efSteps').innerHTML = steps([[`efficiency = ${fmt(use)} ÷ ${fmt(tin)} × 100`, 'useful ÷ total'], [`= <b>${nf(f * 100)}%</b>`, `check: ${fmt(use)} + ${fmt(waste)} = ${fmt(tin)} J`]]);
+  };
+  $('#efDev').addEventListener('change', draw); onTheme(draw);
+  barChart($('#efChart'), DEVS.map(d => ({ l: d[0], v: Math.round(d[2] / d[1] * 100), lab: Math.round(d[2] / d[1] * 100) + '%' })).sort((a, b) => b.v - a.v), false, '', 100);
+  let ans, streak = 0;
+  const nq = () => {
+    const tots = [200, 400, 500, 800, 1000, 1200, 2000, 2500], es = [10, 20, 25, 40, 50, 60, 75, 80, 90], things = [['A motor', 'kinetic energy'], ['A TV', 'light and sound'], ['A loudspeaker', 'sound'], ['A hairdryer', 'heat and moving air'], ['A wind turbine', 'electrical energy'], ['A solar panel', 'electrical energy']];
+    const t = tots[R(0, tots.length - 1)], e = es[R(0, es.length - 1)], th = things[R(0, things.length - 1)];
+    ans = e; $('#efQ').innerHTML = `${th[0]} is given <b>${fmt(t)} J</b> and gives out <b>${fmt(t * e / 100)} J</b> of useful ${th[1]}. What is its efficiency?`; $('#efA').value = ''; $('#efFb').textContent = ''; $('#efFb').className = 'fb';
+  };
+  $('#efNew').onclick = nq;
+  const check = () => {
+    const v = parseFloat($('#efA').value); const fb = $('#efFb');
+    if (isNaN(v)) { fb.textContent = 'Type a number first.'; return; }
+    if (Math.abs(v - ans) < 0.6) { streak++; fb.className = 'fb good'; fb.textContent = `✓ Correct: ${ans}%.`; }
+    else { streak = 0; fb.className = 'fb bad'; fb.textContent = Math.abs(v - 10000 / ans) < 1 ? '✗ Upside down! Divide the useful energy by the total energy.' : '✗ Not quite. Useful ÷ total × 100.'; }
+    $('#efStreak').textContent = streak ? `🔥 ${streak} in a row` : '';
+  };
+  $('#efCheck').onclick = check; $('#efA').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  nq();
+})();
+/* ---------- 1 & 5. Sorters ---------- */
+sorter($('#htSorter'), [{ id: 'cd', label: '🥄 Conduction' }, { id: 'cv', label: '🌀 Convection' }, { id: 'rd', label: '☀️ Radiation' }], [
+  { t: 'A metal spoon handle in hot soup', b: 'cd' }, { t: 'A metal railing feels freezing', b: 'cd' }, { t: 'A frying pan heats an egg', b: 'cd' },
+  { t: 'Warm air rising from a radiator', b: 'cv' }, { t: 'Water heating all through a pan', b: 'cv' }, { t: 'A sea breeze on a sunny day', b: 'cv' },
+  { t: 'The Sun warming the Earth', b: 'rd' }, { t: 'Feeling a bonfire from a distance', b: 'rd' }, { t: 'A foil blanket keeping a runner warm', b: 'rd' }
+]);
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  let autoOK = true;
+  try { localStorage.setItem('energy-test', '1'); autoOK = localStorage.getItem('energy-test') === '1'; localStorage.removeItem('energy-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || false) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 9. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ⚡' : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+if (window.claude && typeof window.claude.use === 'function' && PAGE.otherUrl) $$('#partLink,.otherlink').forEach(a => { a.href = PAGE.otherUrl; a.target = '_top'; });
+</script>
+</body>
+</html>

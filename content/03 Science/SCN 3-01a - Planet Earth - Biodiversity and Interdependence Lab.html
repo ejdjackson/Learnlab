@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biodiversity and Interdependence Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Lab kit additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ebfbee 0%,#b2f2bb 18%,#40c057 42%,#2b8a3e 70%,#0b2310 100%)}
+:root{--accent:#2b8a3e;--accent-soft:#ebf7ee}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#8ce99a;--accent-soft:#132a18}}:root[data-theme="dark"]{--accent:#8ce99a;--accent-soft:#132a18}:root[data-theme="dark"] .btn.primary{color:#0b2310}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0b2310}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Science · Planet Earth: biodiversity and interdependence · Biology · Third Level</div>
+    <h1>Biodiversity and Interdependence</h1>
+    <p class="sub">From Caledonian pinewoods to rocky shores, Scotland is full of different habitats. Explore what lives where, sample a meadow with quadrats, identify minibeasts with a key, find out why plants grow where they do, and see what happens when one species disappears from a food web. Play with each model, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>90,000+</b> species in Scotland</span><span class="chip"><b>1 m²</b> quadrat</span><span class="chip"><b>Yes / No</b> keys</span><span class="chip"><b id="chipCards"></b> flashcards</span><span class="chip"><b id="chipParas"></b>-part final test</span></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroWood"></g></svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#habitats">1 · Habitats and biodiversity</a>
+    <a href="#sampling">2 · Sampling with quadrats</a>
+    <a href="#keys">3 · Using a key</a>
+    <a href="#distribution">4 · Explaining distribution</a>
+    <a href="#webs">5 · Food webs</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+<main class="wrap">
+<!-- 1 HABITATS -->
+<section class="topic" id="habitats">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Habitats and biodiversity</h2></div>
+  <div class="tags"><span class="tag">SCN 3-01a</span><span class="tag">Geography link</span></div>
+  <p class="lead">A <b>habitat</b> is the place where a living thing lives. All the living things in a habitat make up a <b>community</b>, and a <b>population</b> is all the members of one species there. <b>Biodiversity</b> means the variety of living things: how many different species there are and how many of each. High biodiversity makes a habitat healthier and better at coping with change. Explore some Scottish habitats.</p>
+  <div class="card">
+    <div class="src-cards" id="hbCards"></div>
+    <div class="info" id="hbInfo" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- 2 SAMPLING -->
+<section class="topic" id="sampling">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Sampling with quadrats</h2></div>
+  <div class="tags"><span class="tag">SCN 3-01a</span><span class="tag">MNU 3-20a averages link</span></div>
+  <p class="lead">You cannot count every daisy in a field, so ecologists take <b>samples</b>. A <b>quadrat</b> is a square frame, often 1 m by 1 m, placed at <b>random</b> positions. Count the plants inside each one, work out the <b>average</b> per quadrat, then multiply by the area of the field. The more quadrats you use, the more <b>reliable</b> your estimate. This field is 20 m by 12 m (240 m²).</p>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <svg class="scene" id="qdSvg" viewBox="0 0 400 240" role="img" aria-label="A field of daisies with quadrats" style="background:var(--surface-2)"></svg>
+        <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="qdGo">🟥 Throw a quadrat</button><button class="btn" type="button" id="qd10">Throw 10</button><button class="btn" type="button" id="qdReset">New field</button></div>
+      </div>
+      <div class="info" id="qdInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Other sampling tools.</b> <b>Pitfall traps</b> (a cup sunk in the ground) catch ground minibeasts. <b>Sweep nets</b> catch insects in long grass. <b>Pond nets</b> sample water animals. <b>Tree beating</b> shakes insects onto a sheet. Always release animals where you found them.</div>
+  </div>
+</section>
+
+<!-- 3 KEYS -->
+<section class="topic" id="keys">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Using a key</h2></div>
+  <div class="tags"><span class="tag">SCN 3-01a</span><span class="tag">Practical</span></div>
+  <p class="lead">A <b>key</b> helps you identify a living thing by answering a series of questions about its features. In a <b>branching key</b>, each question has two answers (yes or no) that lead to the next question, until you reach a name. Choose a minibeast from a pitfall trap and work through the key.</p>
+  <div class="card">
+    <div class="seg" id="kySeg" role="group" aria-label="Choose a minibeast"></div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="kySvg" viewBox="0 0 400 220" role="img" aria-label="The chosen minibeast" style="background:var(--surface-2)"></svg>
+      <div class="info" id="kyInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 DISTRIBUTION -->
+<section class="topic" id="distribution">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Explaining distribution</h2></div>
+  <div class="tags"><span class="tag">SCN 3-01a</span><span class="tag">MNU 3-20a graphs link</span></div>
+  <p class="lead">The <b>distribution</b> of a species is where it is found. It depends on <b>abiotic factors</b> (non-living things such as light, temperature, moisture and soil pH) and <b>biotic factors</b> (living things such as food, predators and competition). A <b>transect</b> is a line along which you sample. This one runs from deep in a wood out into an open field. Move along it.</p>
+  <div class="card">
+    <div class="slider"><div class="sl-head"><span>Distance along the transect</span><b id="trXV"></b></div><input type="range" id="trX" min="0" max="20" value="2"></div>
+    <div class="grid2" style="margin-top:10px">
+      <svg class="scene" id="trSvg" viewBox="0 0 400 270" role="img" aria-label="A transect from a wood into a field, with graphs" style="background:var(--surface-2)"></svg>
+      <div class="info" id="trInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 FOOD WEBS -->
+<section class="topic" id="webs">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Food webs</h2></div>
+  <div class="tags"><span class="tag">SCN 3-01a</span><span class="tag">Interdependence</span></div>
+  <p class="lead">Living things depend on each other: this is <b>interdependence</b>. A <b>food web</b> shows who eats whom. Arrows point in the direction energy flows, from the food to the eater. <b>Producers</b> (plants) make their own food; <b>consumers</b> eat other living things. Click a species to remove it and see what is affected.</p>
+  <div class="card">
+    <div class="grid2">
+      <svg class="scene" id="fwSvg" viewBox="0 0 400 300" role="img" aria-label="A Scottish woodland food web" style="background:var(--surface-2)"></svg>
+      <div class="info" id="fwInfo"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check: biodiversity</h3>
+    <div id="fwQuiz"></div>
+  </div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Third and Fourth Level science benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 9 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or number that fits. Read the whole sentence first, because several options look right. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 3-01a (from the S2 Science guide): sample and identify living things from different habitats, using biological keys; compare biodiversity; analyse data such as temperature and light intensity to explain distribution · Links: SCN 3-02a (photosynthesis), SCN 3-03a (agricultural chemicals), MNU 3-20a (data).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i>; NatureScot; Field Studies Council identification guides. Population numbers and food webs are simplified.</p>
+    <p>S2 Science · Planet Earth · Biology · Part of Conor's S2 study pages in the 03 Science folder. Related pages: <a href="SCN 3-02a - Planet Earth - Photosynthesis Lab.html" class="otherlink" data-file="SCN 3-02a - Planet Earth - Photosynthesis Lab.html">Photosynthesis</a> · <a href="SCN 3-03a - Planet Earth - Agricultural Chemicals and Food Lab.html" class="otherlink" data-file="SCN 3-03a - Planet Earth - Agricultural Chemicals and Food Lab.html">Agricultural Chemicals and Food</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper: one row per question, buttons for the options ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "biodiv", "name": "S2 Biodiversity Lab", "file": "biodiv-progress.json", "topic": "biodiversity and interdependence", "emoji": "🦔", "links": {"SCN 3-02a - Planet Earth - Photosynthesis Lab.html": "https://claude.ai/artifact/UYAYcqZhqynnge4f8g3E5r", "SCN 3-03a - Planet Earth - Agricultural Chemicals and Food Lab.html": "https://claude.ai/artifact/XFNfPSb1ZDUddaeC4PEemM"}};
+const FLASHCARDS = [
+  ['Habitats', 'What is a habitat?', 'The place where a living thing lives.'],
+  ['Habitats', 'What is a population?', 'All the members of one species living in an area.'],
+  ['Habitats', 'What is a community?', 'All the populations of different species living in a habitat.'],
+  ['Habitats', 'What is biodiversity?', 'The variety of living things: how many species, and how many of each.'],
+  ['Habitats', 'Why is high biodiversity good?', 'The habitat is more stable and better able to cope with change or disease.'],
+  ['Habitats', 'Which bird is found only in Scotland?', 'The Scottish crossbill (in Caledonian pinewoods).'],
+  ['Habitats', 'What is machair?', 'Flower-rich grassland on shell sand in the Western Isles and Tiree.'],
+  ['Sampling', 'What is a quadrat?', 'A square frame (often 1 m × 1 m) used to sample plants or slow animals.'],
+  ['Sampling', 'Why are quadrats placed randomly?', 'To avoid bias, so the sample represents the whole area.'],
+  ['Sampling', 'How do you estimate a population from quadrats?', 'Average number per quadrat × total area (in quadrat units).'],
+  ['Sampling', 'How do you make a sample more reliable?', 'Use more quadrats (a bigger sample).'],
+  ['Sampling', 'What is a pitfall trap used for?', 'Catching ground-dwelling minibeasts.'],
+  ['Sampling', 'What is a sweep net used for?', 'Catching insects in long grass.'],
+  ['Keys', 'What is a key used for?', 'Identifying a living thing from its features.'],
+  ['Keys', 'How does a branching key work?', 'Each question has two answers that lead to further questions until you reach a name.'],
+  ['Keys', 'How many legs does a spider have? An insect?', 'A spider has 8; an insect has 6.'],
+  ['Keys', 'How do you tell a centipede from a millipede?', 'A centipede has one pair of legs per segment; a millipede has two.'],
+  ['Distribution', 'What is distribution?', 'Where a species is found.'],
+  ['Distribution', 'What are abiotic factors? Give two.', 'Non-living factors, e.g. light, temperature, moisture, soil pH.'],
+  ['Distribution', 'What are biotic factors? Give two.', 'Living factors, e.g. food, predators, competition, disease.'],
+  ['Distribution', 'What is a transect?', 'A line along which samples are taken to see how distribution changes.'],
+  ['Distribution', 'Why do bluebells grow in woods?', 'They flower before tree leaves shade them, and like cool, damp, shady soil.'],
+  ['Food webs', 'What is interdependence?', 'Living things depending on each other, e.g. for food, shelter or pollination.'],
+  ['Food webs', 'What is a producer?', 'A plant (or alga) that makes its own food by photosynthesis.'],
+  ['Food webs', 'What is a consumer?', 'An animal that gets its energy by eating other living things.'],
+  ['Food webs', 'What do the arrows in a food web show?', 'The direction energy flows, from the food to the eater.'],
+  ['Food webs', 'What happens to prey if its predator is removed?', 'It increases, which can then reduce its own food supply.'],
+  ['Food webs', 'What is a predator?', 'An animal that hunts and eats other animals (its prey).']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Habitats and biodiversity', x: `The place where an organism lives is its [[habitat|population|community|niche]]. All the members of one species in an area form a [[population|community|habitat|key]]. The variety of living things is called [[biodiversity|distribution|interdependence|photosynthesis]]. The Scottish crossbill lives in [[pinewoods|lochs|cities|machair]]. Machair is found in the Western [[Isles|Highlands|Borders|Lowlands]].` },
+  { h: 'Sampling', x: `A square frame used to sample plants is a [[quadrat|transect|pitfall|net]]. Quadrats should be placed at [[random|the best spots|the edges|night]]. The population estimate is the average per quadrat times the [[area|time|depth|weight]]. Using more quadrats makes the estimate more [[reliable|biased|colourful|expensive]]. Ground minibeasts are caught in a [[pitfall trap|sweep net|quadrat|pond net]].` },
+  { h: 'Using a key', x: `A key helps you [[identify|count|catch|weigh]] living things. In a branching key each question has [[two|four|ten|no]] answers. A spider has [[8|6|10|14]] legs. A centipede has [[one|two|three|no]] pair of legs on each segment. A slug has no [[legs|tentacles|body|head]].` },
+  { h: 'Explaining distribution', x: `Where a species is found is its [[distribution|population|habitat|key]]. Light and temperature are [[abiotic|biotic|living|predator]] factors. Predators and competition are [[biotic|abiotic|physical|chemical]] factors. A line along which samples are taken is a [[transect|quadrat|key|web]]. Bluebells grow best in [[shady|sunny|salty|dry]] woodland.` },
+  { h: 'Food webs', x: `Living things depending on each other is called [[interdependence|biodiversity|distribution|sampling]]. Plants are [[producers|consumers|predators|decomposers]]. Arrows in a food web show the flow of [[energy|water|air|light only]]. A fox is a [[predator|producer|plant|habitat]]. If a predator is removed, its prey usually [[increases|decreases|disappears|stays the same]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can describe some Scottish habitats and the living things found there.', 'SCN 3-01a'],
+  ['I can explain what biodiversity is and why it matters.', 'SCN 3-01a'],
+  ['I can sample a habitat using quadrats and estimate a population.', 'SCN 3-01a'],
+  ['I can use a branching key to identify living things.', 'SCN 3-01a'],
+  ['I can explain distribution using abiotic data such as light and temperature.', 'SCN 3-01a'],
+  ['I can construct and interpret food webs using producer, consumer, predator and prey.', 'SCN 3-01a'],
+  ['I can predict the effect of removing a species from a food web.', 'SCN 3-01a']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Shared colours, refreshed when the theme changes ---------- */
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const cards = (wrap, info, list, render) => {
+  let cur = 0;
+  $(wrap).innerHTML = list.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const show = () => { $$(wrap + ' .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur)); $(info).innerHTML = render(list[cur]); };
+  $(wrap).addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; show(); });
+  show();
+};
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init; $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(); });
+  mark(); return () => cur;
+};
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+/* ---------- Hero: pinewood with a fluttering butterfly ---------- */
+(() => {
+  const g = $('#heroWood'); if (!g) return;
+  const pine = (x, y, s, c) => `<rect x="${x - 4 * s}" y="${y - 20 * s}" width="${8 * s}" height="${30 * s}" fill="#5c3d1e"/><path d="M${x},${y - 120 * s} L${x + 32 * s},${y - 60 * s} L${x + 16 * s},${y - 62 * s} L${x + 40 * s},${y - 20 * s} L${x - 40 * s},${y - 20 * s} L${x - 16 * s},${y - 62 * s} L${x - 32 * s},${y - 60 * s} Z" fill="${c}"/>`;
+  const draw = t => {
+    const s = t / 1000; let h = `<ellipse cx="290" cy="300" rx="110" ry="16" fill="#0b2310" opacity=".35"/>` + pine(240, 300, 1.4, '#2b8a3e') + pine(330, 300, 1.15, '#37b24d') + pine(290, 305, .85, '#51cf66');
+    const bx = 300 + Math.sin(s * .8) * 60, by = 150 + Math.sin(s * 1.7) * 25, w = Math.abs(Math.sin(s * 9));
+    h += `<g transform="translate(${bx} ${by})"><ellipse cx="${-6 * w}" cy="-3" rx="${8 * w}" ry="6" fill="#ffd43b"/><ellipse cx="${6 * w}" cy="-3" rx="${8 * w}" ry="6" fill="#ffd43b"/><rect x="-1.5" y="-8" width="3" height="12" rx="1.5" fill="#212529"/></g>`;
+    g.innerHTML = `<g transform="translate(-30,0)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Habitats ---------- */
+(() => {
+  cards('#hbCards', '#hbInfo', [
+    { e: '🌲', n: 'Caledonian pinewood', w: 'Abernethy, Glen Affric, Rothiemurchus', sp: 'Scots pine, red squirrel, pine marten, capercaillie, wood ants, and the Scottish crossbill, the only bird found nowhere else in the world.', b: 'Only about 1% of the original pinewood remains, so it is protected and being replanted.' },
+    { e: '🌸', n: 'Machair', w: 'Western Isles and Tiree', sp: 'Hundreds of wildflowers on shell-sand grassland, corncrakes, the rare great yellow bumblebee, and wading birds.', b: 'Found almost only in north-west Scotland and western Ireland. Its biodiversity depends on traditional low-intensity crofting.' },
+    { e: '🟫', n: 'Peat bog', w: 'The Flow Country, Caithness and Sutherland', sp: 'Sphagnum moss, insect-eating sundews, cotton grass, dragonflies, golden plover and greenshank.', b: 'The Flow Country became a UNESCO World Heritage Site in 2024. Peat bogs store huge amounts of carbon.' },
+    { e: '🦀', n: 'Rocky shore', w: 'All round Scotland\'s coast', sp: 'Seaweeds, limpets, barnacles, mussels, crabs, anemones and starfish.', b: 'Different species live in zones up the shore, depending on how long they can survive out of water when the tide is out.' },
+    { e: '🐟', n: 'Freshwater loch', w: 'Loch Lomond, Loch Garten and many more', sp: 'Trout, salmon, otters, dragonflies, water lilies, and ospreys that dive for fish.', b: 'Pollution, run-off and invasive species can quickly reduce biodiversity in lochs.' },
+    { e: '🌿', n: 'Atlantic rainforest', w: 'West coast glens, such as Ariundle and Taynish', sp: 'Hundreds of mosses, liverworts, lichens and ferns grow on ancient oak and birch trees in the mild, wet air.', b: 'One of the rarest habitats in the world; Scotland\'s west coast has some of the best remaining.' },
+    { e: '🏡', n: 'Garden or park', w: 'Towns and cities', sp: 'Hedgehogs, blue tits, robins, foxes, bees, butterflies and earthworms.', b: 'Wild corners, ponds, hedges and flowers raise biodiversity; tidy lawns and paving lower it.' }
+  ], d => `<h3>${d.e} ${d.n}</h3><dl class="kv"><dt>Where</dt><dd>${d.w}</dd><dt>What lives there</dt><dd>${d.sp}</dd><dt>Biodiversity</dt><dd>${d.b}</dd></dl>`);
+})();
+
+/* ---------- 2. Quadrat sampling ---------- */
+(() => {
+  const svg = $('#qdSvg'), M = 20; let D = [], base = '', Q = [];
+  const field = () => {
+    D = []; const r = Math.random, cx = [r() * 400, r() * 400, r() * 400], cy = [r() * 240, r() * 240, r() * 240];
+    while (D.length < 600) { const x = r() * 400, y = r() * 240, near = Math.min(...cx.map((c, i) => Math.hypot(x - c, y - cy[i]))); if (r() < .25 + .75 * Math.exp(-near / 90)) D.push([x, y]); }
+    base = `<rect width="400" height="240" fill="#8ce99a" opacity=".55"/>` + D.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="#fff" stroke="#fcc419" stroke-width="1"/>`).join('');
+    for (let i = 0; i <= 20; i += 5) base += `<text x="${i * M}" y="236" font-size="9" fill="#2b8a3e" text-anchor="${i ? i === 20 ? 'end' : 'middle' : 'start'}">${i} m</text>`;
+    Q = [];
+  };
+  const throwQ = () => { const x = Math.random() * (400 - M), y = Math.random() * (240 - M); Q.push({ x, y, n: D.filter(([a, b]) => a >= x && a < x + M && b >= y && b < y + M).length }); };
+  const draw = () => {
+    svg.innerHTML = base + Q.map((q, i) => `<rect x="${q.x}" y="${q.y}" width="${M}" height="${M}" fill="none" stroke="#e03131" stroke-width="2.5"/>${i === Q.length - 1 ? `<text x="${q.x + M / 2}" y="${q.y - 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#c92a2a">${q.n}</text>` : ''}`).join('');
+    if (!Q.length) { $('#qdInfo').innerHTML = `<h3>How many daisies?</h3><p style="margin:0">Each red square is a 1 m² quadrat. Throw some at random, count the daisies, then estimate the population for the whole 240 m² field.</p>`; return; }
+    const mean = Q.reduce((a, q) => a + q.n, 0) / Q.length, est = Math.round(mean * 240), err = Math.round((est - D.length) / D.length * 100);
+    $('#qdInfo').innerHTML = `<h3>${Q.length} quadrat${Q.length > 1 ? 's' : ''}</h3><p style="margin:0 0 .5em">Counts: ${Q.slice(-12).map(q => q.n).join(', ')}${Q.length > 12 ? ' …' : ''}</p><p style="margin:0 0 .5em">Average = <b>${mean.toFixed(1)}</b> daisies per m²<br>Estimate = ${mean.toFixed(1)} × 240 m² = <b>${est}</b> daisies</p>${Q.length >= 10 ? `<p style="margin:0">Actual number: <b>${D.length}</b>. Your estimate is ${err === 0 ? 'spot on' : Math.abs(err) + '% too ' + (err > 0 ? 'high' : 'low')}. ${Q.length < 25 ? 'Throw more quadrats and watch the estimate settle down.' : 'With many quadrats the estimate is much more reliable.'}</p>` : `<p class="small muted" style="margin:0">Throw at least 10 quadrats to compare with the actual number. Daisies grow in patches, so a few quadrats can give a very wrong answer.</p>`}`;
+  };
+  $('#qdGo').addEventListener('click', () => { throwQ(); draw(); });
+  $('#qd10').addEventListener('click', () => { for (let i = 0; i < 10; i++) throwQ(); draw(); });
+  $('#qdReset').addEventListener('click', () => { field(); draw(); });
+  field(); draw();
+})();
+
+/* ---------- 3. A branching key ---------- */
+(() => {
+  const A = [
+    { n: 'Woodlouse', segs: 7, lp: 1, c: '#868e96', ant: 1, w: 120 },
+    { n: 'Spider', segs: 2, lp: 4, c: '#495057', w: 70, spider: 1 },
+    { n: 'Beetle', segs: 3, lp: 3, c: '#2b2f33', ant: 1, w: 90, beetle: 1 },
+    { n: 'Ladybird', segs: 1, lp: 3, c: '#e03131', w: 60, lady: 1 },
+    { n: 'Centipede', segs: 15, lp: 1, c: '#c26a3d', ant: 1, w: 230 },
+    { n: 'Millipede', segs: 18, lp: 2, c: '#3d2b1f', ant: 1, w: 220 },
+    { n: 'Slug', segs: 0, lp: 0, c: '#8a6d3b', w: 160, slug: 1 },
+    { n: 'Earthworm', segs: 22, lp: 0, c: '#e599a6', w: 240, worm: 1 }
+  ];
+  const K = { q1: ['Does it have legs?', 'q3', 'q2'], q2: ['Does it have tentacles on its head?', 'Slug', 'Earthworm'], q3: ['Does it have more than 8 legs?', 'q4', 'q6'], q4: ['Does it have grey armour plates, and can it roll into a ball?', 'Woodlouse', 'q5'], q5: ['Does it have one pair of legs on each body segment?', 'Centipede', 'Millipede'], q6: ['Does it have 8 legs?', 'Spider', 'q7'], q7: ['Is it red or orange with black spots?', 'Ladybird', 'Beetle'] };
+  const svg = $('#kySvg'); let node = 'q1', path = [];
+  const pic = a => {
+    let h = ''; const cx = 200, cy = 110, x0 = cx - a.w / 2;
+    if (a.spider) { for (let i = 0; i < 4; i++) [-1, 1].forEach(s => h += `<path d="M${cx + 10 - i * 8},${cy} q${-20 + i * 14},${s * 30} ${-30 + i * 20},${s * 55}" stroke="${a.c}" stroke-width="3" fill="none"/>`); h += `<ellipse cx="${cx + 22}" cy="${cy}" rx="16" ry="13" fill="${a.c}"/><ellipse cx="${cx - 22}" cy="${cy}" rx="30" ry="24" fill="${a.c}"/>`; }
+    else if (a.slug) h += `<path d="M${x0},${cy + 20} Q${x0 + 20},${cy - 25} ${x0 + a.w - 30},${cy - 18} Q${x0 + a.w},${cy - 15} ${x0 + a.w},${cy + 20} Z" fill="${a.c}"/><path d="M${x0 + a.w - 18},${cy - 16} l12,-26 M${x0 + a.w - 8},${cy - 10} l16,-20" stroke="${a.c}" stroke-width="4" stroke-linecap="round"/><circle cx="${x0 + a.w - 6}" cy="${cy - 42}" r="4" fill="${a.c}"/><circle cx="${x0 + a.w + 8}" cy="${cy - 30}" r="4" fill="${a.c}"/>`;
+    else if (a.lady) { for (let i = 0; i < 3; i++) [-1, 1].forEach(s => h += `<line x1="${cx - 15 + i * 15}" y1="${cy}" x2="${cx - 25 + i * 18}" y2="${cy + s * 42}" stroke="#212529" stroke-width="3"/>`); h += `<circle cx="${cx + 32}" cy="${cy}" r="12" fill="#212529"/><ellipse cx="${cx}" cy="${cy}" rx="34" ry="30" fill="${a.c}"/><line x1="${cx - 34}" y1="${cy}" x2="${cx + 34}" y2="${cy}" stroke="#212529" stroke-width="2"/>` + [[-15, -12], [5, -16], [-12, 12], [8, 14], [20, 0]].map(([dx, dy]) => `<circle cx="${cx + dx}" cy="${cy + dy}" r="5" fill="#212529"/>`).join(''); }
+    else if (a.beetle) { for (let i = 0; i < 3; i++) [-1, 1].forEach(s => h += `<line x1="${cx - 15 + i * 18}" y1="${cy}" x2="${cx - 30 + i * 22}" y2="${cy + s * 45}" stroke="${a.c}" stroke-width="3"/>`); h += `<ellipse cx="${cx - 12}" cy="${cy}" rx="32" ry="22" fill="${a.c}"/><ellipse cx="${cx + 28}" cy="${cy}" rx="12" ry="14" fill="${a.c}"/><circle cx="${cx + 46}" cy="${cy}" r="9" fill="${a.c}"/><line x1="${cx - 44}" y1="${cy}" x2="${cx + 16}" y2="${cy}" stroke="#868e96" stroke-width="1.5"/><path d="M${cx + 52},${cy - 4} l18,-18 M${cx + 52},${cy + 4} l18,18" stroke="${a.c}" stroke-width="2.5"/>`; }
+    else {
+      const sw = a.w / a.segs;
+      for (let i = 0; i < a.segs; i++) { const x = x0 + i * sw + sw / 2; if (a.lp) for (let k = 0; k < a.lp; k++) [-1, 1].forEach(s => h += `<line x1="${x + (k - (a.lp - 1) / 2) * sw * .45}" y1="${cy}" x2="${x + (k - (a.lp - 1) / 2) * sw * .45 - 3}" y2="${cy + s * (a.n === 'Woodlouse' ? 26 : 22)}" stroke="${a.c}" stroke-width="2"/>`); }
+      for (let i = 0; i < a.segs; i++) { const x = x0 + i * sw + sw / 2, ry = a.n === 'Woodlouse' ? 22 * Math.sin((i + .6) / (a.segs + .2) * Math.PI) + 4 : a.worm ? 9 : 9; h += `<ellipse cx="${x}" cy="${cy}" rx="${sw * .62}" ry="${ry}" fill="${a.c}" stroke="rgba(0,0,0,.3)"/>`; }
+      if (a.worm) h += `<rect x="${x0 + a.w * .25}" y="${cy - 11}" width="${a.w * .1}" height="22" rx="6" fill="#d6336c" opacity=".6"/>`;
+      if (a.ant) h += `<path d="M${x0 + a.w},${cy - 4} q16,-16 ${a.n === 'Centipede' ? 38 : 22},-24 M${x0 + a.w},${cy + 4} q16,16 ${a.n === 'Centipede' ? 38 : 22},24" stroke="${a.c}" stroke-width="2.5" fill="none"/>`;
+    }
+    return h;
+  };
+  const draw = () => {
+    const a = A[cur()]; svg.innerHTML = pic(a) + `<text x="200" y="210" text-anchor="middle" font-size="12" fill="${CL['ink-2']}">Mystery minibeast (not to scale)</text>`;
+    let h = path.map(([q, ans]) => `<p class="small muted" style="margin:0 0 .3em">${K[q][0]} <b>${ans ? 'Yes' : 'No'}</b></p>`).join('');
+    if (K[node]) h += `<p style="margin:.4em 0 .6em;font-weight:700">${K[node][0]}</p><div class="row" style="gap:8px"><button type="button" class="btn primary" data-a="1">Yes</button><button type="button" class="btn" data-a="0">No</button></div>`;
+    else { const ok = node === a.n; h += `<p style="margin:.5em 0;font-size:1.1rem"><b>${ok ? '✓' : '✗'} It is a ${node.toLowerCase()}.</b></p><p class="small" style="margin:0 0 .6em">${ok ? 'Correct! Notice how each question split the group in two.' : `Not quite: this is a ${a.n.toLowerCase()}. Look closely at the picture and try again.`}</p><button type="button" class="btn" data-r="1">Start again</button>`; }
+    $('#kyInfo').innerHTML = `<h3>🔑 Branching key</h3>${h}`;
+  };
+  $('#kyInfo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.r) { node = 'q1'; path = []; } else { const y = b.dataset.a === '1'; path.push([node, y]); node = K[node][y ? 1 : 2]; } draw(); });
+  const cur = segOpts('#kySeg', A.map((a, i) => `Minibeast ${String.fromCharCode(65 + i)}`), 0, () => { node = 'q1'; path = []; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 4. Transect ---------- */
+(() => {
+  const sl = $('#trX'), svg = $('#trSvg');
+  const sig = x => 1 / (1 + Math.exp(-(x - 11) * .9));
+  const light = x => 8 + 92 * sig(x), temp = x => 12 + 6 * sig(x), moist = x => 72 - 38 * sig(x);
+  const blue = x => Math.max(0, Math.round(28 * Math.exp(-((x - 5) ** 2) / 18) * (1 - sig(x)) + (x < 10 ? 2 : 0))), daisy = x => Math.round(24 * sig(x - 1.5) * (x > 9 ? 1 : .1));
+  const draw = () => {
+    const x = +sl.value; $('#trXV').textContent = x + ' m';
+    const X = d => 30 + d * 17; let h = `<rect x="${X(0)}" y="20" width="${X(11) - X(0)}" height="70" fill="#2b8a3e" opacity=".25"/><rect x="${X(11)}" y="20" width="${X(20) - X(11)}" height="70" fill="#ffe066" opacity=".3"/>`;
+    for (let i = 0; i < 6; i++) { const tx = X(i * 2 + .8); h += `<rect x="${tx - 3}" y="55" width="6" height="35" fill="#5c3d1e"/><circle cx="${tx}" cy="48" r="17" fill="#2f9e44"/>`; }
+    h += `<line x1="${X(0)}" y1="90" x2="${X(20)}" y2="90" stroke="${CL.ink}" stroke-width="2" stroke-dasharray="4 3"/><text x="${X(5)}" y="16" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">woodland</text><text x="${X(16)}" y="16" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">open field</text>`;
+    h += `<rect x="${X(x) - 8}" y="76" width="16" height="16" fill="none" stroke="#e03131" stroke-width="2.5"/>`;
+    const GY = v => 250 - v * 1.3, line = (f, c, sc) => { let d = ''; for (let i = 0; i <= 20; i += .5) d += (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + GY(f(i) * sc).toFixed(1); return `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5"/>`; };
+    h += `<line x1="${X(0)}" y1="250" x2="${X(20)}" y2="250" stroke="${CL['ink-2']}"/>` + line(light, '#f59f00', 1) + line(blue, '#4c6ef5', 3.2) + line(daisy, '#e64980', 3.2);
+    h += `<line x1="${X(x)}" y1="${GY(100)}" x2="${X(x)}" y2="250" stroke="${CL.ink}" stroke-dasharray="3 3"/>`;
+    [[light, '#f59f00', 1], [blue, '#4c6ef5', 3.2], [daisy, '#e64980', 3.2]].forEach(([f, c, sc]) => h += `<circle cx="${X(x)}" cy="${GY(f(x) * sc)}" r="5" fill="${c}" stroke="#fff" stroke-width="1.5"/>`);
+    h += `<rect x="40" y="110" width="10" height="5" fill="#f59f00"/><text x="54" y="116" font-size="10.5" fill="${CL.ink}">light (%)</text><rect x="120" y="110" width="10" height="5" fill="#4c6ef5"/><text x="134" y="116" font-size="10.5" fill="${CL.ink}">bluebells</text><rect x="200" y="110" width="10" height="5" fill="#e64980"/><text x="214" y="116" font-size="10.5" fill="${CL.ink}">daisies</text>`;
+    for (let i = 0; i <= 20; i += 5) h += `<text x="${X(i)}" y="264" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${i} m</text>`;
+    svg.innerHTML = h;
+    $('#trInfo').innerHTML = `<h3>At ${x} m: ${x < 10 ? 'in the wood' : x < 12 ? 'at the woodland edge' : 'in the open field'}</h3><dl class="kv"><dt>Light</dt><dd>${light(x).toFixed(0)}%</dd><dt>Temperature</dt><dd>${temp(x).toFixed(1)} °C</dd><dt>Soil moisture</dt><dd>${moist(x).toFixed(0)}%</dd><dt>Bluebells per m²</dt><dd>${blue(x)}</dd><dt>Daisies per m²</dt><dd>${daisy(x)}</dd></dl><p class="small muted" style="margin:.6em 0 0">${x < 10 ? 'Bluebells flower in spring before the tree leaves block the light, and like the cool, damp, shady soil. Daisies need more light and cannot survive here.' : 'Plenty of light and warmth, but drier soil. Daisies thrive in short, sunny grass; bluebells are out-competed by grasses.'}</p>`;
+  };
+  sl.addEventListener('input', draw); onTheme(draw);
+})();
+
+/* ---------- 5. Food web ---------- */
+(() => {
+  const N = { oak: ['🌳 Oak', 110, 270, 1], grass: ['🌱 Grass', 290, 270, 1], cat: ['🐛 Caterpillar', 55, 195], sq: ['🐿️ Red squirrel', 160, 195], rab: ['🐇 Rabbit', 250, 195], vole: ['🐭 Vole', 345, 195], tit: ['🐦 Blue tit', 70, 115], mart: ['Pine marten', 190, 85], fox: ['🦊 Fox', 300, 115], hawk: ['Sparrowhawk', 70, 30], owl: ['🦉 Tawny owl', 330, 30] };
+  const E = [['oak', 'cat'], ['oak', 'sq'], ['grass', 'rab'], ['grass', 'vole'], ['cat', 'tit'], ['tit', 'hawk'], ['tit', 'mart'], ['sq', 'mart'], ['rab', 'fox'], ['vole', 'fox'], ['vole', 'owl']];
+  const svg = $('#fwSvg'); let gone = null;
+  const effects = () => {
+    const up = new Set(), down = new Set(); if (!gone) return { up, down };
+    E.filter(e => e[0] === gone).forEach(e => down.add(e[1]));
+    E.filter(e => e[1] === gone).forEach(e => { if (!N[e[0]][3] || true) up.add(e[0]); });
+    [...up].forEach(p => E.filter(e => e[1] === p).forEach(e => { if (e[0] !== gone && !up.has(e[0])) down.add(e[0]); }));
+    [...down].forEach(p => E.filter(e => e[1] === p && e[0] !== gone).forEach(e => { if (!down.has(e[0]) && !up.has(e[0])) up.add(e[0]); }));
+    down.delete(gone); up.delete(gone); return { up, down };
+  };
+  const draw = () => {
+    const { up, down } = effects(); let h = '';
+    E.forEach(([a, b]) => { const A = N[a], B = N[b], dx = B[1] - A[1], dy = B[2] - A[2], L = Math.hypot(dx, dy), off = gone === a || gone === b; const cl = (P, m) => Math.min((P[0].length * 3.2 + 7 + m) / Math.max(Math.abs(dx), 1e-6), (12 + m) / Math.max(Math.abs(dy), 1e-6)) * L, ta = cl(A, 3), tb = cl(B, 6); h += arrow(A[1] + dx / L * ta, A[2] + dy / L * ta, B[1] - dx / L * tb, B[2] - dy / L * tb, 2, off ? CL.line : CL['ink-2'], off ? .4 : .85); });
+    Object.entries(N).forEach(([k, [n, x, y, prod]]) => { const col = k === gone ? CL.line : up.has(k) ? '#2f9e44' : down.has(k) ? '#e03131' : prod ? '#d3f9d8' : CL.surface, w = n.length * 6.4 + 14; h += `<g class="fwN" data-k="${k}" style="cursor:pointer" role="button" tabindex="0" aria-label="${n.replace(/^\S+ /, '')}"><rect x="${x - w / 2}" y="${y - 12}" width="${w}" height="24" rx="12" fill="${col}" stroke="${CL.line}" ${k === gone ? 'stroke-dasharray="4 3"' : ''}/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${up.has(k) || down.has(k) ? '#fff' : k === gone ? CL['ink-2'] : '#212529'}" ${k === gone ? 'text-decoration="line-through"' : ''}>${n}</text></g>`; });
+    svg.innerHTML = h;
+    if (!gone) { $('#fwInfo').innerHTML = `<h3>A Scottish woodland food web</h3><p style="margin:0">Arrows show the direction energy flows: grass → rabbit means the rabbit eats the grass. Producers are pale green. Click any species to remove it.</p>`; return; }
+    const nm = k => N[k][0].replace(/^\S+ /, '').toLowerCase();
+    $('#fwInfo').innerHTML = `<h3>Without the ${nm(gone)}…</h3>${down.size ? `<p style="margin:0 0 .5em">🔻 <b style="color:#e03131">Likely to decrease:</b> ${[...down].map(nm).join(', ')}.</p>` : ''}${up.size ? `<p style="margin:0 0 .5em">🔺 <b style="color:#2f9e44">Likely to increase:</b> ${[...up].map(nm).join(', ')}.</p>` : ''}<p class="small muted" style="margin:0">Animals that lose a food source go hungry and their numbers fall, unless they can switch to other food. Animals that are no longer eaten increase, so they eat more of their own food. Changes ripple through the whole web. Click the species again to put it back.</p>`;
+  };
+  const pick = e => { const g = e.target.closest('.fwN'); if (!g) return; gone = gone === g.dataset.k ? null : g.dataset.k; draw(); };
+  svg.addEventListener('click', pick); svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
+  onTheme(draw);
+  quiz($('#fwQuiz'), [
+    qz('What does biodiversity mean?', 'The variety of living things in an area', ['The number of trees in a wood', 'How big an animal is'], 'It includes how many species, and how many of each.'),
+    qz('Why are quadrats placed at random?', 'So the sample is fair and not biased', ['To make it quicker', 'So they land on the most plants'], 'Choosing spots yourself might pick only the best patches.'),
+    qz('Which is an abiotic factor?', 'Light intensity', ['Predators', 'Competition for food'], 'Abiotic means non-living: light, temperature, water, soil pH.'),
+    qz('In a food chain grass → rabbit → fox, what is the grass?', 'A producer', ['A predator', 'A consumer'], 'Plants make their own food by photosynthesis.'),
+    qz('If foxes were removed, what would most likely happen to rabbits at first?', 'They would increase', ['They would decrease', 'Nothing'], 'Fewer predators means more rabbits survive, which then eat more grass.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  let autoOK = true;
+  try { localStorage.setItem(PAGE.key + '-test', '1'); autoOK = localStorage.getItem(PAGE.key + '-test') === '1'; localStorage.removeItem(PAGE.key + '-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || false) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 9. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') + '' : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block body %}
+<section class="hello">
+  <h1>Hi {{ user.display_name or user.username }} 👋</h1>
+  <p class="muted">Pick a subject guide to see every outcome and your progress, or jump straight into a Lab. Your ticks, flashcards, quick checks and test answers save automatically.</p>
+</section>
+
+{% if recent %}
+<section>
+  <h2>Carry on where you left off</h2>
+  <div class="grid">
+  {% for L in recent %}
+    <a class="card lab" href="{{ L.url }}"><span class="codes">{{ L.codes }}</span><b>{{ L.topic }}</b><span class="small muted">{{ L.area }} · last worked on {{ L.last.strftime('%-d %b') }}</span></a>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section>
+  <h2>Subjects</h2>
+  <div class="grid two">
+  {% for s in subjects %}
+    <a class="card subject" href="{{ s.guide_url }}">
+      <span class="emoji">{{ s.emoji }}</span>
+      <b>S2 {{ s.label }} curriculum guide</b>
+      <span class="muted small">{{ s.labs|length }} Labs · {{ s.started }} started</span>
+      <span class="go">Open guide →</span>
+    </a>
+  {% endfor %}
+  </div>
+  <p class="small"><a href="{{ overview_url }}">Read the S2 Curriculum Overview (PDF)</a></p>
+</section>
+
+{% for s in subjects %}
+<section>
+  <h2>{{ s.emoji }} {{ s.label }} Labs</h2>
+  <ul class="labs">
+  {% for L in s.labs %}
+    <li><a href="{{ L.url }}"><span class="codes">{{ L.codes }}</span><span class="t"><b>{{ L.topic }}</b><span class="small muted">{{ L.area }}</span></span>
+      <span class="prog small">{% if L.last %}{% if L.section == 'maths' %}✓ {{ L.ticked }}{% if L.ticked_total %}/{{ L.ticked_total }}{% endif %} ticked · 🧮 {{ L.prac }}{% if L.prac_total %}/{{ L.prac_total }}{% endif %} practice · 🏆 {{ L.mast }}% mastery{% else %}✓ {{ L.ticked }}{% if L.ticked_total %}/{{ L.ticked_total }}{% endif %} ticked · 🃏 {{ L.known }}{% if L.known_total %}/{{ L.known_total }}{% endif %} known · ✏️ {{ L.gaps }}{% if L.gaps_total %}/{{ L.gaps_total }}{% endif %} test{% endif %}{% else %}<span class="muted">Not started</span>{% endif %}</span></a></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
+{% if extras %}
+<section>
+  <h2>More interactive guides</h2>
+  <ul class="labs">{% for t, u in extras %}<li><a href="{{ u }}"><span class="t"><b>{{ t }}</b></span></a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

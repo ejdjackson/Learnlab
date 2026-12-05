@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photosynthesis Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --map-sea:#cfe6f7; --map-land:#e6dcc6; --map-land-edge:#c9b994; --map-bound:#d9480f;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --map-sea:#17324a; --map-land:#4b4234; --map-land-edge:#6e6150; --map-bound:#ff8a4c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ff922b 0%,#d9480f 38%,#5c2a12 75%,#2b1609 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);margin:0 0 .15em;letter-spacing:-.03em}
+.hero .sub{font-size:1.1rem;opacity:.92;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-60px;bottom:-90px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.25;right:-140px}}
+.theme-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:#dbeefc;border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 8%,transparent)}}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface-2);border-radius:12px;padding:14px}
+.stat .n{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .l{font-size:.85rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.2em 0}
+table.mag{width:100%;border-collapse:collapse;font-size:.92rem}
+table.mag td,table.mag th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mag tr.hl{background:var(--accent-soft)}
+table.mag tr.hl td:first-child{color:var(--accent);font-weight:800}
+
+/* Map */
+#mapSvg{width:100%;height:auto;display:block;border-radius:12px;background:var(--map-sea)}
+#mapSvg .land{fill:var(--map-land);stroke:var(--map-land-edge);stroke-width:.6}
+#mapSvg .bound{fill:none;stroke:var(--map-bound);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#mapSvg .grat{stroke:var(--ink);opacity:.07;stroke-width:.5}
+#mapSvg .plate-dot{cursor:pointer}
+#mapSvg .plate-dot circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;transition:r .15s}
+#mapSvg .plate-dot:hover circle,#mapSvg .plate-dot.sel circle{fill:var(--accent);stroke:var(--accent)}
+#mapSvg .plate-label{font-size:10.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-sea);stroke-width:3px;pointer-events:none}
+#mapSvg .arrow{stroke:var(--ink);stroke-width:2.2;fill:none;opacity:.75}
+#mapSvg .ev{cursor:pointer}
+#mapSvg .ev path{stroke:#fff;stroke-width:1}
+#mapSvg.hide-labels .plate-label{display:none}
+#mapSvg.hide-arrows .arrow{display:none}
+#mapSvg.hide-bounds .bound{display:none}
+#mapSvg.hide-events .ev{display:none}
+#mapSvg .dot-good circle{fill:var(--good)!important;stroke:var(--good)!important}
+#mapSvg .dot-bad circle{fill:var(--bad)!important;stroke:var(--bad)!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:4px;border-radius:2px;display:inline-block}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Volcano */
+#volcSvg [data-part]{cursor:pointer;transition:filter .15s}
+#volcSvg [data-part]:hover{filter:brightness(1.18) drop-shadow(0 0 4px rgba(255,255,255,.7))}
+#volcSvg [data-part].pick{filter:drop-shadow(0 0 6px #fff) brightness(1.25)}
+#volcSvg.nolabels .vlabel{display:none}
+.vlabel text{font-size:13px;font-weight:700;fill:#1f1c18;paint-order:stroke;stroke:#ffffffcc;stroke-width:4px}
+.vlabel line{stroke:#1f1c18;stroke-width:1.2}
+#volcSvg .ashc{transform-box:fill-box;transform-origin:center bottom}
+#volcSvg.erupting .ashc{animation:puff 2.4s ease-in-out infinite}
+#volcSvg .bomb{opacity:.95}
+#volcSvg.erupting .bomb{animation:fly 1.8s ease-out infinite}
+#volcSvg.erupting .bomb:nth-of-type(2){animation-delay:.4s}
+#volcSvg.erupting .bomb:nth-of-type(3){animation-delay:.8s}
+#volcSvg.erupting .bomb:nth-of-type(4){animation-delay:1.2s}
+#volcSvg.erupting .glow{animation:glow 1s ease-in-out infinite alternate}
+@keyframes puff{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-6px)}}
+@keyframes fly{0%{transform:translate(0,40px);opacity:0}20%{opacity:1}100%{transform:translate(0,-10px);opacity:.2}}
+@keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.shape-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.shape-cards{grid-template-columns:repeat(2,1fr)}}
+.shape-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font-weight:700;font-size:.9rem}
+.shape-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.shape-card svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);color:#fff}
+
+/* Timeline */
+.tl{display:flex;justify-content:space-between;position:relative;margin:18px 4px 6px;gap:4px}
+.tl::before{content:"";position:absolute;left:10px;right:10px;top:13px;height:3px;background:var(--line);border-radius:2px}
+.tl button{position:relative;z-index:1;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;padding:0}
+.tl .dot{width:28px;height:28px;border-radius:50%;background:var(--surface);border:3px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--ink-2)}
+.tl .t{font-size:.78rem;color:var(--ink-2);font-weight:600;text-align:center;line-height:1.2}
+.tl button.on .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl button.done .dot{border-color:var(--accent);color:var(--accent)}
+@keyframes surge{from{transform:translateX(0)}to{transform:translateX(150px)}}
+.surge-anim{animation:surge 2.2s ease-in infinite}
+@keyframes ripple{from{r:4;opacity:.9}to{r:260;opacity:0}}
+.wave-ring{fill:none;stroke:#e8590c;stroke-width:2.5;animation:ripple 2.4s linear infinite}
+.wave-ring:nth-of-type(2){animation-delay:.8s}
+.wave-ring:nth-of-type(3){animation-delay:1.6s}
+@keyframes flash{0%,100%{opacity:.2}50%{opacity:1}}
+.flash{animation:flash .5s ease-in-out infinite}
+
+/* Quake */
+.meter{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c,#c92a2a);transition:width .6s}
+.house{transform-origin:50% 100%}
+.shaking .house{animation:shake .18s linear infinite}
+@keyframes shake{0%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}50%{transform:translateX(calc(var(--amp)*1px)) rotate(calc(var(--rot)*1deg))}100%{transform:translateX(calc(var(--amp)*-1px)) rotate(calc(var(--rot)*-1deg))}}
+#seis{width:100%;height:130px;display:block;background:var(--surface-2);border-radius:10px}
+.mag-big{font-size:3rem;font-weight:850;color:var(--accent);line-height:1}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:120px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .bar.alt{fill:var(--blue)}
+.chart text{fill:var(--ink);font-size:13px}
+.chart .axis{stroke:var(--line)}
+.chart .tick{fill:var(--ink-2);font-size:11px}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.3rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---- Lab kit additions ---- */
+:root{--accent:#0b7285;--accent-soft:#dcf2f5;--sun:#f59f00}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}}
+:root[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0f2f35;--sun:#ffd43b}
+.hero-art{right:-40px;bottom:-60px;width:400px}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sl-head i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.upg{display:grid;gap:8px;margin:6px 0 10px}
+.upg label{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;font-size:.95rem}
+.upg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.upg input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.upg .cost{margin-left:auto;font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.formula{font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:.3em 0 .6em}
+.frac{display:inline-grid;text-align:center;font-size:.92rem;line-height:1.3}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.steps{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.8rem;line-height:1.2}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
+.tl .t small{display:block;font-weight:500;opacity:.8}
+.thermal-key{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-2)}
+.thermal-key span.bar{flex:0 0 140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#2b1d6e,#7b2cbf,#d6336c,#f76707,#ffd43b,#fff3bf)}
+table.mag tr.fitted td:first-child::after{content:" ✓";color:var(--good);font-weight:800}
+.save-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.save-note{font-size:.82rem;color:var(--ink-2)}
+#pModal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px}
+#pModal.show{display:flex}
+#pModal .card{max-width:560px;width:100%;margin:0;max-height:90vh;overflow:auto}
+#pModal textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical}
+.test-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.save-remind{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px;padding:12px 16px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.4);border-radius:14px;color:#fff;font-size:.92rem;line-height:1.45;position:relative;z-index:1;max-width:760px}.save-remind .sr-ico{font-size:1.5rem}.save-remind .sr-txt{flex:1 1 300px}.save-remind .sr-btns{display:flex;gap:8px;flex-wrap:wrap}.save-remind .btn{background:#fff;color:#1a1a1a;border-color:#fff}.save-tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:.88rem;font-weight:600;text-align:center}
+
+.hero{background:radial-gradient(120% 140% at 85% 0%,#f4fce3 0%,#d8f5a2 18%,#82c91e 42%,#5c940d 70%,#1a2a04 100%)}
+:root{--accent:#5c940d;--accent-soft:#f2f8e8}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#c0eb75;--accent-soft:#1d2610}}:root[data-theme="dark"]{--accent:#c0eb75;--accent-soft:#1d2610}:root[data-theme="dark"] .btn.primary{color:#1a2a04}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#1a2a04}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Science · Planet Earth: biodiversity and interdependence · Biology · Third Level</div>
+    <h1>Photosynthesis</h1>
+    <p class="sub">Every breath you take and every meal you eat depends on plants turning sunlight into food. Build the photosynthesis equation, look inside a leaf, test leaves for starch, make pondweed bubble faster, and find out all the ways plants keep life going. Play with each model, read the notes, then test yourself.</p>
+    <div class="chips"><span class="chip"><b>6</b> CO₂ + 6 H₂O → glucose + 6 O₂</span><span class="chip"><b>Iodine</b> turns blue-black with starch</span><span class="chip"><b>21%</b> oxygen in air</span><span class="chip"><b id="chipCards"></b> flashcards</span><span class="chip"><b id="chipParas"></b>-part final test</span></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroLeaf"></g></svg>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#equation">1 · The photosynthesis equation</a>
+    <a href="#leaf">2 · Inside a leaf</a>
+    <a href="#starch">3 · Testing for starch</a>
+    <a href="#rate">4 · The rate of photosynthesis</a>
+    <a href="#sustain">5 · Why plants sustain life</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+<main class="wrap">
+
+<!-- 1 EQUATION -->
+<section class="topic" id="equation">
+  <div class="sec-head"><span class="sec-num">01</span><h2>The photosynthesis equation</h2></div>
+  <div class="tags"><span class="tag">SCN 3-02a</span><span class="tag">Chemistry link</span></div>
+  <p class="lead">Green plants make their own food by <b>photosynthesis</b>. In the leaves, <b>chlorophyll</b> traps <b>light energy</b> and uses it to turn <b>carbon dioxide</b> (from the air) and <b>water</b> (from the soil) into <b>glucose</b>, a sugar. <b>Oxygen</b> is given off as a by-product. Take away one thing the plant needs and see what happens.</p>
+  <div class="card">
+    <div class="seg" id="eqSeg" role="group" aria-label="Choose what the plant has"></div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="eqSvg" viewBox="0 0 400 260" role="img" aria-label="A plant taking in carbon dioxide, water and light and giving out oxygen" style="background:var(--surface-2)"></svg>
+      <div class="info" id="eqInfo"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Sort it: in, out, or needed?</h3>
+    <p class="small muted" style="margin-top:0">Drag or tap each item into the right group.</p>
+    <div id="eqSorter"></div>
+  </div>
+</section>
+
+<!-- 2 LEAF -->
+<section class="topic" id="leaf">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Inside a leaf</h2></div>
+  <div class="tags"><span class="tag">SCN 3-02a</span><span class="tag">SCN 3-13a cells link</span></div>
+  <p class="lead">A leaf is a food factory. It is <b>thin</b> so gases do not have far to travel, <b>wide and flat</b> to catch lots of light, and full of <b>chloroplasts</b>. This is a slice through a leaf as it looks under a microscope. Click a part, or choose one from the list.</p>
+  <div class="card">
+    <div class="seg" id="lfSeg" role="group" aria-label="Choose a part of the leaf"></div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="lfSvg" viewBox="0 0 400 250" role="img" aria-label="A cross-section of a leaf" style="background:var(--surface-2)"></svg>
+      <div class="info" id="lfInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 STARCH -->
+<section class="topic" id="starch">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Testing a leaf for starch</h2></div>
+  <div class="tags"><span class="tag">SCN 3-02a</span><span class="tag">Practical</span></div>
+  <p class="lead">Plants turn the glucose they make into <b>starch</b> to store it. <b>Iodine solution</b> turns from orange-brown to <b>blue-black</b> when it touches starch, so a starch test shows where photosynthesis has happened. Choose a leaf, then work through the four steps of the test.</p>
+  <div class="card">
+    <div class="seg" id="stSeg" role="group" aria-label="Choose a leaf"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <svg class="scene" id="stSvg" viewBox="0 0 400 240" role="img" aria-label="The leaf and the equipment for this step" style="background:var(--surface-2)"></svg>
+        <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="stNext">Next step ▶</button><button class="btn" type="button" id="stReset">Start again</button></div>
+      </div>
+      <div class="info" id="stInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Safety.</b> Ethanol is highly flammable. Never heat it over a flame: turn the Bunsen off and warm the ethanol tube in a beaker of hot water. Wear eye protection, and take care with iodine, which stains skin and clothes.</div>
+  </div>
+</section>
+
+<!-- 4 RATE -->
+<section class="topic" id="rate">
+  <div class="sec-head"><span class="sec-num">04</span><h2>The rate of photosynthesis</h2></div>
+  <div class="tags"><span class="tag">SCN 3-02a</span><span class="tag">Fair testing</span><span class="tag">MNU 3-20a graphs link</span></div>
+  <p class="lead">Pondweed gives off bubbles of <b>oxygen</b>, so counting bubbles per minute measures how fast it photosynthesises. Move the lamp closer for more light, add sodium hydrogencarbonate for more <b>carbon dioxide</b>, and change the <b>temperature</b>. Whichever factor is in shortest supply holds the rate back: it is the <b>limiting factor</b>. Record results to build a graph, changing only one thing at a time.</p>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 20px">
+      <div class="slider"><div class="sl-head"><span>Lamp distance</span><b id="rtDV"></b></div><input type="range" id="rtD" min="10" max="50" value="20"></div>
+      <div class="slider"><div class="sl-head"><span>Carbon dioxide added</span><b id="rtCV"></b></div><input type="range" id="rtC" min="0" max="5" step="0.5" value="2"></div>
+      <div class="slider"><div class="sl-head"><span>Water temperature</span><b id="rtTV"></b></div><input type="range" id="rtT" min="5" max="50" value="20"></div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div>
+        <svg class="scene" id="rtSvg" viewBox="0 0 400 260" role="img" aria-label="Pondweed in a test tube lit by a lamp, with a graph of results" style="background:var(--surface-2)"></svg>
+        <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="rtRec">📍 Record result</button><button class="btn" type="button" id="rtClr">Clear graph</button></div>
+      </div>
+      <div class="info" id="rtInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 SUSTAIN -->
+<section class="topic" id="sustain">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Why plants sustain life</h2></div>
+  <div class="tags"><span class="tag">SCN 3-02a</span><span class="tag">SCN 3-01a food webs link</span></div>
+  <p class="lead">Almost every living thing on Earth depends on photosynthesis. Plants are the <b>producers</b> at the start of nearly every food chain, and they give us far more than food. Explore the ways plants keep life going.</p>
+  <div class="card">
+    <div class="src-cards" id="suCards"></div>
+    <div class="info" id="suInfo" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <h3>Quick check: photosynthesis</h3>
+    <div id="suQuiz"></div>
+  </div>
+</section>
+
+<!-- 7 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Third and Fourth Level science benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 8 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 9 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or number that fits. Read the whole sentence first, because several options look right. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 3-02a (from the S2 Science guide): the word equation for photosynthesis; sugars stored as starch; how plants provide oxygen, food, habitats, materials and medicines · Links: SCN 3-01a (food webs), SCN 3-05b (carbon cycle), SCN 3-13a (plant cells).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i>; SSERC practical guidance; Royal Botanic Garden Edinburgh. Rates are simplified models.</p>
+    <p>S2 Science · Planet Earth · Biology · Part of Conor's S2 study pages in the 03 Science folder. Related pages: <a href="SCN 3-01a - Planet Earth - Biodiversity and Interdependence Lab.html" class="otherlink" data-file="SCN 3-01a - Planet Earth - Biodiversity and Interdependence Lab.html">Biodiversity and Interdependence</a> · <a href="SCN 3-03a - Planet Earth - Agricultural Chemicals and Food Lab.html" class="otherlink" data-file="SCN 3-03a - Planet Earth - Agricultural Chemicals and Food Lab.html">Agricultural Chemicals and Food</a>.</p>
+  </div>
+</footer>
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* Run an animation loop only while its element is on screen */
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  // Highlight a link and slide it into view by scrolling only the link strip, never the page
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  // The current section is the last one whose top has passed just below the nav
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  // Unlock the highlight as soon as a nav-triggered scroll finishes (or is interrupted by the user)
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Bar chart helper ---------- */
+function barChart(el, data, log, unit = '', fixedMax) {
+  const W = 640, row = 46, left = 200, right = 120, top = 8, H = data.length * row + top + 26, iw = W - left - right;
+  const vals = data.map(d => d.v), max = fixedMax || Math.max(...vals);
+  const lmin = Math.floor(Math.log10(Math.min(...vals))), lmax = Math.log10(max);
+  const sc = v => log ? (Math.log10(v) - lmin) / (Math.ceil(lmax) - lmin) : v / max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  if (log) { for (let p = lmin; p <= Math.ceil(lmax); p++) { const x = left + iw * (p - lmin) / (Math.ceil(lmax) - lmin); s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.pow(10, p))}</text>`; } }
+  else { for (let k = 0; k <= 4; k++) { const x = left + iw * k / 4; s += `<line class="axis" x1="${x}" y1="${top}" x2="${x}" y2="${H - 22}"/><text class="tick" x="${x}" y="${H - 6}" text-anchor="middle">${fmt(Math.round(max * k / 4))}</text>`; } }
+  data.forEach((d, k) => {
+    const y = top + k * row, w = Math.max(2, sc(d.v) * iw);
+    s += `<text x="${left - 10}" y="${y + 20}" text-anchor="end" font-weight="700">${d.l}</text>${d.s ? `<text x="${left - 10}" y="${y + 36}" text-anchor="end" class="tick">${d.s}</text>` : ''}`;
+    s += `<rect class="bar${d.alt ? ' alt' : ''}" x="${left}" y="${y + 8}" width="${w}" height="26" rx="5"><title>${d.l}: ${unit}${fmt(d.v)}</title></rect><text x="${left + w + 8}" y="${y + 26}" font-weight="700">${d.lab || unit + fmt(d.v)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+function scaleToggle(segSel, draw) {
+  $(segSel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$(segSel + ' button').forEach(x => x.classList.toggle('on', x === b)); draw(b.dataset.s === 'log'); });
+}
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b="">${''}</div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper: one row per question, buttons for the options ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "photo", "name": "S2 Photosynthesis Lab", "file": "photo-progress.json", "topic": "photosynthesis", "emoji": "🌿", "links": {"SCN 3-01a - Planet Earth - Biodiversity and Interdependence Lab.html": "https://claude.ai/artifact/GeLcYKF8jSPjo7LrUJkcYJ", "SCN 3-03a - Planet Earth - Agricultural Chemicals and Food Lab.html": "https://claude.ai/artifact/XFNfPSb1ZDUddaeC4PEemM"}};
+const FLASHCARDS = [
+  ['Equation', 'What is photosynthesis?', 'The process green plants use to make their own food (glucose) using light energy.'],
+  ['Equation', 'Give the word equation for photosynthesis.', 'Carbon dioxide + water → glucose + oxygen (using light energy and chlorophyll).'],
+  ['Equation', 'What are the two raw materials of photosynthesis?', 'Carbon dioxide and water.'],
+  ['Equation', 'What are the two products of photosynthesis?', 'Glucose (a sugar) and oxygen.'],
+  ['Equation', 'Where does the plant get its carbon dioxide?', 'From the air, through the stomata in its leaves.'],
+  ['Equation', 'Where does the plant get its water?', 'From the soil, through its roots, carried up in the xylem.'],
+  ['Equation', 'Where does the energy for photosynthesis come from?', 'Light, usually sunlight.'],
+  ['Leaf', 'What is the green pigment that absorbs light?', 'Chlorophyll.'],
+  ['Leaf', 'In which part of a cell does photosynthesis happen?', 'The chloroplasts.'],
+  ['Leaf', 'Why are palisade cells near the top of the leaf?', 'To catch the most light. They are packed with chloroplasts.'],
+  ['Leaf', 'What are stomata?', 'Tiny holes, mostly on the underside of a leaf, that let gases in and out.'],
+  ['Leaf', 'What do guard cells do?', 'Open and close the stomata.'],
+  ['Leaf', 'Why does the spongy layer have air spaces?', 'So carbon dioxide can diffuse to the cells and oxygen can get out.'],
+  ['Leaf', 'What does the waxy cuticle do?', 'Stops the leaf losing too much water.'],
+  ['Leaf', 'What do xylem and phloem carry?', 'Xylem carries water up from the roots; phloem carries sugars around the plant.'],
+  ['Starch', 'How do plants store the glucose they make?', 'As starch.'],
+  ['Starch', 'What colour does iodine turn with starch?', 'Blue-black (it starts orange-brown).'],
+  ['Starch', 'Why is the leaf boiled in water first?', 'To kill the cells and break the membranes so iodine can get in.'],
+  ['Starch', 'Why is the leaf put in warm ethanol?', 'To remove the chlorophyll so the colour change is easy to see.'],
+  ['Starch', 'Why must ethanol never be heated with a flame?', 'It is highly flammable. It is warmed in a hot water bath instead.'],
+  ['Starch', 'What does a variegated leaf show in a starch test?', 'Only the green parts have starch, so chlorophyll is needed for photosynthesis.'],
+  ['Starch', 'What does destarching a plant mean?', 'Keeping it in the dark for about 48 hours so it uses up its starch.'],
+  ['Rate', 'How can you measure the rate of photosynthesis in pondweed?', 'Count the oxygen bubbles given off per minute.'],
+  ['Rate', 'Name three factors that affect the rate of photosynthesis.', 'Light intensity, carbon dioxide concentration and temperature.'],
+  ['Rate', 'What is a limiting factor?', 'The factor in shortest supply, which holds back the rate.'],
+  ['Rate', 'Why does photosynthesis slow down when it is too hot?', 'The enzymes that control the reactions are damaged.'],
+  ['Sustain', 'Name four ways plants help sustain life.', 'Oxygen, food, habitats, materials (also medicines, fuels and storing carbon).'],
+  ['Sustain', 'Which medicines come from willow, yew and foxglove?', 'Aspirin (willow), taxol (yew) and digoxin (foxglove).']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'The equation', x: `Plants make food by [[photosynthesis|respiration|digestion|combustion]]. They take in [[carbon dioxide|oxygen|nitrogen|hydrogen]] from the air and [[water|glucose|starch|iodine]] from the soil. The energy comes from [[light|heat|food|the soil]]. The sugar made is [[glucose|starch|protein|fat]], and [[oxygen|carbon dioxide|water|nitrogen]] is given off.` },
+  { h: 'Inside a leaf', x: `Light is absorbed by the green pigment [[chlorophyll|cuticle|iodine|xylem]], found in [[chloroplasts|nuclei|vacuoles|cell walls]]. Most photosynthesis happens in the [[palisade|spongy|epidermis|cuticle]] cells. Gases enter and leave through tiny holes called [[stomata|veins|chloroplasts|roots]]. Water reaches the leaf in the [[xylem|phloem|cuticle|air spaces]].` },
+  { h: 'Testing for starch', x: `Plants store glucose as [[starch|oxygen|chlorophyll|protein]]. Iodine turns [[blue-black|orange-brown|green|red]] when starch is present. The leaf is warmed in [[ethanol|iodine|salt water|oil]] to remove the chlorophyll. Ethanol must be heated in a [[water bath|Bunsen flame|freezer|test tube rack]]. In a variegated leaf, starch is only found in the [[green|white|foil-covered|dead]] parts.` },
+  { h: 'The rate', x: `Pondweed gives off bubbles of [[oxygen|carbon dioxide|nitrogen|steam]]. Moving the lamp closer [[increases|decreases|stops|does not change]] the rate. The factor in shortest supply is the [[limiting factor|product|raw material|control]]. If it is too hot, the [[enzymes|leaves|bubbles|roots]] are damaged. In a fair test you change [[one|two|every|no]] factor at a time.` },
+  { h: 'Why plants matter', x: `Plants are [[producers|consumers|predators|decomposers]] at the start of food chains. The medicine aspirin was first made from [[willow|yew|foxglove|oak]] bark. Taxol, a cancer drug, comes from the [[yew|willow|pine|bracken]] tree. Plants remove [[carbon dioxide|oxygen|nitrogen|water vapour]] from the air. Scotland's [[peatlands|cities|motorways|beaches]] store huge amounts of carbon.` }
+];
+
+const PAGE_CHECK = [
+  ['I can write the word equation for photosynthesis.', 'SCN 3-02a'],
+  ['I can explain the role of light and chlorophyll.', 'SCN 3-02a'],
+  ['I can describe how the parts of a leaf help it photosynthesise.', 'SCN 3-02a'],
+  ['I can explain that plants store glucose as starch, and test a leaf for starch safely.', 'SCN 3-02a'],
+  ['I can use starch test results to show that light and chlorophyll are needed.', 'SCN 3-02a'],
+  ['I can describe how light, carbon dioxide and temperature affect the rate of photosynthesis.', 'SCN 3-02a'],
+  ['I can explain how plants provide oxygen, food, habitats, materials and medicines.', 'SCN 3-02a']
+];
+
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const nf = (x, dp = 1) => { const r = Math.round(x * Math.pow(10, dp)) / Math.pow(10, dp); return fmt(r).replace('-', '−'); };
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+const tcol = t => { t = clamp(t, 0, 1); return `hsl(${215 - 215 * t},78%,${54 - 6 * t}%)`; };
+function arrow(x1, y1, x2, y2, w, c, op = .9) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(10, w * 1.7), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(7, w * 1.15);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Shared colours, refreshed when the theme changes ---------- */
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const cards = (wrap, info, list, render) => {
+  let cur = 0;
+  $(wrap).innerHTML = list.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const show = () => { $$(wrap + ' .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur)); $(info).innerHTML = render(list[cur]); };
+  $(wrap).addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; show(); });
+  show();
+};
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init; $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(); });
+  mark(); return () => cur;
+};
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const LEAF = (cx, cy, s) => `M${cx},${cy - 95 * s} C${cx + 70 * s},${cy - 70 * s} ${cx + 80 * s},${cy + 40 * s} ${cx},${cy + 90 * s} C${cx - 80 * s},${cy + 40 * s} ${cx - 70 * s},${cy - 70 * s} ${cx},${cy - 95 * s} Z`;
+
+/* ---------- Hero: a leaf in sunlight giving off oxygen ---------- */
+(() => {
+  const g = $('#heroLeaf'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000; let h = '';
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + s * .15; h += `<line x1="${330 + Math.cos(a) * 34}" y1="${80 + Math.sin(a) * 34}" x2="${330 + Math.cos(a) * 50}" y2="${80 + Math.sin(a) * 50}" stroke="#fff3bf" stroke-width="5" stroke-linecap="round" opacity=".9"/>`; }
+    h += `<circle cx="330" cy="80" r="26" fill="#ffe066"/>`;
+    h += `<g transform="rotate(-25 280 250)"><path d="${LEAF(280, 250, 1.05)}" fill="#2f9e44" stroke="#1b5e20" stroke-width="3"/><path d="M280,152 L280,345" stroke="#b2f2bb" stroke-width="4"/>`;
+    [-60, -20, 20, 60].forEach(y => { h += `<path d="M280,${250 + y} L${325},${225 + y} M280,${250 + y} L${235},${225 + y}" stroke="#b2f2bb" stroke-width="2.5" fill="none"/>`; });
+    h += `<path d="M280,345 L280,375" stroke="#5c3d1e" stroke-width="6" stroke-linecap="round"/></g>`;
+    for (let i = 0; i < 5; i++) { const p = (s * .25 + i / 5) % 1; h += `<circle cx="${215 + i * 22 + Math.sin(s * 2 + i) * 6}" cy="${190 - p * 150}" r="${5 + i % 2 * 2}" fill="none" stroke="#fff" stroke-width="2" opacity="${1 - p}"/>`; }
+    g.innerHTML = `<g transform="translate(95,30) scale(.72)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. The equation ---------- */
+(() => {
+  const svg = $('#eqSvg'); let t = 0;
+  const OPT = ['✅ Everything', '🌑 No light', '🫧 No carbon dioxide', '🏜️ No water', '🤍 No chlorophyll'];
+  const get = segOpts('#eqSeg', OPT, 0, () => { draw(); info(); });
+  const draw = () => {
+    const m = get(), on = m === 0, s = t / 1000; let h = '';
+    h += `<rect x="0" y="200" width="400" height="60" fill="#8d6e48"/>`;
+    // sun
+    h += `<g opacity="${m === 1 ? .15 : 1}"><circle cx="50" cy="40" r="22" fill="#ffd43b"/>${[0, 1, 2].map(i => arrow(78 + i * 6, 52 + i * 14, 150 + i * 10, 86 + i * 12, 2.5, '#f59f00', .9)).join('')}<text x="50" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.ink}">light</text></g>`;
+    // plant
+    const leaf = m === 4 ? '#f1f3c8' : '#2f9e44', stem = m === 4 ? '#d8dca0' : '#2b8a3e';
+    h += `<path d="M200,200 L200,95" stroke="${stem}" stroke-width="6"/>`;
+    h += `<path d="${LEAF(165, 120, .38)}" fill="${leaf}" stroke="#1b5e20" stroke-width="1.5" transform="rotate(-50 200 130)"/><path d="${LEAF(235, 105, .38)}" fill="${leaf}" stroke="#1b5e20" stroke-width="1.5" transform="rotate(45 205 120)"/>`;
+    h += `<path d="M200,200 l-20,30 M200,200 l0,40 M200,200 l22,28 M190,215 l-14,4 M210,214 l12,6" stroke="#f1e3c8" stroke-width="2.5" fill="none"/>`;
+    // CO2 in
+    h += `<g opacity="${m === 2 ? .15 : 1}">${arrow(70, 140, 150, 125, 3, '#4c6ef5', .9)}<text x="18" y="150" font-size="12" font-weight="700" fill="${CL.ink}">carbon</text><text x="18" y="164" font-size="12" font-weight="700" fill="${CL.ink}">dioxide in</text></g>`;
+    // water up
+    h += `<g opacity="${m === 3 ? .15 : 1}">${arrow(250, 245, 215, 160, 3, '#1c7ed6', .9)}<text x="258" y="236" font-size="12" font-weight="700" fill="#fff">water from</text><text x="258" y="250" font-size="12" font-weight="700" fill="#fff">the soil</text></g>`;
+    // outputs
+    if (on) {
+      for (let i = 0; i < 6; i++) { const p = (s * .35 + i / 6) % 1; h += `<circle cx="${255 + Math.sin(s * 2 + i) * 8 + p * 40}" cy="${95 - p * 70}" r="5" fill="none" stroke="#e03131" stroke-width="2" opacity="${1 - p * .8}"/>`; }
+      h += `<text x="330" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#e03131">oxygen out</text>`;
+      h += `<rect x="300" y="140" width="92" height="40" rx="8" fill="${CL.surface}" stroke="#f59f00"/><text x="346" y="157" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">glucose made</text><text x="346" y="172" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">stored as starch</text>${arrow(222, 140, 296, 158, 2, '#f59f00', .9)}`;
+    } else {
+      h += `<rect x="290" y="120" width="104" height="44" rx="8" fill="${CL.surface}" stroke="#e03131" stroke-width="2"/><text x="342" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#e03131">Photosynthesis</text><text x="342" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#e03131">stops ✖</text>`;
+    }
+    svg.innerHTML = h;
+  };
+  const W = ['carbon dioxide', 'water', 'glucose', 'oxygen'];
+  const why = [
+    'The plant has everything it needs. Light energy is trapped by chlorophyll and used to join carbon dioxide and water into glucose. Oxygen escapes through the stomata.',
+    'Without <b>light</b> there is no energy to drive the reaction. At night plants stop photosynthesising, but they keep respiring.',
+    'Without <b>carbon dioxide</b> there is no carbon to build glucose from. Glucose is made of carbon, hydrogen and oxygen atoms.',
+    'Without <b>water</b> there is no hydrogen to build glucose. A thirsty plant also wilts and closes its stomata.',
+    'Without <b>chlorophyll</b> the leaf cannot absorb light energy. The white parts of a variegated leaf cannot photosynthesise.'
+  ];
+  const info = () => {
+    const m = get(), miss = { 1: 'light', 2: 'carbon dioxide', 3: 'water', 4: 'chlorophyll' }[m];
+    const term = w => miss === w ? `<s style="color:#e03131">${w}</s>` : w;
+    $('#eqInfo').innerHTML = `<h3>${m === 0 ? '🌿 The plant is photosynthesising' : '✖ No photosynthesis'}</h3><p style="font-size:1.05em;line-height:1.7;margin:0 0 .6em"><b>${term('carbon dioxide')} + ${term('water')}</b> <span style="white-space:nowrap">—${m === 1 ? '<s style="color:#e03131">light energy</s>' : 'light energy'}→</span><br><b>${m ? '<span class="muted">glucose + oxygen</span>' : 'glucose + oxygen'}</b></p><p class="small muted" style="margin:0 0 .5em">Light is trapped by ${term('chlorophyll')} in the chloroplasts.</p><p style="margin:0">${why[m]}</p>`;
+  };
+  draw(); info();
+  if (!reduceMotion.matches) visibleLoop(svg, dt => { t += dt; if (get() === 0) draw(); });
+  sorter($('#eqSorter'), [{ id: 'r', label: '⬇️ Taken in (raw material)' }, { id: 'p', label: '⬆️ Made (product)' }, { id: 'n', label: '⚡ Needed, not used up' }], [
+    { t: 'carbon dioxide', b: 'r' }, { t: 'water', b: 'r' }, { t: 'glucose', b: 'p' }, { t: 'oxygen', b: 'p' }, { t: 'light energy', b: 'n' }, { t: 'chlorophyll', b: 'n' }
+  ]);
+})();
+
+/* ---------- 2. Inside a leaf ---------- */
+(() => {
+  const svg = $('#lfSvg');
+  const P = [
+    ['Waxy cuticle', 'cut', 'A thin, clear, <b>waxy</b> layer on top of the leaf.', 'It is waterproof, so it stops the leaf losing too much water, but lets light straight through.'],
+    ['Upper epidermis', 'ue', 'A single layer of <b>clear cells</b> with no chloroplasts.', 'It protects the leaf and lets light pass through to the cells below.'],
+    ['Palisade cells', 'pal', 'Tall, tightly packed cells near the top of the leaf, <b>full of chloroplasts</b>.', 'This is where most photosynthesis happens. Being near the top means they catch the most light.'],
+    ['Spongy layer', 'spg', 'Round, loosely packed cells with <b>air spaces</b> between them.', 'Carbon dioxide spreads (diffuses) through the air spaces to reach every cell, and oxygen spreads out.'],
+    ['Vein', 'vein', 'A bundle of tubes: <b>xylem</b> and <b>phloem</b>.', 'Xylem brings water (and minerals) up from the roots. Phloem carries the sugar made in the leaf to the rest of the plant.'],
+    ['Stoma and guard cells', 'sto', 'Tiny holes in the lower surface (plural <b>stomata</b>), each between two <b>guard cells</b>.', 'Carbon dioxide gets in and oxygen and water vapour get out. Guard cells open the stoma in the day and close it at night or when the plant is short of water.'],
+    ['Chloroplast', 'chl', 'Small green structures inside the cells, containing <b>chlorophyll</b>.', 'Chlorophyll absorbs light energy. Photosynthesis happens inside the chloroplasts.']
+  ];
+  const get = segOpts('#lfSeg', P.map(p => p[0]), 2, () => show());
+  const R = seeded(7); let base = '';
+  base += `<rect x="10" y="18" width="380" height="7" rx="3" fill="#fff3bf" stroke="#e8d38a"/>`;
+  for (let x = 10; x < 390; x += 26) base += `<rect x="${x}" y="25" width="26" height="20" fill="#f3faf0" stroke="#8fbf8a"/>`;
+  for (let x = 10; x < 390; x += 19) { base += `<rect x="${x + 1}" y="47" width="17" height="66" rx="7" fill="#b2f2bb" stroke="#5c9b5a"/>`; for (let k = 0; k < 6; k++) base += `<ellipse cx="${x + 5 + (k % 2) * 8}" cy="${54 + k * 10}" rx="3.5" ry="2.6" fill="#2b8a3e"/>`; }
+  const sp = []; for (let i = 0; i < 26; i++) { const x = 22 + (i % 13) * 29 + R() * 8, y = 128 + Math.floor(i / 13) * 38 + R() * 8; if (Math.hypot(x - 200, y - 150) < 36) continue; sp.push([x, y]); }
+  sp.forEach(([x, y]) => { base += `<ellipse cx="${x}" cy="${y}" rx="12" ry="11" fill="#d3f9d8" stroke="#5c9b5a"/>`; for (let k = 0; k < 3; k++) base += `<ellipse cx="${x - 5 + k * 5}" cy="${y + (k % 2 ? 4 : -3)}" rx="2.6" ry="2" fill="#2b8a3e"/>`; });
+  base += `<circle cx="200" cy="152" r="30" fill="#e9ecef" stroke="#868e96" stroke-width="1.5"/>`;
+  for (let i = 0; i < 5; i++) base += `<circle cx="${184 + i * 8}" cy="${142 + (i % 2) * 4}" r="4.5" fill="#a5d8ff" stroke="#1c7ed6"/>`;
+  for (let i = 0; i < 4; i++) base += `<circle cx="${188 + i * 8}" cy="${165}" r="3.6" fill="#ffe8cc" stroke="#e8590c"/>`;
+  for (let x = 10; x < 390; x += 26) { if (x > 280 && x < 330) continue; base += `<rect x="${x}" y="200" width="26" height="18" fill="#f3faf0" stroke="#8fbf8a"/>`; }
+  base += `<rect x="10" y="218" width="380" height="5" rx="2" fill="#fff3bf" stroke="#e8d38a"/>`;
+  base += `<path d="M284,200 q10,-6 18,9 q-8,15 -18,9 z" fill="#8ce99a" stroke="#2b8a3e"/><path d="M332,200 q-10,-6 -18,9 q8,15 18,9 z" fill="#8ce99a" stroke="#2b8a3e"/>`;
+  base += `${arrow(308, 246, 308, 214, 2, '#4c6ef5', .9)}<text x="318" y="244" font-size="10" font-weight="700" fill="#4c6ef5">CO₂ in</text>`;
+  base += `${arrow(296, 212, 278, 244, 2, '#e03131', .9)}<text x="232" y="244" font-size="10" font-weight="700" fill="#e03131">O₂ out</text>`;
+  const HIT = { cut: [[10, 14, 380, 11]], ue: [[10, 25, 380, 20]], pal: [[10, 46, 380, 68]], spg: [[10, 114, 160, 86], [230, 114, 160, 86], [170, 114, 60, 6], [170, 184, 60, 16]], vein: [[170, 120, 60, 64]], sto: [[270, 196, 60, 26]], chl: [] };
+  const hit = Object.entries(HIT).map(([k, rs]) => rs.map(r => `<rect class="lfHit" data-k="${k}" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="transparent" style="cursor:pointer" role="button" tabindex="0" aria-label="${P.find(p => p[1] === k)[0]}"/>`).join('')).join('');
+  svg.innerHTML = `<g>${base}</g><g id="lfHi"></g><g>${hit}</g>`;
+  const HL = { cut: [[10, 16, 380, 11]], ue: [[10, 25, 380, 20]], pal: [[10, 46, 380, 68]], spg: [[10, 114, 380, 86]], vein: [[168, 120, 64, 64]], sto: [[272, 194, 72, 30]], chl: [[64, 48, 22, 64], [240, 122, 30, 20]] };
+  const show = () => {
+    const p = P[get()];
+    $('#lfHi').innerHTML = HL[p[1]].map(r => `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="6" fill="none" stroke="#f08c00" stroke-width="3"/>`).join('');
+    $('#lfInfo').innerHTML = `<h3>${p[0]}</h3><dl class="kv"><dt>What it is</dt><dd>${p[2]}</dd><dt>Its job</dt><dd>${p[3]}</dd></dl>`;
+  };
+  const pick = e => { const r = e.target.closest('.lfHit'); if (!r) return; $$('#lfSeg button')[P.findIndex(p => p[1] === r.dataset.k)].click(); };
+  svg.addEventListener('click', pick);
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
+  show();
+})();
+
+/* ---------- 3. Starch test ---------- */
+(() => {
+  const svg = $('#stSvg'); let step = 0;
+  const L = ['🌿 Leaf from the light', '🤍 Variegated leaf', '🌑 Leaf kept in the dark', '🟫 Leaf with a foil strip'];
+  const get = segOpts('#stSeg', L, 0, () => { step = 0; draw(); });
+  const S = [
+    ['Pick the leaf', 'Take a leaf from a plant that has been in bright light for a few hours.'],
+    ['1. Boil in water for 1 minute', 'Boiling water kills the cells and breaks down the cell membranes so iodine can get in later. It also stops any more reactions.'],
+    ['2. Warm in ethanol', 'Turn the Bunsen <b>off</b>, then stand a tube of ethanol in the hot water. The ethanol dissolves the chlorophyll out of the leaf, so the leaf goes pale and the ethanol turns green. This makes the colour change easy to see.'],
+    ['3. Rinse in warm water', 'The ethanol makes the leaf brittle. Dipping it in warm water softens it so it can be spread flat on a white tile.'],
+    ['4. Add iodine solution', 'Drop iodine solution onto the leaf. Where there is starch it turns <b>blue-black</b>. Where there is no starch it stays <b>orange-brown</b>.']
+  ];
+  const RES = [
+    'The whole leaf turns blue-black. It has been photosynthesising and storing starch everywhere.',
+    'Only the <b>green</b> parts turn blue-black. The white edges have no chlorophyll, so they cannot photosynthesise or make starch. <b>Conclusion: chlorophyll is needed.</b>',
+    'The whole leaf stays orange-brown. In 48 hours of darkness the plant used up its starch and could not make more. Destarching is done before experiments so you know any starch found is new. <b>Conclusion: light is needed.</b>',
+    'The leaf is blue-black except under the strip, which stays orange-brown. The foil blocked the light there. <b>Conclusion: light is needed.</b>'
+  ];
+  const col = (green, starch) => [green ? '#2f9e44' : '#f8f3d6', green ? '#6b8f3e' : '#e9e2bd', '#eef0c8', '#eef0c8', starch ? '#25274d' : '#d9822b'][step];
+  const equip = () => {
+    const bk = (x, liq, lab, warm) => `<path d="M${x},96 L${x},190 Q${x},200 ${x + 10},200 L${x + 80},200 Q${x + 90},200 ${x + 90},190 L${x + 90},96" fill="none" stroke="${CL['ink-2']}" stroke-width="2.5"/><rect x="${x + 2}" y="130" width="86" height="68" rx="6" fill="${liq}" opacity=".7"/>${warm ? [0, 1, 2].map(i => `<path d="M${x + 25 + i * 20},124 q5,-8 0,-16 q-5,-8 0,-16" stroke="#adb5bd" stroke-width="2" fill="none"/>`).join('') : ''}<text x="${x + 45}" y="222" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">${lab}</text>`;
+    if (step === 0) return `<text x="75" y="120" text-anchor="middle" font-size="40">${['☀️', '☀️', '🌑', '☀️'][get()]}</text><text x="75" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">${get() === 2 ? '48 hours in the dark' : 'Bright light'}</text>`;
+    if (step === 1) return bk(30, '#a5d8ff', 'Boiling water', 1) + `<path d="M55,215 q20,-14 40,0" fill="none"/>`;
+    if (step === 2) return bk(30, '#a5d8ff', 'Hot water bath', 1) + `<rect x="62" y="70" width="26" height="120" rx="12" fill="none" stroke="${CL['ink-2']}" stroke-width="2"/><rect x="64" y="120" width="22" height="68" rx="10" fill="#94d82d"/><text x="125" y="80" font-size="10.5" font-weight="700" fill="${CL.ink}">ethanol</text><text x="125" y="93" font-size="10.5" fill="${CL['ink-2']}">turns green</text><text x="60" y="44" font-size="11" font-weight="700" fill="#e03131">🔥 Bunsen OFF</text>`;
+    if (step === 3) return bk(30, '#d0ebff', 'Warm water', 0);
+    return `<rect x="20" y="150" width="120" height="50" rx="4" fill="#fff" stroke="${CL.line}"/><text x="80" y="222" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">White tile</text><path d="M80,40 l0,60" stroke="${CL['ink-2']}" stroke-width="6" stroke-linecap="round"/><circle cx="80" cy="${120}" r="6" fill="#d9822b"/><text x="100" y="70" font-size="10.5" font-weight="700" fill="${CL.ink}">iodine</text>`;
+  };
+  const draw = () => {
+    const k = get(), cx = 270, cy = 122; let h = `<defs><clipPath id="stClip"><path d="${LEAF(cx, cy, 1.05)}"/></clipPath></defs>` + equip();
+    const outer = k === 1 ? col(false, false) : col(true, k === 0 || k === 3);
+    h += `<path d="M${cx},${cy + 94} L${cx},${cy + 112}" stroke="${step < 2 ? '#2b8a3e' : '#c9b97a'}" stroke-width="5" stroke-linecap="round"/>`;
+    h += `<g clip-path="url(#stClip)"><rect x="150" y="0" width="240" height="240" fill="${outer}"/>`;
+    if (k === 1) h += `<path d="${LEAF(cx, cy, .68)}" fill="${col(true, true)}"/>`;
+    if (k === 3) h += step === 0 ? `<rect x="150" y="${cy - 14}" width="240" height="30" fill="#ced4da"/><rect x="150" y="${cy - 14}" width="240" height="4" fill="#f8f9fa" opacity=".8"/>` : `<rect x="150" y="${cy - 14}" width="240" height="30" fill="${col(true, false)}"/>`;
+    h += `</g><path d="${LEAF(cx, cy, 1.05)}" fill="none" stroke="${step === 4 ? '#5c3d1e' : '#1b5e20'}" stroke-width="2"/><path d="M${cx},${cy - 95} L${cx},${cy + 94}" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`;
+    if (k === 3 && step === 0) h += `<text x="${cx + 92}" y="${cy + 6}" font-size="11" font-weight="700" fill="${CL.ink}">foil</text>`;
+    for (let i = 0; i < 5; i++) h += `<circle cx="${150 + i * 14}" cy="230" r="4.5" fill="${i <= step ? 'var(--accent)' : CL.line}"/>`;
+    svg.innerHTML = h;
+    const [t, x] = S[step];
+    $('#stInfo').innerHTML = `<h3>${t}</h3><p style="margin:0 0 .6em">${x}</p>${step === 4 ? `<p style="margin:0"><b>Result:</b> ${RES[k]}</p>` : `<p class="small muted" style="margin:0">Step ${step} of 4. Press <b>Next step</b>.</p>`}`;
+    $('#stNext').disabled = step === 4;
+  };
+  $('#stNext').addEventListener('click', () => { if (step < 4) { step++; draw(); } });
+  $('#stReset').addEventListener('click', () => { step = 0; draw(); });
+  draw();
+})();
+
+/* ---------- 4. Rate of photosynthesis ---------- */
+(() => {
+  const svg = $('#rtSvg'), D = $('#rtD'), C = $('#rtC'), T = $('#rtT'); let pts = [], t = 0, bub = [], acc = 0;
+  const model = () => {
+    const d = +D.value, c = +C.value, T0 = +T.value, I = Math.round(100 * (10 / d) ** 2);
+    const Lr = 1.2 * I, Cr = 8 + 22 * c, f = T0 <= 35 ? .25 + .75 * (T0 - 5) / 30 : Math.max(0, 1 - (T0 - 35) / 12);
+    const rate = Math.round(Math.min(Lr, Cr) * f);
+    const lim = f < .5 ? 'temp' : Lr <= Cr ? 'light' : 'co2';
+    return { d, c, T0, I, Lr, Cr, f, rate, lim };
+  };
+  const X = I => 230 + I * 1.6, Y = r => 220 - r * 1.6;
+  const draw = () => {
+    const m = model(); let h = '';
+    const lx = 132 - (m.d - 10) * 2.4, glow = .15 + m.I / 130;
+    h += `<circle cx="${lx}" cy="120" r="${26 + m.I / 6}" fill="#ffe066" opacity="${glow * .5}"/><path d="M${lx - 14},96 L${lx - 14},144 L${lx - 24},150 L${lx - 24},90 Z" fill="#495057"/><circle cx="${lx}" cy="120" r="12" fill="#ffd43b" stroke="#f08c00"/>`;
+    h += `<path d="M140,70 L140,206 Q140,214 148,214 L204,214 Q212,214 212,206 L212,70" fill="none" stroke="${CL['ink-2']}" stroke-width="2"/>`;
+    h += `<rect x="141" y="${90}" width="70" height="123" fill="${mix('#a5d8ff', '#ff8787', clamp((m.T0 - 5) / 45, 0, 1) * .6)}" opacity=".55"/>`;
+    h += `<rect x="166" y="40" width="20" height="160" rx="9" fill="none" stroke="${CL['ink-2']}" stroke-width="1.8"/><rect x="168" y="60" width="16" height="138" rx="7" fill="#d0ebff" opacity=".8"/>`;
+    h += `<path d="M176,196 q-6,-14 0,-26 q6,-12 0,-26 q-5,-10 0,-20" stroke="#2b8a3e" stroke-width="4" fill="none"/><path d="M176,190 l-7,-6 M176,176 l7,-6 M176,160 l-7,-6 M176,146 l7,-6 M176,132 l-6,-6" stroke="#2f9e44" stroke-width="3"/>`;
+    bub.forEach(b => h += `<circle cx="${176 + Math.sin(b.y / 9) * 2}" cy="${b.y}" r="2.8" fill="#fff" stroke="#1c7ed6" stroke-width="1"/>`);
+    h += `<rect x="196" y="56" width="6" height="140" rx="3" fill="#fff" stroke="${CL['ink-2']}"/><rect x="197.5" y="${196 - m.T0 * 2.4}" width="3" height="${m.T0 * 2.4}" fill="#e03131"/>`;
+    h += `<text x="176" y="30" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">pondweed</text><text x="${(lx + 166) / 2}" y="${236}" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">↔ ${m.d} cm</text><line x1="${lx}" y1="226" x2="176" y2="226" stroke="${CL['ink-2']}" stroke-dasharray="3 3"/>`;
+    // graph
+    h += `<line x1="230" y1="220" x2="394" y2="220" stroke="${CL['ink-2']}"/><line x1="230" y1="28" x2="230" y2="220" stroke="${CL['ink-2']}"/>`;
+    [0, 50, 100].forEach(v => h += `<text x="${X(v)}" y="234" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">${v}</text>`);
+    [0, 40, 80, 120].forEach(v => h += `<text x="225" y="${Y(v) + 3}" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">${v}</text>`);
+    h += `<text x="312" y="252" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.ink}">light intensity (units)</text><text x="236" y="22" font-size="10" font-weight="700" fill="${CL.ink}">bubbles per minute</text>`;
+    pts.slice().sort((a, b) => a[0] - b[0]).forEach((p, i, a) => { if (i) h += `<line x1="${X(a[i - 1][0])}" y1="${Y(a[i - 1][1])}" x2="${X(p[0])}" y2="${Y(p[1])}" stroke="var(--accent)" stroke-width="1.5" opacity=".6"/>`; });
+    pts.forEach(p => h += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="var(--accent)"/>`);
+    h += `<circle cx="${X(m.I)}" cy="${Y(m.rate)}" r="6" fill="none" stroke="#f08c00" stroke-width="2"/>`;
+    svg.innerHTML = h;
+  };
+  const info = () => {
+    const m = model();
+    $('#rtDV').textContent = m.d + ' cm'; $('#rtCV').textContent = m.c === 0 ? 'none' : m.c + ' g/L'; $('#rtTV').textContent = m.T0 + ' °C';
+    const why = { light: `<b>Light</b> is the limiting factor. Adding more carbon dioxide will not help; move the lamp closer.`, co2: `<b>Carbon dioxide</b> is the limiting factor. More light will not help now; add more sodium hydrogencarbonate.`, temp: m.T0 > 35 ? `<b>Temperature</b> is the problem: it is too hot, and the enzymes that control photosynthesis are being damaged.` : `<b>Temperature</b> is the limiting factor: it is cold, so the reactions are slow. Warm the water.` }[m.lim];
+    $('#rtInfo').innerHTML = `<h3>${m.rate} bubbles per minute</h3><dl class="kv"><dt>Light intensity</dt><dd>${m.I} units</dd><dt>Carbon dioxide</dt><dd>${m.c === 0 ? 'only what is dissolved' : m.c + ' g/L added'}</dd><dt>Temperature</dt><dd>${m.T0} °C</dd><dt>Results recorded</dt><dd>${pts.length}</dd></dl><p style="margin:.6em 0">${why}</p><p class="small muted" style="margin:0">Halving the distance gives four times the light. In a fair test, keep the carbon dioxide and temperature the same while you change the distance. Repeat each reading and take an average.</p>`;
+  };
+  [D, C, T].forEach(el => el.addEventListener('input', () => { info(); draw(); }));
+  $('#rtRec').addEventListener('click', () => { const m = model(); pts = pts.filter(p => p[0] !== m.I); pts.push([m.I, m.rate]); info(); draw(); });
+  $('#rtClr').addEventListener('click', () => { pts = []; info(); draw(); });
+  info(); draw();
+  if (!reduceMotion.matches) visibleLoop(svg, dt => {
+    acc += dt / 1000 * model().rate / 60; while (acc >= 1) { acc--; bub.push({ y: 130 }); }
+    bub.forEach(b => b.y -= dt * .05); bub = bub.filter(b => b.y > 62); draw();
+  });
+})();
+
+/* ---------- 5. Why plants sustain life ---------- */
+(() => {
+  cards('#suCards', '#suInfo', [
+    { e: '🫁', n: 'Oxygen', t: 'Photosynthesis puts oxygen into the air. Animals, people and plants themselves use it for respiration.', x: 'About 21% of the air is oxygen. Roughly half of it is made by tiny ocean plants called phytoplankton.' },
+    { e: '🍞', n: 'Food', t: 'Plants are the producers at the start of almost every food chain. Even meat comes from animals that ate plants.', x: 'Wheat, rice, potatoes, oats and barley grown in Scotland all store energy as starch.' },
+    { e: '🏠', n: 'Habitats', t: 'Trees, hedges and meadows give animals shelter, nesting places and food.', x: 'One old oak tree can support over 2,000 other species, from lichens to woodpeckers.' },
+    { e: '🪵', n: 'Materials', t: 'Plants give us timber for building, paper, cotton and linen for clothes, rubber and natural dyes.', x: 'Scotland grows about two-thirds of the UK\'s new timber, much of it Sitka spruce.' },
+    { e: '💊', n: 'Medicines', t: 'Many medicines were first found in plants.', x: '<b>Willow</b> bark led to aspirin. The <b>Pacific yew</b> gives taxol, a cancer drug. <b>Foxglove</b> gives digoxin for heart problems. Scientists at the Royal Botanic Garden Edinburgh still search plants for new medicines.' },
+    { e: '🌍', n: 'Carbon store', t: 'Photosynthesis takes carbon dioxide out of the air and locks the carbon into plants, soil and peat.', x: 'Scotland\'s peatlands store more carbon than all the forests in the UK. Protecting them helps slow climate change.' },
+    { e: '⛽', n: 'Fuels', t: 'Wood, biofuels, and the fossil fuels coal, oil and gas all store energy that came from sunlight trapped by photosynthesis long ago.', x: 'Burning fossil fuels releases that stored carbon dioxide back into the air.' }
+  ], d => `<h3>${d.e} ${d.n}</h3><p style="margin:0 0 .5em">${d.t}</p><p class="small muted" style="margin:0">${d.x}</p>`);
+  quiz($('#suQuiz'), [
+    qz('What are the raw materials for photosynthesis?', 'Carbon dioxide and water', ['Oxygen and glucose', 'Starch and iodine'], 'Carbon dioxide comes from the air and water from the soil. Light provides the energy.'),
+    qz('Which gas is given off by photosynthesis?', 'Oxygen', ['Carbon dioxide', 'Nitrogen'], 'This is why pondweed gives off bubbles in the light.'),
+    qz('What does chlorophyll do?', 'Absorbs light energy', ['Stores starch', 'Lets carbon dioxide in'], 'Chlorophyll is the green pigment in chloroplasts.'),
+    qz('Why is a leaf boiled in ethanol during a starch test?', 'To remove the chlorophyll so the colour change shows', ['To make the starch', 'To kill bacteria on the leaf'], 'The leaf goes pale, so blue-black and orange-brown are easy to tell apart.'),
+    qz('A pondweed experiment gives the same bubble rate even when the lamp is moved closer. What is likely limiting the rate?', 'Carbon dioxide or temperature', ['Light', 'The number of bubbles'], 'If more light makes no difference, something else is in short supply.'),
+    qz('Which medicine was first developed from willow bark?', 'Aspirin', ['Penicillin', 'Insulin'], 'Penicillin came from a mould, and insulin from animal pancreases.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  let autoOK = true;
+  try { localStorage.setItem(PAGE.key + '-test', '1'); autoOK = localStorage.getItem(PAGE.key + '-test') === '1'; localStorage.removeItem(PAGE.key + '-test'); } catch (e) { autoOK = false; }
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 7. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || false) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 9. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') + '' : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

@@ -1,0 +1,1371 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risks and Benefits of Energy Sources Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ffa94d; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ffa94d; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#fff4e6 0%,#ffd8a8 18%,#fd7e14 45%,#d9480f 72%,#3a1204 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em;text-shadow:0 2px 12px rgba(58,18,4,.28)}
+.hero .sub{font-size:1.08rem;opacity:.95;max-width:650px;text-shadow:0 1px 8px rgba(58,18,4,.25)}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.9;text-shadow:0 1px 6px rgba(58,18,4,.25)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(58,18,4,.24);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-55px;bottom:-55px;width:380px;opacity:.92;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(58,18,4,.28);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.38rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.78rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.22rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Amber-orange power accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+
+:root{--accent:#d9480f;--accent-soft:#ffe8d9}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#ffa94d;--accent-soft:#3d2414}}
+:root[data-theme="dark"]{--accent:#ffa94d;--accent-soft:#3d2414}
+:root[data-theme="dark"] .btn.primary{color:#3a1204}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#3a1204}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Planet Earth: energy sources and sustainability · Physics · Fourth Level</div>
+    <h1>Risks &amp; Benefits of Energy Sources</h1>
+    <p class="sub">No single energy source is perfect. Compare Scotland’s wind, hydro, solar, nuclear, gas and plant-derived fuels; explore how biomass fits the carbon cycle; balance a live electricity grid across calm winter evenings and windy days; and build an evidence-based view on meeting society’s energy needs.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-04a</span>
+      <span class="chip"><b>4</b> plant-derived fuels</span>
+      <span class="chip"><b>440 MW</b> Cruachan pumped hydro</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroEnergy"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#sources">1 · Energy sources</a>
+    <a href="#biomass">2 · Plant-derived fuels</a>
+    <a href="#grid">3 · Balance the grid</a>
+    <a href="#impacts">4 · Risks &amp; trade-offs</a>
+    <a href="#informed">5 · Forming a view</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 COMPARING ENERGY SOURCES -->
+<section class="topic" id="sources">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Comparing Scotland’s energy sources</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-04a</span><span class="tag">Fourth Level</span><span class="tag">Builds on SCN 3-04b</span></div>
+  <p class="lead">Every way of generating electricity or heat brings both <b>benefits</b> and <b>risks</b>. Scientists judge energy sources across several criteria: <b>greenhouse gas emissions</b> (measured in grams of CO₂ equivalent per kilowatt-hour over the whole lifecycle), <b>reliability</b> (whether output can be turned up on demand), <b>renewability</b>, <b>environmental impact</b>, <b>cost</b> and <b>energy security</b>.</p>
+
+  <div class="card">
+    <h3>Inspect Scotland’s main energy sources</h3>
+    <div class="src-cards" id="srcCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="srcSvg" viewBox="0 0 400 245" role="img" aria-label="Energy source comparison metrics"></svg>
+      <div class="info" id="srcInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Scotland’s marine edge &amp; coal’s exit:</b> Scotland also tests <b>wave and tidal power</b> (such as the MeyGen tidal turbines in the Pentland Firth and EMEC in Orkney). Unlike wind, ocean tides follow the Moon and are <b>100% predictable</b> years ahead — though saltwater corrosion and high costs remain hurdles. Meanwhile, <b>coal</b> (around 820 g CO₂/kWh plus heavy air pollution) has been completely phased out from UK electricity generation.</div>
+  </div>
+</section>
+
+<!-- 2 PLANT-DERIVED ENERGY -->
+<section class="topic" id="biomass">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Plant-derived energy — biomass &amp; biofuels</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-04a</span><span class="tag">Plant-derived fuels</span><span class="tag">Carbon cycle</span></div>
+  <p class="lead">Plant-derived energy sources — <b>wood biomass</b>, <b>bioethanol</b>, <b>biodiesel</b> and <b>biogas</b> — store chemical energy captured recently from sunlight through <b>photosynthesis</b>. Unlike fossil fuels (which release carbon locked underground for hundreds of millions of years), plant fuels recycle modern atmospheric CO₂ — but how green they really are depends on <b>how the land and crops are managed</b>.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="bioSel" role="group" aria-label="Choose a plant-derived energy source"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="bioSvg" viewBox="0 0 410 255" role="img" aria-label="Plant-derived fuel carbon cycle diagram"></svg>
+      <div class="info" id="bioInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — is biomass truly “carbon neutral”?</b> Only in theory, and only if forests or crops are <b>replanted sustainably</b>. Burning wood releases CO₂ immediately, while replacement trees take decades to reabsorb it (a temporary <i>carbon debt</i>). Fertiliser use, harvesting machinery, pellet drying and international shipping also add lifecycle emissions. Fuels made from <b>waste</b> (food waste biogas, sawmill offcuts, used cooking oil) avoid both deforestation and the <b>food-vs-fuel</b> debate.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: energy sources &amp; plant-derived fuels</h3>
+    <div id="bioQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 BALANCE THE GRID -->
+<section class="topic" id="grid">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Balance Scotland’s electricity grid</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-04a</span><span class="tag">Intermittency</span><span class="tag">Energy storage</span></div>
+  <p class="lead">Electricity supply must match demand <b>second by second</b> to keep the grid stable at 50 Hz. Wind and solar are cheap and low-carbon, but they are <b>intermittent</b> — output falls when the wind drops or the Sun sets. Try balancing Scotland’s grid under different weather conditions using <b>wind</b>, <b>hydro &amp; pumped storage</b>, <b>biomass</b>, <b>nuclear baseload</b> and <b>natural gas</b>.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="gridMode" role="group" aria-label="Weather and demand scenario"></div>
+      <span class="small muted" id="gridNote"></span>
+    </div>
+    <div class="grid2 even">
+      <div>
+        <div class="slider">
+          <div class="sl-head"><span>💨 Wind capacity installed</span><b id="gWindV"></b></div>
+          <input type="range" id="gWind" min="0" max="4000" step="200" value="2400">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>💧 Hydro &amp; pumped storage</span><b id="gHydroV"></b></div>
+          <input type="range" id="gHydro" min="0" max="1400" step="100" value="700">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>🌿 Biomass (dispatchable)</span><b id="gBioV"></b></div>
+          <input type="range" id="gBio" min="0" max="800" step="100" value="400">
+        </div>
+      </div>
+      <div>
+        <div class="slider">
+          <div class="sl-head"><span>☢️ Nuclear (24/7 baseload)</span><b id="gNucV"></b></div>
+          <input type="range" id="gNuc" min="0" max="1200" step="100" value="1000">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>🔥 Natural gas (fast backup)</span><b id="gGasV"></b></div>
+          <input type="range" id="gGas" min="0" max="3000" step="100" value="1400">
+        </div>
+        <div class="small muted" style="margin-top:12px;line-height:1.45" id="gSolarTxt"></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="gridSvg" viewBox="0 0 420 265" role="img" aria-label="Live Scotland electricity grid balance dashboard"></svg>
+      <div class="info" id="gridInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Cruachan Power Station — Scotland’s “Hollow Mountain”:</b> Inside Ben Cruachan in Argyll, reversible turbines act like a giant rechargeable battery. When Scotland has surplus cheap wind power, electricity pumps water uphill from Loch Awe into an upper reservoir (storing <b>gravitational potential energy</b>). When winter demand surges or wind drops, water rushes back down to generate up to <b>440 MW</b> in under two minutes — alongside new grid-scale lithium batteries.</div>
+  </div>
+</section>
+
+<!-- 4 WEIGHING RISKS & IMPACTS -->
+<section class="topic" id="impacts">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Weighing risks &amp; environmental impacts</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-04a</span><span class="tag">Risk evaluation</span><span class="tag">Trade-offs</span></div>
+  <p class="lead">Evaluating an energy source means comparing very different kinds of risk: <b>fossil fuels</b> cause predictable everyday harm through climate change and air pollution; <b>nuclear</b> produces almost no CO₂ in normal operation but leaves hazardous radioactive waste and carries low-probability, high-impact accident risks; <b>renewables and biomass</b> cut emissions sharply but require land, materials and smart storage.</p>
+
+  <div class="card">
+    <h3>Sort the risks and benefits</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching energy group, then press <b>Check</b>.</p>
+    <div id="impSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Nuclear vs fossil fuels vs renewables — four trade-off lenses</h3>
+    <div class="seg" id="trdSel" role="group" aria-label="Choose a trade-off lens" style="margin-bottom:12px"></div>
+    <div class="grid2">
+      <svg class="scene" id="trdSvg" viewBox="0 0 410 220" role="img" aria-label="Trade-off comparison chart"></svg>
+      <div class="info" id="trdInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: grid balance &amp; risk trade-offs</h3>
+    <div id="impQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 FORMING AN INFORMED VIEW -->
+<section class="topic" id="informed">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Forming an informed view</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-04a</span><span class="tag">Decision-making</span><span class="tag">Balanced energy mix</span></div>
+  <p class="lead">An <b>informed view</b> does not ignore drawbacks — it weighs real evidence and matches technologies to the job. Engineers rarely pick a single energy source; instead they combine complementary sources and storage so one technology covers another’s weak spot. Test three Scottish energy decisions below.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="decScen" role="group" aria-label="Choose a scenario"></div>
+    </div>
+    <p class="small muted" id="decPrompt" style="margin-bottom:10px"></p>
+    <div class="seg" id="decChoice" role="group" aria-label="Choose a proposal" style="margin-bottom:14px"></div>
+    <div class="grid2">
+      <svg class="scene" id="decSvg" viewBox="0 0 400 215" role="img" aria-label="Decision scorecard"></svg>
+      <div class="info" id="decInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>How to write a strong Fourth Level evaluation:</b> (1) State your chosen mix clearly. (2) Give specific <b>benefits</b> with evidence (e.g. low CO₂, local resource, dispatchable). (3) Acknowledge a real <b>risk or limitation</b> (e.g. intermittency, radioactive waste, land use). (4) Explain how a second source or <b>storage</b> solves that weakness.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: forming an informed view</h3>
+    <div id="decQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-04a. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-04a: <i>By contributing to an investigation on different ways of meeting society’s energy needs, I can express an informed view on the risks and benefits of different energy sources, including those produced from plants.</i> · Benchmarks: evaluating risks and benefits of renewable, non-renewable, nuclear and plant-derived energy sources (biomass, bioethanol, biodiesel, biogas); grid reliability, intermittency and storage; environmental, economic and energy-security trade-offs.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Scottish Government <i>Energy Statistics for Scotland</i>; IPCC median lifecycle greenhouse gas emission figures. Grid simulator numbers are simplified to illustrate real grid-balancing principles.</p>
+    <p>S2 / S3 Science · Planet Earth · Physics · Fourth Level · Related pages: <a href="SCN 3-04b - Planet Earth - Energy Sources and Sustainability Lab.html" class="otherlink" data-file="SCN 3-04b - Planet Earth - Energy Sources and Sustainability Lab.html">Energy Sources and Sustainability (Third Level)</a> · <a href="SCN 4-04b - Planet Earth - Fossil Fuels Lab.html" class="otherlink" data-file="SCN 4-04b - Planet Earth - Fossil Fuels Lab.html">Fossil Fuels (Fourth Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "enrisk4", "name": "S2/S3 Risks and Benefits of Energy Sources Lab", "file": "enrisk4-progress.json", "topic": "risks and benefits of energy sources", "emoji": "⚡", "links": {}};
+
+const FLASHCARDS = [
+  ['Energy sources', 'What is the difference between a renewable and a non-renewable energy source?', 'A renewable source is replenished naturally on a human timescale (e.g. wind, hydro, solar, biomass); a non-renewable source is finite and runs out (e.g. coal, gas, uranium).'],
+  ['Energy sources', 'What does “lifecycle CO₂ emissions” (g CO₂e/kWh) measure?', 'Total greenhouse gases emitted across building, fuelling, running and decommissioning a power station per unit of electricity produced.'],
+  ['Energy sources', 'Name two major benefits and two risks of wind power in Scotland.', 'Benefits: very low CO₂ (~12 g/kWh), abundant and cheap local resource. Risks: intermittent when wind drops, visual/land impact and risks to some birds/bats.'],
+  ['Energy sources', 'Why is tidal stream power (e.g. Pentland Firth) more predictable than wind?', 'Tides are driven by the gravitational pull of the Moon and Sun, so their timing and strength can be predicted years in advance.'],
+  ['Energy sources', 'Give one major benefit and one major risk of hydroelectricity.', 'Benefit: renewable, low-carbon and dispatchable on demand. Risk: building dams floods valleys, alters river ecosystems and depends on hilly geography.'],
+  ['Energy sources', 'Why has the UK phased out coal power stations?', 'Coal produces the highest greenhouse gas emissions (~820 g CO₂/kWh) as well as sulfur dioxide and fine particulates that harm human health.'],
+  ['Plant-derived fuels', 'What are plant-derived energy sources (bioenergy)?', 'Fuels made from recently grown plants or organic waste — such as wood pellets, bioethanol, biodiesel and biogas — whose energy originally came from photosynthesis.'],
+  ['Plant-derived fuels', 'How is bioethanol produced and used?', 'Yeast ferments sugars from crops (such as wheat, maize or sugar cane) into ethanol, which is blended into petrol (e.g. UK E10 fuel).'],
+  ['Plant-derived fuels', 'How is biodiesel made?', 'Plant oils (such as oilseed rape or palm oil) or used cooking oil are chemically processed to run in diesel engines.'],
+  ['Plant-derived fuels', 'How is biogas produced in an anaerobic digester?', 'Bacteria break down food waste, crop residues or farm slurry in sealed tanks without oxygen, releasing methane-rich biogas for heating or electricity.'],
+  ['Plant-derived fuels', 'Why are plant-derived fuels sometimes called “carbon neutral”?', 'In theory, the CO₂ released when the fuel burns equals the CO₂ absorbed by the plants during photosynthesis as they grew.'],
+  ['Plant-derived fuels', 'Give three reasons why biomass is NOT automatically zero-carbon in real life.', '1) Trees take decades to regrow (carbon debt); 2) energy is used for fertilisers, tractors, drying and shipping; 3) clearing forests releases stored soil and tree carbon.'],
+  ['Plant-derived fuels', 'What is the “food-vs-fuel” debate?', 'Using fertile farmland to grow fuel crops (like maize or oilseed rape) can reduce land available for food crops and push up food prices.'],
+  ['Plant-derived fuels', 'Why are waste-based biofuels (biogas from food waste, used cooking oil) preferred over dedicated fuel crops?', 'They recycle waste that would otherwise rot or go to landfill, avoiding deforestation and competition with food production.'],
+  ['Balancing the grid', 'What does “intermittent” mean for an energy source?', 'Its output rises and falls depending on natural weather or daylight (e.g. wind and solar), rather than matching electricity demand.'],
+  ['Balancing the grid', 'What is “dispatchable” power? Give two examples.', 'Electricity generation that grid operators can ramp up or down quickly on demand — e.g. hydro, pumped storage, natural gas or biomass.'],
+  ['Balancing the grid', 'What is “baseload” power?', 'Steady, continuous 24/7 electricity generation that runs almost constantly, such as nuclear power stations.'],
+  ['Balancing the grid', 'How does Cruachan pumped-storage hydro act like a giant battery?', 'Surplus wind power pumps water uphill from Loch Awe into an upper reservoir (storing gravitational potential energy), then releases it down through turbines when demand peaks.'],
+  ['Balancing the grid', 'Why is a calm, freezing winter evening the hardest test for a renewable grid?', 'Electricity and heating demand are at their peak, solar output is zero after dark, and wind output drops sharply — requiring storage and dispatchable backup.'],
+  ['Risks & trade-offs', 'What are the two biggest benefits of nuclear power?', 'Very low greenhouse gas emissions (~12 g CO₂/kWh) and reliable 24/7 high-output baseload electricity independent of weather.'],
+  ['Risks & trade-offs', 'What are the main risks and drawbacks of nuclear power?', 'Produces long-lived radioactive waste needing secure storage for thousands of years, very high construction and decommissioning costs, and rare but severe accident risk.'],
+  ['Risks & trade-offs', 'Why is natural gas still used on the UK grid despite its high CO₂ emissions?', 'Gas turbines can start up rapidly to cover calm winter periods, keeping the lights on while more storage and clean backup are built.'],
+  ['Risks & trade-offs', 'What is “energy security”?', 'Having a reliable, affordable supply of energy that is not vulnerable to sudden foreign supply cuts or price spikes.'],
+  ['Risks & trade-offs', 'Why do solar panels still have a small lifecycle carbon footprint (~45 g CO₂/kWh)?', 'No CO₂ is released while generating electricity, but energy is used to mine silicon, manufacture panels, transport them and recycle them at end of life.'],
+  ['Informed views', 'Why do energy engineers recommend a balanced “energy mix” rather than relying on one source?', 'Every source has weaknesses; combining low-carbon renewables, storage and dispatchable backup delivers low emissions, high reliability and energy security together.'],
+  ['Informed views', 'Why are biofuels still useful in heavy transport and aviation even as cars go electric?', 'Batteries are currently very heavy for long-distance aircraft, ships and farm machinery, whereas liquid biofuels pack high energy into a small mass.'],
+  ['Informed views', 'What four parts make a strong informed view on energy sources?', 'A clear recommendation, evidence-based benefits, honest acknowledgement of risks/limits, and a practical way to manage those risks (e.g. storage or a complementary source).']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Comparing energy sources', x: `Wind and solar are [[renewable|non-renewable|fossil|nuclear]] sources that produce almost zero CO₂ during operation. Measuring emissions from construction, fuel supply and decommissioning gives a source’s [[lifecycle|instantaneous|magnetic|hourly]] carbon footprint. In Scotland, tidal turbines in the Pentland Firth are highly [[predictable|random|carbon-heavy|radioactive]] because tides follow the Moon. Meanwhile, [[coal|hydro|wind|biogas]] has been phased out of UK power stations due to its very high CO₂ and air pollution. Natural gas emits roughly [[490 g|12 g|0 g|5000 g]] of CO₂ per kilowatt-hour.` },
+  { h: 'Plant-derived energy sources', x: `Plants capture sunlight energy through [[photosynthesis|fission|evaporation|electrolysis]] while absorbing CO₂ from the air. Fermenting plant sugars with yeast produces [[bioethanol|biodiesel|uranium|methane]], which is blended into petrol, while processing vegetable or used cooking oil makes [[biodiesel|coal|nuclear fuel|steam]]. Breaking down food waste or farm slurry without oxygen in an anaerobic digester produces [[biogas|petrol|ozone|hydrogen]]. Growing fuel crops on fertile farmland raises the [[food-vs-fuel|wind-vs-tide|heat-vs-light|AC-vs-DC]] debate.` },
+  { h: 'Balancing the electricity grid', x: `Because wind and sunlight vary with the weather, wind and solar are described as [[intermittent|baseload|radioactive|non-renewable]] energy sources. Power stations that run steadily 24 hours a day provide [[baseload|intermittent|seasonal|tidal]] supply, while sources that can ramp up rapidly on command are [[dispatchable|uncontrollable|finite|solar]]. At Cruachan in Scotland, surplus wind electricity pumps water uphill to store [[gravitational potential|nuclear|sound|elastic]] energy. Balancing supply and demand keeps the UK grid steady at [[50 Hz|5 Hz|500 Hz|120 Hz]].` },
+  { h: 'Risks, waste and environmental impacts', x: `Burning fossil fuels releases ancient carbon into the atmosphere, driving [[climate change|radioactive decay|lunar tides|photosynthesis]]. Nuclear fission avoids greenhouse gases during generation, but produces long-lived [[radioactive waste|acid rain|methane gas|wood ash]] that must be safely isolated for thousands of years. Biomass is only close to [[carbon neutral|zero-land|nuclear-powered|infinite]] if trees and crops are replanted sustainably and transport emissions are kept low. Relying on local wind, hydro and waste biofuels improves a nation’s [[energy security|carbon debt|air pollution|fossil reserves]]. Building large hydro dams can flood valleys and alter [[river ecosystems|ozone layers|ocean tides|solar radiation]].` },
+  { h: 'Forming an informed view', x: `Because every energy source has trade-offs, countries rely on a balanced [[energy mix|single source|coal reserve|battery only]] rather than one technology. On a calm, freezing winter evening, [[energy storage|solar panels|daylight|more wind alone]] and dispatchable backup are essential to prevent blackouts. Using [[waste|virgin rainforest|coal|crude oil]] feedstocks such as food scraps and sawmill offcuts gives plant-derived energy the lowest land impact. For heavy lorries, farm machinery and aircraft where batteries are too heavy, sustainable [[biofuels|pumped hydro|nuclear reactors|wind turbines]] can help cut emissions. An informed scientific view weighs both [[risks and benefits|opinions only|costs only|weather only]] using reliable evidence.` }
+];
+
+const PAGE_CHECK = [
+  ['I can compare the benefits and risks of renewable, nuclear and fossil-fuel energy sources.', 'SCN 4-04a'],
+  ['I can explain what plant-derived energy sources are (wood biomass, bioethanol, biodiesel and biogas) and how they are made.', 'SCN 4-04a'],
+  ['I can explain why plant-derived fuels are described as carbon-neutral in theory and evaluate limits such as replanting time, land use and food-vs-fuel.', 'SCN 4-04a'],
+  ['I can distinguish between intermittent renewables, steady baseload power and dispatchable backup.', 'SCN 4-04a'],
+  ['I can explain how energy storage (such as Cruachan pumped-storage hydro and grid batteries) helps balance a renewable grid.', 'SCN 4-04a'],
+  ['I can evaluate key risks including greenhouse gas emissions, radioactive waste, air pollution and habitat impact.', 'SCN 4-04a'],
+  ['I can explain how energy security, cost and local geography shape a country’s energy choices.', 'SCN 4-04a'],
+  ['I can form and justify an informed view on meeting society’s energy needs using a balanced mix, including at least one plant-derived source.', 'SCN 4-04a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: spinning wind turbine, glowing sun & swaying biomass leaf ---------- */
+(() => {
+  const g = $('#heroEnergy'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000, deg = (s * 42) % 360, pulse = Math.sin(s * 1.8) * 3, leafSway = Math.sin(s * 1.4) * 4;
+    let h = '';
+    // Glowing sun in upper right
+    h += `<circle cx="308" cy="96" r="${46 + pulse}" fill="#fff4e6" opacity=".2"/>`;
+    h += `<circle cx="308" cy="96" r="28" fill="#ffd43b"/>`;
+    for (let k = 0; k < 8; k++) {
+      const a = (k * 45 + s * 8) * Math.PI / 180;
+      const x1 = 308 + Math.cos(a) * 35, y1 = 96 + Math.sin(a) * 35;
+      const x2 = 308 + Math.cos(a) * 48, y2 = 96 + Math.sin(a) * 48;
+      h += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#ffe066" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
+    }
+    // Hillside base
+    h += `<path d="M90,340 Q210,272 390,315 L390,390 L90,390 Z" fill="#3a1204" opacity=".45"/>`;
+    // Wind turbine mast
+    h += `<polygon points="228,162 238,162 246,320 220,320" fill="#fff4e6"/>`;
+    // Spinning blades
+    h += `<g transform="translate(233 162) rotate(${deg.toFixed(1)})">`;
+    for (let b = 0; b < 3; b++) {
+      h += `<path d="M0,0 C-5,-26 -6,-68 0,-92 C6,-68 5,-26 0,0 Z" fill="#ffffff" transform="rotate(${b * 120})"/>`;
+    }
+    h += `<circle cx="0" cy="0" r="9" fill="#ffd8a8" stroke="#d9480f" stroke-width="2.5"/></g>`;
+    // Biomass leaf springing near base
+    h += `<g transform="translate(155 316) rotate(${leafSway.toFixed(1)})">`;
+    h += `<path d="M0,0 C-18,-28 -16,-68 18,-84 C32,-52 24,-18 0,0 Z" fill="#51cf66" stroke="#e6fcf5" stroke-width="2"/>`;
+    h += `<path d="M0,0 Q8,-40 16,-78" stroke="#e6fcf5" stroke-width="2" fill="none"/>`;
+    h += `<path d="M0,0 C-26,-16 -52,-12 -64,-34 C-38,-44 -12,-28 0,0 Z" fill="#37b24d" stroke="#e6fcf5" stroke-width="1.8"/>`;
+    h += `</g>`;
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Comparing Scotland's energy sources ---------- */
+(() => {
+  const DATA = [
+    {
+      e: '💨', n: 'Wind', title: 'Wind power (onshore & offshore)',
+      co2: 12, rel: 38, ren: 100, renLbl: 'Renewable',
+      badges: [['Renewable', 'g'], ['Very low CO₂', 'g'], ['Intermittent', 'w']],
+      benefits: ['Zero CO₂ released while generating; ~12 g/kWh over whole lifecycle.', 'Scotland has some of Europe’s strongest winds — cheap, local energy security.', 'Land under onshore turbines can still be farmed or grazed.'],
+      risks: ['Intermittent: output drops sharply during calm weather.', 'Needs backup power, storage and upgraded power lines to cities.', 'Visual impact on landscapes; careful siting needed to protect birds and peatland.'],
+      scot: 'Scotland’s biggest electricity source (e.g. Whitelee onshore near Glasgow; Seagreen & Moray East offshore).'
+    },
+    {
+      e: '💧', n: 'Hydro', title: 'Hydroelectricity & pumped storage',
+      co2: 24, rel: 88, ren: 100, renLbl: 'Renewable',
+      badges: [['Renewable', 'g'], ['Very low CO₂', 'g'], ['Dispatchable', 'n']],
+      benefits: ['Fast, reliable dispatchable power — turbines start in seconds to minutes.', 'Long lifespan (50–100 years) and very low running cost once built.', 'Pumped-storage schemes store surplus wind energy for calm evenings.'],
+      risks: ['Requires steep valleys and heavy rainfall — suitable sites are limited.', 'Dams flood land, displace wildlife and can block migrating salmon unless fish ladders are built.', 'High upfront cost and cement emissions during dam construction.'],
+      scot: 'Classic Scottish strength: Pitlochry, Sloy, Foyers and Ben Cruachan pumped-storage hydro.'
+    },
+    {
+      e: '☀️', n: 'Solar PV', title: 'Solar photovoltaic (PV) panels',
+      co2: 45, rel: 24, ren: 100, renLbl: 'Renewable',
+      badges: [['Renewable', 'g'], ['Low CO₂', 'g'], ['Intermittent', 'w']],
+      benefits: ['Silent, modular and fits on rooftops without taking new countryside.', 'Zero emissions during generation; panel prices have fallen by over 80%.', 'Often peaks on sunny calm days when wind output is lower.'],
+      risks: ['Zero output at night and weak output during short, cloudy Scottish winters.', 'Manufacturing silicon panels uses energy and mined materials (~45 g CO₂/kWh lifecycle).', 'Large ground-mounted solar farms require careful land-use planning.'],
+      scot: 'Growing on Scottish roofs and farms — works best paired with home batteries and wind power.'
+    },
+    {
+      e: '🌿', n: 'Biomass', title: 'Biomass & plant-derived fuels',
+      co2: 180, rel: 86, ren: 85, renLbl: 'Renewable (if replanted)',
+      badges: [['Plant-derived', 'g'], ['Dispatchable', 'n'], ['Land trade-off', 'w']],
+      benefits: ['Dispatchable power and heat — works day and night regardless of weather.', 'Recycles modern carbon via photosynthesis; waste feedstocks cut landfill methane.', 'Can produce liquid fuels (bioethanol, biodiesel) for transport.'],
+      risks: ['Burning wood releases CO₂ immediately; replanted trees take decades to recapture it.', 'Growing dedicated fuel crops competes with food production and wildlife habitats.', 'Drying, transporting pellets and local smoke particulates add environmental impacts.'],
+      scot: 'Includes Steven’s Croft wood-biomass station at Lockerbie and anaerobic digesters on Scottish farms.'
+    },
+    {
+      e: '☢️', n: 'Nuclear', title: 'Nuclear fission power',
+      co2: 12, rel: 92, ren: 15, renLbl: 'Non-renewable (uranium)',
+      badges: [['Non-renewable', 'w'], ['Very low CO₂', 'g'], ['24/7 Baseload', 'n']],
+      benefits: ['Produces huge amounts of steady 24/7 baseload electricity from a small land area.', 'Lifecycle CO₂ (~12 g/kWh) is as low as wind power.', 'Not affected by weather, windless weeks or winter darkness.'],
+      risks: ['Creates long-lived radioactive waste needing secure geological storage for millennia.', 'Very expensive and slow (10+ years) to build and decommission.', 'Rare accidents (e.g. Chernobyl, Fukushima) carry severe environmental and health consequences.'],
+      scot: 'Torness nuclear power station in East Lothian provides steady low-carbon baseload for Scotland.'
+    },
+    {
+      e: '🔥', n: 'Natural gas', title: 'Natural gas (fossil fuel)',
+      co2: 490, rel: 96, ren: 0, renLbl: 'Finite fossil fuel',
+      badges: [['Fossil fuel', 'b'], ['High CO₂', 'b'], ['Fast backup', 'n']],
+      benefits: ['Highly flexible: gas turbines ramp up rapidly to cover peak demand or calm spells.', 'Cleaner than coal (about half the CO₂ per kWh and far less soot/sulfur).', 'Existing power stations and pipe networks are already in place.'],
+      risks: ['High greenhouse gas emissions (~490 g CO₂/kWh) plus methane leaks during extraction.', 'Finite resource — burning it permanently adds ancient carbon to the atmosphere.', 'International gas price spikes hit household bills and weaken energy security.'],
+      scot: 'Peterhead gas station in Aberdeenshire acts as flexible backup (with carbon capture proposed).'
+    }
+  ];
+
+  let cur = 0;
+  $('#srcCards').innerHTML = DATA.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+
+  const draw = () => {
+    $$('#srcCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = DATA[cur];
+    const co2Pct = clamp(d.co2 / 850 * 100, 2, 100);
+    const co2Col = d.co2 <= 60 ? '#2b8a3e' : d.co2 <= 250 ? '#d97706' : '#c92a2a';
+    const relCol = d.rel >= 80 ? '#2b8a3e' : d.rel >= 50 ? '#d97706' : '#1864ab';
+    const renCol = d.ren >= 80 ? '#2b8a3e' : d.ren >= 10 ? '#d97706' : '#c92a2a';
+
+    const bar = (y, label, valText, pct, col, note = '') => `
+      <text x="20" y="${y}" font-size="11.5" font-weight="700" fill="${CL.ink}">${label}</text>
+      <text x="380" y="${y}" text-anchor="end" font-size="11.5" font-weight="800" fill="${col}">${valText}</text>
+      <rect x="20" y="${y + 7}" width="360" height="16" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>
+      <rect x="20" y="${y + 7}" width="${Math.max(10, 3.6 * pct).toFixed(1)}" height="16" rx="8" fill="${col}"/>
+      ${note}`;
+
+    const coalX = 20 + 3.6 * (820 / 850 * 100);
+    const coalMarker = `<line x1="${coalX.toFixed(1)}" y1="88" x2="${coalX.toFixed(1)}" y2="112" stroke="${CL['ink-2']}" stroke-width="1.5" stroke-dasharray="3 2"/><text x="${(coalX - 4).toFixed(1)}" y="121" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">Coal ref (~820 g)</text>`;
+
+    $('#srcSvg').innerHTML = `
+      <rect width="400" height="245" fill="${CL['surface-2']}"/>
+      <rect x="16" y="14" width="368" height="46" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>
+      <text x="34" y="45" font-size="24">${d.e}</text>
+      <text x="68" y="34" font-size="13.5" font-weight="800" fill="${CL.ink}">${d.title}</text>
+      <text x="68" y="51" font-size="10.5" fill="${CL['ink-2']}">Lifecycle emissions, reliability &amp; renewability profile</text>
+      ${bar(84, 'Lifecycle CO₂ intensity (lower is cleaner)', `~${d.co2} g CO₂e/kWh`, co2Pct, co2Col, coalMarker)}
+      ${bar(144, 'Grid reliability / dispatchability', d.rel >= 85 ? 'High (' + d.rel + '%)' : 'Weather-dependent (' + d.rel + '%)', d.rel, relCol)}
+      ${bar(196, 'Renewability & resource lifespan', d.renLbl, Math.max(4, d.ren), renCol)}
+      <text x="200" y="236" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Values are typical IPCC / UK lifecycle medians for comparison</text>`;
+
+    $('#srcInfo').innerHTML = `<h3>${d.e} ${d.title}</h3>
+      <div>${d.badges.map(b => `<span class="badge ${b[1]}">${b[0]}</span>`).join('')}</div>
+      <p class="small" style="margin:.2em 0 .3em"><b>Key benefits:</b></p>
+      <ul class="clean small">${d.benefits.map(x => `<li>${x}</li>`).join('')}</ul>
+      <p class="small" style="margin:.55em 0 .3em"><b>Key risks &amp; limits:</b></p>
+      <ul class="clean small">${d.risks.map(x => `<li>${x}</li>`).join('')}</ul>
+      <p class="small muted" style="margin:.55em 0 0"><b>In Scotland:</b> ${d.scot}</p>`;
+  };
+  $('#srcCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 2. Plant-derived energy: biomass & biofuels ---------- */
+(() => {
+  const FUELS = [
+    {
+      n: '🪵 Wood biomass', feed: 'Forestry thinnings & wood pellets', proc: 'Chip, dry & press', use: 'Boilers & biomass power stations',
+      crop: '🌲', prod: '🪵',
+      how: 'Wood chips and pellets made from fast-growing trees or sawmill offcuts are burned in boilers to heat buildings or produce steam for electricity turbines.',
+      ben: 'Dispatchable (works on calm winter nights); uses forestry waste; supports rural Scottish jobs.',
+      risk: 'Burning wood releases CO₂ immediately while replacement trees take decades to regrow; importing pellets from overseas adds shipping emissions and risks forest loss.',
+      food: 'Low (if forestry waste); medium if plantations replace biodiversity.',
+      cycleNote: 'Regrowth takes 20–50 years (carbon debt if felled faster than replanted)'
+    },
+    {
+      n: '🌽 Bioethanol', feed: 'Wheat, maize or sugar cane', proc: 'Yeast fermentation', use: 'Blended into petrol (UK E10)',
+      crop: '🌾', prod: '⛽',
+      how: 'Sugars or starches from crops are fermented by yeast into ethanol alcohol, distilled, and blended into petrol (standard UK E10 petrol contains up to 10% bioethanol).',
+      ben: 'Works in existing petrol cars without engine changes; cuts net fossil petrol use.',
+      risk: 'Food-vs-fuel conflict: growing maize or wheat for fuel uses fertile farmland, water and nitrogen fertilisers (which emit nitrous oxide, a strong greenhouse gas).',
+      food: 'High — competes directly with food crops for farmland.',
+      cycleNote: 'Annual crops regrow in 1 year, but fertilisers & distilling add CO₂'
+    },
+    {
+      n: '🌻 Biodiesel', feed: 'Oilseed rape, palm oil or used oil', proc: 'Chemical refining', use: 'Buses, lorries & tractors',
+      crop: '🌻', prod: '🚛',
+      how: 'Plant oils — or recycled waste cooking oil from restaurants — are chemically reacted with alcohol to create biodiesel that runs in standard diesel engines.',
+      ben: 'High energy density for heavy lorries and farm machinery; waste cooking oil cuts emissions by over 80%.',
+      risk: 'If sourced from newly cleared tropical palm oil plantations, deforestation destroys rainforest habitats and releases huge stores of carbon.',
+      food: 'High for virgin plant oils; zero when made from used cooking oil.',
+      cycleNote: 'Waste cooking oil = very clean; palm oil from deforestation = worse than fossil diesel'
+    },
+    {
+      n: '♻️ Biogas', feed: 'Food waste, slurry & crop scraps', proc: 'Anaerobic digestion', use: 'Gas grid, heat & farm power',
+      crop: '🥬', prod: '🔥',
+      how: 'Bacteria break down wet organic waste (food scraps, sewage sludge, cattle slurry) inside sealed oxygen-free tanks, releasing methane-rich biogas plus nutrient-rich fertiliser.',
+      ben: 'Turns waste into clean dispatchable energy; stops rotting waste releasing methane directly into the air; zero food-vs-fuel conflict.',
+      risk: 'Digester tanks must be well sealed so methane (a potent greenhouse gas) does not leak; total supply is limited by how much waste we produce.',
+      food: 'None — uses waste streams rather than edible crops.',
+      cycleNote: 'Fastest & cleanest plant-fuel cycle: captures methane that waste would emit anyway'
+    }
+  ];
+
+  let cur = 0;
+  const draw = () => {
+    const f = FUELS[cur];
+    const svg = $('#bioSvg');
+    svg.innerHTML = `
+      <rect width="410" height="255" fill="${CL['surface-2']}"/>
+      <!-- Sun & Atmosphere CO2 cloud -->
+      <circle cx="52" cy="40" r="20" fill="#ffd43b"/>
+      <text x="52" y="45" text-anchor="middle" font-size="16">☀️</text>
+      <rect x="135" y="16" width="146" height="40" rx="18" fill="${CL.surface}" stroke="${CL.blue}" stroke-width="2"/>
+      <text x="208" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.blue}">Atmospheric CO₂</text>
+      <text x="208" y="49" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Recycled carbon pool</text>
+
+      <!-- Step 1: Plants / Feedstock -->
+      <rect x="18" y="96" width="114" height="72" rx="12" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2"/>
+      <text x="75" y="122" text-anchor="middle" font-size="24">${f.crop}</text>
+      <text x="75" y="142" text-anchor="middle" font-size="11" font-weight="800" fill="#1b4332">Photosynthesis</text>
+      <text x="75" y="157" text-anchor="middle" font-size="9.5" fill="#2b8a3e">Absorbs CO₂</text>
+
+      <!-- Step 2: Processing -->
+      <rect x="150" y="114" width="110" height="58" rx="12" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2"/>
+      <text x="205" y="136" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">Processing</text>
+      <text x="205" y="152" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">${f.proc}</text>
+
+      <!-- Step 3: Fuel & Combustion -->
+      <rect x="278" y="96" width="114" height="72" rx="12" fill="#ffe8d9" stroke="#d9480f" stroke-width="2"/>
+      <text x="335" y="122" text-anchor="middle" font-size="24">${f.prod}</text>
+      <text x="335" y="142" text-anchor="middle" font-size="11" font-weight="800" fill="#7f2304">Combustion</text>
+      <text x="335" y="157" text-anchor="middle" font-size="9.5" fill="#d9480f">Releases CO₂</text>
+
+      <!-- Cycle arrows -->
+      ${arrow(138, 44, 86, 92, 2.8, '#2b8a3e')}
+      ${arrow(132, 138, 148, 138, 2.5, CL['ink-2'])}
+      ${arrow(260, 138, 276, 138, 2.5, CL['ink-2'])}
+      ${arrow(328, 92, 282, 44, 2.8, '#d9480f')}
+      ${arrow(60, 62, 68, 92, 2, '#f59f00', .85)}
+
+      <!-- Hidden lifecycle extra bar -->
+      <rect x="18" y="186" width="374" height="54" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>
+      <text x="205" y="205" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">Real-world carbon check</text>
+      <text x="205" y="222" text-anchor="middle" font-size="10.2" fill="${CL.ink}">${f.cycleNote}</text>
+      <text x="205" y="235" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">Extra emissions: farming, fertilisers, processing &amp; transport</text>`;
+
+    $('#bioInfo').innerHTML = `<h3>${f.n}</h3>
+      <dl class="kv">
+        <dt>Feedstock</dt><dd>${f.feed}</dd>
+        <dt>How it works</dt><dd>${f.how}</dd>
+        <dt>Main use</dt><dd>${f.use}</dd>
+        <dt>Benefits</dt><dd>${f.ben}</dd>
+        <dt>Risks</dt><dd>${f.risk}</dd>
+        <dt>Food-vs-fuel</dt><dd>${f.food}</dd>
+      </dl>`;
+  };
+
+  segOpts('#bioSel', FUELS.map(x => x.n), 0, i => { cur = i; draw(); });
+  onTheme(draw);
+
+  quiz($('#bioQuiz'), [
+    qz('Why are plant-derived fuels often described as “carbon neutral” in theory?', 'Plants absorb CO₂ by photosynthesis as they grow, balancing the CO₂ released when burned', ['Plants contain no carbon atoms', 'Burning wood produces only oxygen'], 'It recycles modern atmospheric CO₂ rather than digging up ancient fossil carbon.'),
+    qz('Which biofuel is made by bacteria breaking down food waste or farm slurry without oxygen?', 'Biogas', ['Bioethanol', 'Nuclear fuel'], 'Anaerobic digestion produces methane-rich biogas and avoids food-vs-fuel conflicts.'),
+    qz('Why can clearing tropical forest to grow biofuel crops actually worsen climate change?', 'Deforestation releases huge stores of carbon and destroys wildlife habitats', ['Tropical trees do not photosynthesise', 'Biofuels cannot burn in engines'], 'Land-use change and deforestation can erase the carbon savings of a biofuel.'),
+    qz('What is a key advantage of tidal stream turbines (e.g. Pentland Firth) over wind turbines?', 'Tides follow the Moon and are completely predictable years in advance', ['Tidal turbines cost nothing to build', 'Tides only happen in winter'], 'Predictability helps grid planners, even though marine engineering is currently costly.')
+  ]);
+})();
+
+/* ---------- 3. Balance Scotland's electricity grid ---------- */
+(() => {
+  const MODES = [
+    { n: '❄️ Calm Winter Evening', demand: 5000, windCap: 0.15, solar: 0, note: 'Peak evening heating & lighting; almost no wind; dark (0 MW solar).' },
+    { n: '💨 Windy Sunny Day', demand: 3400, windCap: 0.95, solar: 350, note: 'Strong Atlantic breeze (95% wind output) + bright daylight (350 MW solar).' },
+    { n: '🌦️ Mild Breezy Afternoon', demand: 4100, windCap: 0.55, solar: 150, note: 'Moderate breeze (55% wind output) + patchy cloud (150 MW solar).' }
+  ];
+  let mode = 0;
+  const gW = $('#gWind'), gH = $('#gHydro'), gB = $('#gBio'), gN = $('#gNuc'), gG = $('#gGas');
+
+  const draw = () => {
+    const m = MODES[mode];
+    const windInst = +gW.value;
+    const windOut = Math.round(windInst * m.windCap);
+    const hydroOut = +gH.value;
+    const bioOut = +gB.value;
+    const nucOut = +gN.value;
+    const gasOut = +gG.value;
+    const solarOut = m.solar;
+
+    $('#gWindV').textContent = `${windInst} MW → ${windOut} MW live`;
+    $('#gHydroV').textContent = `${hydroOut} MW`;
+    $('#gBioV').textContent = `${bioOut} MW`;
+    $('#gNucV').textContent = `${nucOut} MW`;
+    $('#gGasV').textContent = `${gasOut} MW`;
+    $('#gridNote').textContent = `Demand target: ${m.demand.toLocaleString()} MW`;
+    $('#gSolarTxt').innerHTML = `☀️ <b>Automatic solar PV:</b> ${solarOut} MW (${m.note})`;
+
+    const total = windOut + solarOut + hydroOut + bioOut + nucOut + gasOut;
+    const diff = total - m.demand;
+
+    // Weighted CO2 intensity (g/kWh)
+    const co2Total = windOut * 12 + solarOut * 45 + hydroOut * 24 + bioOut * 180 + nucOut * 12 + gasOut * 490;
+    const co2 = total > 0 ? Math.round(co2Total / total) : 0;
+    const lowCarbon = total > 0 ? Math.round((windOut + solarOut + hydroOut + nucOut) / total * 100) : 0;
+
+    // Grid frequency simulation (50.0 Hz nominal)
+    const hz = clamp(50 + diff / 1200, 48.0, 52.0);
+    const balanced = Math.abs(diff) <= 250;
+    const short = diff < -250;
+
+    const parts = [
+      { k: 'Wind', v: windOut, c: '#12b886' },
+      { k: 'Solar', v: solarOut, c: '#fab005' },
+      { k: 'Hydro', v: hydroOut, c: '#1971c2' },
+      { k: 'Biomass', v: bioOut, c: '#5c940d' },
+      { k: 'Nuclear', v: nucOut, c: '#7048e8' },
+      { k: 'Gas', v: gasOut, c: '#e8590c' }
+    ];
+
+    const maxScale = 6200;
+    const barX = 24, barW = 372, barY = 78, barH = 38;
+    const demX = barX + clamp(m.demand / maxScale, 0, 1) * barW;
+
+    let x = barX, segs = '';
+    parts.forEach(p => {
+      if (!p.v) return;
+      const w = clamp(p.v / maxScale, 0, 1) * barW;
+      const drawW = Math.min(w, barX + barW - x);
+      if (drawW > 0) {
+        segs += `<rect x="${x.toFixed(1)}" y="${barY}" width="${drawW.toFixed(1)}" height="${barH}" fill="${p.c}"/>`;
+        if (drawW > 38) segs += `<text x="${(x + drawW / 2).toFixed(1)}" y="${barY + 23}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${p.k}</text>`;
+        x += drawW;
+      }
+    });
+
+    const statusCol = balanced ? '#2b8a3e' : short ? '#c92a2a' : '#d97706';
+    const statusTxt = balanced ? 'GRID BALANCED (50.0 Hz)' : short ? `SHORTFALL: ${Math.abs(diff)} MW — BLACKOUT RISK` : `SURPLUS: +${diff} MW — PUMP TO CRUACHAN / EXPORT`;
+    const lampFill = short ? '#868e96' : '#ffd43b';
+
+    $('#gridSvg').innerHTML = `
+      <rect width="420" height="265" fill="${CL['surface-2']}"/>
+      <rect x="16" y="14" width="388" height="36" rx="10" fill="${statusCol}"/>
+      <text x="210" y="37" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${statusTxt}</text>
+
+      <!-- Stacked supply bar -->
+      <text x="24" y="70" font-size="11" font-weight="700" fill="${CL.ink}">Live supply: ${total.toLocaleString()} MW</text>
+      <text x="396" y="70" text-anchor="end" font-size="11" font-weight="700" fill="${CL['ink-2']}">Grid freq: ${hz.toFixed(2)} Hz</text>
+      <rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>
+      <clipPath id="gridBarClip"><rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="8"/></clipPath>
+      <g clip-path="url(#gridBarClip)">${segs}</g>
+      <line x1="${demX.toFixed(1)}" y1="${barY - 6}" x2="${demX.toFixed(1)}" y2="${barY + barH + 10}" stroke="${CL.ink}" stroke-width="2.5" stroke-dasharray="4 2"/>
+      <text x="${Math.min(390, Math.max(85, demX)).toFixed(1)}" y="${barY + barH + 24}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.ink}">▲ Demand: ${m.demand.toLocaleString()} MW</text>
+
+      <!-- Legend row -->
+      ${parts.map((p, idx) => {
+        const lx = 24 + (idx % 3) * 130, ly = 158 + Math.floor(idx / 3) * 20;
+        return `<rect x="${lx}" y="${ly - 9}" width="11" height="11" rx="3" fill="${p.c}"/><text x="${lx + 16}" y="${ly}" font-size="10.5" fill="${CL.ink}">${p.k}: <b>${p.v}</b> MW</text>`;
+      }).join('')}
+
+      <!-- Bottom visual status panel -->
+      <rect x="16" y="198" width="388" height="52" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>
+      <circle cx="52" cy="224" r="14" fill="${lampFill}" opacity="${short ? .45 : .95}"/>
+      <text x="52" y="229" text-anchor="middle" font-size="15">${short ? '⚠️' : '💡'}</text>
+      <text x="78" y="219" font-size="11.5" font-weight="800" fill="${CL.ink}">${short ? 'Lights dimming — add dispatchable power!' : balanced ? 'Homes & industry powered steadily' : 'Extra clean power can charge batteries / hydro'}</text>
+      <text x="78" y="237" font-size="10.5" fill="${CL['ink-2']}">CO₂ intensity: ${co2} g/kWh (${co2 <= 80 ? 'very clean' : co2 <= 200 ? 'moderate' : 'high fossil emissions'})</text>`;
+
+    const badge = balanced ? ['Grid balanced ✓', 'g'] : short ? ['Blackout risk!', 'b'] : ['Surplus power', 'w'];
+    let advice = '';
+    if (short) {
+      advice = mode === 0
+        ? 'On a <b>calm winter evening</b>, wind delivers only 15% of its rated capacity and solar is 0 MW. Turn up <b>Hydro storage</b>, <b>Nuclear</b>, <b>Biomass</b> or <b>Gas</b> to close the gap!'
+        : 'Supply is below demand. Raise Wind, Hydro or another source until supply is within ±250 MW of demand.';
+    } else if (!balanced) {
+      advice = 'You are generating more electricity than Scotland needs right now. In real life, surplus wind is exported to England, used to pump water uphill at <b>Cruachan</b>, or curtailed (turbines paused). Try lowering <b>Natural gas</b> first to cut CO₂!';
+    } else if (co2 > 180) {
+      advice = 'The grid is stable, but heavy gas use keeps CO₂ high. Can you keep the lights on while lowering <b>Natural gas</b> and leaning more on <b>Hydro</b>, <b>Nuclear</b>, <b>Wind</b> or <b>Biomass</b>?';
+    } else {
+      advice = 'Excellent balance! You met Scotland’s demand while keeping emissions low — showing why a mix of renewables, storage and steady low-carbon power beats relying on one source.';
+    }
+
+    $('#gridInfo').innerHTML = `<h3><span class="badge ${badge[1]}">${badge[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${total.toLocaleString()}</div><div class="l">Supply (MW)</div></div>
+        <div class="stat"><div class="n" style="color:${co2 <= 80 ? 'var(--good)' : co2 <= 200 ? 'var(--warn)' : 'var(--bad)'}">${co2} g</div><div class="l">CO₂ / kWh</div></div>
+        <div class="stat"><div class="n">${lowCarbon}%</div><div class="l">Zero-carbon share</div></div>
+      </div>
+      <p class="small" style="margin:0">${advice}</p>`;
+  };
+
+  segOpts('#gridMode', MODES.map(m => m.n), 0, i => { mode = i; draw(); });
+  [gW, gH, gB, gN, gG].forEach(el => el.addEventListener('input', draw));
+  onTheme(draw);
+})();
+
+/* ---------- 4. Risks & trade-offs: sorter, comparator & quick check ---------- */
+(() => {
+  sorter($('#impSort'), [
+    { id: 'ren', label: '💨 Wind & Solar' },
+    { id: 'bio', label: '🌿 Plant-derived' },
+    { id: 'nuc', label: '☢️ Nuclear' },
+    { id: 'fos', label: '🔥 Fossil fuels' }
+  ], [
+    { t: 'Zero CO₂ released while generating electricity', b: 'ren' },
+    { t: 'Output drops on calm, dark winter evenings', b: 'ren' },
+    { t: 'Free, inexhaustible natural energy flow', b: 'ren' },
+    { t: 'Absorbs CO₂ through photosynthesis while growing', b: 'bio' },
+    { t: 'Can compete with food crops for fertile land', b: 'bio' },
+    { t: 'Turns food waste and slurry into methane gas', b: 'bio' },
+    { t: 'Steady 24/7 low-carbon baseload power', b: 'nuc' },
+    { t: 'Creates long-lived radioactive waste', b: 'nuc' },
+    { t: 'Very high cost to build and decommission', b: 'nuc' },
+    { t: 'Switches on rapidly for winter peak demand', b: 'fos' },
+    { t: 'Releases ancient locked-up carbon as CO₂', b: 'fos' },
+    { t: 'Finite reserve with volatile global prices', b: 'fos' }
+  ]);
+
+  const LENSES = [
+    {
+      n: '🌍 Climate & CO₂',
+      bars: [
+        ['Wind / Hydro / Nuclear', 15, '12–24 g/kWh', '#2b8a3e'],
+        ['Solar PV (lifecycle)', 45, '~45 g/kWh', '#37b24d'],
+        ['Biomass (lifecycle)', 180, '50–230 g/kWh', '#d97706'],
+        ['Natural gas', 490, '~490 g/kWh', '#e8590c'],
+        ['Coal (phased out UK)', 820, '~820 g/kWh', '#c92a2a']
+      ],
+      max: 850,
+      title: 'Climate impact (lifecycle g CO₂e/kWh)',
+      body: 'Renewables and nuclear sit at the very bottom of the emissions scale. Fossil fuels release ancient carbon that stays in the atmosphere for centuries. Biomass depends heavily on whether forests regrow and whether waste or whole trees are burned.'
+    },
+    {
+      n: '☢️ Waste & safety',
+      bars: [
+        ['Wind & Solar (recycling)', 18, 'Low risk', '#2b8a3e'],
+        ['Biomass (smoke/NOₓ)', 42, 'Local air quality', '#d97706'],
+        ['Nuclear (waste/rare risk)', 55, 'Strict containment', '#7048e8'],
+        ['Fossil fuels (air pollution)', 92, 'High daily harm', '#c92a2a']
+      ],
+      max: 100,
+      title: 'Health, pollution & waste hazards',
+      body: 'Fossil-fuel air pollution (particulates, NO₂, SO₂) causes millions of premature deaths worldwide every year alongside climate risk. Nuclear power has a very low death rate per kWh in normal operation, but produces high-level radioactive waste that remains hazardous for thousands of years and demands strict safety.'
+    },
+    {
+      n: '💰 Cost & security',
+      bars: [
+        ['Onshore wind & solar', 28, 'Cheapest new build', '#2b8a3e'],
+        ['Offshore wind + grid', 48, 'Moderate + cables', '#1971c2'],
+        ['Natural gas (volatile)', 72, 'Price-spike risk', '#e8590c'],
+        ['New nuclear build', 88, 'High upfront cost', '#7048e8']
+      ],
+      max: 100,
+      title: 'Cost & energy security',
+      body: 'Wind and solar are now the cheapest new electricity sources to build, and nobody can cut off Scotland’s wind — boosting energy security. However, adding transmission lines and storage adds system cost. Gas is quick to build but leaves bills exposed to global fuel price spikes; nuclear has huge upfront costs but predictable fuel costs.'
+    },
+    {
+      n: '🦉 Land & wildlife',
+      bars: [
+        ['Nuclear (compact site)', 12, 'Tiny footprint', '#2b8a3e'],
+        ['Offshore wind', 34, 'Seabird/cable care', '#1971c2'],
+        ['Hydro reservoirs', 58, 'Flooded valleys', '#d97706'],
+        ['Energy crops (biofuels)', 90, 'Large farmland area', '#c92a2a']
+      ],
+      max: 100,
+      title: 'Land footprint & ecosystem impact',
+      body: 'Nuclear packs gigawatts onto a tiny coastal site. Onshore wind spreads across hills, though sheep and crops share the land underneath. Growing dedicated biofuel crops requires vast areas of farmland — which is why waste-based bioenergy protects biodiversity far better.'
+    }
+  ];
+
+  let cur = 0;
+  const draw = () => {
+    const L = LENSES[cur];
+    const rowH = L.bars.length === 5 ? 36 : 42;
+    let h = `<rect width="410" height="220" fill="${CL['surface-2']}"/>`;
+    L.bars.forEach(([lbl, val, txt, col], i) => {
+      const y = 26 + i * rowH;
+      const w = Math.max(12, val / L.max * 360);
+      h += `<text x="20" y="${y}" font-size="11" font-weight="700" fill="${CL.ink}">${lbl}</text>`;
+      h += `<text x="390" y="${y}" text-anchor="end" font-size="10.5" font-weight="800" fill="${col}">${txt}</text>`;
+      h += `<rect x="20" y="${y + 5}" width="370" height="13" rx="6.5" fill="${CL.surface}" stroke="${CL.line}"/>`;
+      h += `<rect x="20" y="${y + 5}" width="${w.toFixed(1)}" height="13" rx="6.5" fill="${col}"/>`;
+    });
+    $('#trdSvg').innerHTML = h;
+    $('#trdInfo').innerHTML = `<h3>${L.title}</h3><p style="margin:0">${L.body}</p>`;
+  };
+  segOpts('#trdSel', LENSES.map(x => x.n), 0, i => { cur = i; draw(); });
+  onTheme(draw);
+
+  quiz($('#impQuiz'), [
+    qz('How does Cruachan pumped-storage hydro help when Scotland has too much wind power?', 'It uses surplus electricity to pump water uphill into a reservoir for later use', ['It burns the extra wind to make coal', 'It shuts off all Scottish homes'], 'Water stored uphill holds gravitational potential energy ready to release within minutes.'),
+    qz('Why is a calm, freezing winter evening difficult for a grid built only on wind and solar?', 'Electricity demand is highest while solar is zero and wind output drops', ['Wind turbines freeze solid above 0 °C', 'Solar panels use up grid electricity at night'], 'Intermittent renewables need storage and dispatchable backup for calm winter peaks.'),
+    qz('What is the main long-term waste risk of nuclear fission power stations?', 'Long-lived radioactive waste that must be stored securely for thousands of years', ['Huge clouds of carbon dioxide every day', 'Acid rain from burning uranium'], 'Nuclear produces very low CO₂, but radioactive waste and decommissioning are major challenges.'),
+    qz('How does generating more power from Scottish wind, hydro and waste biogas improve energy security?', 'It uses local resources instead of relying on imported fuels with unstable prices', ['It stops the weather from changing', 'It eliminates the need for electricity pylons'], 'Home-grown energy reduces vulnerability to global fuel shortages and price shocks.')
+  ]);
+})();
+
+/* ---------- 5. Forming an informed view (decision scenarios) ---------- */
+(() => {
+  const SCENS = [
+    {
+      n: '🏝️ Remote Scottish island',
+      prompt: 'An island community in the Hebrides has strong winds, regular tides, lots of seaweed/farm waste, and expensive diesel generators shipped in by ferry. Which plan gives the best balance?',
+      opts: [
+        {
+          n: 'Diesel generators only',
+          scores: [90, 15, 30, 55],
+          verdict: ['Weak long-term choice', 'b'],
+          why: '<b>Reliable but costly and polluting.</b> Diesel works in any weather, but shipping fossil fuel by ferry makes electricity very expensive, harms energy security and emits high CO₂.'
+        },
+        {
+          n: 'Wind turbines only (no storage)',
+          scores: [35, 95, 70, 80],
+          verdict: ['Unreliable alone', 'w'],
+          why: '<b>Very low CO₂, but blackout risk.</b> Wind is abundant and cheap on the island, yet calm days would leave homes and the local clinic without power.'
+        },
+        {
+          n: 'Wind + battery + waste biogas backup',
+          scores: [92, 88, 82, 86],
+          verdict: ['Strong informed mix ✓', 'g'],
+          why: '<b>Covers every weak spot.</b> Local wind provides cheap, zero-carbon power most of the year; batteries smooth hourly dips; and an anaerobic digester turning farm slurry and food waste into <b>biogas</b> gives local, dispatchable backup during calm weeks.'
+        }
+      ]
+    },
+    {
+      n: '❄️ Winter peak power',
+      prompt: 'Across central Scotland, electricity demand surges on dark, windless January evenings as more homes switch to electric heat pumps and EVs. How should the grid prepare?',
+      opts: [
+        {
+          n: 'Build new coal stations',
+          scores: [90, 5, 45, 25],
+          verdict: ['Fails climate goals', 'b'],
+          why: '<b>High reliability, unacceptable emissions.</b> Coal delivers steady power, but at ~820 g CO₂/kWh plus heavy air pollution it directly conflicts with UK and Scottish net-zero commitments.'
+        },
+        {
+          n: 'Solar farms across Scotland',
+          scores: [10, 90, 50, 65],
+          verdict: ['Wrong tool for winter nights', 'w'],
+          why: '<b>Good in summer, zero at 6 pm in January.</b> Solar panels cannot cover dark Scottish winter evenings without huge multi-day storage.'
+        },
+        {
+          n: 'Offshore wind + pumped hydro + nuclear/biomass',
+          scores: [94, 90, 76, 80],
+          verdict: ['Resilient low-carbon mix ✓', 'g'],
+          why: '<b>Balances intermittency with firm power.</b> Offshore wind supplies bulk cheap power; expanded pumped-storage hydro (like Cruachan) and batteries cover peak surges; and steady nuclear plus sustainably sourced waste biomass provide reliable winter backup.'
+        }
+      ]
+    },
+    {
+      n: '🚌 Heavy transport & farming',
+      prompt: 'Electric cars work well with renewable electricity, but rural buses, timber lorries and Highland tractors need high energy in a compact tank. What is the most sustainable option?',
+      opts: [
+        {
+          n: 'Keep standard fossil diesel',
+          scores: [95, 18, 70, 50],
+          verdict: ['Locks in high CO₂', 'b'],
+          why: '<b>Practical today, unsustainable long-term.</b> Diesel packs high energy density, but keeps transport emissions and urban NO₂ air pollution dangerously high.'
+        },
+        {
+          n: 'Palm-oil biodiesel from cleared forest',
+          scores: [88, 22, 60, 12],
+          verdict: ['Severe hidden risk', 'b'],
+          why: '<b>Plant-derived does NOT automatically mean green.</b> Clearing rainforest for palm-oil plantations destroys biodiversity and releases massive carbon stores — often worse than fossil diesel.'
+        },
+        {
+          n: 'Electrify buses + waste-oil biodiesel / biomethane',
+          scores: [88, 84, 78, 88],
+          verdict: ['Smart targeted mix ✓', 'g'],
+          why: '<b>Matches fuel to vehicle.</b> Urban and short-route buses run cleanly on renewable electricity, while heavy tractors and timber lorries use biodiesel from <b>used cooking oil</b> or <b>biomethane</b> upgraded from farm waste — avoiding deforestation and food-vs-fuel.'
+        }
+      ]
+    }
+  ];
+
+  let sc = 0, ch = 2;
+  const chEl = $('#decChoice');
+
+  const renderChoices = () => {
+    const S = SCENS[sc];
+    $('#decPrompt').textContent = S.prompt;
+    ch = clamp(ch, 0, S.opts.length - 1);
+    chEl.innerHTML = S.opts.map((o, i) => `<button type="button" data-i="${i}" class="${i === ch ? 'on' : ''}">${o.n}</button>`).join('');
+  };
+
+  const draw = () => {
+    const O = SCENS[sc].opts[ch];
+    const labels = ['Reliability', 'Low CO₂ impact', 'Cost & practicality', 'Land & biodiversity'];
+    let h = `<rect width="400" height="215" fill="${CL['surface-2']}"/>`;
+    h += `<text x="20" y="26" font-size="12.5" font-weight="800" fill="${CL.ink}">Evaluation scorecard: ${O.n}</text>`;
+    O.scores.forEach((v, i) => {
+      const y = 54 + i * 40;
+      const col = v >= 75 ? '#2b8a3e' : v >= 45 ? '#d97706' : '#c92a2a';
+      h += `<text x="20" y="${y}" font-size="11" font-weight="700" fill="${CL.ink}">${labels[i]}</text>`;
+      h += `<text x="380" y="${y}" text-anchor="end" font-size="11" font-weight="800" fill="${col}">${v} / 100</text>`;
+      h += `<rect x="20" y="${y + 6}" width="360" height="14" rx="7" fill="${CL.surface}" stroke="${CL.line}"/>`;
+      h += `<rect x="20" y="${y + 6}" width="${(v * 3.6).toFixed(1)}" height="14" rx="7" fill="${col}"/>`;
+    });
+    $('#decSvg').innerHTML = h;
+    $('#decInfo').innerHTML = `<h3><span class="badge ${O.verdict[1]}">${O.verdict[0]}</span></h3><p style="margin:0">${O.why}</p>`;
+  };
+
+  segOpts('#decScen', SCENS.map(x => x.n), 0, i => { sc = i; ch = 0; renderChoices(); draw(); });
+  chEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ch = +b.dataset.i; renderChoices(); draw(); });
+  renderChoices(); onTheme(draw);
+
+  quiz($('#decQuiz'), [
+    qz('Why is a balanced “energy mix” better than relying on a single energy source?', 'Different sources cover each other’s weaknesses (e.g. storage and dispatchable backup cover intermittent wind)', ['One source is illegal under UK law', 'Mixing sources makes electricity faster in wires'], 'Combining wind, solar, hydro storage, nuclear and waste bioenergy balances cost, carbon and reliability.'),
+    qz('Which biofuel feedstock avoids BOTH deforestation and the food-vs-fuel conflict?', 'Used cooking oil and food/farm waste', ['Clearing tropical rainforest for palm oil', 'Replacing wheat food crops with maize ethanol'], 'Waste feedstocks recycle carbon without taking extra farmland or forest.'),
+    qz('A pupil writes: “Wind is 100% perfect because it has zero drawbacks.” Why is this NOT a strong informed view?', 'It ignores real limitations such as intermittency, grid upgrades and land/wildlife siting', ['Wind actually emits more CO₂ than coal', 'Scotland does not have enough wind for turbines'], 'An informed view evaluates both benefits AND risks using evidence.'),
+    qz('Which combination best powers a remote Scottish island sustainably?', 'Local wind/tidal power paired with battery storage and waste biogas backup', ['Imported diesel generators alone', 'Solar panels alone with no storage'], 'Local renewables cut fuel imports and CO₂ while storage + waste biogas keep lights on in calm spells.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

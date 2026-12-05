@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natural and Artificial Plant Propagation Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#2b8a3e; --accent-soft:#ebfbee; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#8ce99a; --accent-soft:#102d17; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#8ce99a; --accent-soft:#102d17; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ebfbee 0%,#8ce99a 18%,#37b24d 45%,#2b8a3e 72%,#0b2310 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-65px;bottom:-60px;width:380px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.45rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.25rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & botanical green dark-mode contrast */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+
+:root[data-theme="dark"] .btn.primary{color:#0b2310}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0b2310}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Planet Earth: biodiversity and interdependence · Biology · Fourth Level</div>
+    <h1>Natural &amp; Artificial Plant Propagation</h1>
+    <p class="sub">Compare how plants make new offspring naturally by seeds, bulbs, tubers, runners and rhizomes with artificial techniques such as cuttings, grafting, layering and tissue culture. Explore Scottish seed potatoes, soft fruit and orchards — and test how cloning affects global food security.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-02a</span>
+      <span class="chip"><b>4</b> natural vegetative organs</span>
+      <span class="chip"><b>4</b> artificial techniques</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroPlant"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#sexual">1 · Sexual vs asexual</a>
+    <a href="#natural">2 · Natural propagation</a>
+    <a href="#artificial">3 · Artificial techniques</a>
+    <a href="#commercial">4 · Commercial &amp; food security</a>
+    <a href="#choose">5 · Choosing a method</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 SEXUAL VS ASEXUAL -->
+<section class="topic" id="sexual">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Sexual vs asexual plant propagation</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-02a</span><span class="tag">Fourth Level</span><span class="tag">Inheritance link</span></div>
+  <p class="lead"><b>Propagation</b> means making new plants from existing ones. Plants reproduce in two fundamentally different ways. <b>Sexual reproduction</b> joins a male gamete (inside pollen) with a female gamete (ovule) during fertilisation to form <b>seeds</b>, creating <b>genetic variation</b>. <b>Asexual (vegetative) propagation</b> grows new plants from a stem, leaf or root of a single parent with no fertilisation, creating genetically identical <b>clones</b>.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h3>Compare seeds vs clones</h3>
+      <div class="seg" id="sxMode" role="group" aria-label="Compare sexual and asexual propagation"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="sxSvg" viewBox="0 0 400 245" role="img" aria-label="Comparison of sexual seed reproduction and asexual clonal propagation"></svg>
+      <div class="info" id="sxInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — plants can use both!</b> Many plant species are not limited to one strategy. A strawberry plant produces <b>seeds</b> on its berries (sexual reproduction, giving variation) <i>and</i> sends out horizontal <b>runners</b> (asexual propagation, rapidly making clones in good soil).</div>
+  </div>
+</section>
+
+<!-- 2 NATURAL VEGETATIVE PROPAGATION -->
+<section class="topic" id="natural">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Natural vegetative propagation</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-02a</span><span class="tag">Asexual reproduction</span><span class="tag">Storage organs</span></div>
+  <p class="lead">In nature, many perennial plants survive Scottish winters and spread quickly without waiting for pollinators or seeds. They use specialised vegetative structures — <b>bulbs</b>, <b>tubers</b>, <b>runners (stolons)</b> and <b>rhizomes</b> — packed with stored starch or sugars and carrying buds ready to sprout into new clone plants.</p>
+
+  <div class="card">
+    <h3>Explore the four natural vegetative structures</h3>
+    <div class="src-cards" id="natCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="natSvg" viewBox="0 0 400 235" role="img" aria-label="Natural vegetative propagation structure diagram"></svg>
+      <div class="info" id="natInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Sort the natural propagation structures</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="natSort"></div>
+  </div>
+</section>
+
+<!-- 3 ARTIFICIAL PROPAGATION -->
+<section class="topic" id="artificial">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Artificial propagation techniques</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-02a</span><span class="tag">Horticulture</span><span class="tag">Tissue culture</span></div>
+  <p class="lead">Gardeners, farmers and plant scientists use four main artificial techniques to clone prized varieties quickly and reliably: <b>stem cuttings</b> (often with <b>rooting powder</b>), <b>grafting</b>, <b>layering</b> and <b>micropropagation (tissue culture)</b>. Every method produces genetically identical clones, but each suits different plants, budgets and scales.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h3>Inspect each artificial technique</h3>
+      <div class="seg" id="artMode" role="group" aria-label="Choose an artificial propagation technique"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="artSvg" viewBox="0 0 400 245" role="img" aria-label="Artificial plant propagation technique diagram"></svg>
+      <div class="info" id="artInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — key practical steps:</b> For <b>stem cuttings</b>, strip the lower leaves and cover with a clear propagator lid so the shoot loses minimal water by transpiration while it has no roots; dipping the cut end in <b>rooting powder</b> supplies plant hormones (<b>auxins</b>) that stimulate new root growth. For <b>micropropagation</b>, every tool and jar must stay strictly <b>sterile</b> — otherwise bacteria or fungi rapidly overgrow the nutrient agar jelly.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: natural &amp; artificial propagation</h3>
+    <div id="artQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 COMMERCIAL USE & FOOD SECURITY -->
+<section class="topic" id="commercial">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Commercial horticulture &amp; food security</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-02a</span><span class="tag">Scottish agriculture</span><span class="tag">Food security</span></div>
+  <p class="lead">Commercial farming depends on asexual propagation to deliver high <b>yields</b>, predictable taste, uniform ripening and <b>disease-free</b> starter stock. Scotland’s world-famous seed potato and Tayside soft-fruit industries rely on it. Yet planting huge fields of a single clone — a <b>monoculture</b> — creates a serious <b>food security</b> risk: if a crop disease such as <b>potato late blight</b> strikes, every genetically identical plant is equally vulnerable.</p>
+
+  <div class="card">
+    <h3>Food security simulator: clonal uniformity vs crop disease</h3>
+    <div class="grid2 even">
+      <div class="slider">
+        <div class="sl-head"><span>Clonal uniformity (% of field from 1 clone)</span><b id="fsUniV"></b></div>
+        <input type="range" id="fsUni" min="0" max="100" step="5" value="85">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Crop disease severity (e.g. potato late blight)</span><b id="fsDisV"></b></div>
+        <input type="range" id="fsDis" min="0" max="100" step="5" value="50">
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="fsSvg" viewBox="0 0 420 255" role="img" aria-label="Crop field simulation showing clonal uniformity and disease impact"></svg>
+      <div class="info" id="fsInfo"></div>
+    </div>
+    <div style="margin-top:14px">
+      <p class="small muted" style="margin-bottom:8px">Explore real Scottish commercial uses and global food security safeguards:</p>
+      <div class="seg" id="fsCase" role="group" aria-label="Commercial and food security examples"></div>
+      <div class="callout" id="fsCaseBox" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: commercial use &amp; food security</h3>
+    <div id="fsQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 CHOOSING THE RIGHT METHOD -->
+<section class="topic" id="choose">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Choosing the right propagation method</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-02a</span><span class="tag">Evaluation</span><span class="tag">Trade-offs</span></div>
+  <p class="lead">There is no single “best” propagation technique. Commercial growers, garden centres and plant breeders choose a method by balancing <b>cost</b>, <b>speed</b>, <b>scale</b>, <b>genetic uniformity vs variation</b> and <b>disease control</b>. Test five real scenarios below to see why each method wins — and what trade-offs come with it.</p>
+
+  <div class="card">
+    <div style="margin-bottom:12px">
+      <p class="small muted" style="margin-bottom:8px">Select a grower or scientist scenario:</p>
+      <div class="seg" id="chScen" role="group" aria-label="Propagation scenarios"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="chSvg" viewBox="0 0 420 245" role="img" aria-label="Propagation method scorecard comparison"></svg>
+      <div class="info" id="chInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: pick the best propagation method</h3>
+    <div id="chQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These statements are based on the Education Scotland Fourth Level science benchmarks for SCN 4-02a. Tick each one when you can explain it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-02a: <i>I have propagated and grown plants using a variety of different methods. I can compare these methods and develop my understanding of their commercial use.</i> · Benchmarks: natural propagation (seeds, bulbs, tubers, runners, rhizomes); artificial propagation (cuttings with rooting powder, grafting, layering, micropropagation/tissue culture); sexual vs asexual reproduction; commercial horticulture and implications for food security · Links: SCN 3-02a (photosynthesis), SCN 4-01a (interdependence and biodiversity).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); SASA (Science and Advice for Scottish Agriculture — Scottish Seed Potato Classification Scheme); Royal Botanic Gardens, Kew (Millennium Seed Bank). Models and yield curves are simplified to illustrate biological and agricultural principles.</p>
+    <p>S2 / S3 Science · Planet Earth · Biology · Fourth Level · Related pages: <a href="SCN 3-02a - Planet Earth - Photosynthesis Lab.html" class="otherlink" data-file="SCN 3-02a - Planet Earth - Photosynthesis Lab.html">Photosynthesis (Third Level)</a> · <a href="SCN 4-01a - Planet Earth - Interdependence, Food Webs and Adaptation Lab.html" class="otherlink" data-file="SCN 4-01a - Planet Earth - Interdependence, Food Webs and Adaptation Lab.html">Interdependence, Food Webs and Adaptation</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "prop4", "name": "S2/S3 Natural and Artificial Plant Propagation Lab", "file": "prop4-progress.json", "topic": "natural and artificial plant propagation", "emoji": "🌱", "links": {}};
+
+const FLASHCARDS = [
+  ['Sexual vs asexual', 'What is plant propagation?', 'Creating new plants from existing parent plants, either sexually (using seeds) or asexually (making clones from vegetative parts).'],
+  ['Sexual vs asexual', 'What is the main genetic difference between seeds and clones?', 'Seeds formed by sexual reproduction show genetic variation; clones formed by asexual propagation are genetically identical to the parent.'],
+  ['Sexual vs asexual', 'Which gametes fuse during sexual reproduction in flowering plants?', 'A male gamete (in pollen) fuses with a female gamete (ovule) during fertilisation to form a seed.'],
+  ['Sexual vs asexual', 'Why is genetic variation from seeds useful in nature?', 'If a new disease or climate shift arrives, some genetically varied offspring may carry resistance and survive.'],
+  ['Sexual vs asexual', 'Why do commercial growers often prefer asexual propagation over seeds?', 'It is faster and guarantees every new plant keeps the exact desired flavour, yield, flower colour or harvest date.'],
+  ['Natural propagation', 'What is a bulb? Give two examples.', 'A short underground stem surrounded by fleshy, food-storing leaf bases that form daughter bulbs (offsets), e.g. daffodil, onion, tulip.'],
+  ['Natural propagation', 'What is a stem tuber? Give an example.', 'A swollen tip of an underground stem packed with starch; dormant buds (“eyes”) sprout into new clone plants, e.g. potato.'],
+  ['Natural propagation', 'What is a runner (stolon)? Give two examples.', 'A horizontal stem growing above the soil surface that roots at nodes to form new plantlets, e.g. strawberry and spider plant.'],
+  ['Natural propagation', 'What is a rhizome? Give two examples.', 'A thick horizontal stem growing underground that stores food and sends up new shoots and roots, e.g. iris, ginger, couch grass.'],
+  ['Natural propagation', 'What is the key difference between a runner and a rhizome?', 'A runner (stolon) grows horizontally above the ground, whereas a rhizome grows horizontally underground.'],
+  ['Natural propagation', 'Why do bulbs and tubers contain large stores of starch or sugars?', 'To provide energy for rapid shoot and root growth in spring before new leaves can photosynthesise.'],
+  ['Artificial methods', 'What does rooting powder contain and why is it used on stem cuttings?', 'It contains plant growth hormones (auxins) that stimulate fast root growth at the cut base of the stem.'],
+  ['Artificial methods', 'Why do gardeners strip lower leaves and use a clear propagator lid on cuttings?', 'To keep humidity high and reduce water loss by transpiration until new roots grow to absorb water.'],
+  ['Artificial methods', 'In grafting, what are the scion and the rootstock?', 'The scion is the upper twig chosen for its prized fruit or flowers; the rootstock is the lower rooted plant chosen for hardiness, size control or disease resistance.'],
+  ['Artificial methods', 'Why must the cambium layers of scion and rootstock line up during grafting?', 'So their vascular transport tissues (xylem and phloem) fuse and carry water and sugars smoothly across the join.'],
+  ['Artificial methods', 'How does layering work?', 'A flexible low stem is bent down and pegged into damp soil while still attached to the parent plant; once roots form, it is cut free.'],
+  ['Artificial methods', 'What is micropropagation (tissue culture)?', 'Growing hundreds of genetically identical, disease-free plantlets from tiny pieces of plant tissue (explants) on sterile nutrient agar jelly with hormones.'],
+  ['Commercial & food security', 'Why must micropropagation be carried out in completely sterile conditions?', 'Bacteria and fungi thrive on sugary nutrient agar and would rapidly contaminate and kill the tiny plant explants.'],
+  ['Commercial & food security', 'Why is Scotland famous for producing high-grade seed potatoes?', 'Scotland’s cool, windy climate has far fewer virus-carrying aphids, and strict SASA certification ensures clean, disease-free seed tubers.'],
+  ['Commercial & food security', 'How does Tayside’s soft-fruit industry use artificial and natural cloning?', 'Raspberries, strawberries and blackcurrants are cloned via runners, cuttings and micropropagation to ensure sweet taste and uniform ripening.'],
+  ['Commercial & food security', 'What is a monoculture?', 'Growing a single crop variety (often genetically identical clones) across a large area of farmland.'],
+  ['Commercial & food security', 'Why can clonal monocultures threaten food security when disease strikes?', 'Because every plant has the same genes and same susceptibility, one pathogen (like potato late blight) can wipe out the entire crop.'],
+  ['Commercial & food security', 'How do seed banks (such as Kew’s Millennium Seed Bank) protect food security?', 'They store genetically diverse seeds — including wild crop relatives — so scientists can breed new disease- and climate-resistant varieties.'],
+  ['Choosing methods', 'When is micropropagation worth its high laboratory cost?', 'When producing thousands of guaranteed virus-free starter plants quickly (e.g. nuclear-stock Scottish seed potatoes or rare orchids).'],
+  ['Choosing methods', 'Why are commercial apple trees grafted rather than grown from apple pips?', 'Apple seeds show genetic variation and rarely taste like the parent; grafting copies the exact fruit variety onto a compact, hardy rootstock.'],
+  ['Choosing methods', 'Why would a scientist use sexual cross-pollination instead of cloning?', 'To combine useful genes from two parents and create genetic variation — for example, breeding a new blight-resistant potato variety.'],
+  ['Choosing methods', 'When is layering better than taking a simple stem cutting?', 'For woody shrubs or brambles that are slow to root once detached, because the stem still receives water and sugars from the parent while rooting.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Sexual vs asexual propagation', x: `In sexual reproduction, a male gamete in pollen fuses with an ovule during [[fertilisation|transpiration|germination|grafting]] to produce seeds. Because genes are mixed from two gametes, seeds create genetic [[variation|cloning|monoculture|sterility]]. By contrast, asexual propagation needs only [[one|two|four|zero]] parent plant and produces genetically identical [[clones|hybrids|gametes|mutants]]. Many plants such as strawberries can reproduce using [[both|neither|only sexual|only artificial]] methods.` },
+  { h: 'Natural vegetative propagation', x: `Daffodils and onions overwinter as [[bulbs|runners|tubers|cuttings]], made of fleshy leaf bases storing food around a short stem. Potatoes are swollen underground stem tips called [[tubers|rhizomes|stolons|bulbs]] whose buds (“eyes”) sprout into new shoots. Strawberry plants spread rapidly using horizontal above-ground stems called [[runners|rhizomes|scions|calluses]]. Irises and ginger spread via thick underground horizontal stems called [[rhizomes|runners|leaves|petals]]. All four natural structures supply stored [[food|chlorophyll|pollen|auxin]] to help daughter plants establish quickly.` },
+  { h: 'Artificial propagation techniques', x: `Gardeners dip the base of a stem cutting into [[rooting powder|fertiliser|starch|bleach]] containing auxins to stimulate new roots, and cover the pot to reduce water loss by [[transpiration|respiration|pollination|digestion]]. In [[grafting|layering|sowing|germination]], a shoot called a [[scion|stolon|rhizome|gamete]] is joined onto a hardy rootstock. Growing hundreds of tiny explants on sterile nutrient agar jelly is called [[micropropagation|layering|pollination|transpiration]].` },
+  { h: 'Commercial horticulture & food security', x: `Scotland’s cool climate limits virus-carrying [[aphids|earthworms|bees|frogs]], helping SASA certify disease-free Scottish [[seed potatoes|bananas|rice|olives]] for export. Planting huge fields with a single genetically identical clone creates a [[monoculture|seed bank|food web|ecosystem]]. In the 1840s, a fungal-like pathogen called potato [[late blight|mildew|rust|mosaic]] devastated clonal potato crops. Global vaults like Kew’s Millennium [[Seed Bank|Rootstock|Propagator|Glasshouse]] preserve genetic diversity for future crop breeding.` },
+  { h: 'Choosing the right propagation method', x: `To breed a brand-new drought-resistant crop variety, plant scientists must use [[sexual reproduction|stem cuttings|grafting|layering]] to generate genetic variation. To produce compact orchard trees with identical fruit flavour, growers use [[grafting|seeds|runners|rhizomes]]. To produce thousands of certified virus-free starter plantlets all year round, laboratories use [[micropropagation|bulbs|layering|pollination]]. For a woody shrub that fails to root as a detached cutting, [[layering|tissue culture|seed saving|sowing]] keeps it supplied by the parent. Every propagation decision balances yield and uniformity against cost and [[disease resilience|gravity|day length|soil colour]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can explain the difference between sexual reproduction (seeds, genetic variation) and asexual propagation (clones, genetically identical).', 'SCN 4-02a'],
+  ['I can describe and compare four natural vegetative propagation structures: bulbs, tubers, runners (stolons) and rhizomes.', 'SCN 4-02a'],
+  ['I can describe how to take a successful stem cutting using rooting powder (auxin) and high humidity.', 'SCN 4-02a'],
+  ['I can explain how grafting joins a scion onto a rootstock and why orchards rely on it.', 'SCN 4-02a'],
+  ['I can describe layering and micropropagation (tissue culture), including why sterile conditions are vital in tissue culture.', 'SCN 4-02a'],
+  ['I can explain why commercial growers (such as Scottish seed potato and soft-fruit farms) use cloning for yield, quality and disease-free stock.', 'SCN 4-02a'],
+  ['I can explain the food security risk of clonal monocultures (such as potato blight) and the role of genetic diversity and seed banks.', 'SCN 4-02a'],
+  ['I can choose and justify the most suitable propagation method for a given horticultural or scientific goal.', 'SCN 4-02a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: propagating stem cutting in glass jar & sprouting bulb ---------- */
+(() => {
+  const g = $('#heroPlant'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000, sway = Math.sin(s * 1.2) * 5, pulse = 0.5 + 0.5 * Math.sin(s * 1.8);
+    let h = `<ellipse cx="245" cy="336" rx="125" ry="18" fill="#0b2310" opacity=".4"/>`;
+    // Glass propagation jar
+    h += `<path d="M188,200 L182,315 Q182,332 200,332 L264,332 Q282,332 282,315 L276,200 Z" fill="#ffffff" fill-opacity=".16" stroke="#d3f9d8" stroke-width="2.5"/>`;
+    h += `<ellipse cx="232" cy="200" rx="44" ry="8" fill="#ffffff" fill-opacity=".22" stroke="#d3f9d8" stroke-width="2"/>`;
+    // Water inside jar
+    h += `<path d="M186,246 L183,315 Q183,330 200,330 L264,330 Q281,330 281,315 L278,246 Z" fill="#74c0fc" fill-opacity=".35"/>`;
+    h += `<ellipse cx="232" cy="246" rx="45.5" ry="6.5" fill="#a5d8ff" fill-opacity=".42"/>`;
+    // Stem cutting & growing white roots
+    h += `<path d="M232,276 Q${232 + sway * .25},210 ${236 + sway},132" stroke="#d3f9d8" stroke-width="6.5" stroke-linecap="round" fill="none"/>`;
+    const rLen = 14 + pulse * 6;
+    h += `<path d="M232,274 Q216,290 ${204 - pulse * 4},${298 + rLen * .4} M232,274 Q228,298 224,${304 + rLen * .5} M232,274 Q248,292 ${260 + pulse * 4},${298 + rLen * .4} M232,278 Q240,300 245,${308 + rLen * .3}" stroke="#f8f9fa" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".9"/>`;
+    // Leaves swaying on cutting
+    h += `<g transform="translate(${(sway * .6).toFixed(1)},0)">`;
+    h += `<path d="M234,174 Q192,158 176,128 Q210,130 234,162 Z" fill="#8ce99a"/>`;
+    h += `<path d="M235,156 Q278,136 296,104 Q260,112 236,144 Z" fill="#69db7c"/>`;
+    h += `<path d="M236,134 Q216,96 238,68 Q258,96 238,134 Z" fill="#b2f2bb"/>`;
+    h += `</g>`;
+    // Sprouting bulb beside jar
+    h += `<ellipse cx="144" cy="316" rx="28" ry="22" fill="#e9c46a" stroke="#b07d3c" stroke-width="2"/>`;
+    h += `<path d="M126,316 Q144,296 162,316" stroke="#b07d3c" stroke-width="1.5" fill="none" opacity=".6"/>`;
+    h += `<path d="M144,296 Q${136 + sway * .4},260 ${126 + sway * .6},236" stroke="#b2f2bb" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+    h += `<path d="M144,296 Q${152 + sway * .4},258 ${160 + sway * .5},232" stroke="#8ce99a" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+    // Tiny rising water bubbles in jar
+    const b1y = 315 - ((s * 22) % 62), b2y = 315 - (((s * 17) + 28) % 62);
+    h += `<circle cx="212" cy="${b1y.toFixed(1)}" r="2.8" fill="#ffffff" opacity=".65"/>`;
+    h += `<circle cx="250" cy="${b2y.toFixed(1)}" r="2.2" fill="#ffffff" opacity=".55"/>`;
+    g.innerHTML = `<g transform="translate(12,0)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Sexual vs asexual propagation ---------- */
+(() => {
+  const MODES = [
+    {
+      n: '🌸 Sexual (seeds)',
+      title: 'Sexual reproduction (seeds)',
+      badge: ['Genetic variation', 'n'],
+      kv: [
+        ['How it works', 'Pollen (male gamete) fertilises an ovule (female gamete) inside a flower to form seeds.'],
+        ['Offspring genetics', '<b>Genetically varied</b> — every seedling inherits a unique combination of genes.'],
+        ['Speed &amp; reliability', 'Slower to reach maturity; seeds need the right warmth, water and oxygen to germinate.'],
+        ['Disease resilience', '<b>High</b> — if a new disease arrives, some varied seedlings may carry resistance.'],
+        ['Best used for', 'Breeding new crop varieties, natural dispersal to new habitats and long-term seed storage.']
+      ],
+      art: () => `<rect width="400" height="245" fill="${CL['surface-2']}"/>
+        <circle cx="95" cy="64" r="32" fill="#ffe3e3" stroke="#e03131" stroke-width="2"/>
+        <text x="95" y="60" text-anchor="middle" font-size="24">🌺</text>
+        <text x="95" y="83" text-anchor="middle" font-size="10.5" font-weight="700" fill="#212529">Parent A</text>
+        <circle cx="305" cy="64" r="32" fill="#e7f5ff" stroke="#1864ab" stroke-width="2"/>
+        <text x="305" y="60" text-anchor="middle" font-size="24">🌼</text>
+        <text x="305" y="83" text-anchor="middle" font-size="10.5" font-weight="700" fill="#212529">Parent B</text>
+        ${arrow(130, 64, 270, 64, 2.5, '#d97706', .95, '4 3')}
+        <text x="200" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#d97706">pollination &amp; fertilisation</text>
+        ${arrow(200, 74, 200, 122, 2.5, CL.accent)}
+        <rect x="142" y="124" width="116" height="26" rx="13" fill="#fff3bf" stroke="#f59f00" stroke-width="1.5"/>
+        <text x="200" y="141" text-anchor="middle" font-size="11.5" font-weight="700" fill="#212529">🌰 Genetically varied seeds</text>
+        ${arrow(170, 152, 85, 178, 2, CL['ink-2'])}${arrow(190, 152, 162, 178, 2, CL['ink-2'])}${arrow(210, 152, 238, 178, 2, CL['ink-2'])}${arrow(230, 152, 315, 178, 2, CL['ink-2'])}
+        <circle cx="80" cy="196" r="18" fill="#fa5252"/><text x="80" y="201" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">A1</text>
+        <circle cx="160" cy="196" r="18" fill="#fab005"/><text x="160" y="201" text-anchor="middle" font-size="11" font-weight="800" fill="#212529">A2</text>
+        <circle cx="240" cy="196" r="18" fill="#40c057"/><text x="240" y="201" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">A3</text>
+        <circle cx="320" cy="196" r="18" fill="#339af0"/><text x="320" y="201" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">A4</text>
+        <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Different colour / height / disease resistance in every seedling</text>`
+    },
+    {
+      n: '🌱 Asexual (clones)',
+      title: 'Asexual (vegetative) propagation',
+      badge: ['Identical clones', 'g'],
+      kv: [
+        ['How it works', 'A new plant grows directly from a stem, bud, root or leaf of a <b>single parent</b> (no fertilisation).'],
+        ['Offspring genetics', '<b>Genetically identical clones</b> — exact copy of the parent’s DNA and traits.'],
+        ['Speed &amp; reliability', '<b>Fast &amp; reliable</b> — backed by stored food or mature tissue; bypasses slow germination.'],
+        ['Disease resilience', '<b>Low as a group</b> — every clone shares the same vulnerability if a new pathogen hits.'],
+        ['Best used for', 'Copying prized fruit, flowers or high-yielding crops rapidly in gardens and commercial farms.']
+      ],
+      art: () => `<rect width="400" height="245" fill="${CL['surface-2']}"/>
+        <circle cx="200" cy="58" r="36" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2.5"/>
+        <text x="200" y="54" text-anchor="middle" font-size="26">🌿</text>
+        <text x="200" y="79" text-anchor="middle" font-size="10.5" font-weight="700" fill="#212529">Single parent</text>
+        ${arrow(200, 96, 200, 126, 2.5, '#2b8a3e')}
+        <rect x="112" y="128" width="176" height="26" rx="13" fill="#ebfbee" stroke="#2b8a3e" stroke-width="1.5"/>
+        <text x="200" y="145" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1f1c18">✂️ Runner, tuber, cutting or tissue</text>
+        ${arrow(160, 155, 80, 178, 2, '#2b8a3e')}${arrow(188, 155, 160, 178, 2, '#2b8a3e')}${arrow(212, 155, 240, 178, 2, '#2b8a3e')}${arrow(240, 155, 320, 178, 2, '#2b8a3e')}
+        <circle cx="80" cy="196" r="18" fill="#2b8a3e"/><text x="80" y="201" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Clone</text>
+        <circle cx="160" cy="196" r="18" fill="#2b8a3e"/><text x="160" y="201" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Clone</text>
+        <circle cx="240" cy="196" r="18" fill="#2b8a3e"/><text x="240" y="201" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Clone</text>
+        <circle cx="320" cy="196" r="18" fill="#2b8a3e"/><text x="320" y="201" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Clone</text>
+        <text x="200" y="234" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">100% genetically identical — exact flavour, size and harvest timing</text>`
+    },
+    {
+      n: '⚖️ Side-by-side',
+      title: 'Side-by-side summary',
+      badge: ['Trade-off', 'w'],
+      kv: [
+        ['Parents needed', 'Sexual: usually 2 gametes (pollen + ovule) · Asexual: 1 parent only.'],
+        ['Variation', 'Sexual: high genetic variation · Asexual: zero variation (clones).'],
+        ['Dispersal', 'Sexual: seeds travel far (wind, birds, water) · Asexual: clones usually stay close to parent.'],
+        ['Disease risk', 'Sexual: population adapts &amp; survives · Asexual: whole crop can be wiped out together.'],
+        ['Commercial role', 'Sexual: breeding new varieties &amp; seed banks · Asexual: mass-producing uniform crops.']
+      ],
+      art: () => `<rect width="400" height="245" fill="${CL['surface-2']}"/>
+        <rect x="16" y="18" width="176" height="190" rx="12" fill="#e7f5ff" stroke="#1864ab" stroke-width="2"/>
+        <text x="104" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#1864ab">Sexual (Seeds)</text>
+        <circle cx="62" cy="82" r="13" fill="#fa5252"/><circle cx="104" cy="82" r="13" fill="#fab005"/><circle cx="146" cy="82" r="13" fill="#339af0"/>
+        <text x="104" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#212529">✓ Genetic variation</text>
+        <text x="104" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="#212529">✓ Adapts to disease</text>
+        <text x="104" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#212529">✓ Long-distance dispersal</text>
+        <text x="104" y="184" text-anchor="middle" font-size="11" fill="#c92a2a">✗ Slower · unpredictable traits</text>
+
+        <rect x="208" y="18" width="176" height="190" rx="12" fill="#ebfbee" stroke="#2b8a3e" stroke-width="2"/>
+        <text x="296" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#2b8a3e">Asexual (Clones)</text>
+        <circle cx="254" cy="82" r="13" fill="#2b8a3e"/><circle cx="296" cy="82" r="13" fill="#2b8a3e"/><circle cx="338" cy="82" r="13" fill="#2b8a3e"/>
+        <text x="296" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#212529">✓ Exact prized traits</text>
+        <text x="296" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="#212529">✓ Fast &amp; uniform yield</text>
+        <text x="296" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#212529">✓ No pollinators needed</text>
+        <text x="296" y="184" text-anchor="middle" font-size="11" fill="#c92a2a">✗ Shared disease risk</text>
+        <text x="200" y="232" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Farming needs asexual cloning for consistency — and sexual genetics for resilience</text>`
+    }
+  ];
+  let cur = 0;
+  const draw = () => {
+    const d = MODES[cur];
+    $('#sxSvg').innerHTML = d.art();
+    $('#sxInfo').innerHTML = `<h3>${d.title}</h3><span class="badge ${d.badge[1]}">${d.badge[0]}</span><dl class="kv">${d.kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  };
+  segOpts('#sxMode', MODES.map(m => m.n), 0, i => { cur = i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 2. Natural vegetative propagation & sorter ---------- */
+(() => {
+  const NAT = [
+    {
+      e: '🧅', n: 'Bulbs', title: 'Bulbs (e.g. daffodil, onion, tulip)',
+      part: 'Short, flat underground stem surrounded by thick, fleshy leaf bases.',
+      pos: 'Underground (just below the soil surface).',
+      store: 'Sugars and starch stored in the swollen leaf bases.',
+      how: 'In spring the central bud shoots upward using stored food. Side buds form smaller <b>daughter bulbs (offsets)</b> that split off into separate clone plants.',
+      ex: 'Daffodils, snowdrops, bluebells, onions, garlic and tulips.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="0" y="112" width="400" height="123" fill="#8d6e63" opacity=".25"/>
+        <line x1="0" y1="112" x2="400" y2="112" stroke="#795548" stroke-width="2"/>
+        <text x="348" y="104" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">soil surface</text>
+        <path d="M188,116 Q178,60 166,34 Q182,58 196,112 Z" fill="#2f9e44"/>
+        <path d="M210,116 Q220,62 232,34 Q216,58 202,112 Z" fill="#37b24d"/>
+        <path d="M199,112 L199,42" stroke="#51cf66" stroke-width="5"/>
+        <circle cx="199" cy="36" r="10" fill="#ffd43b"/><circle cx="199" cy="36" r="5" fill="#f08c00"/>
+        <ellipse cx="200" cy="154" rx="42" ry="38" fill="#e9c46a" stroke="#9c6644" stroke-width="2"/>
+        <ellipse cx="200" cy="155" rx="30" ry="30" fill="#fff3bf" stroke="#d4a373" stroke-width="1.5"/>
+        <ellipse cx="200" cy="156" rx="18" ry="22" fill="#ebfbee" stroke="#51cf66" stroke-width="1.5"/>
+        <rect x="176" y="184" width="48" height="8" rx="4" fill="#9c6644"/>
+        <path d="M184,192 L176,216 M194,192 L190,218 M206,192 L210,218 M216,192 L224,216" stroke="#d4a373" stroke-width="2"/>
+        <ellipse cx="256" cy="166" rx="18" ry="18" fill="#f4d58d" stroke="#9c6644" stroke-width="1.8"/>
+        <path d="M256,148 Q262,126 266,110" stroke="#40c057" stroke-width="3.5" fill="none"/>
+        <text x="72" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Fleshy leaf</text>
+        <text x="72" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">bases (food)</text>
+        ${arrow(116, 154, 158, 154, 2, CL.accent)}
+        <text x="334" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">Daughter</text>
+        <text x="334" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">bulb (offset)</text>
+        ${arrow(298, 166, 276, 166, 2, CL.accent)}
+        <text x="200" y="229" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Short stem disc at base · new roots grow downwards</text>`
+    },
+    {
+      e: '🥔', n: 'Tubers', title: 'Stem tubers (e.g. potato)',
+      part: 'Swollen tips of underground stems (not roots!).',
+      pos: 'Underground, branching off the lower main stem.',
+      store: 'Dense starch reserves that sustain overwintering buds.',
+      how: 'Each dimple or <b>“eye”</b> on a potato is a dormant bud. When planted in spring, buds sprout leafy shoots and roots using the tuber’s starch, then make fresh daughter tubers.',
+      ex: 'Potatoes (a vital Scottish crop) and Jerusalem artichokes.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="0" y="96" width="400" height="139" fill="#8d6e63" opacity=".25"/>
+        <line x1="0" y1="96" x2="400" y2="96" stroke="#795548" stroke-width="2"/>
+        <path d="M198,158 L198,42" stroke="#2f9e44" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="174" cy="56" rx="22" ry="11" transform="rotate(-20 174 56)" fill="#40c057"/>
+        <ellipse cx="224" cy="52" rx="22" ry="11" transform="rotate(20 224 52)" fill="#37b24d"/>
+        <ellipse cx="178" cy="78" rx="18" ry="9" transform="rotate(-10 178 78)" fill="#51cf66"/>
+        <ellipse cx="220" cy="76" rx="18" ry="9" transform="rotate(12 220 76)" fill="#2f9e44"/>
+        <path d="M198,132 Q150,140 120,154 M198,144 Q252,148 282,162 M198,158 Q186,192 174,210 M198,158 Q214,192 226,210" stroke="#a67c52" stroke-width="3" fill="none"/>
+        <ellipse cx="110" cy="158" rx="34" ry="22" fill="#d4a373" stroke="#8d5524" stroke-width="2"/>
+        <circle cx="96" cy="152" r="3" fill="#5c3d1e"/><circle cx="116" cy="162" r="3" fill="#5c3d1e"/>
+        <path d="M96,150 Q92,132 98,118" stroke="#51cf66" stroke-width="3" fill="none"/>
+        <ellipse cx="290" cy="164" rx="36" ry="23" fill="#d4a373" stroke="#8d5524" stroke-width="2"/>
+        <circle cx="278" cy="158" r="3" fill="#5c3d1e"/><circle cx="304" cy="168" r="3" fill="#5c3d1e"/>
+        <ellipse cx="198" cy="176" rx="26" ry="16" fill="#c68b59" stroke="#8d5524" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="64" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">Bud (“eye”)</text>
+        <text x="64" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">sprouting</text>
+        <text x="292" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">New starch-filled tuber</text>
+        <text x="198" y="226" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Old parent tuber shrivels once its starch feeds the new plant</text>`
+    },
+    {
+      e: '🍓', n: 'Runners', title: 'Runners / stolons (e.g. strawberry)',
+      part: 'Long, horizontal stems creeping along the soil surface.',
+      pos: '<b>Above ground</b>, arching across the soil.',
+      store: 'Parent plant feeds the new plantlet through the runner stem until its roots take hold.',
+      how: 'Where a node touches moist soil, adventitious roots grow down and a leafy daughter plantlet grows up. Once established, the runner withers away leaving an independent clone.',
+      ex: 'Strawberries, spider plants and creeping buttercup.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="0" y="146" width="400" height="89" fill="#8d6e63" opacity=".25"/>
+        <line x1="0" y1="146" x2="400" y2="146" stroke="#795548" stroke-width="2"/>
+        <!-- Parent strawberry -->
+        <path d="M90,146 Q68,108 58,92 Q80,104 90,136 Z" fill="#2f9e44"/>
+        <path d="M90,146 Q112,108 124,92 Q102,104 90,136 Z" fill="#37b24d"/>
+        <path d="M90,146 Q88,96 90,74 Q98,96 92,146 Z" fill="#40c057"/>
+        <circle cx="72" cy="134" r="7" fill="#e03131"/><circle cx="108" cy="136" r="7" fill="#e03131"/>
+        <path d="M90,146 L76,184 M90,146 L90,192 M90,146 L104,184" stroke="#8d5524" stroke-width="2.2"/>
+        <text x="90" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Parent plant</text>
+        <!-- Above-ground runner -->
+        <path d="M100,138 Q170,104 235,144 Q282,120 330,144" stroke="#d9480f" stroke-width="4" fill="none"/>
+        <text x="172" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#d9480f">Runner (above ground)</text>
+        <!-- Daughter 1 -->
+        <path d="M235,146 Q220,118 214,106 Q228,116 235,138 Z" fill="#40c057"/>
+        <path d="M235,146 Q250,118 258,106 Q244,116 235,138 Z" fill="#51cf66"/>
+        <path d="M235,146 L225,176 M235,146 L236,182 M235,146 L246,176" stroke="#8d5524" stroke-width="2"/>
+        <text x="235" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">Daughter clone 1</text>
+        <!-- Daughter 2 -->
+        <path d="M330,146 Q320,126 316,118 Q326,124 330,140 Z" fill="#69db7c"/>
+        <path d="M330,146 Q340,126 346,118 Q336,124 330,140 Z" fill="#40c057"/>
+        <path d="M330,146 L325,168 M330,146 L335,168" stroke="#8d5524" stroke-width="1.8"/>
+        <text x="330" y="186" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">Plantlet 2</text>
+        <text x="200" y="226" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Roots grow at each node touching damp soil</text>`
+    },
+    {
+      e: '🌿', n: 'Rhizomes', title: 'Rhizomes (e.g. iris, ginger, couch grass)',
+      part: 'Thick, horizontal stems creeping sideways beneath the soil.',
+      pos: '<b>Underground</b>, protected from frost and grazing animals.',
+      store: 'Starch and nutrients stored along the thickened underground stem.',
+      how: 'Nodes along the rhizome send roots downward and leafy shoots upward through the soil. If a rhizome splits or is chopped by a spade, each piece with a bud grows into a new clone!',
+      ex: 'Flag iris, ginger, bamboo, bracken and couch grass.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="0" y="122" width="400" height="113" fill="#8d6e63" opacity=".28"/>
+        <line x1="0" y1="122" x2="400" y2="122" stroke="#795548" stroke-width="2"/>
+        <text x="348" y="114" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">soil surface</text>
+        <!-- Thick horizontal underground rhizome -->
+        <path d="M56,158 Q130,146 205,158 Q275,168 340,154" stroke="#b07d3c" stroke-width="20" stroke-linecap="round" fill="none"/>
+        <path d="M56,158 Q130,146 205,158 Q275,168 340,154" stroke="#e9c46a" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <!-- Nodes and vertical shoots -->
+        <path d="M98,150 Q88,92 80,46 Q98,84 104,150 Z" fill="#2f9e44"/>
+        <path d="M104,150 Q114,96 122,52 Q108,88 100,150 Z" fill="#40c057"/>
+        <path d="M210,156 Q200,104 196,62 Q210,96 216,156 Z" fill="#37b24d"/>
+        <path d="M216,156 Q226,108 232,68 Q218,100 212,156 Z" fill="#51cf66"/>
+        <path d="M316,154 Q312,118 310,94 Q320,114 322,154 Z" fill="#69db7c"/>
+        <!-- Roots beneath nodes -->
+        <path d="M98,166 L88,200 M104,166 L104,204 M110,166 L118,198 M208,168 L198,202 M216,168 L218,205 M316,165 L312,196 M322,165 L330,194" stroke="#795548" stroke-width="2"/>
+        <text x="155" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Underground rhizome</text>
+        <text x="155" y="210" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">(horizontal stem)</text>
+        <text x="315" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">New shoot</text>
+        <text x="200" y="229" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Protected from frost underground · tough to weed out once spread</text>`
+    }
+  ];
+  let cur = 0;
+  $('#natCards').innerHTML = NAT.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const draw = () => {
+    $$('#natCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = NAT[cur];
+    $('#natSvg').innerHTML = d.art();
+    $('#natInfo').innerHTML = `<h3>${d.e} ${d.title}</h3><dl class="kv"><dt>Structure</dt><dd>${d.part}</dd><dt>Position</dt><dd>${d.pos}</dd><dt>Food store</dt><dd>${d.store}</dd><dt>How it clones</dt><dd>${d.how}</dd><dt>Examples</dt><dd>${d.ex}</dd></dl>`;
+  };
+  $('#natCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+
+  sorter($('#natSort'), [
+    { id: 'bulb', label: '🧅 Bulb' },
+    { id: 'tub', label: '🥔 Stem tuber' },
+    { id: 'run', label: '🍓 Runner (stolon)' },
+    { id: 'rhi', label: '🌿 Rhizome' }
+  ], [
+    { t: 'Swollen fleshy leaf bases around a short stem', b: 'bulb' },
+    { t: 'Daffodil, onion and snowdrop', b: 'bulb' },
+    { t: 'Swollen underground stem tip with sprouting “eyes”', b: 'tub' },
+    { t: 'Potato', b: 'tub' },
+    { t: 'Horizontal stem creeping above the soil surface', b: 'run' },
+    { t: 'Strawberry and spider plant', b: 'run' },
+    { t: 'Thick horizontal stem growing underground', b: 'rhi' },
+    { t: 'Iris, ginger and couch grass', b: 'rhi' }
+  ]);
+})();
+
+/* ---------- 3. Artificial propagation techniques ---------- */
+(() => {
+  const ART = [
+    {
+      n: '✂️ Stem cuttings',
+      title: 'Stem cuttings + rooting powder',
+      badge: ['Cheap & simple', 'g'],
+      kv: [
+        ['How it works', 'Cut a healthy shoot cleanly just below a leaf node, strip the lower leaves, dip the cut base in <b>rooting powder</b> (containing <b>auxin</b> hormone), and place in moist compost under a clear lid.'],
+        ['Why the lid matters', 'High humidity cuts water loss by <b>transpiration</b> until new roots form to take up water.'],
+        ['Key advantage', 'Very low cost, quick and needs no laboratory equipment — anyone can make dozens of clones.'],
+        ['Main limitation', 'Some woody trees root poorly from cuttings; any virus inside the parent is passed to the clone.'],
+        ['Commercial uses', 'Geraniums, lavender, rosemary, blackcurrants, roses and garden shrubs.']
+      ],
+      art: () => `<rect width="400" height="245" fill="${CL['surface-2']}"/>
+        <!-- Step 1: Cut below node -->
+        <rect x="14" y="18" width="114" height="196" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>
+        <text x="71" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.accent}">1. Cut &amp; strip</text>
+        <line x1="71" y1="68" x2="71" y2="168" stroke="#2f9e44" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="54" cy="84" rx="16" ry="8" transform="rotate(-25 54 84)" fill="#40c057"/>
+        <ellipse cx="88" cy="84" rx="16" ry="8" transform="rotate(25 88 84)" fill="#40c057"/>
+        <line x1="50" y1="158" x2="94" y2="174" stroke="#e03131" stroke-width="2.2" stroke-dasharray="4 3"/>
+        <text x="71" y="196" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Cut below node</text>
+
+        <!-- Step 2: Dip in rooting powder -->
+        <rect x="143" y="18" width="114" height="196" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>
+        <text x="200" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.accent}">2. Auxin dip</text>
+        <line x1="200" y1="68" x2="200" y2="152" stroke="#2f9e44" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="183" cy="84" rx="15" ry="7.5" transform="rotate(-25 183 84)" fill="#40c057"/>
+        <ellipse cx="217" cy="84" rx="15" ry="7.5" transform="rotate(25 217 84)" fill="#40c057"/>
+        <rect x="172" y="140" width="56" height="44" rx="6" fill="#fff3bf" stroke="#f59f00" stroke-width="2"/>
+        <text x="200" y="166" text-anchor="middle" font-size="10.5" font-weight="700" fill="#212529">Rooting</text>
+        <text x="200" y="178" text-anchor="middle" font-size="10" font-weight="700" fill="#212529">powder</text>
+        <text x="200" y="200" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Auxins trigger roots</text>
+
+        <!-- Step 3: Warm humid propagator -->
+        <rect x="272" y="18" width="114" height="196" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>
+        <text x="329" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.accent}">3. Humid pot</text>
+        <path d="M294,140 Q294,54 329,54 Q364,54 364,140 Z" fill="#a5d8ff" fill-opacity=".28" stroke="#339af0" stroke-width="2"/>
+        <polygon points="296,140 362,140 352,188 306,188" fill="#b07d3c"/>
+        <line x1="329" y1="78" x2="329" y2="156" stroke="#2f9e44" stroke-width="4.5" stroke-linecap="round"/>
+        <ellipse cx="315" cy="92" rx="13" ry="6.5" transform="rotate(-25 315 92)" fill="#40c057"/>
+        <ellipse cx="343" cy="92" rx="13" ry="6.5" transform="rotate(25 343 92)" fill="#40c057"/>
+        <path d="M329,156 L318,176 M329,156 L329,179 M329,156 L340,176" stroke="#fff3bf" stroke-width="2"/>
+        <text x="329" y="202" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Clear lid cuts water loss</text>
+        <text x="200" y="234" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Fast, inexpensive cloning method for softwood and semi-ripe stems</text>`
+    },
+    {
+      n: '🌳 Grafting',
+      title: 'Grafting (scion + rootstock)',
+      badge: ['Best of two plants', 'n'],
+      kv: [
+        ['How it works', 'A bud or twig (<b>scion</b>) from a prized variety is cut cleanly and bound onto the rooted lower stem (<b>rootstock</b>) of a related species so their <b>cambium</b> layers align.'],
+        ['Why cambium matters', 'Vascular tissues (xylem &amp; phloem) heal together so water and sugars flow across the union.'],
+        ['Key advantage', 'Combines top-quality fruit/flowers with a hardy, disease-resistant or <b>dwarfing</b> root system — and fruits years sooner than seed.'],
+        ['Main limitation', 'Requires skill and only works between closely related species (e.g. apple on apple).'],
+        ['Commercial uses', 'Commercial apple, pear, cherry and plum orchards; roses; grapevines.']
+      ],
+      art: () => `<rect width="400" height="245" fill="${CL['surface-2']}"/>
+        <!-- Left: separate scion & rootstock -->
+        <text x="112" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">Before joining</text>
+        <path d="M104,44 L120,44 L120,104 L112,118 L104,104 Z" fill="#51cf66" stroke="#2b8a3e" stroke-width="2"/>
+        <ellipse cx="86" cy="58" rx="16" ry="8" transform="rotate(-20 86 58)" fill="#40c057"/>
+        <circle cx="132" cy="60" r="8" fill="#e03131"/>
+        <text x="48" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#2b8a3e">Scion</text>
+        <text x="48" y="102" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">(tasty fruit)</text>
+        ${arrow(112, 120, 112, 138, 2, CL.accent)}
+        <path d="M102,140 L112,154 L122,140 L122,196 L102,196 Z" fill="#a67c52" stroke="#6d4c41" stroke-width="2"/>
+        <path d="M106,196 L84,218 M112,196 L112,222 M118,196 L140,218" stroke="#6d4c41" stroke-width="2.5"/>
+        <text x="48" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#8d5524">Rootstock</text>
+        <text x="48" y="186" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">(hardy/dwarf)</text>
+
+        <!-- Arrow across -->
+        ${arrow(168, 125, 224, 125, 3, CL.accent)}
+
+        <!-- Right: joined & bound -->
+        <text x="296" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">Joined &amp; healed</text>
+        <rect x="288" y="54" width="16" height="72" fill="#51cf66" stroke="#2b8a3e" stroke-width="2"/>
+        <ellipse cx="270" cy="68" rx="16" ry="8" transform="rotate(-20 270 68)" fill="#40c057"/>
+        <ellipse cx="322" cy="74" rx="16" ry="8" transform="rotate(20 322 74)" fill="#40c057"/>
+        <circle cx="314" cy="56" r="8" fill="#e03131"/><circle cx="274" cy="86" r="7" fill="#e03131"/>
+        <rect x="286" y="126" width="20" height="70" fill="#a67c52" stroke="#6d4c41" stroke-width="2"/>
+        <rect x="282" y="114" width="28" height="26" rx="4" fill="#fff3bf" stroke="#f59f00" stroke-width="2"/>
+        <text x="352" y="125" text-anchor="middle" font-size="10.5" font-weight="700" fill="#d97706">Graft tape</text>
+        <text x="352" y="138" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">cambium aligned</text>
+        <path d="M290,196 L268,218 M296,196 L296,222 M302,196 L324,218" stroke="#6d4c41" stroke-width="2.5"/>
+        <text x="200" y="236" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">One tree combines the scion’s fruit with the rootstock’s compact, resistant roots</text>`
+    },
+    {
+      n: '🪴 Layering',
+      title: 'Layering (rooting while still attached)',
+      badge: ['High success rate', 'w'],
+      kv: [
+        ['How it works', 'A flexible low stem is bent down, gently nicked on the underside, pegged into moist soil (leaving the growing tip upright) and kept watered.'],
+        ['Why it works so well', 'Unlike a cutting, the stem stays attached to the parent plant and keeps receiving <b>water and sugars</b> while new roots grow.'],
+        ['Final step', 'Once strong roots form (after several weeks or months), the stem is snipped free as an independent clone.'],
+        ['Main limitation', 'Produces only a few new plants per parent at a time and takes up space around the bush.'],
+        ['Commercial &amp; garden uses', 'Blackberries, gooseberries, currants, climbing roses, rhododendrons and magnolias.']
+      ],
+      art: () => `<rect width="400" height="245" fill="${CL['surface-2']}"/>
+        <rect x="0" y="150" width="400" height="95" fill="#8d6e63" opacity=".28"/>
+        <line x1="0" y1="150" x2="400" y2="150" stroke="#795548" stroke-width="2"/>
+        <!-- Parent shrub -->
+        <rect x="76" y="88" width="12" height="62" rx="4" fill="#6d4c41"/>
+        <circle cx="82" cy="72" r="36" fill="#2b8a3e"/><circle cx="58" cy="84" r="22" fill="#37b24d"/><circle cx="106" cy="84" r="22" fill="#40c057"/>
+        <path d="M80,150 L64,194 M82,150 L82,198 M86,150 L100,192" stroke="#6d4c41" stroke-width="2.4"/>
+        <text x="82" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Parent shrub</text>
+        <!-- Bent flexible stem -->
+        <path d="M88,120 Q158,108 210,164 Q236,184 268,162 Q294,136 304,88" stroke="#5c3d1e" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <!-- Peg holding stem under soil -->
+        <path d="M236,134 L236,182 M228,136 Q236,126 244,136" stroke="#495057" stroke-width="3" fill="none"/>
+        <text x="236" y="122" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Peg</text>
+        <!-- New roots under pegged bend -->
+        <path d="M236,174 L222,204 M236,174 L236,208 M236,174 L250,204" stroke="#fff3bf" stroke-width="2.5"/>
+        <text x="236" y="224" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">New roots grow underground</text>
+        <!-- Upright growing tip -->
+        <ellipse cx="290" cy="100" rx="14" ry="7" transform="rotate(-25 290 100)" fill="#40c057"/>
+        <ellipse cx="318" cy="96" rx="14" ry="7" transform="rotate(20 318 96)" fill="#51cf66"/>
+        <ellipse cx="304" cy="76" rx="11" ry="15" fill="#69db7c"/>
+        <text x="348" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#2b8a3e">New shoot</text>
+        <!-- Scissors snip mark -->
+        <line x1="158" y1="112" x2="176" y2="144" stroke="#e03131" stroke-width="2.2" stroke-dasharray="4 3"/>
+        <text x="164" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e03131">✂️ Cut once rooted</text>`
+    },
+    {
+      n: '🧪 Micropropagation',
+      title: 'Micropropagation (tissue culture)',
+      badge: ['Mass disease-free clones', 'n'],
+      kv: [
+        ['How it works', 'A tiny piece of sterile growing tissue (<b>explant</b>) is cut from a shoot tip and placed on <b>sterile agar jelly</b> containing sugars, minerals and plant hormones.'],
+        ['Multiplication', 'Cells divide into a lump called a <b>callus</b>, which is split into dozens of flasks and treated with hormones to sprout shoots and roots.'],
+        ['Key advantage', 'Produces <b>hundreds or thousands</b> of uniform, guaranteed <b>virus-free</b> clones all year round in tiny lab space.'],
+        ['Main limitation', 'Expensive sterile labs and trained technicians; any microbial contamination ruins the batch.'],
+        ['Commercial uses', 'Nuclear-stock Scottish seed potatoes, orchids, bananas, soft fruit and rare endangered plants.']
+      ],
+      art: () => `<rect width="400" height="245" fill="${CL['surface-2']}"/>
+        <!-- 1 Explant -->
+        <rect x="12" y="22" width="84" height="184" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>
+        <text x="54" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">1. Explant</text>
+        <path d="M54,158 L54,82" stroke="#2f9e44" stroke-width="4.5"/>
+        <ellipse cx="42" cy="96" rx="12" ry="6" transform="rotate(-25 42 96)" fill="#40c057"/>
+        <ellipse cx="66" cy="96" rx="12" ry="6" transform="rotate(25 66 96)" fill="#40c057"/>
+        <circle cx="54" cy="76" r="10" fill="none" stroke="#e03131" stroke-width="2" stroke-dasharray="3 2"/>
+        <text x="54" y="182" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">Sterile shoot tip</text>
+
+        ${arrow(98, 114, 112, 114, 2, CL.accent)}
+
+        <!-- 2 Agar + Callus -->
+        <rect x="114" y="22" width="126" height="184" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>
+        <text x="177" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">2. Sterile agar</text>
+        <rect x="142" y="72" width="70" height="90" rx="8" fill="#e7f5ff" stroke="#1864ab" stroke-width="2"/>
+        <rect x="148" y="60" width="58" height="14" rx="4" fill="#ced4da"/>
+        <rect x="144" y="128" width="66" height="32" rx="4" fill="#ffe8cc"/>
+        <circle cx="177" cy="126" r="10" fill="#8ce99a" stroke="#2b8a3e" stroke-width="1.5"/>
+        <circle cx="170" cy="122" r="5" fill="#51cf66"/><circle cx="184" cy="123" r="5" fill="#51cf66"/>
+        <text x="177" y="148" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5c3d1e">Agar + hormones</text>
+        <text x="177" y="182" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">Cells form callus</text>
+
+        ${arrow(242, 114, 256, 114, 2, CL.accent)}
+
+        <!-- 3 Hundreds of plantlets -->
+        <rect x="258" y="22" width="130" height="184" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>
+        <text x="323" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">3. Mass clones</text>
+        ${[0, 1, 2].map(i => {
+          const cx = 285 + i * 38;
+          return `<rect x="${cx - 14}" y="84" width="28" height="72" rx="6" fill="#ebfbee" stroke="#2b8a3e" stroke-width="1.5"/>
+            <rect x="${cx - 12}" y="136" width="24" height="18" rx="3" fill="#ffe8cc"/>
+            <line x1="${cx}" y1="136" x2="${cx}" y2="108" stroke="#2f9e44" stroke-width="2.5"/>
+            <ellipse cx="${cx - 5}" cy="112" rx="6" ry="3.5" transform="rotate(-25 ${cx - 5} 112)" fill="#40c057"/>
+            <ellipse cx="${cx + 5}" cy="112" rx="6" ry="3.5" transform="rotate(25 ${cx + 5} 112)" fill="#40c057"/>`;
+        }).join('')}
+        <text x="323" y="178" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2b8a3e">100s of virus-free</text>
+        <text x="323" y="191" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2b8a3e">identical plantlets</text>
+        <text x="200" y="232" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Strict aseptic technique stops fungi and bacteria spoiling the nutrient jelly</text>`
+    }
+  ];
+  let cur = 0;
+  const draw = () => {
+    const d = ART[cur];
+    $('#artSvg').innerHTML = d.art();
+    $('#artInfo').innerHTML = `<h3>${d.title}</h3><span class="badge ${d.badge[1]}">${d.badge[0]}</span><dl class="kv">${d.kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  };
+  segOpts('#artMode', ART.map(x => x.n), 0, i => { cur = i; draw(); });
+  onTheme(draw);
+
+  quiz($('#artQuiz'), [
+    qz('Why are lower leaves removed and a clear lid placed over a fresh stem cutting?', 'To keep humidity high and reduce water loss by transpiration until roots form', ['To block sunlight completely', 'To stop pollination taking place'], 'Without roots to absorb water, a cutting quickly wilts if it loses too much water through its leaves.'),
+    qz('What active substance in rooting powder stimulates roots to grow on a cutting?', 'Plant growth hormones (auxins)', ['Antibiotics', 'Chlorophyll'], 'Auxins encourage cells at the cut stem base to differentiate into new adventitious roots.'),
+    qz('In grafting, what is the role of the rootstock?', 'Provides a hardy, disease-resistant or size-controlling root system', ['Produces the pollen for fertilisation', 'Forms the sweet outer skin of the fruit'], 'The scion determines the fruit/flower variety; the rootstock controls vigour, hardiness and root health.'),
+    qz('Why must micropropagation be carried out under strictly sterile conditions?', 'Bacteria and fungi grow rapidly on sugary nutrient agar and kill the tiny explants', ['Plants cannot photosynthesise near oxygen', 'Sterile rooms make plants grow seeds faster'], 'Aseptic technique protects delicate plant tissue from microbial contamination.')
+  ]);
+})();
+
+/* ---------- 4. Commercial horticulture & food security simulator ---------- */
+(() => {
+  const uni = $('#fsUni'), dis = $('#fsDis'), svg = $('#fsSvg');
+  const CASES = [
+    {
+      n: '🥔 Scottish seed potatoes',
+      t: '<b>Scottish seed potatoes (SASA):</b> Scotland grows over 75% of the UK’s certified seed potatoes and exports them globally. Our cooler, windier climate has far fewer virus-carrying aphids. Certified stock begins as sterile micropropagated plantlets, monitored strictly by <b>SASA</b> (Science and Advice for Scottish Agriculture) to keep tubers free of viruses and blight.'
+    },
+    {
+      n: '🍓 Tayside soft fruit',
+      t: '<b>Tayside soft fruit:</b> Perthshire and Angus are renowned for raspberries, strawberries and blackcurrants. Commercial growers clone elite cultivars via runners, cuttings and micropropagation so berries share consistent sweetness, size and ripening dates for supermarkets.'
+    },
+    {
+      n: '🍎 Orchard grafting',
+      t: '<b>Orchard grafting:</b> Historic Scottish orchards (such as the Clyde Valley and Carse of Gowrie) preserve named apple and pear varieties by grafting scions onto dwarfing rootstocks. Trees stay compact for safe harvesting, resist root disease and bear fruit years earlier than seedlings.'
+    },
+    {
+      n: '🏦 Seed banks',
+      t: '<b>Global seed banks:</b> Vaults such as <b>Kew’s Millennium Seed Bank</b> and the <b>Svalbard Global Seed Vault</b> freeze millions of genetically diverse seeds — including wild crop relatives. They act as a genetic insurance policy so breeders can introduce new disease or drought resistance whenever cloned crops face fresh threats.'
+    }
+  ];
+
+  // Deterministic 24-plant field grid (6 cols x 4 rows)
+  // Assign each plant a resistance threshold; when uniform, all plants share the same low threshold (susceptible clone).
+  const COLS = 6, ROWS = 4, TOTAL = 24;
+  const VAR_COLS = ['#2b8a3e', '#099268', '#5c940d', '#2f9e44', '#1098ad'];
+  const RES_BASE = [22, 78, 46, 92, 62, 85, 34, 70, 88, 28, 54, 95, 40, 82, 66, 20, 74, 90, 48, 60, 84, 30, 76, 94];
+
+  const draw = () => {
+    const U = +uni.value, D = +dis.value;
+    $('#fsUniV').textContent = U + '%';
+    $('#fsDisV').textContent = D + '%';
+
+    const cloneCount = Math.round(TOTAL * U / 100);
+    // Single clone susceptibility: vulnerable once disease > 24%
+    let healthy = 0;
+    let h = `<rect width="420" height="255" fill="#e9d8a6" opacity=".45"/>`;
+    h += `<rect x="10" y="10" width="400" height="182" rx="10" fill="#d8c3a5" opacity=".55" stroke="${CL.line}"/>`;
+
+    for (let i = 0; i < TOTAL; i++) {
+      const col = i % COLS, row = Math.floor(i / COLS);
+      const x = 44 + col * 66, y = 38 + row * 42;
+      // Spread non-clones evenly across the field using a deterministic stride
+      const rank = (i * 7) % TOTAL;
+      const isMainClone = rank < cloneCount;
+      const res = isMainClone ? 24 : RES_BASE[i];
+      const blighted = D > res;
+      if (!blighted) healthy++;
+      const fill = blighted ? '#795548' : (isMainClone ? '#2b8a3e' : VAR_COLS[i % VAR_COLS.length]);
+      h += `<circle cx="${x}" cy="${y}" r="14" fill="${fill}" stroke="${blighted ? '#4e342e' : '#ffffff'}" stroke-width="1.8"/>`;
+      if (blighted) {
+        h += `<path d="M${x - 5},${y - 5} L${x + 5},${y + 5} M${x + 5},${y - 5} L${x - 5},${y + 5}" stroke="#ffc9c9" stroke-width="2.2" stroke-linecap="round"/>`;
+      } else {
+        h += `<circle cx="${x - 4}" cy="${y - 4}" r="4" fill="#d3f9d8" opacity=".55"/>`;
+        if (!isMainClone) h += `<circle cx="${x + 5}" cy="${y + 5}" r="3" fill="#ffd43b"/>`;
+      }
+    }
+
+    // Yield calculation: high uniformity boosts baseline commercial yield (98% vs 82%), but disease destroys blighted plants
+    const basePotential = 80 + (U / 100) * 18;
+    const survivalRatio = healthy / TOTAL;
+    const yieldPct = Math.round(clamp(basePotential * survivalRatio, 0, 99));
+
+    // Bottom yield bar & legend
+    h += `<rect x="0" y="198" width="420" height="57" fill="${CL.surface}" opacity=".95"/>`;
+    h += `<text x="14" y="216" font-size="11" font-weight="700" fill="${CL.ink}">Harvest yield: ${yieldPct}% (${healthy}/${TOTAL} plants healthy)</text>`;
+    h += `<text x="406" y="216" text-anchor="end" font-size="10.5" fill="${CL['ink-2']}">● Clone  ● Diverse  ✕ Blighted</text>`;
+    h += `<rect x="14" y="226" width="392" height="14" rx="7" fill="${CL['surface-2']}"/>`;
+    const barCol = yieldPct >= 65 ? '#2b8a3e' : yieldPct >= 35 ? '#d97706' : '#c92a2a';
+    h += `<rect x="14" y="226" width="${Math.round(392 * yieldPct / 100)}" height="14" rx="7" fill="${barCol}"/>`;
+    svg.innerHTML = h;
+
+    const status = yieldPct >= 70 && U < 75 ? ['Resilient food supply', 'g']
+      : yieldPct >= 70 ? ['High yield · fragile monoculture', 'w']
+      : yieldPct >= 35 ? ['Partial crop loss', 'w']
+      : ['Food security crisis!', 'b'];
+    const grade = U >= 80 ? 'Very uniform' : U >= 40 ? 'Mixed batch' : 'Highly varied';
+    const note = D <= 20
+      ? (U >= 75 ? 'In a disease-free year, a clonal monoculture delivers peak commercial yield and identical supermarket quality. Now raise <b>Crop disease severity</b> to see what happens if blight arrives!' : 'In a clean year, mixed varieties still produce a strong harvest, though ripening dates and sizes vary slightly more.')
+      : (yieldPct < 35 ? '<b>Monoculture collapse!</b> Because almost every plant is the same clone, the pathogen sweeps through the whole field — just as potato late blight (<i>Phytophthora infestans</i>) caused the 1840s Highland and Irish Potato Famines.' : yieldPct < 65 ? 'Disease hits susceptible clones hard. Lowering clonal uniformity or rotating in resistant varieties from seed banks keeps more of the harvest alive.' : '<b>Genetic diversity saves the harvest!</b> Resistant cultivars survive the outbreak, protecting food security even during severe disease pressure.');
+
+    $('#fsInfo').innerHTML = `<h3><span class="badge ${status[1]}">${status[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${yieldPct}%</div><div class="l">Harvest yield</div></div>
+        <div class="stat"><div class="n">${healthy} / ${TOTAL}</div><div class="l">Healthy plants</div></div>
+        <div class="stat"><div class="n" style="font-size:1.1rem;padding-top:4px">${grade}</div><div class="l">Crop consistency</div></div>
+      </div>
+      <p class="small" style="margin:0">${note}</p>`;
+  };
+  uni.addEventListener('input', draw);
+  dis.addEventListener('input', draw);
+  onTheme(draw);
+
+  segOpts('#fsCase', CASES.map(c => c.n), 0, i => { $('#fsCaseBox').innerHTML = CASES[i].t; });
+  $('#fsCaseBox').innerHTML = CASES[0].t;
+
+  quiz($('#fsQuiz'), [
+    qz('Why is Scotland especially well suited to growing certified disease-free seed potatoes?', 'Its cool, windy climate limits virus-carrying aphids, backed by strict SASA inspections', ['Potatoes only grow underground in Scotland', 'Scottish soil contains natural rooting powder'], 'Aphids spread plant viruses between potato crops; fewer aphids mean cleaner, higher-grade seed tubers.'),
+    qz('Why is a huge monoculture of cloned potatoes a risk to food security?', 'Every plant shares the same genes, so one pathogen like late blight can wipe out the entire crop', ['Cloned potatoes cannot carry out photosynthesis', 'Monocultures attract too many pollinators'], 'Lack of genetic variation removes natural resistance across the whole field.'),
+    qz('How do global seed banks such as Kew’s Millennium Seed Bank help protect food security?', 'They preserve genetically diverse seeds and wild crop relatives for breeding resistant crops in future', ['They replace all farms with sterile agar jars', 'They prevent plants from flowering'], 'Seed banks safeguard useful genes against emerging pests, diseases and climate change.'),
+    qz('Why do Tayside soft-fruit growers clone elite strawberry and raspberry varieties?', 'To guarantee reliable sweetness, high yield and uniform ripening times', ['To create completely random flavours in every punnet', 'Because strawberries cannot produce seeds'], 'Asexual propagation locks in the exact commercially valuable traits consumers expect.')
+  ]);
+})();
+
+/* ---------- 5. Choosing the right propagation method ---------- */
+(() => {
+  const SCENS = [
+    {
+      n: '🧪 Virus-free seed potato start',
+      goal: 'A Scottish agricultural lab needs 5,000 guaranteed virus-free “nuclear stock” potato plantlets of one elite variety to supply seed-potato farms.',
+      best: 'Micropropagation (tissue culture)',
+      badge: ['Best: Micropropagation', 'n'],
+      bars: [92, 22, 100, 98, 96],
+      why: 'Growing sterile shoot-tip explants on nutrient agar rapidly multiplies thousands of genetically identical, completely virus-free mini-plants all year round.',
+      trade: 'High set-up cost and requires sterile laboratory facilities and trained staff.',
+      others: 'Planting seeds would lose the elite variety through genetic variation; field tubers risk carrying hidden viruses.'
+    },
+    {
+      n: '🍎 Compact heritage apple orchard',
+      goal: 'A Clyde Valley grower wants 200 trees of a rare Scottish heritage apple variety that stay short for easy picking and start fruiting quickly.',
+      best: 'Grafting (scion onto dwarfing rootstock)',
+      badge: ['Best: Grafting', 'g'],
+      bars: [82, 62, 98, 76, 72],
+      why: 'Grafting a scion of the heritage apple onto a dwarfing, disease-resistant rootstock preserves the exact fruit flavour while keeping trees compact and fast-fruiting.',
+      trade: 'Takes practical skill and time to bind and heal each tree.',
+      others: 'Apple seeds do not grow true to type (almost every seedling gives sour, unpredictable apples), and woody apple cuttings root very poorly.'
+    },
+    {
+      n: '🧬 New blight-resistant potato',
+      goal: 'Plant breeders want to create a brand-new potato variety combining high yield with natural resistance to a newly evolved strain of late blight.',
+      best: 'Sexual reproduction (cross-pollination & seeds)',
+      badge: ['Best: Sexual seeds', 'w'],
+      bars: [35, 78, 12, 72, 65],
+      why: 'Only sexual reproduction shuffles genes from two parents (e.g. a high-yielding cultivar and a blight-resistant wild relative from a seed bank) to produce novel combinations.',
+      trade: 'Slow — thousands of varied seedlings must be tested over years to find one winner (which can then be cloned!).',
+      others: 'Cuttings, tubers or micropropagation only copy existing genes and cannot introduce fresh blight resistance.'
+    },
+    {
+      n: '🌿 50 garden rosemary shrubs',
+      goal: 'A community garden wants 50 identical rosemary plants for a herb border on a tiny budget using basic greenhouse trays.',
+      best: 'Stem cuttings + rooting powder',
+      badge: ['Best: Stem cuttings', 'g'],
+      bars: [78, 96, 98, 65, 68],
+      why: 'Rosemary roots easily from semi-ripe stem cuttings dipped in auxin rooting powder and kept in a warm, humid propagator — costing pennies per plant.',
+      trade: 'Plants must be kept moist until roots form; any disease in the mother bush passes to cuttings.',
+      others: 'Micropropagation is far too expensive for 50 garden herbs; seeds are slower and vary in aroma.'
+    },
+    {
+      n: '🫐 Rooting a tough blackberry stem',
+      goal: 'A soft-fruit gardener wants 4 strong clones of a prized thornless blackberry bush whose detached cuttings keep wilting before rooting.',
+      best: 'Layering',
+      badge: ['Best: Layering', 'w'],
+      bars: [58, 94, 98, 68, 28],
+      why: 'Pegging a flexible low cane under damp soil lets the stem stay fed with water and sugars from the parent plant until sturdy roots develop.',
+      trade: 'Low scale — only produces a handful of new plants per bush and takes space.',
+      others: 'Detached cuttings dry out too fast for slow-rooting woody canes; grafting is unnecessary for brambles.'
+    }
+  ];
+  const METRICS = ['Speed to mature plant', 'Low cost & simplicity', 'Clonal uniformity', 'Disease-free control', 'Mass commercial scale'];
+  let cur = 0;
+
+  const draw = () => {
+    const s = SCENS[cur];
+    let h = `<rect width="420" height="245" fill="${CL['surface-2']}"/>`;
+    h += `<rect x="14" y="14" width="392" height="36" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    h += `<text x="210" y="37" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.accent}">${s.best}</text>`;
+
+    METRICS.forEach((m, i) => {
+      const y = 70 + i * 31, val = s.bars[i];
+      const col = val >= 75 ? '#2b8a3e' : val >= 45 ? '#d97706' : '#1864ab';
+      h += `<text x="16" y="${y + 12}" font-size="11.5" font-weight="700" fill="${CL.ink}">${m}</text>`;
+      h += `<rect x="176" y="${y}" width="192" height="16" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+      h += `<rect x="176" y="${y}" width="${Math.round(192 * val / 100)}" height="16" rx="8" fill="${col}"/>`;
+      h += `<text x="376" y="${y + 12}" font-size="11" font-weight="800" fill="${CL['ink-2']}">${val}%</text>`;
+    });
+
+    h += `<text x="210" y="233" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Profile scores compare typical performance across propagation methods</text>`;
+    $('#chSvg').innerHTML = h;
+    $('#chInfo').innerHTML = `<h3>${s.n}</h3><span class="badge ${s.badge[1]}">${s.badge[0]}</span>
+      <dl class="kv">
+        <dt>Goal</dt><dd>${s.goal}</dd>
+        <dt>Why it wins</dt><dd>${s.why}</dd>
+        <dt>Trade-off</dt><dd>${s.trade}</dd>
+        <dt>Why not others?</dt><dd>${s.others}</dd>
+      </dl>`;
+  };
+  segOpts('#chScen', SCENS.map(s => s.n), 0, i => { cur = i; draw(); });
+  onTheme(draw);
+
+  quiz($('#chQuiz'), [
+    qz('A grower wants to breed a new raspberry variety that tolerates hotter Scottish summers. Which method must they use first?', 'Sexual reproduction (cross-pollination to produce varied seeds)', ['Stem cuttings with rooting powder', 'Micropropagation of one existing cane'], 'Only sexual reproduction creates new genetic combinations; cloning copies existing genes unchanged.'),
+    qz('An orchard wants 300 trees of one exact apple variety on compact, disease-resistant roots. Which method fits best?', 'Grafting scions onto dwarfing rootstocks', ['Sowing apple pips from the supermarket', 'Planting rhizomes'], 'Grafting copies the exact fruit variety onto a hardy, size-controlling rootstock.'),
+    qz('A laboratory must multiply a single rare, virus-free orchid into 2,000 identical plantlets quickly. Which method is best?', 'Micropropagation (tissue culture)', ['Layering in garden soil', 'Waiting for natural runners'], 'Tissue culture produces huge numbers of sterile, uniform clones rapidly in small lab space.'),
+    qz('A woody shrub fails to root when snipped off as a cutting. Which low-cost garden method keeps it supplied by the parent while roots form?', 'Layering', ['Micropropagation', 'Sexual seed sowing'], 'Layering keeps water and sugars flowing from the parent shrub until the pegged stem grows its own roots.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>
