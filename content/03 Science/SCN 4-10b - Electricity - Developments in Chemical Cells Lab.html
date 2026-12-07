@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developments in Chemical Cells Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#087f5b; --accent-soft:#e3faf2; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#63e6be; --accent-soft:#0d2e24; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#63e6be; --accent-soft:#0d2e24; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e6fcf5 0%,#63e6be 18%,#12b886 45%,#087f5b 72%,#05291e 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-65px;bottom:-60px;width:380px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.35rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.2rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+
+:root[data-theme="dark"] .btn.primary{color:#05291e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#05291e}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Forces, electricity and waves: electricity · Chemistry · Fourth Level</div>
+    <h1>Developments in Chemical Cells</h1>
+    <p class="sub">Explore how modern chemical cells power phones, buses and whole electricity grids. Compare single-use alkaline cells, rechargeable lithium-ion and next-generation batteries, investigate how hydrogen fuel cells make electricity with only water as exhaust, and weigh up their real environmental, economic and social impacts.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-10b</span>
+      <span class="chip"><b>2H₂ + O₂ → 2H₂O</b> fuel cell</span>
+      <span class="chip"><b>5</b> cell technologies</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroCell"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#tech">1 · Cell technologies</a>
+    <a href="#fuelcell">2 · Hydrogen fuel cell</a>
+    <a href="#hydrogen">3 · Green vs grey H₂</a>
+    <a href="#impact">4 · Transport &amp; grid</a>
+    <a href="#sorter">5 · Sorter &amp; check</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 CELL TECHNOLOGIES -->
+<section class="topic" id="tech">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Comparing cell technologies</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-10b</span><span class="tag">Fourth Level</span><span class="tag">Builds on SCN 4-10a</span></div>
+  <p class="lead">Every chemical cell converts stored <b>chemical energy</b> into <b>electrical energy</b>. Engineers choose different designs for different jobs: <b>primary (non-rechargeable) cells</b> run until their chemicals are used up; <b>secondary (rechargeable) batteries</b> reverse the chemical reaction when plugged into a power supply; and <b>fuel cells</b> produce electricity continuously for as long as fuel and oxygen are fed in.</p>
+
+  <div class="card">
+    <h3>Explore five chemical cell technologies</h3>
+    <div class="src-cards" id="ctCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="ctSvg" viewBox="0 0 400 240" role="img" aria-label="Performance ratings for selected cell technology"></svg>
+      <div class="info" id="ctInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — cell vs battery &amp; recharging safety:</b> A single unit is a <b>cell</b>; two or more cells joined together make a <b>battery</b>. Never try to recharge a primary alkaline cell — its chemical reaction is irreversible, so forcing current backwards generates heat and gas that can make the cell leak or burst.</div>
+  </div>
+</section>
+
+<!-- 2 HYDROGEN FUEL CELL -->
+<section class="topic" id="fuelcell">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Inside a hydrogen fuel cell</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-10b</span><span class="tag">2H₂ + O₂ → 2H₂O</span><span class="tag">Aberdeen hydrogen buses</span></div>
+  <p class="lead">A <b>hydrogen fuel cell</b> combines hydrogen gas (H₂) with oxygen from the air (O₂) across a thin membrane coated with a platinum catalyst. Instead of burning the fuel in a noisy engine, the reaction releases electrical energy directly: <b>2H₂ + O₂ → 2H₂O + electrical energy</b>. Because the fuel is piped in from a tank, the cell never goes flat while fuel is supplied — and its only tailpipe exhaust is pure <b>water vapour</b>. Scotland’s city of <b>Aberdeen</b> was the first in the world to launch a fleet of hydrogen-powered double-decker buses.</p>
+
+  <div class="card">
+    <div class="slider">
+      <div class="sl-head"><span>Hydrogen flow &amp; bus power demand</span><b id="fcFlowV"></b></div>
+      <input type="range" id="fcFlow" min="0" max="100" step="10" value="50">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="fcSvg" viewBox="0 0 420 275" role="img" aria-label="Animated hydrogen fuel cell powering an electric bus motor"></svg>
+      <div class="info" id="fcInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Why electrons power the bus:</b> The proton exchange membrane (PEM) lets positive <b>H⁺ ions</b> pass straight across the middle, but blocks <b>electrons (e⁻)</b>. That forces the electrons to travel around the external wire — creating the electric current that spins the bus motor!</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: chemical cells &amp; fuel cells</h3>
+    <div id="fcQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 GREEN VS GREY HYDROGEN -->
+<section class="topic" id="hydrogen">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Green vs grey hydrogen</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-10b</span><span class="tag">Electrolysis</span><span class="tag">Scottish renewables</span></div>
+  <p class="lead">Hydrogen is an <b>energy carrier</b>, not a fuel we can simply dig out of the ground. Before a fuel cell bus can be refuelled, the hydrogen gas must be manufactured. Comparing <b>green hydrogen</b> (made by splitting water with renewable electricity) against <b>grey hydrogen</b> (made from fossil natural gas) shows why evaluating a technology means looking at its whole supply chain.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="hyMode" role="group" aria-label="Choose hydrogen production method"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="hySvg" viewBox="0 0 420 245" role="img" aria-label="Supply chain diagram comparing green and grey hydrogen production"></svg>
+      <div class="info" id="hyInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — “zero emissions at the tailpipe” is not the whole story!</b> Both a hydrogen fuel cell bus and a battery electric car release zero CO₂ while driving, <i>but</i> their true climate impact depends on how the hydrogen or charging electricity was produced. Green hydrogen made using surplus Scottish offshore wind is genuinely low-carbon; grey hydrogen made from natural gas still releases around 10 kg of CO₂ for every 1 kg of H₂ made.</div>
+  </div>
+</section>
+
+<!-- 4 BATTERY LIFECYCLE, TRANSPORT & GRID STORAGE -->
+<section class="topic" id="impact">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Battery lifecycle, transport &amp; grid storage</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-10b</span><span class="tag">Environmental, economic &amp; social impact</span><span class="tag">Grid storage</span></div>
+  <p class="lead">No energy technology is impact-free. Evaluating modern cells means weighing up <b>mining and manufacturing</b> (lithium extraction, cobalt mining ethics and platinum catalysts), <b>running costs and convenience</b> (efficiency, range and refuelling speed), <b>recycling and second-life reuse</b>, and how giant <b>grid-scale batteries</b> help store surplus electricity from Scottish wind farms for calm days.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="imMode" role="group" aria-label="Choose transport or storage system"></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span id="imSlLbl">Daily distance travelled</span><b id="imDistV"></b></div>
+      <input type="range" id="imDist" min="20" max="400" step="20" value="120">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="imSvg" viewBox="0 0 420 250" role="img" aria-label="Lifecycle emissions and trade-off comparison"></svg>
+      <div class="info" id="imInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Second-life batteries &amp; Scottish grid storage:</b> Even when an electric vehicle battery drops to ~80% capacity after 8–12 years on the road, it is still ideal for stationary <b>grid-scale storage</b>. Large Scottish battery sites (such as Blackhillock in Moray) soak up excess wind power during storms and release it back to homes when the wind drops.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: hydrogen supply &amp; lifecycle impacts</h3>
+    <div id="imQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 SORTER & REAL-WORLD MATCHING -->
+<section class="topic" id="sorter">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Cell technology sorter &amp; real-world matching</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-10b</span><span class="tag">Evaluate &amp; apply</span></div>
+  <p class="lead">Put your judgement to the test. Match real-world features and applications to the best chemical cell technology, then answer four real-world evaluation questions.</p>
+
+  <div class="card">
+    <h3>Sort the features and uses</h3>
+    <p class="small muted">Click a chip (or drag it) into <b>Primary (non-rechargeable)</b>, <b>Rechargeable lithium-ion</b> or <b>Hydrogen fuel cell</b>, then press <b>Check</b>.</p>
+    <div id="cellSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: choosing &amp; evaluating cell technologies</h3>
+    <div id="mixQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-10b. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-10b: <i>Using a variety of sources, I have explored the latest developments in chemical cells technology and can evaluate their impact on society.</i> · Benchmarks: researches and demonstrates awareness of developments in cell technology (e.g. primary, rechargeable, emerging solid-state/sodium-ion, and hydrogen fuel cells); evaluates environmental, economic and social impacts and communicates findings clearly · Progression: SCN 3-10a (simple chemical cells), SCN 4-10a (electrochemical series), SCN 4-04a (risks and benefits of energy sources).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Royal Society of Chemistry (RSC) electrochemistry &amp; fuel-cell guidance; Scottish Government, <i>Hydrogen Action Plan</i>. Performance figures and lifecycle models are representative values designed to illustrate chemical and societal trade-offs.</p>
+    <p>S2 / S3 Science · Forces, electricity and waves: electricity · Chemistry · Fourth Level · Related pages: <a href="SCN 4-10a - Electricity - Electrochemical Series Lab.html" class="otherlink" data-file="SCN 4-10a - Electricity - Electrochemical Series Lab.html">Electrochemical Series Lab (SCN 4-10a)</a> · <a href="SCN 4-04a - Planet Earth - Risks and Benefits of Energy Sources Lab.html" class="otherlink" data-file="SCN 4-04a - Planet Earth - Risks and Benefits of Energy Sources Lab.html">Risks and Benefits of Energy Sources Lab (SCN 4-04a)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "cells4", "name": "S2/S3 Developments in Chemical Cells Lab", "file": "cells4-progress.json", "topic": "developments in chemical cells and fuel cells", "emoji": "⚡", "links": {}};
+
+const FLASHCARDS = [
+  ['Cell technologies', 'What is the difference between a primary cell and a secondary cell?', 'A primary cell uses an irreversible reaction and cannot be recharged; a secondary cell uses a reversible reaction so it can be recharged many times.'],
+  ['Cell technologies', 'What is the difference between a cell and a battery?', 'A cell is a single electrochemical unit; a battery is two or more cells connected together.'],
+  ['Cell technologies', 'Why should you never try to recharge a primary alkaline cell?', 'Its chemical reaction is irreversible; forcing current backwards causes heating and gas build-up, which can make the cell leak or burst.'],
+  ['Cell technologies', 'Why are lead–acid batteries still widely used as car starter batteries?', 'They are relatively cheap, very reliable, deliver a huge burst of current to start an engine, and about 98% of their lead is recycled.'],
+  ['Cell technologies', 'Why are lithium-ion batteries used in smartphones, laptops and electric cars?', 'They have a very high energy density (storing lots of energy for a small mass and size) and can be recharged hundreds or thousands of times.'],
+  ['Cell technologies', 'Give one advantage each of sodium-ion and solid-state batteries.', 'Sodium-ion uses abundant, low-cost sodium instead of scarce lithium/cobalt; solid-state replaces flammable liquid electrolyte with a solid for greater safety and faster charging.'],
+  ['Hydrogen fuel cells', 'What is the overall balanced chemical equation for a hydrogen fuel cell?', '2H₂ + O₂ → 2H₂O (+ electrical energy).'],
+  ['Hydrogen fuel cells', 'How is a fuel cell different from a standard rechargeable battery?', 'A battery stores a fixed amount of reactants inside its casing; a fuel cell works continuously as long as fuel (H₂) and oxygen (O₂) are supplied.'],
+  ['Hydrogen fuel cells', 'What is the only exhaust product released from a hydrogen fuel cell?', 'Pure water (H₂O), usually released as harmless water vapour.'],
+  ['Hydrogen fuel cells', 'What role does the proton exchange membrane (PEM) play in a hydrogen fuel cell?', 'It allows positive H⁺ ions to cross between the electrodes while blocking electrons, forcing electrons to flow through the external circuit.'],
+  ['Hydrogen fuel cells', 'Why is a platinum catalyst used on the electrodes of a PEM fuel cell?', 'It speeds up the splitting of H₂ molecules and the reaction with O₂ at relatively low operating temperatures (~80 °C).'],
+  ['Hydrogen fuel cells', 'Give a Scottish real-world example of hydrogen fuel cells in public transport.', 'Aberdeen’s fleet of hydrogen-powered double-decker buses (the first hydrogen double-decker bus fleet in the world).'],
+  ['Green vs grey hydrogen', 'Why is hydrogen called an energy carrier rather than a primary fuel?', 'Hydrogen gas rarely exists naturally on Earth; energy must first be used to produce it from water or fossil fuels.'],
+  ['Green vs grey hydrogen', 'How is green hydrogen made?', 'By electrolysis of water (2H₂O → 2H₂ + O₂) powered by renewable electricity such as Scottish offshore wind or hydro.'],
+  ['Green vs grey hydrogen', 'How is grey hydrogen made, and why is it bad for the climate?', 'By steam methane reforming of fossil natural gas (CH₄ + 2H₂O → CO₂ + 4H₂), which releases around 10 kg of CO₂ per kg of hydrogen.'],
+  ['Green vs grey hydrogen', 'What is blue hydrogen?', 'Hydrogen made from natural gas where most of the CO₂ produced is captured and stored underground (CCS), though some methane and CO₂ still escape.'],
+  ['Green vs grey hydrogen', 'Why does “zero emissions at the tailpipe” not automatically mean zero carbon overall?', 'Emissions may still have been released upstream when generating electricity to charge a battery or when producing grey hydrogen from natural gas.'],
+  ['Mining & recycling', 'Name two environmental or social concerns linked to lithium-ion battery materials.', 'Mining lithium uses huge volumes of water in dry regions, and cobalt mining has been linked to unsafe working conditions and child labour in parts of the DR Congo.'],
+  ['Mining & recycling', 'Why is battery recycling essential for a sustainable electric future?', 'It recovers valuable metals like lithium, cobalt, nickel and lead, cutting the need for new mines and stopping toxic chemicals entering landfill.'],
+  ['Mining & recycling', 'What is a “second-life” EV battery?', 'A used electric-vehicle battery (still holding ~70–80% capacity) repurposed for stationary home or grid energy storage before final recycling.'],
+  ['Mining & recycling', 'What safety risk can damaged lithium-ion batteries pose?', 'Thermal runaway: internal short circuits can rapidly overheat the flammable liquid electrolyte, causing difficult-to-extinguish fires.'],
+  ['Mining & recycling', 'Why are platinum catalysts an economic and environmental challenge for fuel cells?', 'Platinum is rare, expensive and energy-intensive to mine, so researchers are working to reduce the amount needed and recycle spent catalysts.'],
+  ['Transport & grid', 'Why are hydrogen fuel cells well suited to heavy buses, lorries and trains?', 'Hydrogen tanks weigh far less than giant batteries for long range, and vehicles can refuel in 5–10 minutes rather than waiting hours to charge.'],
+  ['Transport & grid', 'Why are battery electric cars generally more energy-efficient than hydrogen fuel cell cars?', 'Electricity goes almost directly from the grid into the battery and motor (~75–80% efficient), whereas making, compressing and converting hydrogen loses more energy (~30–35% efficient).'],
+  ['Transport & grid', 'What makes storing and transporting hydrogen gas difficult?', 'Hydrogen has a very low density as a gas, so it needs heavy high-pressure tanks (up to 700 bar) or extreme cooling, and it is highly flammable.'],
+  ['Transport & grid', 'How do grid-scale battery parks help Scotland use more wind power?', 'They store excess renewable electricity during windy periods when supply exceeds demand, then discharge it back into the grid when wind drops.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Comparing chemical cells', x: `A chemical cell converts stored [[chemical|nuclear|gravitational|sound]] energy into electrical energy. A [[primary|secondary|fuel|solar]] cell uses an irreversible reaction and cannot be recharged once its reactants are used up. By contrast, a [[rechargeable|disposable|alkaline|primary]] battery uses electrical energy to reverse the chemical reaction. Smartphones and electric cars favour [[lithium-ion|lead–acid|zinc–carbon|mercury]] batteries because they store a lot of energy for a small mass. Emerging [[sodium-ion|steam|petrol|candle]] batteries aim to cut costs by replacing scarce lithium with abundant salt.` },
+  { h: 'Inside a hydrogen fuel cell', x: `A hydrogen fuel cell reacts hydrogen gas with [[oxygen|nitrogen|carbon dioxide|argon]] from the air to produce electricity. The balanced equation for the reaction is [[2H₂ + O₂ → 2H₂O|H₂ + CO₂ → CH₄|2H₂O → 2H₂ + O₂|C + O₂ → CO₂]]. Unlike a battery, a fuel cell runs continuously as long as [[fuel|sunlight|acid rain|graphite]] is supplied. Inside the cell, the proton exchange membrane lets H⁺ ions cross while forcing [[electrons|neutrons|water droplets|protons]] through the external circuit to power the motor. The only tailpipe exhaust from Aberdeen’s hydrogen buses is pure [[water|carbon monoxide|soot|sulfur dioxide]].` },
+  { h: 'Green and grey hydrogen', x: `Because hydrogen gas does not occur naturally in underground reservoirs, it is described as an energy [[carrier|fossil|isotope|catalyst]]. [[Green|Grey|Black|Brown]] hydrogen is made by splitting water using [[electrolysis|combustion|distillation|fermentation]] powered by renewable electricity such as Scottish offshore wind. Most hydrogen produced globally today is [[grey|green|pure|solar]] hydrogen made from natural gas (methane), which releases large amounts of [[carbon dioxide|oxygen|helium|water vapour]] into the atmosphere.` },
+  { h: 'Environmental, social & economic impacts', x: `Evaluating modern cell technologies means checking their whole lifecycle, not just [[tailpipe|laboratory|radio|magnetic]] emissions. Extracting [[lithium|nitrogen|oxygen|argon]] from dry salt flats uses vast amounts of water, while mining [[cobalt|sand|chalk|salt]] has raised serious human-rights concerns in some regions. Recycling spent batteries recovers valuable [[metals|plastics only|exhaust gases|fossils]] and reduces the need for new mines. Using expensive [[platinum|iron|wood|glass]] as a fuel-cell catalyst increases cost, so scientists are designing cheaper alternatives.` },
+  { h: 'Transport & future energy storage', x: `For everyday passenger cars, battery electric vehicles are usually more [[energy-efficient|noisy|polluting|slower to start]] than hydrogen cars because electricity is used directly without conversion losses. For heavy double-decker buses and long-haul lorries, hydrogen fuel cells offer fast [[refuelling|rusting|freezing|combustion]] in minutes and lighter storage for long range. Retired electric car batteries can enjoy a [[second life|first burn|landfill burial|disposal]] storing electricity at home or in solar farms. Across Scotland, giant [[grid-scale|button|alkaline|coin]] battery parks store surplus [[wind|coal|diesel|petrol]] electricity for calm days when demand is high.` }
+];
+
+const PAGE_CHECK = [
+  ['I can compare primary (non-rechargeable) cells, secondary (rechargeable) batteries and fuel cells.', 'SCN 4-10b'],
+  ['I can explain why primary cells run flat permanently while rechargeable batteries can be recharged.', 'SCN 4-10b'],
+  ['I can describe how lithium-ion, lead–acid and emerging sodium-ion or solid-state batteries differ in use and performance.', 'SCN 4-10b'],
+  ['I can explain how a hydrogen fuel cell generates electricity continuously using 2H₂ + O₂ → 2H₂O.', 'SCN 4-10b'],
+  ['I can explain why hydrogen fuel cells emit only water at the exhaust, citing Scottish examples such as Aberdeen’s hydrogen buses.', 'SCN 4-10b'],
+  ['I can compare green hydrogen (electrolysis using renewables) with grey hydrogen (from natural gas) and explain their climate impacts.', 'SCN 4-10b'],
+  ['I can evaluate the environmental, economic and social impacts of mining, manufacturing and recycling modern batteries.', 'SCN 4-10b'],
+  ['I can explain how grid-scale batteries and hydrogen storage help balance intermittent renewable energy sources.', 'SCN 4-10b']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: animated PEM hydrogen fuel cell membrane ---------- */
+(() => {
+  const g = $('#heroCell'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000;
+    let h = '';
+    // Soft glow behind cell
+    h += `<circle cx="220" cy="215" r="142" fill="#63e6be" opacity=".14"/>`;
+    // External electron circuit arch
+    h += `<path d="M160,132 V84 H280 V132" fill="none" stroke="#c3fae8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".88"/>`;
+    // Circuit bolt badge
+    h += `<circle cx="220" cy="84" r="20" fill="#05291e" stroke="#63e6be" stroke-width="3"/>`;
+    h += `<polygon points="223,71 212,85 220,85 217,97 229,82 221,82" fill="#ffd43b"/>`;
+    // Moving electrons along top arch
+    for (let i = 0; i < 3; i++) {
+      const p = (s * 0.45 + i / 3) % 1;
+      let ex, ey;
+      if (p < 0.25) { ex = 160; ey = 132 - (p / 0.25) * 48; }
+      else if (p < 0.75) { ex = 160 + ((p - 0.25) / 0.5) * 120; ey = 84; }
+      else { ex = 280; ey = 84 + ((p - 0.75) / 0.25) * 48; }
+      h += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5" fill="#ffd43b" stroke="#05291e" stroke-width="1.5"/>`;
+    }
+    // Fuel cell body: Anode (left), PEM membrane (centre), Cathode (right)
+    h += `<rect x="115" y="132" width="210" height="175" rx="18" fill="rgba(5,41,30,.52)" stroke="#96f2d7" stroke-width="2.5"/>`;
+    h += `<rect x="152" y="142" width="16" height="155" rx="5" fill="#20c997"/>`;
+    h += `<rect x="272" y="142" width="16" height="155" rx="5" fill="#12b886"/>`;
+    h += `<rect x="206" y="140" width="28" height="159" rx="6" fill="#e6fcf5" opacity=".85"/>`;
+    h += `<text x="220" y="224" text-anchor="middle" font-size="11" font-weight="800" fill="#05291e" transform="rotate(-90 220 220)">PEM MEMBRANE</text>`;
+    // Rising H2 bubbles (left chamber)
+    for (let i = 0; i < 4; i++) {
+      const p = (s * 0.35 + i * 0.25) % 1;
+      const by = 290 - p * 135, bx = 133 + Math.sin(s * 2 + i * 2) * 5;
+      h += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="8" fill="#63e6be" opacity="${(0.35 + 0.55 * Math.sin(p * Math.PI)).toFixed(2)}"/>`;
+      h += `<text x="${bx.toFixed(1)}" y="${(by + 3).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#05291e">H₂</text>`;
+    }
+    // H+ ions crossing membrane
+    for (let i = 0; i < 3; i++) {
+      const p = (s * 0.4 + i / 3) % 1;
+      const ix = 172 + p * 96, iy = 175 + i * 44;
+      h += `<circle cx="${ix.toFixed(1)}" cy="${iy}" r="6.5" fill="#ffd43b" opacity=".9"/>`;
+      h += `<text x="${ix.toFixed(1)}" y="${iy + 2.5}" text-anchor="middle" font-size="7" font-weight="800" fill="#05291e">H⁺</text>`;
+    }
+    // O2 bubbles (right chamber)
+    for (let i = 0; i < 3; i++) {
+      const p = (s * 0.3 + i * 0.33) % 1;
+      const by = 152 + p * 120, bx = 307 + Math.cos(s * 2 + i) * 4;
+      h += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="8.5" fill="#74c0fc" opacity="${(0.35 + 0.55 * Math.sin(p * Math.PI)).toFixed(2)}"/>`;
+      h += `<text x="${bx.toFixed(1)}" y="${(by + 3).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#05291e">O₂</text>`;
+    }
+    // Water droplets exiting bottom right
+    for (let i = 0; i < 3; i++) {
+      const p = (s * 0.5 + i * 0.33) % 1;
+      const dx = 328 + p * 44, dy = 285 + p * 22;
+      h += `<path d="M${dx.toFixed(1)},${(dy - 7).toFixed(1)} Q${(dx + 6).toFixed(1)},${(dy + 2).toFixed(1)} ${dx.toFixed(1)},${(dy + 6).toFixed(1)} Q${(dx - 6).toFixed(1)},${(dy + 2).toFixed(1)} ${dx.toFixed(1)},${(dy - 7).toFixed(1)} Z" fill="#a5d8ff" opacity="${(1 - p * 0.7).toFixed(2)}"/>`;
+    }
+    h += `<text x="352" y="274" text-anchor="middle" font-size="11" font-weight="800" fill="#e6fcf5">H₂O</text>`;
+    g.innerHTML = `<g transform="translate(-8,6)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Comparing cell technologies ---------- */
+(() => {
+  const DATA = [
+    {
+      e: '🔋', n: 'Alkaline', title: 'Alkaline cell (primary)',
+      badge: ['Primary · non-rechargeable', 'w'],
+      chem: 'Zinc anode, manganese(IV) oxide cathode, alkaline KOH paste (~1.5 V per cell).',
+      uses: 'TV remotes, wall clocks, smoke alarms, torches and toys.',
+      pros: 'Cheap upfront, ready straight from the pack, and holds charge for 5–10 years on the shelf.',
+      cons: 'Irreversible reaction — single use only. Buying disposables for high-drain devices creates avoidable waste and costs more long term.',
+      metrics: [
+        { l: 'Energy density', v: 42, txt: 'Moderate' },
+        { l: 'Rechargeability', v: 0, txt: 'None (single use)' },
+        { l: 'Low upfront cost', v: 95, txt: 'Very cheap' },
+        { l: 'Lifespan / cycles', v: 12, txt: '1 cycle' }
+      ],
+      note: 'Recycle at supermarket battery bins — never bin with household rubbish.'
+    },
+    {
+      e: '🚗', n: 'Lead–acid', title: 'Lead–acid battery (secondary)',
+      badge: ['Secondary · rechargeable', 'n'],
+      chem: 'Lead & lead(IV) oxide plates in dilute sulfuric acid (~2.0 V per cell; 6 cells = 12 V).',
+      uses: 'Petrol/diesel car starter batteries, mobility scooters, backup power for hospitals.',
+      pros: 'Delivers huge bursts of starter current, works well in cold weather, low cost, and ~98% recycled.',
+      cons: 'Very heavy and bulky (low energy per kg); contains toxic lead and corrosive acid.',
+      metrics: [
+        { l: 'Energy density', v: 22, txt: 'Low (heavy)' },
+        { l: 'Rechargeability', v: 70, txt: 'Rechargeable' },
+        { l: 'Low upfront cost', v: 82, txt: 'Low cost' },
+        { l: 'Lifespan / cycles', v: 45, txt: '~300–500 cycles' }
+      ],
+      note: 'Most widely recycled battery chemistry in the world (~98% lead recovery).'
+    },
+    {
+      e: '📱', n: 'Lithium-ion', title: 'Lithium-ion battery (secondary)',
+      badge: ['Secondary · rechargeable', 'g'],
+      chem: 'Graphite anode, lithium metal oxide cathode (NMC or LFP), liquid electrolyte (~3.6–3.7 V).',
+      uses: 'Smartphones, laptops, power tools, electric cars and grid-scale battery parks.',
+      pros: 'Very high energy density (lightweight & compact), high efficiency (~90%) and long cycle life.',
+      cons: 'Mining lithium & cobalt has environmental/ethical impacts; flammable electrolyte needs careful safety management.',
+      metrics: [
+        { l: 'Energy density', v: 85, txt: 'Very high' },
+        { l: 'Rechargeability', v: 92, txt: 'Fast & efficient' },
+        { l: 'Low upfront cost', v: 55, txt: 'Moderate (falling)' },
+        { l: 'Lifespan / cycles', v: 82, txt: '1,000–3,000+ cycles' }
+      ],
+      note: 'LFP (lithium iron phosphate) versions eliminate cobalt completely.'
+    },
+    {
+      e: '🧪', n: 'Sodium / Solid', title: 'Sodium-ion & solid-state (emerging)',
+      badge: ['Emerging · next generation', 'n'],
+      chem: 'Sodium-ion swaps scarce Li for abundant Na; solid-state swaps liquid electrolyte for a solid ceramic/polymer.',
+      uses: 'Affordable city EVs & grid storage (sodium-ion); future long-range EVs & aviation (solid-state).',
+      pros: 'Sodium-ion avoids lithium/cobalt supply bottlenecks and works well in freezing winters; solid-state is non-flammable and packs even more energy.',
+      cons: 'Sodium-ion stores slightly less energy per kg than top lithium-ion; solid-state is still expensive and hard to mass-manufacture.',
+      metrics: [
+        { l: 'Energy density', v: 92, txt: 'Up to ultra-high (solid)' },
+        { l: 'Rechargeability', v: 94, txt: 'Very fast charging' },
+        { l: 'Low upfront cost', v: 64, txt: 'Na-ion cheap; solid high' },
+        { l: 'Lifespan / cycles', v: 86, txt: '2,000+ cycles' }
+      ],
+      note: 'Active research area — first sodium-ion cars and grid units are already operating.'
+    },
+    {
+      e: '💨', n: 'Fuel cell', title: 'Hydrogen fuel cell (PEM)',
+      badge: ['Fuel cell · continuous supply', 'g'],
+      chem: 'Hydrogen gas (H₂) + oxygen (O₂) across a proton exchange membrane with platinum catalyst (~0.7 V per cell, stacked).',
+      uses: 'Aberdeen hydrogen buses, heavy lorries, trains, ships and spacecraft.',
+      pros: 'Never goes flat while fuel is supplied; refuels in 5–10 minutes; only tailpipe exhaust is pure water.',
+      cons: 'Expensive platinum catalyst; low overall energy efficiency vs batteries; needs green hydrogen & high-pressure tanks.',
+      metrics: [
+        { l: 'Energy density', v: 90, txt: 'High (for long range)' },
+        { l: 'Refuel / run mode', v: 96, txt: 'Refuels in 5–10 min' },
+        { l: 'Low upfront cost', v: 32, txt: 'Expensive (Pt & tanks)' },
+        { l: 'Lifespan / hours', v: 78, txt: '15,000–25,000 hrs' }
+      ],
+      note: 'Only produces electricity while H₂ and O₂ flow into the stack.'
+    }
+  ];
+
+  let cur = 0;
+  $('#ctCards').innerHTML = DATA.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+
+  const draw = () => {
+    $$('#ctCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = DATA[cur];
+    let s = `<rect width="400" height="240" fill="${CL['surface-2']}"/>`;
+    // Header strip inside SVG
+    s += `<rect x="14" y="14" width="372" height="44" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    s += `<text x="34" y="43" font-size="22">${d.e}</text>`;
+    s += `<text x="64" y="34" font-size="13.5" font-weight="800" fill="${CL.ink}">${d.title}</text>`;
+    s += `<text x="64" y="49" font-size="10.5" fill="${CL['ink-2']}">${d.badge[0]}</text>`;
+    // 4 metric bars
+    d.metrics.forEach((m, i) => {
+      const y = 76 + i * 36;
+      const col = m.v >= 75 ? CL.accent : m.v >= 40 ? CL.blue : m.v > 0 ? CL.warn : CL.bad;
+      s += `<text x="16" y="${y + 11}" font-size="11.5" font-weight="700" fill="${CL.ink}">${m.l}</text>`;
+      s += `<text x="384" y="${y + 11}" text-anchor="end" font-size="11" font-weight="700" fill="${CL['ink-2']}">${m.txt}</text>`;
+      s += `<rect x="16" y="${y + 16}" width="368" height="10" rx="5" fill="${CL.surface}" stroke="${CL.line}"/>`;
+      if (m.v > 0) s += `<rect x="16" y="${y + 16}" width="${Math.round(m.v * 3.68)}" height="10" rx="5" fill="${col}"/>`;
+    });
+    s += `<text x="200" y="228" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">${d.note}</text>`;
+    $('#ctSvg').innerHTML = s;
+
+    $('#ctInfo').innerHTML = `<h3>${d.e} ${d.title}</h3>
+      <span class="badge ${d.badge[1]}">${d.badge[0]}</span>
+      <dl class="kv">
+        <dt>Chemistry</dt><dd>${d.chem}</dd>
+        <dt>Best uses</dt><dd>${d.uses}</dd>
+        <dt>Strengths</dt><dd>${d.pros}</dd>
+        <dt>Drawbacks</dt><dd>${d.cons}</dd>
+      </dl>`;
+  };
+
+  $('#ctCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 2. Inside a hydrogen fuel cell ---------- */
+(() => {
+  const sl = $('#fcFlow'), svg = $('#fcSvg');
+  let phase = 0;
+
+  const updateInfo = flow => {
+    const kw = Math.round(flow * 1.0); // 0 to 100 kW bus fuel cell stack
+    const h2 = (flow * 0.8).toFixed(0); // g/min of H2
+    const h2o = (flow * 7.2).toFixed(0); // exact 9:1 mass ratio (18/2) -> g/min of pure H2O!
+    const state = flow === 0 ? 'Standby (valves closed — no reaction)' : flow <= 30 ? 'Cruising gently through Aberdeen' : flow <= 70 ? 'Steady city bus acceleration' : 'Full power — steep hill climb';
+    $('#fcFlowV').textContent = `${flow}% · ${kw} kW`;
+    $('#fcInfo').innerHTML = `<h3>${state}</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${kw} kW</div><div class="l">Electrical output</div></div>
+        <div class="stat"><div class="n">${h2} g/min</div><div class="l">H₂ fuel in</div></div>
+        <div class="stat"><div class="n">${h2o} g/min</div><div class="l">Pure H₂O out</div></div>
+        <div class="stat"><div class="n">0 g/km</div><div class="l">Tailpipe CO₂</div></div>
+      </div>
+      <ul class="clean small">
+        <li><b>Anode (−):</b> H₂ splits on the platinum catalyst into <b>H⁺ ions</b> and <b>electrons (e⁻)</b>.</li>
+        <li><b>External wire:</b> Electrons flow around the circuit to drive the electric bus motor.</li>
+        <li><b>Cathode (+):</b> H⁺ ions cross the PEM membrane and meet O₂ and e⁻ to form pure <b>water (H₂O)</b>: <b>2H₂ + O₂ → 2H₂O</b>.</li>
+      </ul>
+      <p class="small muted" style="margin:.6em 0 0">Notice the exact chemistry ratio: 1 g of H₂ combines with 8 g of O₂ from the air to make <b>9 g of pure water</b>.</p>`;
+  };
+
+  const drawSvg = () => {
+    const flow = +sl.value, on = flow > 0;
+    const glow = (flow / 100).toFixed(2);
+    let s = `<rect width="420" height="275" fill="${CL['surface-2']}"/>`;
+
+    // External circuit wire + Bus motor at top
+    s += `<path d="M145,105 V40 H275 V105" fill="none" stroke="${on ? CL.accent : CL.line}" stroke-width="4" stroke-linejoin="round"/>`;
+    // Motor box
+    s += `<rect x="172" y="16" width="76" height="46" rx="10" fill="${CL.surface}" stroke="${on ? CL.accent : CL.line}" stroke-width="2"/>`;
+    if (on) s += `<circle cx="210" cy="39" r="17" fill="#ffd43b" opacity="${(0.18 + flow / 260).toFixed(2)}"/>`;
+    // Spinning motor rotor
+    const ang = (phase * 180) % 360;
+    s += `<g transform="translate(210 39) rotate(${ang.toFixed(1)})"><circle r="11" fill="none" stroke="${on ? CL.accent : CL['ink-2']}" stroke-width="2.5"/><line x1="-10" y1="0" x2="10" y2="0" stroke="${on ? CL.accent : CL['ink-2']}" stroke-width="2"/><line x1="0" y1="-10" x2="0" y2="10" stroke="${on ? CL.accent : CL['ink-2']}" stroke-width="2"/></g>`;
+    s += `<text x="210" y="75" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Bus motor (${flow} kW)</text>`;
+    s += `<text x="118" y="34" font-size="10.5" font-weight="700" fill="${CL.warn}">e⁻ flow →</text>`;
+
+    // Moving electrons along wire
+    if (on) {
+      for (let i = 0; i < 4; i++) {
+        const p = (phase * 0.7 + i / 4) % 1;
+        let x, y;
+        if (p < 0.25) { x = 145; y = 105 - (p / 0.25) * 65; }
+        else if (p < 0.75) { x = 145 + ((p - 0.25) / 0.5) * 130; y = 40; }
+        else { x = 275; y = 40 + ((p - 0.75) / 0.25) * 65; }
+        s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#f59f00" stroke="#fff" stroke-width="1.2"/>`;
+      }
+    }
+
+    // Fuel cell casing
+    s += `<rect x="78" y="96" width="264" height="148" rx="14" fill="${CL.surface}" stroke="${CL.line}" stroke-width="2"/>`;
+    // Anode chamber (left) & Cathode chamber (right)
+    s += `<rect x="86" y="104" width="52" height="132" rx="8" fill="#e6fcf5" opacity=".75"/>`;
+    s += `<rect x="282" y="104" width="52" height="132" rx="8" fill="#e7f5ff" opacity=".75"/>`;
+    // Electrodes (catalyst coated)
+    s += `<rect x="138" y="104" width="14" height="132" rx="3" fill="#087f5b"/>`;
+    s += `<rect x="268" y="104" width="14" height="132" rx="3" fill="#1864ab"/>`;
+    // PEM membrane
+    s += `<rect x="194" y="104" width="32" height="132" rx="5" fill="${CL['surface-2']}" stroke="${CL.accent}" stroke-width="2"/>`;
+    s += `<text x="210" y="173" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.accent}" transform="rotate(-90 210 170)">PEM MEMBRANE</text>`;
+    // Labels for anode / cathode
+    s += `<text x="145" y="92" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.ink}">Anode (−)</text>`;
+    s += `<text x="275" y="92" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.ink}">Cathode (+)</text>`;
+
+    // Inlets & exhaust arrows
+    s += arrow(18, 134, 82, 134, 3, '#087f5b', on ? .95 : .35);
+    s += `<text x="44" y="122" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.accent}">H₂ gas</text>`;
+    s += `<text x="44" y="152" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">from tank</text>`;
+
+    s += arrow(402, 134, 338, 134, 3, '#1864ab', on ? .95 : .35);
+    s += `<text x="376" y="122" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.blue}">O₂ air</text>`;
+    s += `<text x="376" y="152" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">from air</text>`;
+
+    s += arrow(338, 212, 404, 212, 3, '#228be6', on ? .95 : .3);
+    s += `<text x="376" y="200" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.blue}">H₂O</text>`;
+    s += `<text x="376" y="229" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">water out</text>`;
+
+    // Particles inside cell
+    const nBub = on ? Math.max(2, Math.round(flow / 25)) : 1;
+    for (let i = 0; i < nBub; i++) {
+      const p = on ? (phase * 0.65 + i / nBub) % 1 : 0.4;
+      // H2 entering left chamber
+      const hy = 118 + p * 102;
+      s += `<circle cx="112" cy="${hy.toFixed(1)}" r="9" fill="#20c997"/><text x="112" y="${(hy + 3.5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">H₂</text>`;
+      // H+ crossing membrane
+      const px = 156 + p * 108, py = 128 + (i % 3) * 42;
+      s += `<circle cx="${px.toFixed(1)}" cy="${py}" r="7.5" fill="#ffd43b" stroke="#087f5b" stroke-width="1"/><text x="${px.toFixed(1)}" y="${py + 3}" text-anchor="middle" font-size="8" font-weight="800" fill="#1f1c18">H⁺</text>`;
+      // O2 entering right chamber
+      const oy = 118 + p * 70;
+      s += `<circle cx="308" cy="${oy.toFixed(1)}" r="9" fill="#339af0"/><text x="308" y="${(oy + 3.5).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">O₂</text>`;
+    }
+    // Water droplets forming at bottom right
+    if (on) {
+      for (let i = 0; i < Math.max(1, Math.round(flow / 30)); i++) {
+        const p = (phase * 0.8 + i * 0.33) % 1;
+        const wx = 304 + p * 75, wy = 212 + Math.sin(p * 6) * 4;
+        s += `<circle cx="${wx.toFixed(1)}" cy="${wy.toFixed(1)}" r="5" fill="#74c0fc" opacity="${(1 - p * 0.4).toFixed(2)}"/>`;
+      }
+    }
+
+    // Bottom equation bar
+    s += `<text x="210" y="264" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">2H₂ + O₂ → 2H₂O + electrical energy ${on ? `(bus running at ${Math.round(glow * 100)}%)` : '(idle)'}</text>`;
+    svg.innerHTML = s;
+  };
+
+  const redraw = () => { updateInfo(+sl.value); drawSvg(); };
+  sl.addEventListener('input', redraw);
+  onTheme(redraw);
+
+  if (!reduceMotion.matches) {
+    visibleLoop(svg, dt => {
+      const f = +sl.value;
+      if (f > 0) { phase += (dt / 1000) * (0.35 + f / 90); drawSvg(); }
+    });
+  }
+
+  quiz($('#fcQuiz'), [
+    qz('What is the overall balanced equation for a hydrogen fuel cell?', '2H₂ + O₂ → 2H₂O', ['H₂ + CO₂ → H₂O + C', '2H₂O → 2H₂ + O₂'], 'Hydrogen reacts with oxygen to form water and release electrical energy.'),
+    qz('What is the only tailpipe exhaust product from a hydrogen fuel cell bus?', 'Pure water (H₂O)', ['Carbon dioxide (CO₂)', 'Nitrogen oxides and soot'], 'Fuel cells do not burn fossil fuels, so only clean water vapour leaves the exhaust.'),
+    qz('Why does a hydrogen fuel cell never need to be plugged in to recharge like a battery?', 'Reactants (H₂ and O₂) are supplied continuously from outside the cell', ['It creates energy from nothing', 'It stores all its fuel inside solid zinc'], 'As long as the hydrogen tank is refuelled, the cell keeps generating electricity.'),
+    qz('How does the proton exchange membrane (PEM) force an electric current to drive a motor?', 'It lets H⁺ ions pass through but blocks electrons, sending them around the external wire', ['It melts the hydrogen gas into liquid metal', 'It traps oxygen inside the motor'], 'Electrons cannot cross the PEM, so they flow through the external circuit instead.')
+  ]);
+})();
+
+/* ---------- 3. Green vs Grey hydrogen ---------- */
+(() => {
+  let mode = 0, spin = 0;
+  const svg = $('#hySvg');
+
+  const MODES = [
+    {
+      name: '🌱 Green hydrogen (wind + electrolysis)',
+      badge: ['Low-carbon · renewable', 'g'],
+      eq: '2H₂O + renewable electricity → 2H₂ + O₂',
+      co2: '~0–0.5 kg CO₂ per kg H₂',
+      source: 'Water + Scottish offshore wind / hydro electricity',
+      share: '~1–2% of global H₂ today (growing rapidly in Scotland)',
+      summary: 'An <b>electrolyser</b> uses surplus wind electricity to split pure water into hydrogen and oxygen. No fossil fuels are burned and no CO₂ is released at the plant or the bus exhaust.',
+      tradeoff: 'Currently more expensive than grey hydrogen and requires huge amounts of extra renewable electricity and electrolyser capacity.'
+    },
+    {
+      name: '🏭 Grey hydrogen (natural gas / methane)',
+      badge: ['High-carbon · fossil fuel', 'b'],
+      eq: 'CH₄ + 2H₂O → CO₂ + 4H₂ (steam methane reforming)',
+      co2: '~9–11 kg CO₂ per kg H₂',
+      source: 'Fossil natural gas (methane) + high-temperature steam',
+      share: '~95% of global H₂ produced today',
+      summary: 'Natural gas reacts with steam at ~800 °C to strip hydrogen off methane molecules. Although the fuel cell bus still emits only water at the tailpipe, massive amounts of <b>CO₂</b> were already released at the gas plant!',
+      tradeoff: 'Cheaper to produce right now using existing gas pipelines, but drives climate change unless paired with carbon capture (“blue hydrogen”) or replaced by green hydrogen.'
+    }
+  ];
+
+  const drawInfo = () => {
+    const d = MODES[mode];
+    $('#hyInfo').innerHTML = `<h3>${d.name}</h3>
+      <span class="badge ${d.badge[1]}">${d.badge[0]}</span>
+      <dl class="kv">
+        <dt>Reaction</dt><dd><b>${d.eq}</b></dd>
+        <dt>Emissions</dt><dd>${d.co2}</dd>
+        <dt>Input</dt><dd>${d.source}</dd>
+        <dt>Global share</dt><dd>${d.share}</dd>
+      </dl>
+      <p class="small" style="margin:.7em 0 .45em">${d.summary}</p>
+      <p class="small muted" style="margin:0"><b>Economic / practical note:</b> ${d.tradeoff}</p>`;
+  };
+
+  const drawSvg = () => {
+    const green = mode === 0;
+    let s = `<rect width="420" height="245" fill="${CL['surface-2']}"/>`;
+
+    if (green) {
+      // Offshore wind turbine (left)
+      s += `<rect x="14" y="168" width="106" height="42" rx="8" fill="#339af0" opacity=".28"/>`;
+      s += `<rect x="64" y="92" width="6" height="84" fill="${CL['ink-2']}"/>`;
+      s += `<g transform="translate(67 92) rotate(${(spin * 90).toFixed(1)})">
+        <path d="M0,0 L-4,-34 L4,-34 Z" fill="${CL.accent}"/>
+        <path d="M0,0 L-4,-34 L4,-34 Z" fill="${CL.accent}" transform="rotate(120)"/>
+        <path d="M0,0 L-4,-34 L4,-34 Z" fill="${CL.accent}" transform="rotate(240)"/>
+        <circle r="5" fill="${CL.ink}"/>
+      </g>`;
+      s += `<text x="67" y="196" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">Offshore wind</text>`;
+      s += arrow(104, 134, 152, 134, 3, CL.accent);
+      s += `<text x="128" y="122" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL.accent}">⚡ power</text>`;
+
+      // Electrolyser (middle)
+      s += `<rect x="156" y="96" width="110" height="86" rx="12" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2.5"/>`;
+      s += `<text x="211" y="124" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">Electrolyser</text>`;
+      s += `<text x="211" y="143" text-anchor="middle" font-size="10.5" fill="${CL.ink}">2H₂O → 2H₂ + O₂</text>`;
+      s += `<text x="211" y="166" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.blue}">💧 Water input</text>`;
+      // Clean O2 release upward
+      s += arrow(211, 92, 211, 52, 2.5, CL.good);
+      s += `<rect x="165" y="20" width="92" height="26" rx="13" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.5"/>`;
+      s += `<text x="211" y="37" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1f1c18">Clean O₂ out</text>`;
+    } else {
+      // Natural gas rig / plant (left)
+      s += `<rect x="20" y="114" width="92" height="66" rx="10" fill="${CL.surface}" stroke="${CL.bad}" stroke-width="2"/>`;
+      s += `<text x="66" y="142" text-anchor="middle" font-size="22">⛽</text>`;
+      s += `<text x="66" y="166" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.ink}">Natural gas</text>`;
+      s += `<text x="66" y="196" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Fossil CH₄</text>`;
+      s += arrow(114, 146, 152, 146, 3, CL.bad);
+
+      // Steam Methane Reformer (middle)
+      s += `<rect x="156" y="96" width="110" height="86" rx="12" fill="${CL.surface}" stroke="${CL.bad}" stroke-width="2.5"/>`;
+      s += `<text x="211" y="122" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.bad}">Gas reformer</text>`;
+      s += `<text x="211" y="141" text-anchor="middle" font-size="10" fill="${CL.ink}">CH₄ + 2H₂O →</text>`;
+      s += `<text x="211" y="156" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.bad}">CO₂ + 4H₂</text>`;
+      s += `<text x="211" y="173" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">~800 °C steam</text>`;
+      // Heavy CO2 plume upward
+      s += arrow(211, 92, 211, 52, 3, CL.bad);
+      const puff = Math.sin(spin * 2) * 3;
+      s += `<rect x="148" y="${(18 + puff).toFixed(1)}" width="126" height="28" rx="14" fill="#ffe3e3" stroke="#c92a2a" stroke-width="1.8"/>`;
+      s += `<text x="211" y="${(36 + puff).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#c92a2a">💨 ~10 kg CO₂ / kg H₂</text>`;
+    }
+
+    // Delivery arrow to bus (right)
+    s += arrow(270, 140, 312, 140, 3, green ? CL.accent : CL.warn);
+    s += `<text x="291" y="128" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.ink}">H₂</text>`;
+    s += `<rect x="316" y="102" width="90" height="76" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="2"/>`;
+    s += `<text x="361" y="136" text-anchor="middle" font-size="26">🚌</text>`;
+    s += `<text x="361" y="158" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.ink}">Fuel cell bus</text>`;
+    s += `<text x="361" y="172" text-anchor="middle" font-size="9.5" fill="${CL.blue}">Tailpipe: H₂O</text>`;
+
+    // Verdict banner
+    s += `<rect x="14" y="210" width="392" height="24" rx="8" fill="${green ? '#d3f9d8' : '#ffe3e3'}"/>`;
+    s += `<text x="210" y="226" text-anchor="middle" font-size="11" font-weight="800" fill="${green ? '#1f1c18' : '#c92a2a'}">${green ? 'End-to-end verdict: genuinely low-carbon transport' : 'End-to-end verdict: clean exhaust, but high upstream CO₂!'}</text>`;
+    svg.innerHTML = s;
+  };
+
+  segOpts('#hyMode', ['🌱 Green hydrogen (wind)', '🏭 Grey hydrogen (natural gas)'], 0, i => { mode = i; drawInfo(); drawSvg(); });
+  onTheme(() => { drawInfo(); drawSvg(); });
+
+  if (!reduceMotion.matches) {
+    visibleLoop(svg, dt => { spin += dt / 1000; drawSvg(); });
+  }
+})();
+
+/* ---------- 4. Battery lifecycle, transport & grid storage ---------- */
+(() => {
+  const sl = $('#imDist'), svg = $('#imSvg');
+  let mode = 0;
+
+  const SYS = [
+    {
+      n: '⚡ Battery EV',
+      unit: 'km/day',
+      lbl: 'Daily distance travelled',
+      mfg: 62, // relative manufacturing CO2 index (high due to battery)
+      opPerKm: 0.032, // kg CO2/km on UK/Scottish renewable-heavy grid
+      refuel: '20–40 min rapid / overnight home',
+      eff: '~78% grid-to-wheel',
+      mining: 'Needs lithium, nickel & often cobalt; LFP batteries avoid cobalt. Over 90% of metals can be recycled, and old packs can serve a second life in grid storage.',
+      econ: 'Higher purchase price today, but very low running & maintenance costs (especially charging on off-peak wind tariffs).'
+    },
+    {
+      n: '🚌 H₂ Fuel Cell Bus',
+      unit: 'km/day',
+      lbl: 'Daily bus route distance',
+      mfg: 48,
+      opPerKm: 0.055, // kg CO2/km equivalent per passenger-car-scaled comparison (assuming green/mixed H2)
+      refuel: '5–10 minutes at depot',
+      eff: '~33% grid-to-wheel',
+      mining: 'Uses far smaller batteries than a battery bus, cutting lithium demand — but requires rare platinum catalysts and high-pressure carbon-fibre H₂ tanks.',
+      econ: 'Ideal for heavy double-decker buses running 250+ km/day without long charging stops; green hydrogen fuel is currently pricier than direct grid electricity.'
+    },
+    {
+      n: '⛽ Petrol Car',
+      unit: 'km/day',
+      lbl: 'Daily distance travelled',
+      mfg: 36,
+      opPerKm: 0.195, // kg CO2/km tailpipe + fuel supply
+      refuel: '3–5 minutes anywhere',
+      eff: '~22% tank-to-wheel',
+      mining: 'Lower battery metal use, but continuous extraction, refining and burning of finite crude oil causes air pollution (NOₓ, particulates) and high lifetime CO₂.',
+      econ: 'Cheap upfront with widespread petrol stations, but high fuel bills and being phased out for new sales to meet net-zero targets.'
+    },
+    {
+      n: '🏭 Grid-scale Battery',
+      unit: 'MWh/day',
+      lbl: 'Daily wind energy stored & released',
+      mfg: 55,
+      opPerKm: 0.015, // tiny embedded loss per MWh cycled
+      refuel: 'Milliseconds grid response',
+      eff: '~88% round-trip',
+      mining: 'Often uses cobalt-free LFP or emerging sodium-ion cells — weight does not matter on land! Can also reuse second-life EV batteries.',
+      econ: 'Stops Scottish wind turbines being paid to switch off during windy nights, cutting energy bills and reducing the need for backup gas power stations.'
+    }
+  ];
+
+  const draw = () => {
+    const d = SYS[mode], val = +sl.value;
+    $('#imSlLbl').textContent = d.lbl;
+    $('#imDistV').textContent = `${val} ${d.unit}`;
+
+    const isGrid = mode === 3;
+    const weeklyCo2 = Math.round(val * 7 * d.opPerKm);
+    // Visual bar metrics (0–100 scale)
+    const mfgBar = d.mfg;
+    const useBar = clamp(Math.round(isGrid ? (100 - val * 0.2) : (val * d.opPerKm * 1.15)), 5, 100);
+    const totalScore = isGrid
+      ? clamp(Math.round(val * 0.24), 10, 96) // CO2 saved by storing wind!
+      : clamp(Math.round(mfgBar * 0.35 + useBar * 0.85), 10, 100);
+
+    let s = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+    s += `<rect x="14" y="14" width="392" height="40" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    s += `<text x="28" y="39" font-size="14" font-weight="800" fill="${CL.ink}">${d.n} · ${val} ${d.unit}</text>`;
+    s += `<text x="394" y="39" text-anchor="end" font-size="11" font-weight="700" fill="${CL.accent}">${d.eff}</text>`;
+
+    // Bars
+    const rows = isGrid ? [
+      { l: 'Manufacturing footprint (LFP / Na-ion)', v: mfgBar, c: CL.warn, t: 'Medium (no cobalt)' },
+      { l: 'Round-trip storage efficiency', v: 88, c: CL.accent, t: '88% kept' },
+      { l: 'Fossil gas generation displaced', v: totalScore, c: CL.good, t: `~${Math.round(val * 0.38)} t CO₂ saved/day` }
+    ] : [
+      { l: 'Manufacturing & mining CO₂ (upfront)', v: mfgBar, c: CL.warn, t: mode === 0 ? 'Higher upfront' : mode === 1 ? 'Moderate' : 'Lower upfront' },
+      { l: `Weekly running CO₂ (${val * 7} km/week)`, v: useBar, c: mode === 2 ? CL.bad : CL.blue, t: `${weeklyCo2} kg CO₂/wk` },
+      { l: 'Overall lifetime climate impact', v: totalScore, c: totalScore > 65 ? CL.bad : totalScore > 42 ? CL.warn : CL.good, t: totalScore > 65 ? 'High' : totalScore > 42 ? 'Moderate' : 'Low' }
+    ];
+
+    rows.forEach((r, i) => {
+      const y = 72 + i * 48;
+      s += `<text x="18" y="${y + 12}" font-size="11.5" font-weight="700" fill="${CL.ink}">${r.l}</text>`;
+      s += `<text x="402" y="${y + 12}" text-anchor="end" font-size="11" font-weight="800" fill="${CL['ink-2']}">${r.t}</text>`;
+      s += `<rect x="18" y="${y + 19}" width="384" height="14" rx="7" fill="${CL.surface}" stroke="${CL.line}"/>`;
+      s += `<rect x="18" y="${y + 19}" width="${Math.max(10, Math.round(r.v * 3.84))}" height="14" rx="7" fill="${r.c}"/>`;
+    });
+
+    // Bottom comparison callout inside SVG
+    const note = mode === 0
+      ? (val >= 140 ? 'Higher daily mileage pays back the battery manufacturing CO₂ even faster!' : 'Even at modest mileage, an EV emits far less lifetime CO₂ than a petrol car.')
+      : mode === 1
+      ? (val >= 200 ? 'At 200+ km/day, fast 5–10 min refuelling is a major advantage for bus fleets.' : 'Requires green hydrogen to stay genuinely low-carbon.')
+      : mode === 2
+      ? 'Burning petrol every day quickly overtakes EV manufacturing emissions.'
+      : 'Stores surplus Scottish wind energy and stabilises grid frequency in milliseconds.';
+    s += `<rect x="14" y="216" width="392" height="24" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    s += `<text x="210" y="232" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">${note}</text>`;
+    svg.innerHTML = s;
+
+    $('#imInfo').innerHTML = `<h3>${d.n}</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${isGrid ? Math.round(val * 0.38) + ' t' : weeklyCo2 + ' kg'}</div><div class="l">${isGrid ? 'CO₂ saved / day' : 'Running CO₂ / week'}</div></div>
+        <div class="stat"><div class="n" style="font-size:1.05rem">${d.refuel}</div><div class="l">Refuel / response</div></div>
+      </div>
+      <dl class="kv">
+        <dt>Materials &amp; recycling</dt><dd>${d.mining}</dd>
+        <dt>Economic &amp; social</dt><dd>${d.econ}</dd>
+      </dl>`;
+  };
+
+  segOpts('#imMode', SYS.map(x => x.n), 0, i => { mode = i; draw(); });
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#imQuiz'), [
+    qz('Why is green hydrogen far better for the climate than grey hydrogen?', 'Green hydrogen splits water using renewable electricity, whereas grey hydrogen releases CO₂ from natural gas', ['Grey hydrogen does not work in fuel cells', 'Green hydrogen burns coal cleanly'], 'Around 95% of world hydrogen is still grey — switching to renewable electrolysis is crucial.'),
+    qz('Which ethical and environmental concern is linked to standard lithium-ion batteries?', 'High water use in lithium extraction and unsafe cobalt mining conditions', ['They emit carbon monoxide during charging', 'They require burning natural gas inside the phone'], 'Battery recycling and cobalt-free chemistries (LFP, sodium-ion) help tackle these issues.'),
+    qz('How do grid-scale battery parks help Scotland make better use of offshore wind?', 'They store excess electricity on windy days and release it when wind speeds drop', ['They make the wind blow faster', 'They turn wind directly into petrol'], 'Energy storage bridges the gap between intermittent renewable supply and changing demand.'),
+    qz('Why are hydrogen fuel cells often considered for heavy buses and long-haul lorries rather than only giant batteries?', 'Hydrogen tanks are much lighter for long range and refuel in 5–10 minutes', ['Hydrogen fuel cells are 100% efficient', 'Batteries cannot power electric motors'], 'Both technologies have clear niches: batteries win on efficiency for cars; hydrogen helps heavy, high-mileage vehicles.')
+  ]);
+})();
+
+/* ---------- 5. Sorter & real-world matching ---------- */
+(() => {
+  sorter($('#cellSort'), [
+    { id: 'pri', label: '🔋 Primary (non-rechargeable)' },
+    { id: 'li', label: '📱 Rechargeable lithium-ion' },
+    { id: 'fc', label: '💨 Hydrogen fuel cell' }
+  ], [
+    { t: 'TV remote or smoke alarm needing low cost & long shelf life', b: 'pri' },
+    { t: 'Irreversible reaction — recycled once reactants run out', b: 'pri' },
+    { t: 'Alkaline AA cell (~1.5 V) bought ready to use', b: 'pri' },
+    { t: 'Smartphones, laptops and most passenger electric cars', b: 'li' },
+    { t: 'Electrical energy reverses the chemical reaction during charging', b: 'li' },
+    { t: 'High energy density, but needs lithium/cobalt mining & recycling', b: 'li' },
+    { t: 'Aberdeen double-decker buses refuelled in minutes', b: 'fc' },
+    { t: 'Runs continuously as long as H₂ and O₂ are supplied', b: 'fc' },
+    { t: 'Only exhaust product is pure water vapour (H₂O)', b: 'fc' }
+  ]);
+
+  quiz($('#mixQuiz'), [
+    qz('A family wants a reliable, cheap 1.5 V cell for a rarely used emergency torch kept in a drawer for 5 years. Which is best?', 'Primary alkaline cell', ['Hydrogen fuel cell', '12 V lead–acid car battery'], 'Alkaline cells have a very long shelf life and low upfront cost for occasional low-drain use.'),
+    qz('Why are sodium-ion batteries attracting strong interest for grid storage and budget electric cars?', 'Sodium is abundant and cheap, reducing dependence on scarce lithium and cobalt', ['Sodium-ion cells produce pure drinking water', 'Sodium cannot conduct electricity'], 'Sodium can be extracted from ordinary salt and performs well in cold Scottish winters.'),
+    qz('A bus company switches from diesel to hydrogen fuel cell buses, but buys grey hydrogen made from natural gas. What is a fair evaluation?', 'Local city air quality improves dramatically, but overall CO₂ savings are limited until green hydrogen is used', ['The buses now produce zero CO₂ across their whole lifecycle', 'The buses will emit thick black smoke from their exhaust'], 'Good evaluations separate local tailpipe air quality from upstream greenhouse gas emissions.'),
+    qz('What happens to many electric-vehicle lithium-ion batteries when their capacity drops to ~80% after 10 years?', 'They can be given a second life in stationary grid/solar storage before being recycled for metals', ['They must be burned in a power station', 'They automatically turn into alkaline cells'], 'Second-life reuse and metal recovery cut both cost and environmental impact.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

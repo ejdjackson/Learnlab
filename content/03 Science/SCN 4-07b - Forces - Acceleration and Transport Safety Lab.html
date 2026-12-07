@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceleration and Transport Safety Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#c92a2a; --accent-soft:#ffe3e3; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8787; --accent-soft:#3d1616; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8787; --accent-soft:#3d1616; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#fff5f5 0%,#ffc9c9 16%,#fa5252 44%,#c92a2a 72%,#3b0a0a 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-40px;bottom:-55px;width:390px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.38rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.78rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+.eq{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem;margin:8px 0;color:var(--ink);overflow-x:auto}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.2rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Forces Fourth Level crimson-coral accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+
+:root{--accent:#c92a2a;--accent-soft:#ffe3e3}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#ff8787;--accent-soft:#3d1616}}
+:root[data-theme="dark"]{--accent:#ff8787;--accent-soft:#3d1616}
+:root[data-theme="dark"] .btn.primary{color:#3b0a0a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#3b0a0a}}
+@media (max-width:440px){
+  .card{padding:14px}
+  .kv{grid-template-columns:1fr;gap:2px 0}
+  .kv dt{margin-top:6px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Forces, electricity and waves: forces · Physics · Fourth Level</div>
+    <h1>Acceleration &amp; Transport Safety</h1>
+    <p class="sub">Connect forces directly to motion and road safety. Apply Newton’s Second Law (<i>F = m × a</i>) to real vehicles, calculate UK Highway Code thinking and braking distances, test why stretching crash time slashes impact force, and explore how modern car and cycle safety features protect lives.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-07b</span>
+      <span class="chip"><b>F = m × a</b> Newton’s 2nd Law</span>
+      <span class="chip"><b>2× speed → 4×</b> braking</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroCar"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#newton2">1 · Newton’s 2nd Law</a>
+    <a href="#stopping">2 · Stopping distance</a>
+    <a href="#crash">3 · Crash physics</a>
+    <a href="#safety">4 · Safety features</a>
+    <a href="#factors">5 · Factors sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 NEWTON'S SECOND LAW -->
+<section class="topic" id="newton2">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Newton’s Second Law (<i>F = m × a</i>)</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-07b</span><span class="tag">Fourth Level</span><span class="tag">Unbalanced forces</span></div>
+  <p class="lead">Forces control how an object’s motion changes. When opposing forces are <b>balanced</b> (unbalanced force = 0 N), a stationary vehicle stays still and a moving vehicle keeps travelling at a <b>constant speed in a straight line</b> (Newton’s First Law). When there is an <b>unbalanced force</b> (<i>F<sub>un</sub></i>), the vehicle accelerates in the direction of that force according to <b>Newton’s Second Law</b>: <b><i>F = m × a</i></b> (or <b><i>a = F ÷ m</i></b>). A larger unbalanced force gives greater acceleration; a larger mass gives smaller acceleration for the same force.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <span class="small muted">Try a vehicle preset or adjust the sliders:</span>
+      <div class="seg" id="n2Pre" role="group" aria-label="Vehicle presets"></div>
+    </div>
+    <div class="grid2 even">
+      <div>
+        <div class="slider">
+          <div class="sl-head"><span>Engine / driving force (forward)</span><b id="n2EngV"></b></div>
+          <input type="range" id="n2Eng" min="0" max="12000" step="200" value="5400">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Friction &amp; air resistance (backward)</span><b id="n2ResV"></b></div>
+          <input type="range" id="n2Res" min="0" max="8000" step="200" value="900">
+        </div>
+      </div>
+      <div>
+        <div class="slider">
+          <div class="sl-head"><span>Vehicle mass (<i>m</i>)</span><b id="n2MassV"></b></div>
+          <input type="range" id="n2Mass" min="200" max="6000" step="100" value="1500">
+        </div>
+        <p class="small muted" style="margin:10px 0 0">Tip: Set <b>Engine force = Friction &amp; air resistance</b> to see balanced forces in action.</p>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="n2Svg" viewBox="0 0 420 245" role="img" aria-label="Force diagram of vehicle showing engine force, drag and unbalanced force"></svg>
+      <div class="info" id="n2Info"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — common exam trap:</b> Balanced forces do <b>not</b> always mean the car is stopped! A car cruising down the M8 at a steady 70 mph has balanced forces: its forward engine force exactly equals backward air resistance and tyre friction, so <i>F<sub>un</sub> = 0 N</i> and <i>a = 0 m/s²</i>.</div>
+  </div>
+</section>
+
+<!-- 2 STOPPING DISTANCE -->
+<section class="topic" id="stopping">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Thinking, braking &amp; stopping distances</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-07b</span><span class="tag">Highway Code</span><span class="tag">Kinetic energy</span></div>
+  <p class="lead">A vehicle never stops the instant a hazard appears. Total <b>stopping distance</b> is made of two parts: <b>stopping distance = thinking distance + braking distance</b>. <b>Thinking distance</b> is how far the vehicle travels at steady speed during the driver’s <i>reaction time</i> before pressing the brake. <b>Braking distance</b> is how far it travels while decelerating under the braking force until it comes to rest.</p>
+
+  <div class="card">
+    <div class="slider">
+      <div class="sl-head"><span>Vehicle speed</span><b id="sdSpdV"></b></div>
+      <input type="range" id="sdSpd" min="20" max="70" step="10" value="30">
+    </div>
+    <div class="row" style="justify-content:space-between;margin:12px 0">
+      <div>
+        <div class="small muted" style="margin-bottom:4px">Driver state (affects reaction time):</div>
+        <div class="seg" id="sdDrv" role="group" aria-label="Driver state"></div>
+      </div>
+      <div>
+        <div class="small muted" style="margin-bottom:4px">Road surface (affects tyre grip):</div>
+        <div class="seg" id="sdRoad" role="group" aria-label="Road condition"></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="sdSvg" viewBox="0 0 420 250" role="img" aria-label="Scaled road diagram of thinking and braking distances"></svg>
+      <div class="info" id="sdInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — why 2× speed means 4× braking distance:</b> Thinking distance increases evenly with speed (2× speed → 2× thinking distance). However, kinetic energy depends on speed <b>squared</b> (<i>E<sub>k</sub> = ½mv²</i>). Doubling your speed from 20 mph to 40 mph gives the car <b>4 times</b> as much kinetic energy for the brakes to transfer into heat — so dry braking distance jumps from <b>6 m to 24 m</b> (4× longer)!</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: Newton’s 2nd Law &amp; stopping distances</h3>
+    <div id="sdQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 CRASH PHYSICS -->
+<section class="topic" id="crash">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Crash physics: stretching stopping time</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-07b</span><span class="tag">Impact force</span><span class="tag">F = m × Δv ÷ t</span></div>
+  <p class="lead">In a collision, a passenger of mass <i>m</i> is brought from impact speed <i>v</i> down to 0 m/s. Combining acceleration (<i>a = Δv ÷ t</i>) with Newton’s Second Law (<i>F = m × a</i>) gives <b><i>F = m × Δv ÷ t</i></b>. Because the change in speed (<i>Δv</i>) and passenger mass (<i>m</i>) are fixed once a crash begins, the only way to cut the peak force on the body is to <b>increase the stopping time (<i>t</i>)</b>. Making a crash last even a tenth of a second longer can turn a fatal impact into a survivable one.</p>
+
+  <div class="card">
+    <div class="grid2 even">
+      <div class="slider">
+        <div class="sl-head"><span>Collision stopping time (<i>t</i>)</span><b id="crTimeV"></b></div>
+        <input type="range" id="crTime" min="0.02" max="0.20" step="0.02" value="0.04">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Passenger impact speed (<i>v</i>)</span><b id="crSpdV"></b></div>
+        <input type="range" id="crSpd" min="10" max="30" step="2" value="16">
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="crSvg" viewBox="0 0 420 260" role="img" aria-label="Crash deformation and impact force versus time graph"></svg>
+      <div class="info" id="crInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Try this test:</b> Keep speed at <b>16 m/s (36 mph)</b> and slide stopping time from <b>0.02 s</b> (rigid wall, no safety features) to <b>0.20 s</b> (modern crumple zone + seatbelt + airbag). Increasing stopping time by <b>10×</b> cuts deceleration and impact force by <b>10×</b> — from 56,000 N (82 <i>g</i>) down to 5,600 N (8 <i>g</i>)!</div>
+  </div>
+</section>
+
+<!-- 4 SAFETY FEATURES EXPLORER -->
+<section class="topic" id="safety">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Vehicle &amp; cycle safety features</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-07b</span><span class="tag">Euro NCAP</span><span class="tag">Time, area &amp; inertia</span></div>
+  <p class="lead">Every modern safety feature uses the laws of forces and motion to protect passengers and cyclists. Most work in one or more of four ways: <b>increasing stopping time</b> (lowering deceleration and force), <b>spreading the force over a larger area</b> (lowering pressure on bones), <b>controlling inertia</b> so the body moves safely with the vehicle, or <b>preventing skids</b> so the driver can steer and stop sooner.</p>
+
+  <div class="card">
+    <div class="src-cards" id="sfCards" style="margin-bottom:14px"></div>
+    <div class="grid2">
+      <svg class="scene" id="sfSvg" viewBox="0 0 420 260" role="img" aria-label="Interactive car and cyclist safety features diagram"></svg>
+      <div class="info" id="sfInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — why cars are NOT built like rigid tanks:</b> A completely rigid car looks tougher, but it stops almost instantly in a crash (tiny <i>t</i>), sending huge deadly forces straight into the people inside. Modern cars pair soft, sacrificial <b>crumple zones</b> at the front and back with a super-strong <b>rigid safety cell</b> around the cabin.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: crash physics &amp; safety features</h3>
+    <div id="sfQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 THINKING VS BRAKING SORTER -->
+<section class="topic" id="factors">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Thinking vs braking factors sorter</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-07b</span><span class="tag">Road safety</span><span class="tag">Classification</span></div>
+  <p class="lead">Exam questions regularly ask which part of stopping distance a particular hazard affects. Remember the rule of thumb: anything that affects the <b>driver’s brain or reaction time</b> changes <b>thinking distance</b>; anything that affects <b>road grip, brakes, slope or vehicle mass</b> changes <b>braking distance</b>; and <b>speed</b> changes <b>both</b>.</p>
+
+  <div class="card">
+    <h3>Sort the 9 road-safety factors</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>. (Buckets do not all hold the same number of chips!)</p>
+    <div id="facSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: applying forces to road safety</h3>
+    <div id="facQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-07b. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-07b: <i>By making accurate measurements of speed and acceleration, I can relate the motion of an object to the forces acting on it and apply this knowledge to transport safety.</i> · Benchmarks: Newton’s Second Law (<i>F = m × a</i>), balanced vs unbalanced forces, thinking/braking/stopping distances and factors, transport safety features (crumple zones, seatbelts, airbags, headrests, cycle helmets, ABS) · Links: SCN 4-07a (Speed-Time Graphs), SCN 3-07a / SCN 3-08a (Friction and Weight).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); UK Department for Transport, <i>The Highway Code</i> (typical stopping distances); Euro NCAP crash safety standards. Crash calculations use average deceleration models to illustrate the link between stopping time and impact force.</p>
+    <p>S2 / S3 Science · Forces, electricity and waves: forces · Physics · Fourth Level · Related pages: <a href="SCN 4-07a - Forces - Speed-Time Graphs Lab.html" class="otherlink" data-file="SCN 4-07a - Forces - Speed-Time Graphs Lab.html">Speed-Time Graphs (Fourth Level)</a> · <a href="SCN 3-07a, 3-08a - Forces - Friction and Weight Lab.html" class="otherlink" data-file="SCN 3-07a, 3-08a - Forces - Friction and Weight Lab.html">Friction and Weight (Third Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "safety4", "name": "S2/S3 Acceleration and Transport Safety Lab", "file": "safety4-progress.json", "topic": "acceleration and transport safety", "emoji": "🚗", "links": {}};
+
+const FLASHCARDS = [
+  ['Newton’s 2nd Law', 'State Newton’s Second Law as a word and symbol equation.', 'Unbalanced force = mass × acceleration (F = m × a), where F is in newtons (N), m is in kilograms (kg) and a is in m/s².'],
+  ['Newton’s 2nd Law', 'What happens to a moving car when the forces acting on it are balanced?', 'It continues moving at a constant speed in a straight line (Newton’s First Law; acceleration = 0 m/s²).'],
+  ['Newton’s 2nd Law', 'How do you find the unbalanced force when engine force is 5000 N forward and drag is 1400 N backward?', 'Subtract the opposing forces: F_un = 5000 − 1400 = 3600 N forward.'],
+  ['Newton’s 2nd Law', 'A 1200 kg car has an unbalanced force of 3600 N. What is its acceleration?', 'a = F ÷ m = 3600 ÷ 1200 = 3.0 m/s².'],
+  ['Newton’s 2nd Law', 'If the same unbalanced force pushes a heavy lorry and a light car, which accelerates faster and why?', 'The light car accelerates faster because acceleration is inversely proportional to mass (a = F ÷ m).'],
+  ['Newton’s 2nd Law', 'What happens if backward friction and braking force exceed the forward driving force?', 'There is a backward unbalanced force, so the vehicle decelerates (slows down).'],
+  ['Stopping distance', 'Write the equation for total stopping distance.', 'Stopping distance = thinking distance + braking distance.'],
+  ['Stopping distance', 'What is thinking distance?', 'The distance a vehicle travels at steady speed during the driver’s reaction time, before the brakes are pressed.'],
+  ['Stopping distance', 'What is braking distance?', 'The distance a vehicle travels from the moment the brakes are applied until it comes to a complete stop.'],
+  ['Stopping distance', 'What is the UK Highway Code stopping distance for an alert driver at 30 mph on a dry road?', '23 metres (9 m thinking distance + 14 m braking distance, about 6 car lengths).'],
+  ['Stopping distance', 'Why does doubling your speed roughly quadruple your braking distance?', 'Kinetic energy is E_k = ½mv². Doubling speed gives 2² = 4 times the kinetic energy for the brakes to transfer to heat, taking 4 times the distance.'],
+  ['Crash physics', 'Write the formula linking impact force, mass, change in speed and stopping time.', 'F = m × Δv ÷ t (combining F = m × a with a = Δv ÷ t).'],
+  ['Crash physics', 'How does increasing collision stopping time (t) affect the force on a passenger?', 'Increasing stopping time reduces deceleration (a = Δv ÷ t), which greatly reduces the peak impact force (F = m × a).'],
+  ['Crash physics', 'If safety features stretch a crash from 0.02 s to 0.10 s (5× longer), what happens to the average impact force?', 'The average impact force is divided by 5 (reduced to one-fifth) for the same speed change and mass.'],
+  ['Crash physics', 'Why is a completely rigid car much more dangerous in a crash than one with crumple zones?', 'A rigid car stops almost instantly (tiny t), causing massive deceleration and lethal impact forces on passengers inside.'],
+  ['Crash physics', 'A 70 kg passenger decelerates at 100 m/s². Calculate the force acting on them.', 'F = m × a = 70 × 100 = 7000 N (about 10 times their body weight, or 10 g).'],
+  ['Safety features', 'How do crumple zones protect people in a collision?', 'They deform in a controlled way, absorbing kinetic energy and increasing the car’s stopping time to reduce deceleration and impact force.'],
+  ['Safety features', 'Give two physics reasons why seatbelts save lives.', 'They hold you back against inertia (stopping you hitting the windscreen), stretch slightly to increase stopping time, and spread force across the strong chest and pelvis.'],
+  ['Safety features', 'How does an airbag reduce head and chest injuries?', 'It inflates rapidly then vents gas as you hit it, increasing your stopping time and spreading the impact force over a wide, cushioned area.'],
+  ['Safety features', 'How does a headrest prevent whiplash in a rear-end collision?', 'When the car is shunted forward, the headrest pushes your head forward with your torso instead of letting inertia snap your head backward.'],
+  ['Safety features', 'Explain how a cycle helmet protects a rider’s brain.', 'Its hard shell spreads impact force over a wider area while the crushable foam liner compresses to increase stopping time and cut peak force.'],
+  ['Safety features', 'How does ABS (Anti-lock Braking System) improve safety during emergency braking?', 'It rapidly pulses the brakes to stop the wheels locking and skidding, keeping stronger rolling grip and allowing the driver to steer around hazards.'],
+  ['Factors & road safety', 'Give three factors that increase a driver’s thinking distance.', 'Tiredness, alcohol or drugs, and distractions such as mobile phones (plus higher speed).'],
+  ['Factors & road safety', 'Give three factors that increase a car’s braking distance.', 'Wet or icy roads, worn tyre tread, worn brake pads, heavy loads, downhill slopes (plus higher speed).'],
+  ['Factors & road safety', 'Which single factor increases BOTH thinking distance and braking distance?', 'Higher vehicle speed — it increases thinking distance linearly and braking distance by the square of speed.'],
+  ['Factors & road safety', 'How much longer can braking distance be on wet and icy roads according to the UK Highway Code?', 'At least double (2×) on wet roads, and up to ten times (10×) longer on icy roads.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Newton’s Second Law (F = m × a)', x: `When forward engine force equals backward friction and air resistance, the forces are [[balanced|unbalanced|accelerating|infinite]] and the car moves at a [[constant speed|higher acceleration|faster stopping time|zero velocity]] in a straight line. When there is an unbalanced force, acceleration is calculated using [[a = F ÷ m|a = F × m|a = m ÷ F|a = F + m]]. For the same unbalanced force, a vehicle with a larger [[mass|colour|headlight|mirror]] will have a smaller acceleration. Force is measured in [[newtons (N)|kilograms (kg)|metres (m)|seconds (s)]].` },
+  { h: 'Thinking, braking & stopping distances', x: `Total stopping distance equals [[thinking distance + braking distance|thinking distance × braking distance|braking distance − thinking distance|reaction time ÷ speed]]. Thinking distance is covered during the driver’s [[reaction time|braking time|crumple time|idle time]] before the brakes are applied. Kinetic energy depends on speed [[squared|halved|cubed|divided by two]] (E_k = ½mv²). Because of this, doubling speed from 20 mph to 40 mph makes dry braking distance [[4 times|2 times|half|10 times]] longer. On wet roads, the UK Highway Code warns that stopping distances are at least [[double|half|unchanged|zero]].` },
+  { h: 'Crash physics & stopping time', x: `Combining F = m × a with a = Δv ÷ t gives the crash equation [[F = m × Δv ÷ t|F = m × t ÷ Δv|F = Δv × t ÷ m|F = m + Δv + t]]. During a collision, car safety features are designed to [[increase|decrease|eliminate|freeze]] the stopping time. Increasing stopping time reduces the passenger’s [[deceleration|mass|kinetic energy|initial speed]], which greatly [[reduces|increases|doubles|multiplies]] the peak impact force on the body. Making a collision last 5 times longer cuts the average impact force to [[one-fifth|five times|half|zero]].` },
+  { h: 'Vehicle & cycle safety features', x: `Front and rear [[crumple zones|alloy wheels|wing mirrors|exhaust pipes]] deform in a controlled way to absorb energy and lengthen crash time. A [[seatbelt|bumper|horn|sun visor]] stops passengers flying forward due to inertia and stretches slightly while spreading force across the chest and hips. An [[airbag|indicator|speedometer|clutch]] inflates rapidly and vents gas to cushion the head over a wide area. In a rear-end shunt, a [[headrest|mudguard|handbrake|roof rack]] prevents neck whiplash. A cycle helmet uses crushable [[foam|steel|glass|rubber]] to increase stopping time.` },
+  { h: 'Factors affecting road safety', x: `Driver tiredness, alcohol and using a mobile phone all slow reaction time and increase [[thinking distance|tyre grip|engine power|vehicle mass]]. Worn brake pads, bald tyres and icy surfaces reduce friction and increase [[braking distance|reaction time|thinking distance|airbag speed]]. Driving faster is especially risky because speed increases [[both thinking and braking|only thinking|only braking|neither thinking nor braking]] distances. Good tyre [[tread|paint|weight|valves]] channels rainwater away to maintain road grip. Anti-lock Braking Systems (ABS) stop wheels locking so the driver can still [[steer|accelerate|park|reverse]] in an emergency.` }
+];
+
+const PAGE_CHECK = [
+  ['I can explain the difference between balanced forces (constant speed or rest) and unbalanced forces (acceleration or deceleration).', 'SCN 4-07b'],
+  ['I can calculate unbalanced force from opposing forward and backward forces acting on a vehicle.', 'SCN 4-07b'],
+  ['I can use Newton’s Second Law (F = m × a) to calculate force, mass or acceleration with the correct units.', 'SCN 4-07b'],
+  ['I can define stopping distance as thinking distance plus braking distance.', 'SCN 4-07b'],
+  ['I can identify factors that increase thinking distance, braking distance, or both.', 'SCN 4-07b'],
+  ['I can explain why doubling a vehicle’s speed roughly quadruples its braking distance using kinetic energy (E_k = ½mv²).', 'SCN 4-07b'],
+  ['I can explain how increasing collision stopping time reduces deceleration and peak impact force (F = m × Δv ÷ t).', 'SCN 4-07b'],
+  ['I can explain the physics behind crumple zones, seatbelts, airbags, headrests, cycle helmets and ABS.', 'SCN 4-07b']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: car silhouette, spinning wheels, force arrows & speed lines ---------- */
+(() => {
+  const g = $('#heroCar'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000, bob = Math.sin(s * 6) * 1.4, ang = (s * 240) % 360;
+    const shift = (s * 140) % 120;
+    let h = '';
+    // Speed lines streaming left
+    for (let i = 0; i < 6; i++) {
+      const lx = ((360 - shift - i * 48) % 320 + 320) % 320 + 20;
+      const ly = 135 + i * 26;
+      const len = 36 + (i % 3) * 18;
+      h += `<line x1="${lx.toFixed(1)}" y1="${ly}" x2="${(lx - len).toFixed(1)}" y2="${ly}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity="${(0.18 + (i % 3) * 0.1).toFixed(2)}"/>`;
+    }
+    // Road shadow & dashes
+    h += `<ellipse cx="220" cy="306" rx="145" ry="16" fill="#250404" opacity=".45"/>`;
+    for (let i = 0; i < 5; i++) {
+      const dx = ((400 - ((s * 180 + i * 85) % 420)));
+      h += `<rect x="${dx.toFixed(1)}" y="310" width="38" height="4" rx="2" fill="#ffc9c9" opacity=".45"/>`;
+    }
+    // Force arrows (forward thrust + backward drag)
+    h += arrow(278, 255 + bob, 370, 255 + bob, 5, '#ffd43b', .95);
+    h += `<text x="328" y="${(242 + bob).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff3bf">F = m × a</text>`;
+    h += arrow(130, 255 + bob, 66, 255 + bob, 3.5, '#ffc9c9', .82);
+    h += `<text x="98" y="${(243 + bob).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffe3e3">drag</text>`;
+
+    // Sleek hatchback / sports silhouette
+    h += `<g transform="translate(0 ${bob.toFixed(2)})">`;
+    h += `<path d="M126,278 L136,242 Q144,232 162,228 L192,204 Q212,194 252,196 L284,224 L314,232 Q328,238 330,256 L328,278 Z" fill="#fff5f5" stroke="#fff" stroke-width="2.5"/>`;
+    // Cabin windows
+    h += `<path d="M196,208 L248,204 L274,226 L176,226 Z" fill="#7a1212" opacity=".78"/>`;
+    h += `<line x1="234" y1="205" x2="232" y2="226" stroke="#fff5f5" stroke-width="3"/>`;
+    // Headlight & tail light
+    h += `<rect x="316" y="244" width="12" height="7" rx="3" fill="#ffd43b"/>`;
+    h += `<rect x="128" y="246" width="8" height="9" rx="2" fill="#fa5252"/>`;
+    // Wheels with spinning spokes
+    [172, 286].forEach(wx => {
+      h += `<circle cx="${wx}" cy="280" r="24" fill="#2b0808" stroke="#ffe3e3" stroke-width="2.5"/>`;
+      h += `<circle cx="${wx}" cy="280" r="12" fill="#ffc9c9"/>`;
+      h += `<g transform="translate(${wx} 280) rotate(${ang.toFixed(1)})"><line x1="-10" y1="0" x2="10" y2="0" stroke="#7a1212" stroke-width="2.5"/><line x1="0" y1="-10" x2="0" y2="10" stroke="#7a1212" stroke-width="2.5"/></g>`;
+    });
+    h += `</g>`;
+    g.innerHTML = `<g transform="translate(8,0)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Newton's Second Law simulator ---------- */
+(() => {
+  const PRESETS = [
+    { n: '🚗 Electric hatchback', eng: 5400, res: 900, m: 1500 },
+    { n: '🚛 Loaded lorry', eng: 9000, res: 3000, m: 6000 },
+    { n: '🏎️ Racing kart', eng: 1800, res: 300, m: 200 },
+    { n: '⚖️ Steady cruise', eng: 2000, res: 2000, m: 1500 }
+  ];
+  const eng = $('#n2Eng'), res = $('#n2Res'), mass = $('#n2Mass'), svg = $('#n2Svg');
+  let activePre = 0;
+
+  const markPre = () => $$('#n2Pre button').forEach((b, i) => b.classList.toggle('on', i === activePre));
+  $('#n2Pre').innerHTML = PRESETS.map((p, i) => `<button type="button" data-i="${i}">${p.n}</button>`).join('');
+  $('#n2Pre').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    activePre = +b.dataset.i;
+    const p = PRESETS[activePre];
+    eng.value = p.eng; res.value = p.res; mass.value = p.m;
+    markPre(); draw();
+  });
+
+  const draw = () => {
+    const F_eng = +eng.value, F_res = +res.value, m = +mass.value;
+    const F_un = F_eng - F_res;
+    const a = F_un / m;
+    $('#n2EngV').textContent = F_eng.toLocaleString('en-GB') + ' N';
+    $('#n2ResV').textContent = F_res.toLocaleString('en-GB') + ' N';
+    $('#n2MassV').textContent = m.toLocaleString('en-GB') + ' kg';
+
+    // Scale arrow lengths (max 125px)
+    const engL = Math.round(F_eng / 12000 * 115);
+    const resL = Math.round(F_res / 12000 * 115);
+    const unL = Math.round(Math.min(Math.abs(F_un), 12000) / 12000 * 130);
+
+    let h = `<rect width="420" height="245" fill="${CL['surface-2']}"/>`;
+    // Road
+    h += `<rect x="0" y="182" width="420" height="63" fill="#495057"/>`;
+    h += `<line x1="0" y1="214" x2="420" y2="214" stroke="#f8f9fa" stroke-width="2.5" stroke-dasharray="18 14" opacity=".65"/>`;
+
+    // Vehicle silhouette changes with mass
+    const cx = 210;
+    if (m <= 500) {
+      // Racing kart
+      h += `<path d="M162,174 L172,154 L232,154 L256,164 L258,174 Z" fill="#e03131" stroke="#fff" stroke-width="1.8"/>`;
+      h += `<circle cx="204" cy="144" r="10" fill="#ffd43b" stroke="#212529" stroke-width="1.5"/>`;
+      h += `<circle cx="176" cy="178" r="11" fill="#212529" stroke="#dee2e6" stroke-width="2"/><circle cx="244" cy="178" r="11" fill="#212529" stroke="#dee2e6" stroke-width="2"/>`;
+    } else if (m >= 3500) {
+      // Loaded lorry
+      h += `<rect x="134" y="106" width="106" height="64" rx="4" fill="#1864ab" stroke="#fff" stroke-width="1.8"/>`;
+      h += `<path d="M242,122 L274,122 L286,144 L286,170 L242,170 Z" fill="#c92a2a" stroke="#fff" stroke-width="1.8"/>`;
+      h += `<rect x="252" y="128" width="22" height="16" rx="2" fill="#d0ebff"/>`;
+      h += `<text x="187" y="143" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${m} kg</text>`;
+      [154, 184, 266].forEach(wx => { h += `<circle cx="${wx}" cy="176" r="13" fill="#212529" stroke="#dee2e6" stroke-width="2.2"/>`; });
+    } else {
+      // Hatchback
+      h += `<path d="M148,172 L156,146 L186,126 L236,126 L262,146 L274,154 L274,172 Z" fill="#c92a2a" stroke="#fff" stroke-width="1.8"/>`;
+      h += `<path d="M190,132 L233,132 L252,147 L174,147 Z" fill="#d0ebff"/>`;
+      h += `<text x="210" y="164" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">${m} kg</text>`;
+      h += `<circle cx="174" cy="176" r="13" fill="#212529" stroke="#dee2e6" stroke-width="2.2"/><circle cx="248" cy="176" r="13" fill="#212529" stroke="#dee2e6" stroke-width="2.2"/>`;
+    }
+
+    // Engine force arrow (right)
+    const rStart = m >= 3500 ? 288 : m <= 500 ? 260 : 276;
+    const lStart = m >= 3500 ? 132 : m <= 500 ? 160 : 146;
+    if (engL >= 10) {
+      h += arrow(rStart, 152, Math.min(410, rStart + engL), 152, 4.5, '#2b8a3e', .95);
+      h += `<text x="${Math.min(372, rStart + engL / 2 + 4)}" y="140" text-anchor="middle" font-size="11" font-weight="800" fill="#2b8a3e">Engine ${F_eng} N</text>`;
+    } else {
+      h += `<text x="${rStart + 34}" y="156" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Engine 0 N</text>`;
+    }
+
+    // Resistance arrow (left)
+    if (resL >= 10) {
+      h += arrow(lStart, 152, Math.max(10, lStart - resL), 152, 4.5, '#d97706', .95);
+      h += `<text x="${Math.max(48, lStart - resL / 2 - 4)}" y="140" text-anchor="middle" font-size="11" font-weight="800" fill="#d97706">Drag ${F_res} N</text>`;
+    } else {
+      h += `<text x="${lStart - 34}" y="156" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Drag 0 N</text>`;
+    }
+
+    // Resultant / Unbalanced force banner at top
+    h += `<rect x="16" y="14" width="388" height="68" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    if (F_un === 0) {
+      h += `<text x="210" y="42" text-anchor="middle" font-size="13.5" font-weight="800" fill="${CL.blue}">⚖️ BALANCED FORCES · F_un = 0 N</text>`;
+      h += `<text x="210" y="64" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">a = 0.0 m/s² → stays still or cruises at steady speed</text>`;
+    } else {
+      const dir = F_un > 0 ? 1 : -1;
+      const col = F_un > 0 ? CL.good : CL.bad;
+      const x1 = cx - dir * Math.max(24, unL / 2), x2 = cx + dir * Math.max(24, unL / 2);
+      h += `<text x="210" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="${col}">Unbalanced force: ${F_un > 0 ? '+' : ''}${F_un.toLocaleString('en-GB')} N (${F_un > 0 ? 'accelerating →' : '← decelerating'})</text>`;
+      h += arrow(x1, 56, x2, 56, 5.5, col, .95);
+    }
+
+    h += `<text x="210" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#f8f9fa">a = F_un ÷ m = ${F_un} ÷ ${m} = ${a.toFixed(2)} m/s²</text>`;
+    svg.innerHTML = h;
+
+    const badge = F_un > 0 ? ['Accelerating forward', 'g'] : F_un < 0 ? ['Decelerating (slowing down)', 'b'] : ['Balanced forces (a = 0)', 'n'];
+    const t20 = a > 0.05 ? (20 / a).toFixed(1) + ' s' : '—';
+    $('#n2Info').innerHTML = `<h3><span class="badge ${badge[1]}">${badge[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${F_un > 0 ? '+' : ''}${F_un.toLocaleString('en-GB')} N</div><div class="l">Unbalanced force</div></div>
+        <div class="stat"><div class="n">${a > 0 ? '+' : ''}${a.toFixed(2)} m/s²</div><div class="l">Acceleration (a)</div></div>
+        <div class="stat"><div class="n">${t20}</div><div class="l">0 → 20 m/s (45 mph)</div></div>
+      </div>
+      <div class="eq">F<sub>un</sub> = ${F_eng} − ${F_res} = ${F_un} N<br>a = F<sub>un</sub> ÷ m = ${F_un} ÷ ${m} = <b>${a.toFixed(2)} m/s²</b></div>
+      <p class="small" style="margin:0">${F_un === 0 ? 'Forward and backward forces cancel out completely. By <b>Newton’s First Law</b>, speed does not change.' : F_un > 0 ? `Every second, the vehicle gains <b>${a.toFixed(2)} m/s</b> of speed. Notice how increasing mass reduces acceleration for the same engine force.` : `Backward resistance beats the engine force, so the vehicle loses <b>${Math.abs(a).toFixed(2)} m/s</b> of speed every second.`}</p>`;
+  };
+
+  [eng, res, mass].forEach(el => el.addEventListener('input', () => { activePre = -1; markPre(); draw(); }));
+  markPre(); onTheme(draw);
+})();
+
+/* ---------- 2. Stopping distance explorer ---------- */
+(() => {
+  // Exact UK Highway Code alert/dry figures
+  const HC = {
+    20: { t: 6, b: 6 },
+    30: { t: 9, b: 14 },
+    40: { t: 12, b: 24 },
+    50: { t: 15, b: 38 },
+    60: { t: 18, b: 55 },
+    70: { t: 21, b: 75 }
+  };
+  const DRV = [
+    { n: 'Alert (0.67 s)', mul: 1, note: 'Alert driver reacts in about two-thirds of a second.' },
+    { n: 'Tired (1.3 s)', mul: 2, note: 'Fatigue roughly doubles reaction time — doubling thinking distance.' },
+    { n: 'Mobile phone (2.0 s)', mul: 3, note: 'Glancing at a phone can triple reaction time before you even touch the brake!' }
+  ];
+  const ROAD = [
+    { n: 'Dry', mul: 1, col: '#495057', note: 'Dry tarmac gives strong tyre friction.' },
+    { n: 'Wet (×2)', mul: 2, col: '#3b5bdb', note: 'Water reduces tyre friction — Highway Code advises at least double the gap.' },
+    { n: 'Icy (×10)', mul: 10, col: '#15aabf', note: 'Ice leaves almost no grip — braking distance can be up to 10 times longer!' }
+  ];
+
+  let drv = 0, road = 0;
+  const spd = $('#sdSpd'), svg = $('#sdSvg');
+
+  const draw = () => {
+    const mph = +spd.value;
+    const ms = (mph * 0.44704).toFixed(1);
+    const base = HC[mph];
+    const dThink = Math.round(base.t * DRV[drv].mul);
+    const dBrake = Math.round(base.b * ROAD[road].mul);
+    const dTot = dThink + dBrake;
+    const cars = Math.round(dTot / 4);
+    $('#sdSpdV').textContent = `${mph} mph (${ms} m/s)`;
+
+    // Dynamic scale so everything always fits cleanly
+    const maxScale = dTot <= 100 ? 100 : dTot <= 200 ? 200 : dTot <= 400 ? 400 : 800;
+    const px0 = 56, pxW = 342;
+    const xOf = m => px0 + (m / maxScale) * pxW;
+    const xT = xOf(dThink), xB = xOf(dTot);
+
+    let h = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+    // Sky & hazard cue
+    h += `<text x="24" y="34" font-size="12" font-weight="800" fill="${CL.ink}">Stopping distance at ${mph} mph (${ROAD[road].n}, ${DRV[drv].n.split(' ')[0]})</text>`;
+
+    // Road strip
+    h += `<rect x="12" y="90" width="396" height="58" rx="8" fill="${ROAD[road].col}" opacity="${road === 0 ? '.88' : '.75'}"/>`;
+    h += `<line x1="16" y1="119" x2="404" y2="119" stroke="#fff" stroke-width="1.5" stroke-dasharray="10 10" opacity=".45"/>`;
+
+    // Car at x=0
+    h += `<rect x="18" y="103" width="34" height="16" rx="4" fill="#ffd43b" stroke="#212529" stroke-width="1.2"/>`;
+    h += `<rect x="26" y="106" width="12" height="10" rx="2" fill="#212529" opacity=".6"/>`;
+
+    // Thinking bar (blue) & Braking bar (crimson)
+    h += `<rect x="${px0}" y="97" width="${Math.max(4, xT - px0).toFixed(1)}" height="44" rx="4" fill="#1c7ed6" opacity=".92"/>`;
+    h += `<rect x="${xT.toFixed(1)}" y="97" width="${Math.max(4, xB - xT).toFixed(1)}" height="44" rx="4" fill="#e03131" opacity=".92"/>`;
+
+    // Stop marker
+    h += `<line x1="${xB.toFixed(1)}" y1="68" x2="${xB.toFixed(1)}" y2="162" stroke="${CL.accent}" stroke-width="2.5"/>`;
+    h += `<circle cx="${xB.toFixed(1)}" cy="64" r="9" fill="#c92a2a"/><text x="${xB.toFixed(1)}" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">!</text>`;
+
+    // Labels above bars (avoid overlap)
+    if (xT - px0 > 46) h += `<text x="${((px0 + xT) / 2).toFixed(1)}" y="123" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${dThink} m</text>`;
+    if (xB - xT > 46) h += `<text x="${((xT + xB) / 2).toFixed(1)}" y="123" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${dBrake} m</text>`;
+
+    // Legend pills
+    h += `<rect x="18" y="50" width="12" height="12" rx="3" fill="#1c7ed6"/><text x="36" y="60" font-size="11" font-weight="700" fill="${CL.ink}">Thinking: ${dThink} m</text>`;
+    h += `<rect x="150" y="50" width="12" height="12" rx="3" fill="#e03131"/><text x="168" y="60" font-size="11" font-weight="700" fill="${CL.ink}">Braking: ${dBrake} m</text>`;
+    h += `<text x="398" y="60" text-anchor="end" font-size="11.5" font-weight="800" fill="${CL.accent}">Total: ${dTot} m</text>`;
+
+    // Ruler ticks
+    h += `<line x1="${px0}" y1="168" x2="${px0 + pxW}" y2="168" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+    const step = maxScale / 4;
+    for (let m = 0; m <= maxScale; m += step) {
+      const tx = xOf(m);
+      h += `<line x1="${tx.toFixed(1)}" y1="163" x2="${tx.toFixed(1)}" y2="173" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+      h += `<text x="${tx.toFixed(1)}" y="188" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">${m} m</text>`;
+    }
+
+    // Reference note (100 m football pitch)
+    const pitches = (dTot / 100).toFixed(1);
+    h += `<rect x="18" y="202" width="384" height="34" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    h += `<text x="210" y="223" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">≈ ${cars} car lengths${dTot >= 95 ? ` (about ${pitches}× a 100 m football pitch!)` : ` · Highway Code scale: 0–${maxScale} m`}</text>`;
+
+    svg.innerHTML = h;
+
+    const risk = dTot >= 120 ? ['Extreme stopping distance', 'b'] : dTot >= 50 ? ['Long stopping distance', 'w'] : ['Shorter urban stop', 'g'];
+    $('#sdInfo').innerHTML = `<h3><span class="badge ${risk[1]}">${risk[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n" style="color:var(--blue)">${dThink} m</div><div class="l">Thinking</div></div>
+        <div class="stat"><div class="n">${dBrake} m</div><div class="l">Braking</div></div>
+        <div class="stat"><div class="n">${dTot} m</div><div class="l">Total (${cars} cars)</div></div>
+      </div>
+      <div class="eq">Stopping = ${dThink} m + ${dBrake} m = <b>${dTot} m</b></div>
+      <p class="small" style="margin:0 0 .45em">${DRV[drv].note}</p>
+      <p class="small muted" style="margin:0">${ROAD[road].note}</p>`;
+  };
+
+  segOpts('#sdDrv', DRV.map(d => d.n), 0, i => { drv = i; draw(); });
+  segOpts('#sdRoad', ROAD.map(r => r.n), 0, i => { road = i; draw(); });
+  spd.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#sdQuiz'), [
+    qz('A 1500 kg car has an engine force of 4500 N and air resistance of 1500 N. What is its acceleration?', '2.0 m/s²', ['4.0 m/s²', '3.0 m/s²'], 'First find unbalanced force: F_un = 4500 − 1500 = 3000 N. Then a = 3000 ÷ 1500 = 2.0 m/s².'),
+    qz('A lorry cruises along a straight motorway at a steady 56 mph. What is true about the forces on it?', 'Forward engine force equals backward friction and drag (balanced)', ['Engine force is much bigger than drag', 'There are no forces acting on the lorry'], 'Constant speed in a straight line means balanced forces (a = 0 m/s²).'),
+    qz('At 30 mph on a dry road, thinking distance is 9 m and braking distance is 14 m. What is the stopping distance?', '23 m', ['5 m', '126 m'], 'Stopping distance = thinking distance + braking distance = 9 + 14 = 23 m.'),
+    qz('If a car doubles its speed from 30 mph to 60 mph on a dry road, its braking distance increases by roughly…', '4 times (from 14 m to 55 m)', ['2 times (from 14 m to 28 m)', 'It stays the same'], 'Kinetic energy E_k = ½mv², so 2× speed gives 4× kinetic energy and ~4× braking distance.')
+  ]);
+})();
+
+/* ---------- 3. Crash physics simulator ---------- */
+(() => {
+  const slT = $('#crTime'), slV = $('#crSpd'), svg = $('#crSvg');
+  const MASS = 70; // 70 kg passenger
+
+  const draw = () => {
+    const t = +slT.value, v = +slV.value;
+    const mph = Math.round(v / 0.44704);
+    const dec = v / t;
+    const F = MASS * dec;
+    const g = dec / 9.8;
+
+    $('#crTimeV').textContent = t.toFixed(2) + ' s';
+    $('#crSpdV').textContent = `${v} m/s (${mph} mph)`;
+
+    const safeCol = g <= 25 ? '#2b8a3e' : g <= 50 ? '#d97706' : '#c92a2a';
+    const label = t <= 0.04 ? 'Rigid wall · no crumple zone' : t <= 0.10 ? 'Basic bumper / belt only' : 'Crumple zone + seatbelt + airbag';
+
+    // Top half: crash visual (wall + car crumple zone + passenger force arrow)
+    let h = `<rect width="420" height="260" fill="${CL['surface-2']}"/>`;
+    // Wall on right
+    h += `<rect x="358" y="18" width="44" height="92" rx="4" fill="#868e96" stroke="#495057" stroke-width="2"/>`;
+    for (let y = 30; y < 105; y += 16) h += `<line x1="358" y1="${y}" x2="402" y2="${y}" stroke="#495057" stroke-width="1.2"/>`;
+    h += `<text x="380" y="68" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">WALL</text>`;
+
+    // Crumple zone width scales with t
+    const czW = Math.round(6 + (t - 0.02) / 0.18 * 54);
+    const carRight = 356 - czW;
+    // Accordion crumple zone
+    h += `<rect x="${carRight}" y="52" width="${czW}" height="42" rx="3" fill="${safeCol}" opacity=".28" stroke="${safeCol}" stroke-width="2" stroke-dasharray="4 2"/>`;
+    if (czW >= 18) {
+      let zig = `M${carRight + 3},73`;
+      const steps = Math.max(3, Math.floor(czW / 9));
+      for (let i = 1; i <= steps; i++) zig += ` L${(carRight + 3 + (czW - 6) * i / steps).toFixed(1)},${i % 2 ? 59 : 87}`;
+      h += `<path d="${zig}" fill="none" stroke="${safeCol}" stroke-width="2.2"/>`;
+    }
+
+    // Passenger safety cell
+    const cellX = carRight - 132;
+    h += `<path d="M${cellX},94 L${cellX + 10},44 L${carRight - 16},44 L${carRight},56 L${carRight},94 Z" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2.2"/>`;
+    // Airbag puff when t >= 0.10
+    if (t >= 0.10) {
+      h += `<ellipse cx="${carRight - 28}" cy="68" rx="16" ry="14" fill="#ffd43b" stroke="#d97706" stroke-width="1.5" opacity=".9"/>`;
+    }
+    // Passenger stick figure
+    const px = carRight - 64;
+    h += `<circle cx="${px}" cy="58" r="7" fill="${CL.blue}"/><line x1="${px}" y1="65" x2="${px}" y2="84" stroke="${CL.blue}" stroke-width="4" stroke-linecap="round"/>`;
+    // Seatbelt strap
+    h += `<line x1="${px - 10}" y1="64" x2="${px + 8}" y2="82" stroke="${CL.accent}" stroke-width="2.5"/>`;
+    // Wheels
+    h += `<circle cx="${cellX + 28}" cy="96" r="11" fill="#212529"/><circle cx="${carRight - 18}" cy="96" r="11" fill="#212529"/>`;
+
+    // Impact force arrow on passenger (pointing left)
+    const fLen = clamp(Math.round(F / 1200), 22, 118);
+    h += arrow(px - 10, 30, Math.max(18, px - 10 - fLen), 30, 5, safeCol, .95);
+    h += `<text x="${Math.max(76, px - 10 - fLen / 2)}" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="${safeCol}">Force: ${(F / 1000).toFixed(1)} kN (${g.toFixed(0)} g)</text>`;
+    h += `<text x="16" y="106" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">${label}</text>`;
+
+    // Bottom half: Force vs Collision Time graph (F = m*v/t)
+    const gx = 52, gy = 132, gw = 344, gh = 96;
+    const fMax = 70000;
+    const X = tt => gx + ((tt - 0.02) / 0.18) * gw;
+    const Y = ff => gy + gh - (Math.min(ff, fMax) / fMax) * gh;
+
+    h += `<rect x="12" y="120" width="396" height="130" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    // Axes
+    h += `<line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy + gh}" stroke="${CL['ink-2']}"/>`;
+    h += `<line x1="${gx}" y1="${gy + gh}" x2="${gx + gw}" y2="${gy + gh}" stroke="${CL['ink-2']}"/>`;
+
+    // Danger threshold line (~25 g = 17,150 N)
+    const ySafe = Y(MASS * 25 * 9.8);
+    h += `<line x1="${gx}" y1="${ySafe.toFixed(1)}" x2="${gx + gw}" y2="${ySafe.toFixed(1)}" stroke="#2b8a3e" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+    h += `<text x="${gx + gw - 4}" y="${(ySafe - 4).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="700" fill="#2b8a3e">lower injury zone (~25 g)</text>`;
+
+    // Curve
+    let d = '';
+    for (let k = 0; k <= 36; k++) {
+      const tt = 0.02 + k * 0.005;
+      const ff = MASS * v / tt;
+      d += (k ? 'L' : 'M') + X(tt).toFixed(1) + ',' + Y(ff).toFixed(1);
+    }
+    h += `<path d="${d}" fill="none" stroke="${CL.accent}" stroke-width="2.8"/>`;
+
+    // Current dot
+    h += `<line x1="${X(t).toFixed(1)}" y1="${gy}" x2="${X(t).toFixed(1)}" y2="${gy + gh}" stroke="${safeCol}" stroke-dasharray="3 3"/>`;
+    h += `<circle cx="${X(t).toFixed(1)}" cy="${Y(F).toFixed(1)}" r="6" fill="${safeCol}" stroke="#fff" stroke-width="2"/>`;
+
+    // Axis ticks & labels
+    [0.02, 0.08, 0.14, 0.20].forEach(tt => {
+      h += `<text x="${X(tt).toFixed(1)}" y="${gy + gh + 14}" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${tt.toFixed(2)}s</text>`;
+    });
+    h += `<text x="${gx - 6}" y="${gy + 6}" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">70 kN</text>`;
+    h += `<text x="${gx - 6}" y="${gy + gh}" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">0</text>`;
+    h += `<text x="${gx + gw / 2}" y="135" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Impact force vs stopping time (70 kg passenger)</text>`;
+
+    svg.innerHTML = h;
+
+    const status = g <= 25 ? ['Survivable · lower injury risk', 'g'] : g <= 50 ? ['High risk · serious injury likely', 'w'] : ['Extreme danger · likely fatal', 'b'];
+    $('#crInfo').innerHTML = `<h3><span class="badge ${status[1]}">${status[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${Math.round(dec)} m/s²</div><div class="l">Deceleration</div></div>
+        <div class="stat"><div class="n">${(F / 1000).toFixed(1)} kN</div><div class="l">Force (${Math.round(F).toLocaleString('en-GB')} N)</div></div>
+        <div class="stat"><div class="n">${g.toFixed(1)} g</div><div class="l">g-force on body</div></div>
+      </div>
+      <div class="eq">a = Δv ÷ t = ${v} ÷ ${t.toFixed(2)} = ${dec.toFixed(1)} m/s²<br>F = m × a = 70 × ${dec.toFixed(1)} = <b>${Math.round(F).toLocaleString('en-GB')} N</b></div>
+      <p class="small" style="margin:0">${g <= 25 ? 'Stretching the collision over a longer time keeps deceleration manageable so ribs and internal organs are far better protected.' : g <= 50 ? 'A fairly sharp deceleration: without proper belt + airbag support, chest and head injuries are very likely.' : 'Stopping almost instantly creates huge deceleration — tens of times the passenger’s body weight! Slide <b>stopping time</b> up to see how safety zones slash this force.'}</p>`;
+  };
+
+  slT.addEventListener('input', draw);
+  slV.addEventListener('input', draw);
+  onTheme(draw);
+})();
+
+/* ---------- 4. Vehicle & cycle safety features explorer ---------- */
+(() => {
+  const FEAT = [
+    {
+      id: 'crumple', e: '💥', n: 'Crumple zone', badge: ['Increases time t', 'g'],
+      hx: 266, hy: 146,
+      how: 'Front and rear sections of the car body are engineered to fold and crush in a controlled concertina pattern during a crash.',
+      phys: 'Absorbs kinetic energy as deformation work and <b>increases the stopping time (<i>t</i>)</b>. By <i>F = m × Δv ÷ t</i>, longer time means smaller deceleration and far less force on the passengers inside the rigid safety cell.',
+      without: 'A rigid frame stops almost instantly (tiny <i>t</i>), slamming passengers with huge, lethal decelerations.'
+    },
+    {
+      id: 'belt', e: '🎗️', n: 'Seatbelt', badge: ['Time + area + inertia', 'n'],
+      hx: 170, hy: 124,
+      how: 'Locks tightly on sudden deceleration to restrain the occupant, while woven webbing stretches slightly under extreme load.',
+      phys: 'Counteracts <b>inertia</b> (Newton’s First Law) so you decelerate with the car instead of flying into the dashboard. Slight stretch <b>increases stopping time</b>, and the wide strap spreads force across the strong ribcage and pelvis (lower pressure).',
+      without: 'Your body keeps moving forward at the car’s pre-crash speed until the windscreen or dashboard stops you in milliseconds.'
+    },
+    {
+      id: 'airbag', e: '🎈', n: 'Airbag', badge: ['Increases time + area', 'g'],
+      hx: 214, hy: 112,
+      how: 'Crash sensors trigger a rapid chemical reaction inflating a nylon cushion in ~0.03 s. Vents let gas escape smoothly as you press into it.',
+      phys: 'Cushions the head and chest to <b>increase stopping time (<i>t</i>)</b> and spreads the stopping force across a <b>large surface area</b>, reducing pressure and preventing skull fractures. Designed to work <i>with</i> a seatbelt.',
+      without: 'Your head can whip forward into the hard, narrow steering wheel rim — concentrating massive force on a tiny area.'
+    },
+    {
+      id: 'headrest', e: '🪑', n: 'Headrest', badge: ['Controls inertia', 'w'],
+      hx: 144, hy: 96,
+      how: 'A padded restraint positioned directly behind the back of the head (level with the tops of your ears).',
+      phys: 'Protects against <b>rear-end collisions</b>. When shunted from behind, the seat accelerates your torso forward while your head tries to stay still (inertia). The headrest pushes your head forward at the same acceleration, preventing neck <b>whiplash</b>.',
+      without: 'Your torso shoots forward while your head snaps violently backward over the seat top, straining neck muscles and vertebrae.'
+    },
+    {
+      id: 'helmet', e: '⛑️', n: 'Cycle helmet', badge: ['Foam increases time t', 'g'],
+      hx: 356, hy: 82,
+      how: 'Combines a smooth, tough outer shell with a thick inner liner of crushable expanded polystyrene (EPS) foam.',
+      phys: 'The outer shell spreads a sharp impact over a wider area, while the EPS foam <b>crushes permanently</b> to lengthen the head’s stopping time (<i>t</i>), lowering deceleration and peak force transmitted to the brain. Always replace a helmet after any crash!',
+      without: 'Concrete stops an unprotected skull in a few milliseconds, producing extreme forces and high risk of serious brain injury.'
+    },
+    {
+      id: 'abs', e: '🛞', n: 'ABS & tyres', badge: ['Grip & steering', 'n'],
+      hx: 244, hy: 184,
+      how: 'Wheel-speed sensors detect if a wheel is about to lock during hard braking and pulse brake pressure up to 15+ times per second; tyre tread grooves channel rainwater away.',
+      phys: 'Prevents skidding! Rolling static friction is stronger than sliding friction, keeping braking distance shorter — and crucially letting the front wheels keep gripping so the driver can <b>steer around hazards</b>.',
+      without: 'Locked wheels skid straight ahead with longer braking distances (especially on wet roads) and zero steering control.'
+    }
+  ];
+
+  let cur = 0;
+  const svg = $('#sfSvg');
+  $('#sfCards').innerHTML = FEAT.map((f, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${f.e}</span>${f.n}</button>`).join('');
+
+  const draw = () => {
+    $$('#sfCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const f = FEAT[cur];
+
+    let h = `<rect width="420" height="260" fill="${CL['surface-2']}"/>`;
+    // Road
+    h += `<rect x="0" y="196" width="420" height="64" fill="#495057"/>`;
+    h += `<line x1="0" y1="226" x2="420" y2="226" stroke="#f8f9fa" stroke-width="2" stroke-dasharray="14 12" opacity=".55"/>`;
+
+    // Car cutaway on left (x: 40..290)
+    // Crumple zone highlight
+    h += `<path d="M236,130 L282,138 Q292,142 292,164 L292,182 L236,182 Z" fill="${f.id === 'crumple' ? '#fa5252' : '#adb5bd'}" opacity="${f.id === 'crumple' ? '.55' : '.35'}" stroke="${f.id === 'crumple' ? '#c92a2a' : CL['ink-2']}" stroke-width="2" ${f.id === 'crumple' ? 'stroke-dasharray="5 3"' : ''}/>`;
+    // Main car body & rigid cabin
+    h += `<path d="M46,182 L54,138 L92,92 L206,92 L236,130 L236,182 Z" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2.2"/>`;
+    // Windscreen & cabin interior
+    h += `<path d="M98,98 L198,98 L224,130 L84,130 Z" fill="${CL['surface-2']}" stroke="${CL.line}"/>`;
+
+    // Seat & headrest
+    h += `<path d="M138,172 L148,112 L158,112 L148,172 Z" fill="#868e96"/>`;
+    h += `<rect x="139" y="88" width="16" height="20" rx="5" fill="${f.id === 'headrest' ? '#d97706' : '#495057'}" stroke="${f.id === 'headrest' ? '#fff' : 'none'}" stroke-width="2"/>`;
+
+    // Driver silhouette
+    h += `<circle cx="164" cy="104" r="10" fill="${CL.blue}"/>`;
+    h += `<path d="M164,114 L162,150 L186,156" fill="none" stroke="${CL.blue}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // Seatbelt
+    h += `<line x1="150" y1="112" x2="176" y2="148" stroke="${f.id === 'belt' ? '#c92a2a' : '#212529'}" stroke-width="${f.id === 'belt' ? 5 : 3}" stroke-linecap="round"/>`;
+    // Steering wheel & Airbag
+    h += `<line x1="216" y1="132" x2="202" y2="118" stroke="#495057" stroke-width="3.5"/>`;
+    h += `<ellipse cx="204" cy="112" rx="${f.id === 'airbag' ? 18 : 11}" ry="${f.id === 'airbag' ? 15 : 9}" fill="#ffd43b" stroke="#d97706" stroke-width="${f.id === 'airbag' ? 2.8 : 1.5}" opacity="${f.id === 'airbag' ? .95 : .55}"/>`;
+
+    // Car wheels + ABS glow
+    [98, 244].forEach(wx => {
+      h += `<circle cx="${wx}" cy="184" r="20" fill="#212529" stroke="${f.id === 'abs' && wx === 244 ? '#1c7ed6' : '#dee2e6'}" stroke-width="${f.id === 'abs' && wx === 244 ? 4 : 2.2}"/>`;
+      h += `<circle cx="${wx}" cy="184" r="8" fill="#adb5bd"/>`;
+    });
+
+    // Cyclist on right (x: 320..396)
+    h += `<circle cx="332" cy="182" r="17" fill="none" stroke="${CL.ink}" stroke-width="3"/>`;
+    h += `<circle cx="384" cy="182" r="17" fill="none" stroke="${CL.ink}" stroke-width="3"/>`;
+    h += `<path d="M332,182 L354,154 L374,154 L384,182 M354,154 L360,182 L332,182 M374,154 L370,138 L378,136" fill="none" stroke="#c92a2a" stroke-width="2.5" stroke-linejoin="round"/>`;
+    // Rider body & head
+    h += `<path d="M352,146 L358,116 L372,136" fill="none" stroke="${CL.blue}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    h += `<circle cx="358" cy="100" r="9" fill="${CL.blue}"/>`;
+    // Cycle helmet
+    h += `<path d="M346,98 Q358,78 372,96 Z" fill="${f.id === 'helmet' ? '#2b8a3e' : '#fa5252'}" stroke="#fff" stroke-width="1.8"/>`;
+
+    // Clickable hotspot pins
+    FEAT.forEach((ft, i) => {
+      const on = i === cur;
+      h += `<g class="sfHot" data-i="${i}" style="cursor:pointer" role="button" tabindex="0" aria-label="Inspect ${ft.n}">
+        <circle cx="${ft.hx}" cy="${ft.hy}" r="${on ? 15 : 11}" fill="${on ? '#c92a2a' : CL.surface}" stroke="${CL.accent}" stroke-width="2.5" opacity="${on ? .96 : .92}"/>
+        <text x="${ft.hx}" y="${ft.hy + 4}" text-anchor="middle" font-size="${on ? 11.5 : 10}" font-weight="800" fill="${on ? '#fff' : CL.accent}">${i + 1}</text>
+      </g>`;
+    });
+
+    h += `<text x="210" y="248" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f8f9fa">Selected: ${f.e} ${f.n} — click any numbered hotspot or card</text>`;
+    svg.innerHTML = h;
+
+    $('#sfInfo').innerHTML = `<h3>${f.e} ${f.n} <span class="badge ${f.badge[1]}">${f.badge[0]}</span></h3>
+      <dl class="kv">
+        <dt>How it works</dt><dd>${f.how}</dd>
+        <dt>Physics link</dt><dd>${f.phys}</dd>
+        <dt>Without it</dt><dd>${f.without}</dd>
+      </dl>`;
+  };
+
+  $('#sfCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  const pickHot = e => { const g = e.target.closest('.sfHot'); if (!g) return; cur = +g.dataset.i; draw(); };
+  svg.addEventListener('click', pickHot);
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickHot(e); } });
+  onTheme(draw);
+
+  quiz($('#sfQuiz'), [
+    qz('How do crumple zones, airbags and cycle helmet foam all reduce injury during a collision?', 'They increase stopping time, which reduces deceleration and peak impact force', ['They increase the passenger’s mass', 'They make the vehicle stop faster in less time'], 'From F = m × Δv ÷ t, a longer stopping time t produces a much smaller force F.'),
+    qz('Why is a headrest especially important in a rear-end collision?', 'It pushes your head forward with your torso so inertia does not cause whiplash', ['It inflates like an airbag', 'It reduces the car’s braking distance'], 'When the seat shunts your body forward, your head resists moving (inertia) without a headrest.'),
+    qz('Why do seatbelts have wide straps instead of thin wires?', 'A wider strap spreads the stopping force over a larger area, reducing pressure on the body', ['Thin wires cannot stretch', 'Wide straps make the car heavier'], 'Pressure = Force ÷ Area, so larger area means far less painful cutting force.'),
+    qz('What is the key safety advantage of ABS (Anti-lock Braking System) during emergency braking?', 'It stops wheels locking so the tyres keep grip and the driver can still steer', ['It turns off the brakes on wet roads', 'It doubles the car’s speed'], 'Rolling grip beats skidding and preserves steering control around hazards.')
+  ]);
+})();
+
+/* ---------- 5. Thinking vs braking factors sorter ---------- */
+(() => {
+  sorter($('#facSort'), [
+    { id: 'think', label: '🧠 Thinking distance' },
+    { id: 'brake', label: '🛞 Braking distance' },
+    { id: 'both', label: '⚡ Both thinking & braking' }
+  ], [
+    { t: 'Driver tiredness or fatigue', b: 'think' },
+    { t: 'Alcohol or certain medicines', b: 'think' },
+    { t: 'Distraction from a mobile phone', b: 'think' },
+    { t: 'Loud argument distracting the driver', b: 'think' },
+    { t: 'Wet, icy or muddy road surface', b: 'brake' },
+    { t: 'Worn tyre tread with shallow grooves', b: 'brake' },
+    { t: 'Worn brake pads', b: 'brake' },
+    { t: 'Heavy extra load in the car boot', b: 'brake' },
+    { t: 'Higher initial speed of the vehicle', b: 'both' }
+  ]);
+
+  quiz($('#facQuiz'), [
+    qz('Why does a heavy extra load in a car increase its braking distance?', 'Greater mass requires more braking distance for the same maximum braking force (a = F ÷ m)', ['It slows down the driver’s eyes', 'It makes the road icier'], 'Higher mass reduces maximum deceleration for the same braking force, and gives more kinetic energy to dissipate.'),
+    qz('Which factor affects BOTH thinking distance and braking distance?', 'Driving at a higher speed', ['Worn brake pads', 'Driver tiredness'], 'Speed increases thinking distance linearly and braking distance by the square of speed.'),
+    qz('A 70 kg passenger decelerates from 20 m/s to rest in 0.10 s. What is the average force on them?', '14,000 N', ['1,400 N', '700 N'], 'a = 20 ÷ 0.10 = 200 m/s². Then F = m × a = 70 × 200 = 14,000 N.'),
+    qz('Why should a cyclist always replace a helmet after a hard fall, even if the outer shell looks fine?', 'The inner EPS foam has already crushed and will no longer stretch stopping time in a second crash', ['The straps shrink after a fall', 'The helmet becomes too light'], 'EPS foam is single-impact: once compressed, it cannot absorb energy by crushing again.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

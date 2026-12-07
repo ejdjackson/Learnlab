@@ -156,6 +156,37 @@ def test_pages_clean_urls_redirects_and_injection(client):
         ('nitrogen-cycle-and-fertilisers', 'SCN 4-03a', 'nitro4'),
         ('risks-and-benefits-of-energy-sources', 'SCN 4-04a', 'enrisk4'),
         ('fossil-fuels', 'SCN 4-04b', 'fossil4'),
+        ('pressure-and-gases', 'SCN 4-05a', 'press4'),
+        ('carbon-cycle-and-atmospheric-balance', 'SCN 4-05b', 'carb4'),
+        ('telescopes-and-observing-the-universe', 'SCN 4-06a', 'tele4'),
+        ('speed-time-graphs', 'SCN 4-07a', 'stgraph4'),
+        ('acceleration-and-transport-safety', 'SCN 4-07b', 'safety4'),
+        ('electromagnets-and-super-magnets', 'SCN 4-08a', 'emag4'),
+        ('density', 'SCN 4-08b', 'dens4'),
+        ('resistance', 'SCN 4-09a', 'res4'),
+        ('electronic-input-and-output-devices', 'SCN 4-09b', 'elecdev4'),
+        ('designing-electronic-systems', 'SCN 4-09c', 'logic4'),
+        ('electrochemical-series', 'SCN 4-10a', 'echem4'),
+        ('developments-in-chemical-cells', 'SCN 4-10b', 'cells4'),
+        ('sound-signals', 'SCN 4-11a', 'sound4'),
+        ('electromagnetic-radiation', 'SCN 4-11b', 'emrad4'),
+        ('homeostasis', 'SCN 4-12a', 'homeo4'),
+        ('learned-behaviour', 'SCN 4-12b', 'behav4'),
+        ('cell-division-and-stem-cells', 'SCN 4-13a', 'stem4'),
+        ('microorganisms-and-enzymes-in-industry', 'SCN 4-13b', 'biotech4'),
+        ('ethics-of-controversial-procedures', 'SCN 4-13c', 'ethics4'),
+        ('life-cycles-and-growth', 'SCN 4-14a', 'lifecyc4'),
+        ('sexual-and-asexual-reproduction', 'SCN 4-14b', 'repro4'),
+        ('dominant-and-recessive-alleles', 'SCN 4-14c', 'alleles4'),
+        ('bonding-structure-and-properties', 'SCN 4-15a', 'bond4'),
+        ('novel-materials', 'SCN 4-16a', 'novel4'),
+        ('conservation-of-mass', 'SCN 4-16b', 'mass4'),
+        ('crude-oil-and-hydrocarbons', 'SCN 4-17a', 'crude4'),
+        ('environmental-sampling-and-pollution', 'SCN 4-18a', 'pollut4'),
+        ('energy-changes-in-reactions', 'SCN 4-19a', 'exoend4'),
+        ('metal-reactivity-extraction-and-corrosion', 'SCN 4-19b', 'metals4'),
+        ('new-developments-in-science-and-their-impact', 'SCN 4-20a', 'newsci4'),
+        ('critical-analysis-of-topical-science', 'SCN 4-20b', 'crit4'),
     ]:
         lab4 = client.get(f'/science/{slug}')
         assert lab4.status_code == 200, slug
@@ -163,6 +194,23 @@ def test_pages_clean_urls_redirects_and_injection(client):
         assert 'window.__LL=' in body4
         assert code in body4
         assert key in body4
+
+    for slug, code, key in [
+        ('significant-figures-tolerance-powers-and-scientific-notation', 'MNU 4-01a', 'maths-4-number'),
+        ('fractions-percentages-and-proportion', 'MNU 4-07a', 'maths-4-frac'),
+        ('net-income-budgets-credit-and-maths-in-work', 'MNU 4-09a', 'maths-4-money'),
+        ('time-zones-speed-surface-area-and-volume', 'MNU 4-10a', 'maths-4-measure'),
+        ('gradient-and-straight-lines', 'MTH 4-13b', 'maths-4-lines'),
+        ('factorising-equations-and-inequalities', 'MTH 4-14b', 'maths-4-eq'),
+        ('circle-angles-similarity-transformations-and-symmetry', 'MTH 4-17a', 'maths-4-shape'),
+        ('correlation-averages-charts-and-probability', 'MNU 4-20a', 'maths-4-data'),
+    ]:
+        mlab = client.get(f'/maths/{slug}')
+        assert mlab.status_code == 200, slug
+        mbody = mlab.get_data(as_text=True)
+        assert 'window.__LL=' in mbody
+        assert code in mbody
+        assert key in mbody
 
     # Old filename link redirects to clean slug
     redir = client.get('/science/SCN%203-19a%20-%20Chemical%20Changes%20-%20Signs%20and%20Rates%20of%20Reaction%20Lab.html')

@@ -1,0 +1,1418 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Changes in Reactions Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#e03131; --accent-soft:#ffe3e3; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8787; --accent-soft:#3a1818; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8787; --accent-soft:#3a1818; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ffe3e3 0%,#ffa8a8 18%,#e03131 45%,#1864ab 76%,#0b1b33 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.1rem,5.8vw,3.9rem);margin:0 0 .18em;letter-spacing:-.03em;text-shadow:0 2px 14px rgba(11,27,51,.4)}
+.hero .sub{font-size:1.08rem;opacity:.95;max-width:650px;text-shadow:0 1px 8px rgba(11,27,51,.35)}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.92;text-shadow:0 1px 6px rgba(11,27,51,.35)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;max-width:740px}
+.chip{background:rgba(11,27,51,.32);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-24px;bottom:-22px;width:330px;opacity:.94;pointer-events:none}
+@media (max-width:900px){.hero-art{opacity:.25;right:-85px;width:300px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(11,27,51,.36);border:1px solid rgba(255,255,255,.42);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2>*{min-width:0}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.38rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .n.cold{color:var(--blue)}
+.stat .n.good{color:var(--good)}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Data tables inside lab cards */
+.data-tbl{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.data-tbl th,.data-tbl td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+.data-tbl th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);font-weight:700}
+.data-tbl tr:last-child td{border-bottom:0}
+.data-tbl td.num{font-weight:750;text-align:right;white-space:nowrap}
+.data-tbl tr.hi{background:var(--accent-soft)}
+.tbl-wrap{overflow-x:auto}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.2rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & thermal crimson-ice accents */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.65rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.eq-pill{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem;font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 10px;margin:4px 0 8px;max-width:100%;overflow-wrap:anywhere}
+
+:root[data-theme="dark"] .btn.primary{color:#1f0a0a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#1f0a0a}}
+@media (max-width:440px){
+  .card{padding:14px}
+  .seg button{padding:7px 10px;font-size:.86rem}
+  .data-tbl{font-size:.8rem}
+  .data-tbl th,.data-tbl td{padding:5px 4px;font-size:.8rem}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Materials: chemical changes · Chemistry · Fourth Level</div>
+    <h1>Energy Changes in Reactions</h1>
+    <p class="sub">Every chemical reaction transfers energy between the reacting chemicals and their surroundings. Measure live temperature rises and drops in a virtual polystyrene-cup calorimeter, read energy-level pathway diagrams, cut down heat loss in fair tests, and see how exothermic and endothermic reactions power hand warmers, cold packs and fizzy sherbet.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-19a</span>
+      <span class="chip"><b>ΔT = T<sub>final</sub> − T<sub>start</sub></b></span>
+      <span class="chip"><b>6</b> lab reactions</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 360 360" aria-hidden="true"><g id="heroTherm"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#calorimeter">1 · Virtual calorimeter</a>
+    <a href="#pathways">2 · Energy diagrams</a>
+    <a href="#heatloss">3 · Reducing heat loss</a>
+    <a href="#everyday">4 · Everyday uses</a>
+    <a href="#sort">5 · Exo vs Endo sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 VIRTUAL CALORIMETER -->
+<section class="topic" id="calorimeter">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Virtual polystyrene-cup calorimeter</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-19a</span><span class="tag">Fourth Level</span><span class="tag">Exothermic &amp; Endothermic</span></div>
+  <p class="lead">In chemistry, an <b>exothermic</b> reaction releases heat energy to the surroundings, so the temperature of the surroundings <b>rises</b> (ΔT is positive). An <b>endothermic</b> reaction absorbs heat energy from the surroundings, so the temperature of the surroundings <b>falls</b> (ΔT is negative). Pick a classic lab reaction below, press <b>Mix reactants!</b> (or step the progress slider), and record <b>ΔT = T<sub>final</sub> − T<sub>start</sub></b>.</p>
+
+  <div class="card">
+    <p class="small muted" style="margin-bottom:8px">Choose one of 6 classic school lab reactions:</p>
+    <div class="seg" id="calRxn" role="group" aria-label="Choose a chemical reaction"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="calMix" type="button">🧪 Mix reactants!</button>
+      <button class="btn" id="calReset" type="button">↺ Reset to 0%</button>
+      <span class="small muted" id="calHint">Watch the thermometer column and ΔT readout as the reaction runs.</span>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Reaction progress</span><b id="calProgV">0%</b></div>
+      <input type="range" id="calProg" min="0" max="100" step="5" value="0">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="calSvg" viewBox="0 0 420 275" role="img" aria-label="Virtual polystyrene cup calorimeter and live thermometer"></svg>
+      <div class="info" id="calInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Formula to remember:</b> Temperature change <b>ΔT = T<sub>final</sub> − T<sub>start</sub></b>. A <b>positive</b> ΔT (e.g. +7.5 °C) means heat was released to the solution → <b>exothermic</b>. A <b>negative</b> ΔT (e.g. −8.5 °C) means heat was absorbed from the solution → <b>endothermic</b>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Lab results table (all 6 reactions)</h3>
+    <p class="small muted">Click any row’s reaction above and mix it to fill in your results table, or compare all 6 side by side.</p>
+    <div class="tbl-wrap" id="calTbl"></div>
+  </div>
+</section>
+
+<!-- 2 ENERGY-LEVEL DIAGRAMS -->
+<section class="topic" id="pathways">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Energy-level (reaction pathway) diagrams</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-19a</span><span class="tag">Activation energy</span><span class="tag">Catalysts</span></div>
+  <p class="lead">An <b>energy-level diagram</b> (reaction pathway diagram) compares the stored chemical energy of the <b>reactants</b> with the <b>products</b>. Even exothermic reactions need a starter push of energy to break existing bonds before new ones can form — this energy hump is the <b>activation energy (E<sub>a</sub>)</b>. Adding a <b>catalyst</b> provides an alternative pathway with a <b>lower activation energy</b>, without changing the overall energy change (ΔE).</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="pwType" role="group" aria-label="Reaction type"></div>
+      <div class="seg" id="pwCat" role="group" aria-label="Catalyst toggle"></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Activation energy hump (E<sub>a</sub>)</span><b id="pwEaV"></b></div>
+      <input type="range" id="pwEa" min="20" max="90" step="10" value="60">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="pwSvg" viewBox="0 0 420 270" role="img" aria-label="Interactive reaction pathway energy-level diagram"></svg>
+      <div class="info" id="pwInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — common exam trap:</b> A temperature <i>drop</i> on the thermometer does <b>not</b> mean energy disappeared! It means heat moved <b>into</b> the reacting chemicals from the water and cup — remember <b>endo = into</b> (products end up at a <i>higher</i> energy level than reactants). In an <b>exothermic</b> reaction, remember <b>exo = exit</b>: heat leaves the chemicals into the surroundings, so products end up at a <i>lower</i> energy level.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: calorimeter data &amp; energy diagrams</h3>
+    <div id="pwQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 REDUCING HEAT LOSS -->
+<section class="topic" id="heatloss">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Reducing heat loss (experimental design)</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-19a</span><span class="tag">Fair testing</span><span class="tag">Accuracy &amp; reliability</span></div>
+  <p class="lead">When you measure an exothermic reaction in a school lab, some heat always leaks out to the air and bench before the thermometer reaches its peak — making your measured ΔT smaller than the true value. Switching from a glass beaker to an <b>expanded polystyrene cup</b> with a <b>lid</b> and extra <b>cotton-wool insulation</b> cuts heat loss sharply and makes results far more accurate.</p>
+
+  <div class="card">
+    <p class="small muted" style="margin-bottom:8px">Compare three calorimeter setups for the exact same neutralisation reaction (true <b>ΔT = +10.0 °C</b> from 20.0 °C):</p>
+    <div class="seg" id="hlSetup" role="group" aria-label="Choose calorimeter setup"></div>
+    <div class="slider">
+      <div class="sl-head"><span>Time after mixing reactants</span><b id="hlTimeV"></b></div>
+      <input type="range" id="hlTime" min="0" max="180" step="15" value="45">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="hlSvg" viewBox="0 0 420 270" role="img" aria-label="Calorimeter insulation comparison and temperature-time graph"></svg>
+      <div class="info" id="hlInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Fair-test checklist:</b> Keep the <b>volume</b> and <b>concentration</b> of solutions the same, measure T<sub>start</sub> after the thermometer settles, stir gently for an even temperature, place the polystyrene cup inside a glass beaker so it cannot tip over, and repeat to check reliability.</div>
+  </div>
+</section>
+
+<!-- 4 EVERYDAY USES -->
+<section class="topic" id="everyday">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Everyday exothermic &amp; endothermic uses</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-19a</span><span class="tag">Real-world chemistry</span><span class="tag">Significance</span></div>
+  <p class="lead">Energy changes in reactions are not just lab curiosities — engineers, athletes, food makers and living cells rely on them every day. Click each card to see the chemistry inside and why the energy transfer matters.</p>
+
+  <div class="card">
+    <div class="src-cards" id="evCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="evSvg" viewBox="0 0 400 235" role="img" aria-label="Everyday exothermic and endothermic application diagram"></svg>
+      <div class="info" id="evInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: heat loss &amp; everyday applications</h3>
+    <div id="evQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 EXOTHERMIC VS ENDOTHERMIC SORTER -->
+<section class="topic" id="sort">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Exothermic vs Endothermic sorter</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-19a</span><span class="tag">Classification</span><span class="tag">Data analysis</span></div>
+  <p class="lead">Can you spot an exothermic or endothermic change from a reaction name, a temperature table or an energy-diagram clue? Sort all 10 cards below, then tackle the 4-question quick check.</p>
+
+  <div class="card">
+    <h3>Sort the 10 clues, reactions &amp; temperature readings</h3>
+    <p class="small muted">Click a chip (or drag it) into <b>Exothermic</b> or <b>Endothermic</b>, then press <b>Check</b>.</p>
+    <div id="exoSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: classifying energy changes</h3>
+    <div id="sortQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-19a. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-19a: <i>I can collect and analyse experimental data on chemical reactions that result in an obvious change in energy. I can apply my findings to explain the significance of the energy changes associated with chemical reactions.</i> · Benchmarks: classify chemical reactions as exothermic or endothermic from temperature data; interpret energy-level diagrams and activation energy; minimise heat loss in calorimetry; explain everyday applications of exothermic and endothermic reactions.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Royal Society of Chemistry (RSC) Education exothermic and endothermic practical guidance; SSERC chemistry safety and calorimetry guidance. Temperature changes in the virtual calorimeter are representative classroom values.</p>
+    <p>S2 / S3 Science · Materials: chemical changes · Chemistry · Fourth Level · Related pages: <a href="SCN 3-19a - Chemical Changes - Signs and Rates of Reaction Lab.html" class="otherlink" data-file="SCN 3-19a - Chemical Changes - Signs and Rates of Reaction Lab.html">Signs and Rates of Reaction (Third Level)</a> · <a href="SCN 4-16b - Materials - Conservation of Mass Lab.html" class="otherlink" data-file="SCN 4-16b - Materials - Conservation of Mass Lab.html">Conservation of Mass (Fourth Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "exoend4", "name": "S2/S3 Energy Changes in Reactions Lab", "file": "exoend4-progress.json", "topic": "exothermic and endothermic reactions", "emoji": "🌡️", "links": {}};
+
+const FLASHCARDS = [
+  ['Calorimetry & ΔT', 'What is an exothermic reaction?', 'A chemical reaction that releases heat energy to the surroundings, causing the temperature of the surroundings to rise.'],
+  ['Calorimetry & ΔT', 'What is an endothermic reaction?', 'A chemical reaction that absorbs heat energy from the surroundings, causing the temperature of the surroundings to fall.'],
+  ['Calorimetry & ΔT', 'How do you calculate the temperature change (ΔT) of a reaction?', 'ΔT = T_final − T_start (final temperature minus starting temperature).'],
+  ['Calorimetry & ΔT', 'If a solution starts at 21.0 °C and finishes at 29.5 °C, what is ΔT and the reaction type?', 'ΔT = +8.5 °C. Because temperature rose, the reaction is exothermic.'],
+  ['Calorimetry & ΔT', 'If a solution starts at 20.0 °C and falls to 12.5 °C, what is ΔT and the reaction type?', 'ΔT = −7.5 °C. Because temperature fell, the reaction is endothermic.'],
+  ['Calorimetry & ΔT', 'What happens to the thermometer when hydrochloric acid neutralises sodium hydroxide?', 'The temperature rises — neutralisation is an exothermic reaction.'],
+  ['Energy diagrams', 'On an exothermic energy-level diagram, which has more stored chemical energy: reactants or products?', 'The reactants are higher than the products, because excess energy was released to the surroundings.'],
+  ['Energy diagrams', 'On an endothermic energy-level diagram, which has more stored chemical energy: reactants or products?', 'The products are higher than the reactants, because energy was absorbed from the surroundings.'],
+  ['Energy diagrams', 'What is activation energy (E_a)?', 'The minimum amount of energy colliding particles need to start a reaction (shown by the hump from reactants to the peak).'],
+  ['Energy diagrams', 'How does a catalyst change an energy-level diagram?', 'It lowers the activation-energy hump by offering an alternative pathway, without changing the reactant level, product level or overall ΔE.'],
+  ['Energy diagrams', 'Why is energy needed at the start even for an exothermic reaction?', 'Energy must first be supplied to break bonds in the reactants before new bonds form in the products.'],
+  ['Experimental design', 'Why is an expanded polystyrene cup better than a glass beaker for calorimetry?', 'Polystyrene traps tiny air pockets and is a much better thermal insulator than glass, so far less heat escapes through the walls.'],
+  ['Experimental design', 'Why should you put a lid on the polystyrene cup during a calorimetry experiment?', 'A lid prevents heat loss (or heat gain) by convection and evaporation from the open surface of the liquid.'],
+  ['Experimental design', 'How does placing a polystyrene cup inside a glass beaker with cotton wool help?', 'The beaker keeps the light cup stable so it cannot tip over, and the cotton wool adds extra insulation around the sides.'],
+  ['Experimental design', 'Why should you stir the reaction mixture gently with the thermometer or a stirrer?', 'Stirring ensures the reactants mix evenly and the thermometer reads the true uniform temperature of the whole solution.'],
+  ['Experimental design', 'What variables must be kept constant to make a fair comparison of two reactions?', 'Keep the volume of solution, concentration of reactants, starting temperature and calorimeter setup the same.'],
+  ['Everyday uses', 'How does a reusable sodium-acetate hand warmer release heat?', 'Clicking the metal disc triggers rapid crystallisation of a supercooled sodium-acetate solution — an exothermic change that warms your hands.'],
+  ['Everyday uses', 'How do you reset a reusable sodium-acetate hand warmer?', 'Place it in boiling water so the solid crystals absorb heat (endothermic) and turn back into a clear liquid.'],
+  ['Everyday uses', 'How does a sports instant cold pack work?', 'Squeezing breaks an inner water pouch so ammonium nitrate dissolves in water — an endothermic change that absorbs heat from the injured joint.'],
+  ['Everyday uses', 'How do self-heating coffee or camping food cans work?', 'Pressing a button mixes calcium oxide (quicklime) with water in an outer chamber; the exothermic reaction heats the food or drink inside.'],
+  ['Everyday uses', 'Why does fizzy sherbet feel cool on your tongue?', 'Citric acid reacts with sodium hydrogencarbonate (baking soda) in saliva — an endothermic reaction that absorbs heat from your mouth.'],
+  ['Exo vs Endo', 'Is combustion (burning fuels like ethanol or methane) exothermic or endothermic?', 'Exothermic — burning releases large amounts of heat and light energy to the surroundings.'],
+  ['Exo vs Endo', 'Is magnesium reacting with dilute hydrochloric acid exothermic or endothermic?', 'Exothermic — the mixture fizzes vigorously and gets noticeably hot.'],
+  ['Exo vs Endo', 'Is photosynthesis in green plants exothermic or endothermic?', 'Endothermic — plants absorb light energy from the Sun to convert carbon dioxide and water into glucose and oxygen.'],
+  ['Exo vs Endo', 'Is thermal decomposition (e.g. heating calcium carbonate to make calcium oxide + CO₂) exothermic or endothermic?', 'Endothermic — heat energy must be continuously supplied to break the compound down.'],
+  ['Exo vs Endo', 'Why is the memory trick "exo = exit, endo = into" so useful?', 'Exothermic energy exits the chemicals into the surroundings (temperature rises); endothermic energy enters the chemicals from the surroundings (temperature falls).']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Measuring temperature changes', x: `A reaction that releases heat energy to its surroundings is called [[exothermic|endothermic|catalytic|reversible]], causing the thermometer reading to [[rise|fall|stay zero|freeze]]. A reaction that absorbs heat energy from its surroundings is [[endothermic|exothermic|combustion|neutralisation]], causing the thermometer reading to [[fall|rise|double|boil]]. We calculate temperature change using the formula [[ΔT = T_final − T_start|ΔT = T_start − T_final|ΔT = T_final + T_start|ΔT = T_final × T_start]].` },
+  { h: 'Energy-level diagrams & catalysts', x: `On an exothermic energy-level diagram, the products sit [[lower than|higher than|at the same height as|above the peak of]] the reactants because heat was released. On an endothermic diagram, the products sit [[higher than|lower than|equal to|below]] the reactants because energy was absorbed. The energy hump from the reactants up to the peak is the [[activation energy|cooling curve|heat loss|boiling point]]. Adding a catalyst [[lowers|raises|removes|doubles]] this energy hump so the reaction goes faster, while the overall energy change ΔE [[stays the same|becomes zero|changes sign|doubles]].` },
+  { h: 'Reducing heat loss in experiments', x: `In a school calorimetry experiment, heat escaping to the air makes the measured ΔT [[smaller|larger|negative|infinite]] than the true value. Using an expanded [[polystyrene cup|metal tin|glass beaker|copper wire]] reduces conduction through the walls because it traps tiny air pockets. Fitting a [[lid|funnel|Bunsen burner|magnet]] reduces heat loss by convection and evaporation from the top. Standing the cup inside a glass beaker packed with [[cotton wool|ice cubes|metal filings|acid]] adds stability and extra insulation. Gently [[stirring|cooling|boiling|tilting]] the mixture ensures an even temperature throughout the liquid.` },
+  { h: 'Everyday energy changes', x: `Reusable hand warmers release heat when a supercooled solution of [[sodium acetate|ammonium nitrate|citric acid|calcium carbonate]] crystallises rapidly. Sports instant cold packs cool an injury when [[ammonium nitrate|calcium oxide|ethanol|magnesium]] dissolves in water in an endothermic change. Self-heating camping rations warm food using the exothermic reaction of [[calcium oxide|baking soda|glucose|oxygen]] with water. Fizzy sherbet feels cool on your tongue because [[citric acid|hydrochloric acid|sulfuric acid|ethanol]] reacts endothermically with sodium hydrogencarbonate. Green plants carry out an endothermic reaction called [[photosynthesis|combustion|neutralisation|crystallisation]] using sunlight.` },
+  { h: 'Classifying reactions from data', x: `When dilute hydrochloric acid neutralises sodium hydroxide, the temperature rises from 20 °C to 27.5 °C, giving ΔT = [[+7.5 °C|−7.5 °C|+47.5 °C|+20.0 °C]]. Mixing barium hydroxide with ammonium chloride drops the temperature from 20 °C to −5 °C, which is strongly [[endothermic|exothermic|neutral|catalysed]]. Burning ethanol in a spirit burner to heat water is an example of [[combustion|thermal decomposition|photosynthesis|dissolving]], which is always exothermic. Heating calcium carbonate strongly to break it into calcium oxide and carbon dioxide is [[thermal decomposition|neutralisation|crystallisation|condensation]]. Remember the rule: when the thermometer falls, heat moved [[into|out of|away from|through]] the reacting chemicals.` }
+];
+
+const PAGE_CHECK = [
+  ['I can measure starting and final temperatures accurately and calculate ΔT = T_final − T_start.', 'SCN 4-19a'],
+  ['I can classify a reaction as exothermic (temperature rises, +ΔT) or endothermic (temperature falls, −ΔT) from experimental data.', 'SCN 4-19a'],
+  ['I can explain energy flow between the reacting chemicals and the surroundings in exothermic and endothermic reactions.', 'SCN 4-19a'],
+  ['I can draw and interpret energy-level (reaction pathway) diagrams, labelling reactants, products, activation energy and overall energy change.', 'SCN 4-19a'],
+  ['I can explain how a catalyst lowers activation energy without changing the overall energy change (ΔE).', 'SCN 4-19a'],
+  ['I can design a fair calorimetry experiment using a polystyrene cup, lid and insulation to minimise heat loss.', 'SCN 4-19a'],
+  ['I can explain everyday applications of exothermic reactions (hand warmers, self-heating cans, fuels) and endothermic reactions (cold packs, sherbet, thermal decomposition, photosynthesis).', 'SCN 4-19a'],
+  ['I can evaluate the safety and practical significance of large energy changes in laboratory and industrial reactions.', 'SCN 4-19a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: twin glowing exothermic & endothermic thermometers ---------- */
+(() => {
+  const g = $('#heroTherm'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000;
+    const pulse = (Math.sin(s * 1.6) + 1) / 2; // 0..1
+    const hotH = 98 + pulse * 46;  // rises high
+    const coldH = 44 + (1 - pulse) * 32; // dips low
+    const glowR = 38 + pulse * 10;
+    const glowB = 34 + (1 - pulse) * 9;
+
+    let h = `<defs>
+      <radialGradient id="gHot" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ff8787" stop-opacity=".85"/><stop offset="100%" stop-color="#e03131" stop-opacity="0"/></radialGradient>
+      <radialGradient id="gCold" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#a5d8ff" stop-opacity=".85"/><stop offset="100%" stop-color="#1864ab" stop-opacity="0"/></radialGradient>
+    </defs>`;
+
+    // Left thermometer: EXOTHERMIC (hot red glow)
+    h += `<circle cx="122" cy="272" r="${glowR.toFixed(1)}" fill="url(#gHot)"/>`;
+    // Heat wave arcs rising off red thermometer
+    for (let k = 0; k < 3; k++) {
+      const yy = 78 + k * 28 - (pulse * 8);
+      h += `<path d="M74,${yy.toFixed(1)} q-8,-9 0,-18 M170,${(yy + 8).toFixed(1)} q8,-9 0,-18" stroke="#ffd8a8" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="${(.35 + pulse * .45).toFixed(2)}"/>`;
+    }
+    h += `<rect x="108" y="48" width="28" height="205" rx="14" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.65)" stroke-width="2.5"/>`;
+    h += `<circle cx="122" cy="272" r="26" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/>`;
+    h += `<rect x="115" y="${(246 - hotH).toFixed(1)}" width="14" height="${(hotH + 14).toFixed(1)}" rx="7" fill="#ff6b6b"/>`;
+    h += `<circle cx="122" cy="272" r="19" fill="#ff6b6b"/><circle cx="115" cy="265" r="5" fill="#ffe3e3" opacity=".8"/>`;
+    for (let tk = 0; tk < 7; tk++) h += `<line x1="136" y1="${74 + tk * 24}" x2="144" y2="${74 + tk * 24}" stroke="rgba(255,255,255,.7)" stroke-width="2"/>`;
+    h += `<text x="122" y="322" text-anchor="middle" font-size="13" font-weight="800" fill="#ffe3e3">EXO +ΔT</text>`;
+
+    // Right thermometer: ENDOTHERMIC (icy blue glow)
+    h += `<circle cx="244" cy="272" r="${glowB.toFixed(1)}" fill="url(#gCold)"/>`;
+    // Frost sparkles around blue thermometer
+    for (let k = 0; k < 3; k++) {
+      const fx = 286 + (k % 2) * 14, fy = 128 + k * 42 + Math.sin(s * 1.4 + k) * 4;
+      h += `<g transform="translate(${fx},${fy.toFixed(1)})" stroke="#d0ebff" stroke-width="2" opacity="${(.4 + (1 - pulse) * .45).toFixed(2)}"><line x1="-6" y1="0" x2="6" y2="0"/><line x1="0" y1="-6" x2="0" y2="6"/><line x1="-4" y1="-4" x2="4" y2="4"/><line x1="-4" y1="4" x2="4" y2="-4"/></g>`;
+    }
+    h += `<rect x="230" y="48" width="28" height="205" rx="14" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.65)" stroke-width="2.5"/>`;
+    h += `<circle cx="244" cy="272" r="26" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/>`;
+    h += `<rect x="237" y="${(246 - coldH).toFixed(1)}" width="14" height="${(coldH + 14).toFixed(1)}" rx="7" fill="#74c0fc"/>`;
+    h += `<circle cx="244" cy="272" r="19" fill="#339af0"/><circle cx="237" cy="265" r="5" fill="#e7f5ff" opacity=".85"/>`;
+    for (let tk = 0; tk < 7; tk++) h += `<line x1="258" y1="${74 + tk * 24}" x2="266" y2="${74 + tk * 24}" stroke="rgba(255,255,255,.7)" stroke-width="2"/>`;
+    h += `<text x="244" y="322" text-anchor="middle" font-size="13" font-weight="800" fill="#d0ebff">ENDO −ΔT</text>`;
+
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Virtual Polystyrene-Cup Calorimeter ---------- */
+(() => {
+  const RXNS = [
+    {
+      n: 'Neutralisation: HCl + NaOH',
+      eq: 'HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)',
+      t0: 20.0, t1: 27.5, type: 'exo', mode: 'cup', fizz: false,
+      liq: '#a5d8ff',
+      note: 'Hydrochloric acid and sodium hydroxide react cleanly to form salt and water, releasing heat into the solution so the thermometer rises steadily.'
+    },
+    {
+      n: 'Magnesium + HCl',
+      eq: 'Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g)',
+      t0: 20.0, t1: 41.0, type: 'exo', mode: 'cup', fizz: true,
+      liq: '#ffd8a8',
+      note: 'Magnesium ribbon fizzes vigorously in dilute acid, releasing hydrogen gas and a large burst of heat energy to the surroundings.'
+    },
+    {
+      n: 'Combustion of ethanol',
+      eq: 'C₂H₅OH(l) + 3O₂(g) → 2CO₂(g) + 3H₂O(g)',
+      t0: 20.0, t1: 54.0, type: 'exo', mode: 'burner', fizz: false,
+      liq: '#74c0fc',
+      note: 'Burning ethanol in a spirit burner under a copper calorimeter transfers a huge amount of heat energy into the water — fuels are strongly exothermic!'
+    },
+    {
+      n: 'Citric acid + baking soda',
+      eq: 'Citric acid + NaHCO₃ → sodium citrate + H₂O + CO₂(g)',
+      t0: 20.0, t1: 13.0, type: 'endo', mode: 'cup', fizz: true,
+      liq: '#d0ebff',
+      note: 'The classic fizzy sherbet reaction! Carbon dioxide bubbles off while the reacting chemicals absorb heat from the water, cooling the cup.'
+    },
+    {
+      n: 'Ammonium nitrate + water',
+      eq: 'NH₄NO₃(s) + water → NH₄⁺(aq) + NO₃⁻(aq)',
+      t0: 20.0, t1: 11.5, type: 'endo', mode: 'cup', fizz: false,
+      liq: '#c5f6fa',
+      note: 'Breaking apart the ammonium nitrate ionic lattice absorbs more energy than is released when ions hydrate — the exact chemistry inside sports instant cold packs.'
+    },
+    {
+      n: 'Ba(OH)₂ + NH₄Cl',
+      eq: 'Ba(OH)₂·8H₂O(s) + 2NH₄Cl(s) → BaCl₂ + 2NH₃ + 10H₂O',
+      t0: 20.0, t1: -5.0, type: 'endo', mode: 'cup', fizz: false, frost: true,
+      liq: '#e7f5ff',
+      note: 'A famously dramatic endothermic reaction! It absorbs so much heat from the surroundings that it plunges below 0 °C and can freeze a drop of water under the vessel.'
+    }
+  ];
+
+  let cur = 0, animId = 0;
+  const tested = new Set();
+  const sl = $('#calProg'), svg = $('#calSvg');
+  const fmt = v => (v > 0 ? '+' : '') + v.toFixed(1) + ' °C';
+
+  const drawTable = () => {
+    $('#calTbl').innerHTML = `<table class="data-tbl">
+      <thead><tr><th>Reaction</th><th style="text-align:right">T<sub>start</sub></th><th style="text-align:right">T<sub>final</sub></th><th style="text-align:right">ΔT</th><th>Type</th></tr></thead>
+      <tbody>${RXNS.map((r, i) => {
+        const dt = r.t1 - r.t0;
+        const done = tested.has(i);
+        return `<tr class="${i === cur ? 'hi' : ''}">
+          <td><b>${r.n}</b></td>
+          <td class="num">${r.t0.toFixed(1)} °C</td>
+          <td class="num">${done ? r.t1.toFixed(1) + ' °C' : '—'}</td>
+          <td class="num" style="color:${done ? (r.type === 'exo' ? 'var(--accent)' : 'var(--blue)') : 'var(--ink-2)'}">${done ? fmt(dt) : 'mix to test'}</td>
+          <td>${done ? (r.type === 'exo' ? '<span class="badge b">🔥 Exothermic</span>' : '<span class="badge n">❄️ Endothermic</span>') : '<span class="small muted">Not run</span>'}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+  };
+
+  const draw = () => {
+    const r = RXNS[cur], p = +sl.value / 100;
+    $('#calProgV').textContent = sl.value + '%';
+    if (p >= 0.95) tested.add(cur);
+
+    // Smooth S-curve temperature change as reaction progresses
+    const ease = p === 0 ? 0 : p === 1 ? 1 : p * p * (3 - 2 * p);
+    const tNow = r.t0 + (r.t1 - r.t0) * ease;
+    const dT = tNow - r.t0;
+    const isExo = r.type === 'exo';
+
+    // Thermometer scale: -10 °C to +60 °C mapped to y=215 down to y=40
+    const tToY = temp => clamp(215 - ((temp + 10) / 70) * 175, 36, 220);
+    const colY = tToY(tNow), startY = tToY(r.t0);
+    const colFill = dT > 0.4 ? '#e03131' : dT < -0.4 ? '#1971c2' : '#868e96';
+
+    let h = `<rect width="420" height="275" fill="${CL['surface-2']}"/>`;
+    // Bench surface
+    h += `<rect x="0" y="236" width="420" height="39" fill="${CL.line}" opacity=".55"/>`;
+
+    if (r.mode === 'burner') {
+      // Copper calorimeter above spirit burner
+      h += `<rect x="78" y="88" width="124" height="84" rx="8" fill="#d97706" opacity=".88" stroke="#92400e" stroke-width="2"/>`;
+      h += `<rect x="84" y="106" width="112" height="60" rx="4" fill="#74c0fc" opacity=".85"/>`;
+      h += `<text x="140" y="140" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b1b33">100 cm³ water</text>`;
+      // Tripod legs
+      h += `<line x1="72" y1="172" x2="62" y2="236" stroke="${CL['ink-2']}" stroke-width="3.5"/><line x1="208" y1="172" x2="218" y2="236" stroke="${CL['ink-2']}" stroke-width="3.5"/><line x1="68" y1="172" x2="212" y2="172" stroke="${CL['ink-2']}" stroke-width="3.5"/>`;
+      // Spirit burner
+      h += `<rect x="114" y="202" width="52" height="34" rx="7" fill="#e9ecef" stroke="#495057" stroke-width="2"/>`;
+      h += `<rect x="118" y="216" width="44" height="16" rx="3" fill="#a5d8ff"/>`;
+      h += `<rect x="135" y="194" width="10" height="10" fill="#495057"/>`;
+      h += `<text x="140" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Ethanol spirit burner + copper can</text>`;
+      if (p > 0) {
+        const fl = 14 + p * 12;
+        h += `<path d="M140,${(193 - fl).toFixed(1)} Q152,184 140,194 Q128,184 140,${(193 - fl).toFixed(1)}" fill="#ff922b"/>`;
+        h += `<path d="M140,${(193 - fl * 0.65).toFixed(1)} Q146,188 140,194 Q134,188 140,${(193 - fl * 0.65).toFixed(1)}" fill="#fff3bf"/>`;
+      }
+      // Thermometer dipped into copper can
+      h += `<rect x="156" y="34" width="10" height="114" rx="5" fill="#fff" stroke="#495057" stroke-width="1.5"/>`;
+      h += `<rect x="159" y="${(144 - clamp((tNow + 10) / 70, 0.05, 1) * 95).toFixed(1)}" width="4" height="${(clamp((tNow + 10) / 70, 0.05, 1) * 95).toFixed(1)}" fill="${colFill}"/>`;
+      h += `<circle cx="161" cy="148" r="6" fill="${colFill}"/>`;
+    } else {
+      // Glass support beaker + polystyrene cup + lid
+      h += `<path d="M72,118 L78,236 L202,236 L208,118" fill="none" stroke="${CL['ink-2']}" stroke-width="2.5" opacity=".65"/>`;
+      h += `<polygon points="84,116 196,116 186,232 94,232" fill="#f8f9fa" stroke="#adb5bd" stroke-width="2.5"/>`;
+      // Liquid inside cup
+      const liqCol = p > 0.1 ? (isExo ? '#ffc9c9' : '#a5d8ff') : r.liq;
+      h += `<polygon points="90,154 190,154 184,228 96,228" fill="${liqCol}" opacity=".9"/>`;
+      // Lid
+      h += `<rect x="78" y="108" width="124" height="11" rx="4" fill="#dee2e6" stroke="#868e96" stroke-width="2"/>`;
+      // Thermometer sticking through lid
+      h += `<rect x="135" y="34" width="10" height="168" rx="5" fill="#fff" stroke="#495057" stroke-width="1.5"/>`;
+      h += `<rect x="138" y="${(196 - clamp((tNow + 10) / 70, 0.05, 1) * 145).toFixed(1)}" width="4" height="${(clamp((tNow + 10) / 70, 0.05, 1) * 145).toFixed(1)}" fill="${colFill}"/>`;
+      h += `<circle cx="140" cy="200" r="6.5" fill="${colFill}"/>`;
+      // Bubbles if fizzing reaction and p > 0
+      if (r.fizz && p > 0.05 && p < 0.98) {
+        for (let b = 0; b < 7; b++) {
+          const bx = 104 + (b * 13) % 72, by = 212 - ((p * 120 + b * 17) % 52);
+          h += `<circle cx="${bx}" cy="${by.toFixed(1)}" r="${2.5 + (b % 3)}" fill="#fff" stroke="${CL.blue}" stroke-width="1" opacity=".85"/>`;
+        }
+      }
+      // Frost crystal effect if Ba(OH)2 + NH4Cl below 0°C
+      if (r.frost && tNow < 2) {
+        h += `<rect x="86" y="230" width="108" height="8" rx="4" fill="#74c0fc" opacity=".85"/>`;
+        h += `<text x="140" y="255" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.blue}">❄️ Frost forms — below 0 °C!</text>`;
+      } else {
+        h += `<text x="140" y="255" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Polystyrene cup + lid (in beaker)</text>`;
+      }
+    }
+
+    // Energy-flow arrows (out of cup for exo, into cup for endo)
+    if (p > 0.1) {
+      if (isExo) {
+        h += arrow(74, 154, 34, 140, 2.8, '#e03131') + arrow(206, 154, 244, 140, 2.8, '#e03131');
+        h += `<text x="38" y="130" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e03131">heat out</text>`;
+      } else {
+        h += arrow(34, 140, 74, 154, 2.8, '#1864ab') + arrow(244, 140, 206, 154, 2.8, '#1864ab');
+        h += `<text x="38" y="130" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.blue}">heat in</text>`;
+      }
+    }
+
+    // Zoomed live thermometer gauge on the right
+    h += `<rect x="278" y="20" width="124" height="232" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.5"/>`;
+    h += `<text x="340" y="38" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL['ink-2']}">LIVE THERMOMETER</text>`;
+    // Tube & bulb
+    h += `<rect x="302" y="48" width="18" height="172" rx="9" fill="${CL['surface-2']}" stroke="${CL.line}" stroke-width="1.5"/>`;
+    h += `<rect x="306" y="${colY.toFixed(1)}" width="10" height="${(222 - colY).toFixed(1)}" rx="4" fill="${colFill}"/>`;
+    h += `<circle cx="311" cy="226" r="14" fill="${colFill}"/>`;
+    // Scale ticks: -10, 0, 20, 40, 60
+    [-10, 0, 20, 40, 60].forEach(tv => {
+      const ty = tToY(tv);
+      h += `<line x1="322" y1="${ty.toFixed(1)}" x2="330" y2="${ty.toFixed(1)}" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+      h += `<text x="334" y="${(ty + 3.5).toFixed(1)}" font-size="10" font-weight="700" fill="${CL['ink-2']}">${tv}°C</text>`;
+    });
+    // Start marker line
+    h += `<line x1="294" y1="${startY.toFixed(1)}" x2="326" y2="${startY.toFixed(1)}" stroke="${CL.ink}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+    // Digital temperature readout box
+    h += `<rect x="336" y="176" width="58" height="44" rx="8" fill="${CL['surface-2']}" stroke="${colFill}" stroke-width="1.5"/>`;
+    h += `<text x="365" y="195" text-anchor="middle" font-size="13.5" font-weight="800" fill="${colFill}">${tNow.toFixed(1)}°</text>`;
+    h += `<text x="365" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="${CL['ink-2']}">${fmt(dT)}</text>`;
+
+    svg.innerHTML = h;
+
+    const badge = p === 0
+      ? '<span class="badge w">Ready — click Mix reactants!</span>'
+      : isExo
+        ? '<span class="badge b">🔥 Exothermic (releases heat)</span>'
+        : '<span class="badge n">❄️ Endothermic (absorbs heat)</span>';
+
+    $('#calInfo').innerHTML = `<h3>${r.n}</h3>
+      <div class="eq-pill">${r.eq}</div>
+      <div>${badge}</div>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${r.t0.toFixed(1)} °C</div><div class="l">T<sub>start</sub></div></div>
+        <div class="stat"><div class="n ${!isExo && p > 0 ? 'cold' : ''}">${tNow.toFixed(1)} °C</div><div class="l">${p >= 1 ? 'T<sub>final</sub>' : 'T<sub>now</sub>'}</div></div>
+        <div class="stat"><div class="n ${!isExo && p > 0 ? 'cold' : ''}">${fmt(dT)}</div><div class="l">ΔT = T<sub>final</sub> − T<sub>start</sub></div></div>
+      </div>
+      <p class="small" style="margin:0 0 .45em">${r.note}</p>
+      <p class="small muted" style="margin:0">${p === 0 ? 'Reactants are at room temperature (20.0 °C). Mix them to observe the energy transfer.' : isExo ? '<b>Energy flow:</b> Chemical energy → heat energy released <b>out</b> to the water/surroundings, so temperature <b>rises</b>.' : '<b>Energy flow:</b> Heat energy absorbed <b>in</b> from the water/surroundings → stored as chemical energy, so temperature <b>falls</b>.'}</p>`;
+
+    drawTable();
+  };
+
+  const stopAnim = () => { if (animId) { cancelAnimationFrame(animId); animId = 0; } };
+
+  $('#calMix').onclick = () => {
+    stopAnim();
+    if (reduceMotion.matches) { sl.value = 100; draw(); return; }
+    if (+sl.value >= 100) sl.value = 0;
+    let val = +sl.value;
+    const step = () => {
+      val = Math.min(100, val + 2.5);
+      sl.value = Math.round(val / 5) * 5;
+      draw();
+      if (val < 100) animId = requestAnimationFrame(step);
+      else { sl.value = 100; draw(); animId = 0; }
+    };
+    animId = requestAnimationFrame(step);
+  };
+  $('#calReset').onclick = () => { stopAnim(); sl.value = 0; draw(); };
+  sl.addEventListener('input', () => { stopAnim(); draw(); });
+  segOpts('#calRxn', RXNS.map(r => r.n), 0, i => { stopAnim(); cur = i; sl.value = 0; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 2. Energy-level (reaction pathway) diagrams ---------- */
+(() => {
+  let exo = 1, cat = 0;
+  const eaSl = $('#pwEa'), svg = $('#pwSvg');
+
+  const draw = () => {
+    const ea = +eaSl.value; // 20..90 kJ/mol
+    const catEa = Math.max(12, Math.round(ea * 0.55));
+    const dE = 52; // fixed overall energy change magnitude
+    $('#pwEaV').textContent = ea + ' kJ/mol' + (cat ? ` → ${catEa} kJ/mol with catalyst` : '');
+
+    // Y coordinates (smaller y = higher energy): canvas 420x270
+    const yR = exo ? 128 : 186;
+    const yP = exo ? 196 : 118;
+    const yTopBase = Math.min(yR, yP);
+    const yPeak = clamp(yTopBase - ea * 0.92, 26, yTopBase - 16);
+    const yPeakCat = clamp(yTopBase - catEa * 0.92, 34, yTopBase - 10);
+
+    const colMain = exo ? '#e03131' : '#1864ab';
+    const colCat = '#2b8a3e';
+
+    let h = `<rect width="420" height="270" fill="${CL['surface-2']}"/>`;
+    // Axes
+    h += arrow(46, 240, 46, 20, 2.2, CL['ink-2']);
+    h += arrow(46, 240, 398, 240, 2.2, CL['ink-2']);
+    h += `<text x="16" y="132" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}" transform="rotate(-90 16 132)">Stored chemical energy</text>`;
+    h += `<text x="224" y="260" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Progress of reaction →</text>`;
+
+    // Horizontal levels for Reactants and Products
+    h += `<line x1="64" y1="${yR}" x2="146" y2="${yR}" stroke="${CL.ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+    h += `<line x1="146" y1="${yR}" x2="360" y2="${yR}" stroke="${CL['ink-2']}" stroke-width="1.3" stroke-dasharray="4 4" opacity=".6"/>`;
+    h += `<line x1="274" y1="${yP}" x2="366" y2="${yP}" stroke="${CL.ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+    h += `<text x="104" y="${yR - 9}" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">Reactants</text>`;
+    h += `<text x="320" y="${yP - 9}" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">Products</text>`;
+
+    // Uncatalysed smooth pathway curve
+    const pathD = pk => `M144,${yR} C182,${yR} 184,${pk.toFixed(1)} 210,${pk.toFixed(1)} C236,${pk.toFixed(1)} 238,${yP} 276,${yP}`;
+    h += `<path d="${pathD(yPeak)}" fill="none" stroke="${colMain}" stroke-width="${cat ? 2.4 : 3.6}" ${cat ? 'stroke-dasharray="5 4" opacity=".55"' : ''}/>`;
+
+    // Catalysed curve
+    if (cat) {
+      h += `<path d="${pathD(yPeakCat)}" fill="none" stroke="${colCat}" stroke-width="3.6"/>`;
+      h += `<text x="210" y="${(yPeakCat - 8).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${colCat}">Catalysed pathway</text>`;
+    }
+
+    // Activation energy arrow (from Reactants level to active peak)
+    const activePeak = cat ? yPeakCat : yPeak;
+    const eaX = 210;
+    h += arrow(eaX, yR - 2, eaX, activePeak + 3, 2.4, cat ? colCat : '#d97706');
+    h += `<rect x="${eaX + 6}" y="${((yR + activePeak) / 2 - 11).toFixed(1)}" width="66" height="20" rx="5" fill="${CL.surface}" opacity=".9"/>`;
+    h += `<text x="${eaX + 39}" y="${((yR + activePeak) / 2 + 3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${cat ? colCat : '#d97706'}">Eₐ = ${cat ? catEa : ea}</text>`;
+
+    // Overall ΔE arrow (Reactants level to Products level — always unchanged!)
+    const deX = 338;
+    h += arrow(deX, yR + (exo ? 3 : -3), deX, yP + (exo ? -3 : 3), 2.8, colMain);
+    h += `<rect x="${deX + 6}" y="${((yR + yP) / 2 - 17).toFixed(1)}" width="68" height="34" rx="6" fill="${CL.surface}" stroke="${colMain}" stroke-width="1.2"/>`;
+    h += `<text x="${deX + 40}" y="${((yR + yP) / 2 - 2).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${colMain}">${exo ? '−' : '+'}${dE} kJ</text>`;
+    h += `<text x="${deX + 40}" y="${((yR + yP) / 2 + 12).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL['ink-2']}">${exo ? 'released' : 'absorbed'}</text>`;
+
+    svg.innerHTML = h;
+
+    $('#pwInfo').innerHTML = `<h3>${exo ? '🔥 Exothermic pathway' : '❄️ Endothermic pathway'}</h3>
+      <div>${exo ? '<span class="badge b">Products LOWER than reactants</span>' : '<span class="badge n">Products HIGHER than reactants</span>'}${cat ? '<span class="badge g">Catalyst active</span>' : ''}</div>
+      <div class="stat-grid">
+        <div class="stat"><div class="n ${cat ? 'good' : ''}">${cat ? catEa : ea} kJ</div><div class="l">Activation energy (E<sub>a</sub>)</div></div>
+        <div class="stat"><div class="n ${exo ? '' : 'cold'}">${exo ? '−' : '+'}${dE} kJ</div><div class="l">Overall change (ΔE)</div></div>
+      </div>
+      <ul class="clean small">
+        <li><b>Reactants vs Products:</b> ${exo ? 'Products store <b>less</b> chemical energy than reactants; the extra energy exits as heat to the surroundings (temperature rises).' : 'Products store <b>more</b> chemical energy than reactants; the extra energy enters from the surroundings (temperature falls).'}</li>
+        <li><b>Activation energy (E<sub>a</sub>):</b> Energy needed to start breaking bonds in the reactants. Higher E<sub>a</sub> = harder to start (e.g. a match needs friction to ignite).</li>
+        <li><b>Effect of catalyst:</b> ${cat ? `Lowers E<sub>a</sub> from <b>${ea}</b> to <b>${catEa} kJ</b> so more collisions succeed per second — notice ΔE stays fixed at <b>${exo ? '−' : '+'}${dE} kJ</b>!` : 'Switch on <b>With catalyst</b> to see E<sub>a</sub> drop while ΔE stays completely unchanged.'}</li>
+      </ul>`;
+  };
+
+  segOpts('#pwType', ['🔥 Exothermic', '❄️ Endothermic'], 0, i => { exo = i === 0 ? 1 : 0; draw(); });
+  segOpts('#pwCat', ['No catalyst', 'With catalyst'], 0, i => { cat = i; draw(); });
+  eaSl.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#pwQuiz'), [
+    qz('A reaction starts at 21.5 °C and ends at 16.0 °C. What is ΔT and what type of reaction is it?', 'ΔT = −5.5 °C; endothermic', ['ΔT = +5.5 °C; exothermic', 'ΔT = −5.5 °C; exothermic'], 'ΔT = 16.0 − 21.5 = −5.5 °C. The solution cooled because heat moved into the reaction.'),
+    qz('On an energy-level diagram, where do the products sit in an exothermic reaction?', 'Lower than the reactants', ['Higher than the reactants', 'At the very top of the activation hump'], 'Exothermic reactions release energy to the surroundings, leaving products with less stored energy.'),
+    qz('What does a catalyst do to an energy-level diagram?', 'Lowers the activation-energy hump without changing ΔE', ['Raises the products level', 'Increases the overall energy released (ΔE)'], 'A catalyst provides an alternative pathway with a lower Eₐ; start and finish energy levels do not change.'),
+    qz('Why does the thermometer fall during an endothermic reaction?', 'The reacting chemicals absorb heat energy from the water and thermometer', ['Heat energy is destroyed permanently', 'The products have less energy than the reactants'], 'Endo = into! Energy is conserved — it moves from the surroundings into chemical bonds.')
+  ]);
+})();
+
+/* ---------- 3. Reducing heat loss (Experimental design) ---------- */
+(() => {
+  const SETUPS = [
+    {
+      n: 'Glass beaker — no lid',
+      lossPct: 48, peakT: 25.2, coolRate: 0.021, badge: ['High heat loss', 'b'],
+      walls: 'Thin glass conducts heat rapidly out into the bench and surrounding air.',
+      top: 'Open top lets warm vapour evaporate and hot air rise away (convection).',
+      verdict: 'Measured ΔT (+5.2 °C) is almost half the true value (+10.0 °C) — poor accuracy!'
+    },
+    {
+      n: 'Polystyrene cup — no lid',
+      lossPct: 19, peakT: 28.1, coolRate: 0.0085, badge: ['Much better', 'w'],
+      walls: 'Expanded polystyrene traps tiny air pockets, cutting conduction through the sides.',
+      top: 'Still open at the top, so some heat escapes by evaporation and convection.',
+      verdict: 'Measured ΔT (+8.1 °C) is much closer to +10.0 °C, though a lid would improve it further.'
+    },
+    {
+      n: 'Polystyrene cup + lid + cotton wool',
+      lossPct: 5, peakT: 29.5, coolRate: 0.0022, badge: ['Best accuracy', 'g'],
+      walls: 'Polystyrene cup nested in cotton wool inside a stable beaker stops almost all wall heat loss.',
+      top: 'Tight-fitting lid with a small hole for the thermometer blocks convection and evaporation.',
+      verdict: 'Measured ΔT (+9.5 °C) is very close to the true +10.0 °C — accurate and reliable!'
+    }
+  ];
+
+  let setup = 2;
+  const sl = $('#hlTime'), svg = $('#hlSvg');
+
+  // Temperature curve for a setup at time t (0..180 s), reaction peaks around 35 s
+  const tempAt = (t, s) => {
+    if (t === 0) return 20.0;
+    const rise = 1 - Math.exp(-t / 12);
+    const cool = Math.exp(-s.coolRate * Math.max(0, t - 25));
+    return 20.0 + (s.peakT - 20.0) * rise * cool;
+  };
+
+  const draw = () => {
+    const s = SETUPS[setup], t = +sl.value;
+    $('#hlTimeV').textContent = t === 0 ? '0 s (before mixing)' : t + ' s after mixing';
+    const curT = tempAt(t, s);
+    const measDT = s.peakT - 20.0;
+
+    let h = `<rect width="420" height="270" fill="${CL['surface-2']}"/>`;
+
+    // Left half: apparatus cross-section (x: 0..175)
+    h += `<rect x="10" y="12" width="156" height="246" rx="10" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.2"/>`;
+    h += `<text x="88" y="30" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL['ink-2']}">APPARATUS</text>`;
+    // Bench
+    h += `<rect x="20" y="218" width="136" height="10" rx="3" fill="${CL.line}"/>`;
+
+    if (setup === 0) {
+      // Bare glass beaker
+      h += `<path d="M46,112 L46,216 L130,216 L130,112" fill="#e7f5ff" fill-opacity=".35" stroke="#495057" stroke-width="2.5"/>`;
+      h += `<rect x="49" y="152" width="78" height="62" fill="#ffc9c9" opacity=".88"/>`;
+    } else if (setup === 1) {
+      // Polystyrene cup no lid
+      h += `<polygon points="44,112 132,112 124,216 52,216" fill="#f8f9fa" stroke="#adb5bd" stroke-width="3.5"/>`;
+      h += `<polygon points="50,152 126,152 121,212 55,212" fill="#ffc9c9" opacity=".9"/>`;
+    } else {
+      // Beaker + cotton wool + polystyrene cup + lid
+      h += `<path d="M34,116 L38,216 L138,216 L142,116" fill="#fff9db" stroke="#868e96" stroke-width="2"/>`;
+      // Cotton wool dots
+      for (let k = 0; k < 10; k++) {
+        h += `<circle cx="${43 + (k % 2) * 89}" cy="${130 + Math.floor(k / 2) * 18}" r="5.5" fill="#fff" stroke="#dee2e6"/>`;
+      }
+      h += `<polygon points="48,116 128,116 121,212 55,212" fill="#f8f9fa" stroke="#adb5bd" stroke-width="3"/>`;
+      h += `<polygon points="54,154 122,154 118,208 58,208" fill="#ffc9c9" opacity=".92"/>`;
+      // Lid
+      h += `<rect x="44" y="106" width="88" height="10" rx="4" fill="#dee2e6" stroke="#495057" stroke-width="1.8"/>`;
+    }
+    // Thermometer
+    h += `<rect x="84" y="54" width="8" height="138" rx="4" fill="#fff" stroke="#495057" stroke-width="1.5"/>`;
+    h += `<rect x="86.5" y="${(186 - ((curT - 18) / 14) * 100).toFixed(1)}" width="3" height="${(((curT - 18) / 14) * 100).toFixed(1)}" fill="#e03131"/>`;
+    h += `<circle cx="88" cy="188" r="5" fill="#e03131"/>`;
+
+    // Heat loss arrows
+    if (setup === 0) {
+      h += arrow(44, 174, 20, 174, 2.4, '#e03131') + arrow(132, 174, 156, 174, 2.4, '#e03131');
+      h += arrow(66, 108, 60, 74, 2.4, '#e03131') + arrow(110, 108, 116, 74, 2.4, '#e03131');
+      h += `<text x="88" y="246" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e03131">Fast heat loss (sides + top)</text>`;
+    } else if (setup === 1) {
+      h += arrow(68, 108, 62, 78, 2.2, '#d97706') + arrow(108, 108, 114, 78, 2.2, '#d97706');
+      h += `<text x="88" y="246" text-anchor="middle" font-size="10.5" font-weight="800" fill="#d97706">Heat still escapes at top</text>`;
+    } else {
+      h += `<text x="88" y="246" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2b8a3e">Heat trapped inside!</text>`;
+    }
+
+    // Right half: Temperature vs Time graph (x: 176..412)
+    h += `<rect x="176" y="12" width="234" height="246" rx="10" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.2"/>`;
+    h += `<text x="293" y="30" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL['ink-2']}">TEMPERATURE–TIME CURVE</text>`;
+    const gx = sec => 210 + (sec / 180) * 184;
+    const gy = temp => 224 - ((temp - 19) / 12.5) * 170;
+
+    // Axes & true peak dashed line (30.0 °C)
+    h += `<line x1="210" y1="48" x2="210" y2="224" stroke="${CL['ink-2']}" stroke-width="1.4"/>`;
+    h += `<line x1="210" y1="224" x2="396" y2="224" stroke="${CL['ink-2']}" stroke-width="1.4"/>`;
+    h += `<line x1="210" y1="${gy(30).toFixed(1)}" x2="394" y2="${gy(30).toFixed(1)}" stroke="${CL.good}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    h += `<text x="392" y="${(gy(30) - 5).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="700" fill="${CL.good}">True max: 30.0 °C</text>`;
+
+    [20, 25, 30].forEach(tv => {
+      h += `<text x="204" y="${(gy(tv) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">${tv}°</text>`;
+    });
+    [0, 60, 120, 180].forEach(sc => {
+      h += `<text x="${gx(sc).toFixed(1)}" y="240" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">${sc}s</text>`;
+    });
+
+    // Draw all 3 curves (dim inactive, bold active)
+    const cols = ['#e03131', '#d97706', '#2b8a3e'];
+    SETUPS.forEach((st, idx) => {
+      let d = '';
+      for (let sc = 0; sc <= 180; sc += 10) d += (sc ? 'L' : 'M') + gx(sc).toFixed(1) + ',' + gy(tempAt(sc, st)).toFixed(1);
+      h += `<path d="${d}" fill="none" stroke="${cols[idx]}" stroke-width="${idx === setup ? 3.2 : 1.4}" opacity="${idx === setup ? 1 : .3}" ${idx !== setup ? 'stroke-dasharray="4 3"' : ''}/>`;
+    });
+
+    // Current time marker
+    h += `<line x1="${gx(t).toFixed(1)}" y1="48" x2="${gx(t).toFixed(1)}" y2="224" stroke="${CL.ink}" stroke-dasharray="3 3" opacity=".55"/>`;
+    h += `<circle cx="${gx(t).toFixed(1)}" cy="${gy(curT).toFixed(1)}" r="5.5" fill="${cols[setup]}" stroke="#fff" stroke-width="2"/>`;
+    h += `<text x="293" y="253" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.ink}">Reading at ${t} s: ${curT.toFixed(1)} °C</text>`;
+
+    svg.innerHTML = h;
+
+    $('#hlInfo').innerHTML = `<h3>${s.n}</h3>
+      <div><span class="badge ${s.badge[1]}">${s.badge[0]}</span></div>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">+${measDT.toFixed(1)} °C</div><div class="l">Peak measured ΔT</div></div>
+        <div class="stat"><div class="n good">+10.0 °C</div><div class="l">True ΔT</div></div>
+        <div class="stat"><div class="n ${s.lossPct <= 10 ? 'good' : ''}">${s.lossPct}%</div><div class="l">Heat lost</div></div>
+      </div>
+      <dl class="kv small">
+        <dt>Walls</dt><dd>${s.walls}</dd>
+        <dt>Top</dt><dd>${s.top}</dd>
+        <dt>Result</dt><dd><b>${s.verdict}</b></dd>
+      </dl>`;
+  };
+
+  segOpts('#hlSetup', SETUPS.map(s => s.n), 2, i => { setup = i; draw(); });
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+})();
+
+/* ---------- 4. Everyday exothermic & endothermic uses ---------- */
+(() => {
+  const DATA = [
+    {
+      e: '🔥', n: 'Hand warmers', title: 'Reusable sodium-acetate hand warmer',
+      kind: 'exo',
+      chem: 'Supercooled sodium acetate liquid → solid sodium acetate crystals + HEAT',
+      how: 'Clicking the flexible metal disc starts rapid crystallisation across the pouch, warming it to about 54 °C for 30–60 minutes.',
+      why: 'Portable heat with no batteries or flame! To reuse it, boil the pouch in hot water (endothermic) until the crystals melt back into clear liquid.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="112" y="48" width="176" height="128" rx="28" fill="#ffc9c9" stroke="#e03131" stroke-width="3"/>
+        <circle cx="164" cy="112" r="14" fill="#dee2e6" stroke="#495057" stroke-width="2"/>
+        <text x="164" y="116" text-anchor="middle" font-size="9" font-weight="800" fill="#212529">CLICK</text>
+        <path d="M184,112 L222,82 M184,112 L248,112 M184,112 L226,144 M218,112 L244,94 M218,112 L246,132" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        ${arrow(102, 84, 62, 68, 2.5, '#e03131')}${arrow(102, 144, 62, 160, 2.5, '#e03131')}
+        ${arrow(298, 84, 338, 68, 2.5, '#e03131')}${arrow(298, 144, 338, 160, 2.5, '#e03131')}
+        <text x="200" y="205" text-anchor="middle" font-size="12" font-weight="800" fill="#e03131">Crystallisation releases heat (~54 °C) → Exothermic</text>
+        <text x="200" y="223" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Boil in water to reset (absorbs heat → Endothermic)</text>`
+    },
+    {
+      e: '🧊', n: 'Instant cold packs', title: 'Sports instant cold pack',
+      kind: 'endo',
+      chem: 'Ammonium nitrate (NH₄NO₃) + water → cold ammonium nitrate solution',
+      how: 'Squeezing the pack bursts an inner water bag. As the white salt dissolves, it rapidly absorbs heat from the water and your skin.',
+      why: 'Gives immediate icy cooling on a football pitch or mountain rescue without needing a freezer — reducing swelling and pain in sprains.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="122" y="42" width="156" height="136" rx="18" fill="#d0ebff" stroke="#1864ab" stroke-width="3"/>
+        <ellipse cx="200" cy="86" rx="34" ry="22" fill="#74c0fc" stroke="#1864ab" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <text x="200" y="90" text-anchor="middle" font-size="10" font-weight="800" fill="#0b1b33">water pouch</text>
+        <circle cx="166" cy="144" r="5" fill="#fff"/><circle cx="188" cy="152" r="5" fill="#fff"/><circle cx="212" cy="146" r="5" fill="#fff"/><circle cx="234" cy="152" r="5" fill="#fff"/>
+        <text x="200" y="136" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0b1b33">NH₄NO₃ crystals</text>
+        ${arrow(62, 86, 114, 96, 2.5, '#1864ab')}${arrow(338, 86, 286, 96, 2.5, '#1864ab')}
+        <text x="58" y="76" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.blue}">heat in</text>
+        <text x="342" y="76" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.blue}">heat in</text>
+        <text x="200" y="205" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.blue}">Dissolving absorbs heat → Endothermic</text>
+        <text x="200" y="223" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Cools injured ankle with no freezer required</text>`
+    },
+    {
+      e: '🥫', n: 'Self-heating cans', title: 'Self-heating camping rations & coffee cans',
+      kind: 'exo',
+      chem: 'Calcium oxide (CaO) + water (H₂O) → calcium hydroxide (Ca(OH)₂) + HEAT',
+      how: 'Pushing a button on the base pierces a foil seal so water mixes with calcium oxide in a separate sealed outer chamber — never touching the food.',
+      why: 'Warms hot soup, drinks or expedition meals in minutes with zero flames, smoke or gas stoves (ideal for mountain rescue or camping).',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="132" y="34" width="136" height="154" rx="14" fill="#dee2e6" stroke="#495057" stroke-width="2.5"/>
+        <rect x="142" y="46" width="116" height="74" rx="6" fill="#ffd8a8" stroke="#d97706" stroke-width="1.5"/>
+        <text x="200" y="87" text-anchor="middle" font-size="12.5" font-weight="800" fill="#5c3d1e">Hot Soup / Coffee</text>
+        <rect x="142" y="128" width="116" height="50" rx="6" fill="#ffc9c9" stroke="#e03131" stroke-width="2"/>
+        <text x="200" y="156" text-anchor="middle" font-size="11" font-weight="800" fill="#7f1d1d">CaO + H₂O chamber</text>
+        ${arrow(174, 134, 174, 110, 2.5, '#e03131')}${arrow(226, 134, 226, 110, 2.5, '#e03131')}
+        <text x="200" y="208" text-anchor="middle" font-size="12" font-weight="800" fill="#e03131">Heat conducts upward into food → Exothermic</text>
+        <text x="200" y="224" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Reactants stay completely sealed away from the drink</text>`
+    },
+    {
+      e: '🍬', n: 'Sherbet sweets', title: 'Fizzy sherbet (citric acid + baking soda)',
+      kind: 'endo',
+      chem: 'Citric acid + sodium hydrogencarbonate → sodium citrate + water + CO₂(g)',
+      how: 'Dry powders do not react in the wrapper. As soon as sherbet hits saliva on your tongue, the acid and hydrogencarbonate dissolve and react endothermically.',
+      why: 'Produces tickly CO₂ bubbles and absorbs heat straight from your mouth, giving sherbet its signature refreshing cool fizz!',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <circle cx="200" cy="112" r="66" fill="#fff0f6" stroke="#d6336c" stroke-width="2.5"/>
+        <circle cx="176" cy="94" r="9" fill="#d0ebff" stroke="#1864ab"/><circle cx="222" cy="86" r="7" fill="#d0ebff" stroke="#1864ab"/>
+        <circle cx="204" cy="114" r="11" fill="#d0ebff" stroke="#1864ab"/><circle cx="180" cy="132" r="6" fill="#d0ebff" stroke="#1864ab"/>
+        <text x="200" y="118" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0b1b33">CO₂</text>
+        ${arrow(86, 112, 130, 112, 2.5, '#1864ab')}${arrow(314, 112, 270, 112, 2.5, '#1864ab')}
+        <text x="72" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.blue}">heat from</text>
+        <text x="72" y="115" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.blue}">tongue</text>
+        <text x="200" y="205" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.blue}">Cool fizzy sensation → Endothermic</text>
+        <text x="200" y="223" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Needs water (saliva) to dissolve and start reacting</text>`
+    },
+    {
+      e: '🌿', n: 'Decomp. & plants', title: 'Thermal decomposition & photosynthesis',
+      kind: 'endo',
+      chem: 'CaCO₃ + heat → CaO + CO₂  |  6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂',
+      how: 'Both reactions require a continuous input of energy: a hot kiln breaks down limestone into quicklime (for cement), while green leaves absorb sunlight to build glucose.',
+      why: 'Endothermic reactions build essential materials and store solar energy inside food chains — the reverse of respiration and burning fuels!',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="24" y="42" width="166" height="136" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.5"/>
+        <text x="107" y="74" text-anchor="middle" font-size="26">🏭</text>
+        <text x="107" y="102" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">Thermal decomposition</text>
+        <text x="107" y="122" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Limestone heated in kiln</text>
+        <text x="107" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.blue}">absorbs heat constantly</text>
+        <rect x="210" y="42" width="166" height="136" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.5"/>
+        <text x="293" y="74" text-anchor="middle" font-size="26">🌿☀️</text>
+        <text x="293" y="102" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">Photosynthesis</text>
+        <text x="293" y="122" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">CO₂ + H₂O → glucose + O₂</text>
+        <text x="293" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.good}">absorbs light energy</text>
+        <text x="200" y="208" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.blue}">Both require continuous energy input → Endothermic</text>`
+    }
+  ];
+
+  let cur = 0;
+  $('#evCards').innerHTML = DATA.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const draw = () => {
+    $$('#evCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = DATA[cur];
+    $('#evSvg').innerHTML = d.art();
+    $('#evInfo').innerHTML = `<h3>${d.e} ${d.title}</h3>
+      <div>${d.kind === 'exo' ? '<span class="badge b">🔥 Exothermic</span>' : '<span class="badge n">❄️ Endothermic</span>'}</div>
+      <div class="eq-pill">${d.chem}</div>
+      <dl class="kv small">
+        <dt>How it works</dt><dd>${d.how}</dd>
+        <dt>Why it matters</dt><dd>${d.why}</dd>
+      </dl>`;
+  };
+  $('#evCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+
+  quiz($('#evQuiz'), [
+    qz('Why is a polystyrene cup with a lid better than an open glass beaker for measuring ΔT?', 'Polystyrene insulates the walls and the lid stops heat escaping from the top', ['Polystyrene reacts with acids to make extra heat', 'Glass cools liquids below 0 °C automatically'], 'Minimising heat loss keeps your measured ΔT much closer to the true value.'),
+    qz('Which chemical dissolves endothermically inside a sports instant cold pack?', 'Ammonium nitrate', ['Calcium oxide', 'Ethanol'], 'Squeezing mixes ammonium nitrate with water, absorbing heat from the injury.'),
+    qz('Why does fizzy sherbet feel cold on your tongue?', 'Citric acid reacts endothermically with sodium hydrogencarbonate in saliva', ['Sherbet is stored in liquid nitrogen', 'It is a combustion reaction'], 'Heat is absorbed from your mouth into the reacting sherbet.'),
+    qz('How do you reset a reusable sodium-acetate hand warmer after it has gone hard and cool?', 'Heat it in boiling water so it absorbs heat and melts back into liquid', ['Put it in the freezer overnight', 'Click the metal disc a second time'], 'Recharging reverses the change by putting heat energy back in (endothermic).')
+  ]);
+})();
+
+/* ---------- 5. Exothermic vs Endothermic sorter & quick check ---------- */
+(() => {
+  sorter($('#exoSort'), [
+    { id: 'exo', label: '🔥 Exothermic (releases heat · +ΔT)' },
+    { id: 'endo', label: '❄️ Endothermic (absorbs heat · −ΔT)' }
+  ], [
+    { t: 'Start 20.0 °C → End 33.5 °C (ΔT = +13.5 °C)', b: 'exo' },
+    { t: 'Start 21.0 °C → End 12.0 °C (ΔT = −9.0 °C)', b: 'endo' },
+    { t: 'Burning ethanol in a spirit burner', b: 'exo' },
+    { t: 'Sports instant cold pack (NH₄NO₃ + water)', b: 'endo' },
+    { t: 'Neutralising HCl with NaOH', b: 'exo' },
+    { t: 'Fizzy sherbet on your tongue', b: 'endo' },
+    { t: 'Self-heating coffee can (CaO + water)', b: 'exo' },
+    { t: 'Photosynthesis in green leaves', b: 'endo' },
+    { t: 'Diagram: products LOWER than reactants', b: 'exo' },
+    { t: 'Diagram: products HIGHER than reactants', b: 'endo' }
+  ]);
+
+  quiz($('#sortQuiz'), [
+    qz('A pupil mixes two liquids at 19.0 °C. The highest temperature reached is 31.5 °C. What is ΔT?', '+12.5 °C (exothermic)', ['−12.5 °C (endothermic)', '+50.5 °C (exothermic)'], 'ΔT = T_final − T_start = 31.5 − 19.0 = +12.5 °C. Positive ΔT = exothermic.'),
+    qz('In a self-heating camping meal, calcium oxide reacts with water. Why must the chemical chamber stay sealed from the food?', 'Calcium hydroxide is corrosive/alkaline — only heat should pass into the food', ['Water cannot heat metal tins', 'It is an endothermic reaction'], 'Safety matters: exothermic heat conducts through the metal wall without contaminating the meal.'),
+    qz('Which pair of processes are BOTH endothermic?', 'Thermal decomposition of limestone and photosynthesis', ['Combustion of methane and neutralisation', 'Magnesium + HCl and reusable hand warmer crystallising'], 'Both thermal decomposition and photosynthesis require a continuous input of energy.'),
+    qz('A student measures ΔT = +6.4 °C in a glass beaker, then repeats the exact same reaction in an insulated polystyrene cup with a lid and gets ΔT = +9.2 °C. Why?', 'Far less heat escaped to the surroundings in the insulated cup', ['The polystyrene cup created extra chemical energy', 'The thermometer was broken in the first test'], 'Good insulation cuts heat loss so the measured ΔT is closer to the true energy change.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

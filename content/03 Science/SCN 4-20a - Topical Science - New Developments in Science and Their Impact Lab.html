@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Developments in Science and Their Impact Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#5f3dc4; --accent-soft:#f3f0ff; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#b197fc; --accent-soft:#25184d; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#b197fc; --accent-soft:#25184d; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e6fcf5 0%,#96f2d7 16%,#4c6ef5 46%,#5f3dc4 74%,#150b38 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.1rem,6vw,3.9rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-55px;bottom:-55px;width:360px;opacity:.9;pointer-events:none;z-index:0}
+@media (max-width:920px){.hero-art{opacity:.3;right:-110px}}
+@media (max-width:760px){.hero-art{opacity:.18;right:-135px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+.grid2>*{min-width:0}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.35rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Impact scorecard bars */
+.sc-list{display:grid;gap:8px;margin:10px 0}
+.sc-row{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.sc-top{display:flex;justify-content:space-between;gap:8px;font-size:.86rem;font-weight:700;margin-bottom:4px}
+.sc-bar{height:7px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-bottom:5px}
+.sc-bar i{display:block;height:100%;border-radius:4px}
+.sc-note{font-size:.85rem;color:var(--ink-2);line-height:1.4}
+
+/* Career cards inside info */
+.role-list{display:grid;gap:8px;margin:10px 0}
+.role-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.role-card .rt{font-weight:750;font-size:.96rem;margin-bottom:2px}
+.role-card .rp{font-size:.84rem;color:var(--ink-2);margin:0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.2rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Horizon teal-violet Fourth Level accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.badge.p{background:var(--accent-soft);color:var(--accent)}
+
+:root[data-theme="dark"] .btn.primary{color:#150b38}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#150b38}}
+@media (max-width:480px){
+  .card{padding:14px}
+  .kv{grid-template-columns:1fr;gap:2px}
+  .kv dt{margin-top:6px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Topical science · All sciences · Fourth Level</div>
+    <h1>New Developments in Science &amp; Their Impact</h1>
+    <p class="sub">From mRNA vaccines and CRISPR gene editing to Scottish floating wind farms and Glasgow-built satellites, modern science reshapes everyday life fast. Follow how discoveries move from lab bench to public rollout, weigh social, environmental and economic impacts, and match your transferable STEM skills to real Scottish careers.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-20a</span>
+      <span class="chip"><b>5</b> frontier technologies</span>
+      <span class="chip"><b>5</b> peer-review stages</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroSci"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#frontier">1 · Frontier science</a>
+    <a href="#pipeline">2 · Research pipeline</a>
+    <a href="#impacts">3 · Impact lens</a>
+    <a href="#careers">4 · STEM skills &amp; careers</a>
+    <a href="#sorter-sec">5 · Skills &amp; impacts sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 FRONTIER DEVELOPMENTS -->
+<section class="topic" id="frontier">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Frontier developments spotlight (with Scottish links)</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-20a</span><span class="tag">Fourth Level</span><span class="tag">Scottish STEM</span></div>
+  <p class="lead">Science does not stand still in textbooks. Across medicine, clean energy, space engineering and computing, researchers and engineers are turning brand-new discoveries into practical tools — many of them designed, trialled or manufactured right here in Scotland. To evaluate a new technology properly, look at its <b>social</b>, <b>environmental</b> and <b>economic</b> impacts together.</p>
+
+  <div class="card">
+    <h3>Explore five real-world breakthroughs</h3>
+    <p class="small muted">Choose a development to see how it works, its Scottish link, and its Social, Environmental and Economic impact scorecard.</p>
+    <div class="src-cards" id="frCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="frSvg" viewBox="0 0 400 230" role="img" aria-label="Frontier scientific development diagram"></svg>
+      <div class="info" id="frInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 RESEARCH PIPELINE -->
+<section class="topic" id="pipeline">
+  <div class="sec-head"><span class="sec-num">02</span><h2>From discovery to everyday life</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-20a</span><span class="tag">Peer review</span><span class="tag">Clinical &amp; field trials</span></div>
+  <p class="lead">A breakthrough in a university lab rarely reaches hospitals, homes or power grids overnight. Scientists follow a strict pipeline — from early lab tests through <b>peer review</b>, <b>independent replication</b>, real-world trials and <b>safety regulation</b> — to make sure a new product genuinely works and is safe for the public.</p>
+
+  <div class="card">
+    <div class="seg" id="plBtns" role="group" aria-label="Research pipeline stages" style="margin-bottom:10px"></div>
+    <div class="slider">
+      <div class="sl-head"><span>Pipeline stage (1–5)</span><b id="plStageV"></b></div>
+      <input type="range" id="plStage" min="1" max="5" step="1" value="1">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="plSvg" viewBox="0 0 420 250" role="img" aria-label="Five-stage scientific research and peer-review pipeline"></svg>
+      <div class="info" id="plInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — headline hype vs proven science:</b> A single exciting <b>press release</b> or unreviewed <b>preprint</b> (an early paper posted online before peer review) is <b>not</b> yet proven science. Results must pass <b>peer review</b> and <b>independent replication</b> by other teams before we trust them to change medical care or public policy.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: frontier science &amp; the research pipeline</h3>
+    <div id="plQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 IMPACT LENS EVALUATOR -->
+<section class="topic" id="impacts">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Impact lens evaluator</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-20a</span><span class="tag">Evaluation</span><span class="tag">Trade-offs &amp; safeguards</span></div>
+  <p class="lead">Almost every new scientific application brings both <b>benefits</b> and <b>trade-offs</b>. A technology that boosts the economy might raise privacy concerns, use lots of electricity, or widen inequalities if only wealthy groups can afford it. At Fourth Level, you should evaluate developments through four balanced lenses: <b>social</b>, <b>environmental</b>, <b>economic</b> and <b>risks &amp; safeguards</b>.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="imTech" role="group" aria-label="Choose a technology"></div>
+      <div class="seg" id="imLens" role="group" aria-label="Choose an impact lens"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="imSvg" viewBox="0 0 420 255" role="img" aria-label="Impact balance bar chart for selected technology"></svg>
+      <div class="info" id="imInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Good evaluation uses “however”:</b> Strong Fourth Level answers never just list advantages. State a clear benefit, then weigh a real limitation or safeguard — for example, <i>“AI screening spots cancers faster; however, it must be trained on diverse patient groups and double-checked by trained radiologists.”</i></div>
+  </div>
+</section>
+
+<!-- 4 TRANSFERABLE STEM SKILLS & CAREERS -->
+<section class="topic" id="careers">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Transferable STEM skills &amp; Scottish career pathways</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-20a</span><span class="tag">My World of Work</span><span class="tag">Non-lab STEM</span></div>
+  <p class="lead">Studying science builds <b>transferable skills</b> — data analysis, problem solving, experimental design, teamwork, clear communication and ethical thinking — that employers value across hundreds of careers. You do <b>not</b> need to wear a white lab coat or go straight to university to work in STEM: Scotland offers <b>Foundation Apprenticeships</b> (in S5/S6), <b>Modern &amp; Graduate Apprenticeships</b> (earning while learning), <b>College (HNC/HND)</b> and <b>University</b> routes.</p>
+
+  <div class="card">
+    <p class="small muted" style="margin-bottom:8px">Pick the skill you enjoy most to explore matching Scottish STEM roles and qualification pathways:</p>
+    <div class="seg" id="crSkill" role="group" aria-label="Choose your favourite STEM skill" style="margin-bottom:14px"></div>
+    <div class="grid2">
+      <svg class="scene" id="crSvg" viewBox="0 0 420 260" role="img" aria-label="Transferable STEM skills and Scottish career routes diagram"></svg>
+      <div class="info" id="crInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: impact evaluation &amp; STEM pathways</h3>
+    <div id="crQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 SORTER -->
+<section class="topic" id="sorter-sec">
+  <div class="sec-head"><span class="sec-num">05</span><h2>STEM skills &amp; impacts sorter</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-20a</span><span class="tag">Classification</span><span class="tag">Practice</span></div>
+  <p class="lead">Can you tell the difference between a <b>social/health impact</b> of science, an <b>environmental/economic impact</b>, and a <b>transferable STEM skill</b> that people use in their jobs?</p>
+
+  <div class="card">
+    <h3>Sort the nine cards</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="siSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: applying science to modern life</h3>
+    <div id="siQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These statements are based on the Education Scotland Fourth Level science benchmarks for SCN 4-20a. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-20a: <i>I have researched new developments in science and can explain how their current or future applications might impact on modern life.</i> · Benchmarks: research, evaluate and communicate new scientific developments and their social, environmental and economic impacts; understand peer review, trials and regulation; identify transferable STEM skills and Scottish career pathways · Links: SCN 3-20a (Third Level scientists, research and STEM careers), SCN 4-20b (Fourth Level critical analysis of topical science).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Skills Development Scotland (<i>My World of Work</i> — STEM apprenticeships and career pathways); Royal Society of Edinburgh (Scottish science, innovation and policy briefings). Impact scores and models are simplified to support balanced classroom evaluation.</p>
+    <p>S2 / S3 Science · Topical science · All sciences · Fourth Level · Related pages: <a href="SCN 3-20a - Topical Science - Scientists, Research and STEM Careers Lab.html" class="otherlink" data-file="SCN 3-20a - Topical Science - Scientists, Research and STEM Careers Lab.html">Scientists, Research and STEM Careers (Third Level)</a> · <a href="SCN 4-20b - Topical Science - Critical Analysis of Topical Science Lab.html" class="otherlink" data-file="SCN 4-20b - Topical Science - Critical Analysis of Topical Science Lab.html">Critical Analysis of Topical Science (Fourth Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "newsci4", "name": "S2/S3 New Developments in Science and Their Impact Lab", "file": "newsci4-progress.json", "topic": "new developments in science and STEM careers", "emoji": "🚀", "links": {}};
+
+const FLASHCARDS = [
+  ['Frontier science', 'How does an mRNA vaccine protect the body?', 'It delivers temporary genetic instructions so our cells make a harmless viral protein, training the immune system to recognise the real pathogen.'],
+  ['Frontier science', 'What is CRISPR gene therapy?', 'A precise DNA-editing tool (“molecular scissors”) that can fix or switch off faulty genes causing inherited disorders such as sickle cell disease.'],
+  ['Frontier science', 'Why is floating offshore wind important for Scotland?', 'It lets turbines operate in deep North Sea waters where winds are stronger and steadier, generating clean electricity far from shore.'],
+  ['Frontier science', 'What is a key advantage of tidal stream power (such as MeyGen in the Pentland Firth)?', 'Tides are driven by the Moon and Sun, so tidal electricity is completely predictable years in advance — unlike wind or sunshine.'],
+  ['Frontier science', 'Why is Glasgow known as Europe’s small-satellite capital?', 'Companies in Glasgow design and manufacture more small satellites (CubeSats) than any other city in Europe, used for climate monitoring and communications.'],
+  ['Frontier science', 'How is AI used in medical imaging?', 'Machine learning models scan X-rays, mammograms or retinal images to flag subtle signs of disease quickly so clinicians can prioritise urgent cases.'],
+  ['Research pipeline', 'What is peer review?', 'Independent experts in the same field check a study’s methods, data, controls and conclusions before it is published in a scientific journal.'],
+  ['Research pipeline', 'Why is independent replication important in science?', 'Repeating an experiment in a different lab confirms the result is genuine and not caused by chance, faulty kit or bias.'],
+  ['Research pipeline', 'Why is a single press release or preprint not enough to prove a new claim?', 'Press releases can exaggerate early findings and preprints have not yet been checked by independent peer reviewers.'],
+  ['Research pipeline', 'What happens during clinical or field trials?', 'The new medicine or technology is tested in real-world conditions — often against a control group — to check effectiveness and uncover side effects.'],
+  ['Research pipeline', 'What role do regulators like the MHRA or CAA play?', 'Independent regulators inspect safety and trial data and decide whether a medicine, drone or technology is legally allowed for public use.'],
+  ['Impact evaluation', 'What are the three main impact lenses used to evaluate new science?', 'Social impact (health, fairness, daily life), environmental impact (emissions, habitats, waste) and economic impact (jobs, costs, industries).'],
+  ['Impact evaluation', 'Give one benefit and one risk of AI cancer screening.', 'Benefit: detects tiny tumours earlier and cuts waiting times. Risk: can make biased or wrong predictions if trained on unrepresentative patient data.'],
+  ['Impact evaluation', 'How could autonomous delivery drones help remote Scottish islands?', 'They can deliver urgent NHS blood samples, medicines or post quickly across water without waiting for ferries, cutting local emissions.'],
+  ['Impact evaluation', 'Give two safeguards needed for autonomous delivery drones.', 'Strict airspace regulation (CAA), reliable obstacle-avoidance sensors, privacy rules for cameras and weather limits.'],
+  ['Impact evaluation', 'What is direct air carbon capture (DAC) and its main limitation?', 'Machines chemically pull CO₂ straight from the air for underground storage; however, it currently uses large amounts of energy and is expensive per tonne.'],
+  ['STEM skills', 'What is a transferable skill?', 'A skill learned in one subject or setting (like data analysis or teamwork) that is useful across many different careers and industries.'],
+  ['STEM skills', 'Name four transferable STEM skills developed in school science.', 'Data analysis, problem solving, experimental design, communication, teamwork and ethical reasoning.'],
+  ['STEM skills', 'Why is communication a crucial STEM skill?', 'Scientists and engineers must explain findings, risks and uncertainty clearly to patients, policymakers, colleagues and the public.'],
+  ['STEM skills', 'Why is ethical thinking important when creating new technology?', 'Just because we can build something does not mean it is safe, fair or responsible — teams must weigh privacy, consent, access and harm.'],
+  ['STEM skills', 'How does data analysis help outside a science laboratory?', 'It is used in finance, sport analytics, NHS planning, weather forecasting, logistics and climate policy to spot patterns and test decisions.'],
+  ['Careers & pathways', 'Do all STEM jobs involve working in a laboratory?', 'No — many STEM roles are outdoors, in hospitals, offices, studios or offshore, such as wind turbine technicians, data analysts and science writers.'],
+  ['Careers & pathways', 'What is a Foundation Apprenticeship in Scotland?', 'A work-based qualification taken in S5 or S6 alongside school subjects, giving pupils real industry experience with an employer.'],
+  ['Careers & pathways', 'How does a Modern or Graduate Apprenticeship work?', 'You are employed in a real paid job while earning an industry-recognised qualification (up to honours degree level for a Graduate Apprenticeship).'],
+  ['Careers & pathways', 'What qualifications can you study at a Scottish college for a STEM career?', 'National Certificates (NC), Higher National Certificates (HNC) and Higher National Diplomas (HND), which lead into work or university entry.'],
+  ['Careers & pathways', 'Which Scottish service helps young people explore STEM careers and routes?', 'Skills Development Scotland’s My World of Work (and Apprenticeships.scot).']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Frontier developments & Scottish links', x: `An [[mRNA|antibiotic|fossil|mineral]] vaccine delivers temporary instructions so our cells make a harmless viral protein and build immunity. Scientists can edit faulty DNA precisely using [[CRISPR|sonar|radar|osmosis]] gene therapy. Off Scotland’s coast, [[floating|coal|steam|diesel]] offshore wind farms reach deeper waters with steadier winds. Meanwhile, [[Glasgow|Inverness|Perth|Stirling]] builds more small satellites than any other city in Europe, and hospitals are trialling [[AI|pesticide|gravity|combustion]] tools to help doctors spot disease in medical scans.` },
+  { h: 'The research & peer-review pipeline', x: `New scientific ideas begin with a testable [[hypothesis|rumour|advert|slogan]] and controlled laboratory experiments. Before publication, independent specialists examine the methods and data in a process called [[peer review|marketing|branding|crowdfunding]]. Repeating a study in a separate lab provides independent [[replication|exaggeration|censorship|decoration]]. Medicines then undergo phased [[clinical trials|opinion polls|social media votes|press conferences]] before independent [[regulators|influencers|advertisers|celebrities]] approve them for public rollout.` },
+  { h: 'Evaluating impacts & safeguards', x: `Evaluating a new technology means weighing its social, [[environmental|astrological|musical|fictional]] and economic impacts. Autonomous drones could speed up urgent NHS deliveries to remote Scottish [[islands|deserts|jungles|volcanoes]], while still requiring strict airspace and privacy [[safeguards|shortcuts|guesses|rumours]]. Direct air capture pulls [[carbon dioxide|oxygen|helium|nitrogen]] from the atmosphere, but it is expensive and needs abundant [[renewable|diesel|coal|peat]] energy to be worthwhile.` },
+  { h: 'Transferable STEM skills', x: `Skills learned in science that apply across many industries are called [[transferable|unusable|secret|expired]] skills. Interpreting charts and spotting anomalies uses [[data analysis|guesswork|memorising|copying]] skills. Designing a fair test with clear controls builds [[problem solving|daydreaming|gossip|luck]] and experimental thinking. Explaining complex risks clearly to patients or voters requires strong [[communication|silence|jargon|secrecy]], while considering fairness and privacy requires [[ethical|random|careless|selfish]] thinking.` },
+  { h: 'Scottish STEM career pathways', x: `Many STEM jobs take place outside a traditional [[laboratory|planet|country|century]], including offshore energy, space planning, health data and science media. In Scotland, S5 and S6 pupils can gain employer experience through a [[Foundation|Retired|Temporary|Secret]] Apprenticeship. Paid work combined with study is offered via Modern and [[Graduate|Holiday|Weekend|Casual]] Apprenticeships. Colleges also offer [[HNC and HND|driving|passport|library]] courses that lead directly into skilled jobs or [[university|nursery|primary|museum]] degrees.` }
+];
+
+const PAGE_CHECK = [
+  ['I can describe at least three current scientific or technological developments and link them to work in Scotland or the UK.', 'SCN 4-20a'],
+  ['I can explain how a new development affects modern life through social, environmental and economic lenses.', 'SCN 4-20a'],
+  ['I can outline the stages from initial hypothesis and lab testing through clinical/field trials and regulation to public rollout.', 'SCN 4-20a'],
+  ['I can explain why peer review and independent replication are needed before trusting a headline or preprint.', 'SCN 4-20a'],
+  ['I can weigh both benefits and risks of an emerging technology and suggest sensible safeguards.', 'SCN 4-20a'],
+  ['I can identify key transferable STEM skills (such as data analysis, problem solving, communication and ethics).', 'SCN 4-20a'],
+  ['I can give examples of STEM careers both inside and outside traditional laboratories.', 'SCN 4-20a'],
+  ['I can describe Scottish qualification pathways into STEM, including Apprenticeships, College (HNC/HND) and University.', 'SCN 4-20a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: orbital satellite, DNA helix & wind-energy spark ---------- */
+(() => {
+  const g = $('#heroSci'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000;
+    let h = '';
+    // Earth horizon arc & subtle orbit ring
+    h += `<circle cx="265" cy="365" r="145" fill="#150b38" opacity=".48" stroke="#96f2d7" stroke-width="2" stroke-opacity=".45"/>`;
+    h += `<ellipse cx="245" cy="205" rx="125" ry="64" transform="rotate(-18 245 205)" fill="none" stroke="#e6fcf5" stroke-width="1.5" stroke-dasharray="6 6" opacity=".45"/>`;
+    // DNA double helix (left-upper cluster)
+    let p1 = '', p2 = '';
+    for (let i = 0; i <= 14; i++) {
+      const y = 76 + i * 11, ph = i * 0.55 + s * 1.4;
+      const x1 = 165 + Math.sin(ph) * 20, x2 = 165 - Math.sin(ph) * 20;
+      p1 += (i ? 'L' : 'M') + x1.toFixed(1) + ',' + y;
+      p2 += (i ? 'L' : 'M') + x2.toFixed(1) + ',' + y;
+      if (i % 2 === 0) h += `<line x1="${x1.toFixed(1)}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y}" stroke="#d0bfff" stroke-width="2" opacity=".7"/>`;
+    }
+    h += `<path d="${p1}" fill="none" stroke="#96f2d7" stroke-width="3.2" stroke-linecap="round"/>`;
+    h += `<path d="${p2}" fill="none" stroke="#e5dbff" stroke-width="3.2" stroke-linecap="round"/>`;
+    // Offshore wind turbine + clean-energy spark (bottom right)
+    h += `<rect x="292" y="218" width="7" height="74" rx="3" fill="#e6fcf5" opacity=".9"/>`;
+    h += `<g transform="translate(295.5 218) rotate(${(s * 55) % 360})">
+      <path d="M0,0 L-4,-38 Q0,-44 4,-38 Z" fill="#96f2d7"/>
+      <path d="M0,0 L-4,-38 Q0,-44 4,-38 Z" fill="#96f2d7" transform="rotate(120)"/>
+      <path d="M0,0 L-4,-38 Q0,-44 4,-38 Z" fill="#96f2d7" transform="rotate(240)"/>
+      <circle r="5" fill="#fff"/>
+    </g>`;
+    const sparkOp = 0.55 + 0.45 * Math.sin(s * 4);
+    h += `<polygon points="342,202 332,219 341,219 336,236 353,214 343,214" fill="#ffe066" opacity="${sparkOp.toFixed(2)}"/>`;
+    // Orbiting small satellite (Glasgow CubeSat)
+    const ang = s * 0.7 - 0.5;
+    const sx = 245 + Math.cos(ang) * 112 * Math.cos(-0.31) - Math.sin(ang) * 56 * Math.sin(-0.31);
+    const sy = 195 + Math.cos(ang) * 112 * Math.sin(-0.31) + Math.sin(ang) * 56 * Math.cos(-0.31);
+    h += `<g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(-16)">
+      <rect x="-32" y="-7" width="22" height="14" rx="2" fill="#4dabf7" stroke="#e6fcf5" stroke-width="1.2"/>
+      <rect x="10" y="-7" width="22" height="14" rx="2" fill="#4dabf7" stroke="#e6fcf5" stroke-width="1.2"/>
+      <rect x="-10" y="-10" width="20" height="20" rx="3" fill="#ffd43b" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="0" cy="14" r="3.5" fill="#96f2d7"/>
+    </g>`;
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Frontier developments spotlight ---------- */
+(() => {
+  const DATA = [
+    {
+      e: '💉', n: 'mRNA vaccines', title: 'mRNA vaccines & cancer immunotherapy',
+      scot: 'NHS Scotland & UK universities (including Edinburgh and Glasgow) are helping trial personalised mRNA vaccines for melanoma and other cancers.',
+      how: 'Delivers a short, temporary mRNA code wrapped in tiny lipid droplets. Your own cells read it to build a harmless target protein, training white blood cells without using live virus.',
+      scores: [
+        { k: 'Social impact', v: 92, c: 'var(--good)', note: 'Saved millions of lives worldwide; can be redesigned within weeks for new virus variants or personalised cancer therapy.' },
+        { k: 'Environmental impact', v: 64, c: 'var(--blue)', note: 'Uses smaller lab batches than traditional egg-grown vaccines, though ultra-cold freezers and single-use medical plastics add energy and waste.' },
+        { k: 'Economic impact', v: 86, c: 'var(--accent)', note: 'Cuts hospital admissions and lost workdays while growing a high-skill UK life-sciences sector — though fair pricing for lower-income countries matters.' }
+      ],
+      art: () => `<rect width="400" height="230" fill="${CL['surface-2']}"/>
+        <circle cx="96" cy="112" r="46" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2.5" stroke-dasharray="6 3"/>
+        <path d="M68,112 q10,-14 20,0 t20,0 t18,0" fill="none" stroke="#5f3dc4" stroke-width="4" stroke-linecap="round"/>
+        <text x="96" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">mRNA in lipid shell</text>
+        ${arrow(146, 112, 184, 112, 3, CL.accent)}
+        <rect x="190" y="66" width="84" height="92" rx="16" fill="#d0ebff" stroke="#1864ab" stroke-width="2"/>
+        <text x="232" y="102" text-anchor="middle" font-size="12" font-weight="800" fill="#1864ab">Body cell</text>
+        <text x="232" y="120" text-anchor="middle" font-size="10.5" fill="#1c7ed6">makes harmless</text>
+        <text x="232" y="135" text-anchor="middle" font-size="10.5" fill="#1c7ed6">target protein</text>
+        ${arrow(278, 112, 314, 112, 3, '#2b8a3e')}
+        <circle cx="350" cy="112" r="34" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2.5"/>
+        <text x="350" y="106" text-anchor="middle" font-size="22">🛡️</text>
+        <text x="350" y="130" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2b8a3e">Memory</text>
+        <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">mRNA breaks down naturally within days — it never alters your DNA</text>`
+    },
+    {
+      e: '🧬', n: 'CRISPR therapy', title: 'CRISPR gene editing therapies',
+      scot: 'In 2023 the UK regulator (MHRA) became the first in the world to approve a CRISPR therapy (Casgevy) for sickle cell disease and beta-thalassaemia — later made available via the NHS.',
+      how: 'A guide RNA steers a Cas9 enzyme (“molecular scissors”) to an exact DNA sequence to switch off a faulty gene or correct a disease-causing mutation.',
+      scores: [
+        { k: 'Social impact', v: 88, c: 'var(--good)', note: 'Offers a potential one-off cure for painful, life-limiting inherited blood disorders — while raising ethical debates about how far editing should go.' },
+        { k: 'Environmental impact', v: 70, c: 'var(--blue)', note: 'Minimal direct footprint in clinics; in agriculture, gene-edited crops could need fewer pesticides and withstand drought better.' },
+        { k: 'Economic impact', v: 62, c: 'var(--accent)', note: 'Extremely high upfront cost per patient (over £1 million), though it can save decades of lifetime hospital treatment.' }
+      ],
+      art: () => `<rect width="400" height="230" fill="${CL['surface-2']}"/>
+        <path d="M35,88 Q100,66 165,88 T295,88 T365,88" fill="none" stroke="#5f3dc4" stroke-width="5"/>
+        <path d="M35,126 Q100,148 165,126 T295,126 T365,126" fill="none" stroke="#12b886" stroke-width="5"/>
+        <line x1="75" y1="80" x2="75" y2="134" stroke="${CL['ink-2']}" stroke-width="2.5"/>
+        <line x1="120" y1="80" x2="120" y2="134" stroke="${CL['ink-2']}" stroke-width="2.5"/>
+        <line x1="275" y1="82" x2="275" y2="132" stroke="${CL['ink-2']}" stroke-width="2.5"/>
+        <line x1="320" y1="82" x2="320" y2="132" stroke="${CL['ink-2']}" stroke-width="2.5"/>
+        <rect x="160" y="64" width="80" height="86" rx="14" fill="#fff3bf" stroke="#d97706" stroke-width="2.5" stroke-dasharray="5 3"/>
+        <text x="200" y="102" text-anchor="middle" font-size="24">✂️</text>
+        <text x="200" y="124" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">Cas9 cut</text>
+        <text x="200" y="140" text-anchor="middle" font-size="9.5" fill="#b45309">exact DNA site</text>
+        <text x="200" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.accent}">Guide RNA locks onto target gene</text>
+        <text x="200" y="210" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Precise somatic editing treats one patient’s cells (not passed to children)</text>`
+    },
+    {
+      e: '🌊', n: 'Offshore & tidal', title: 'Floating offshore wind & tidal power',
+      scot: 'Scotland hosts Hywind Scotland (world’s first commercial floating wind farm off Peterhead) and MeyGen in the Pentland Firth (one of the world’s largest tidal stream arrays).',
+      how: 'Floating turbines anchor by cables in deep water where winds are strongest, while underwater tidal turbines harvest predictable sea currents driven by the Moon’s gravity.',
+      scores: [
+        { k: 'Social impact', v: 82, c: 'var(--good)', note: 'Boosts UK energy security and powers coastal communities, though careful planning is needed to coexist with fishing fleets.' },
+        { k: 'Environmental impact', v: 94, c: 'var(--blue)', note: 'Cuts greenhouse gas emissions sharply compared with fossil fuels; marine surveys monitor seabirds and marine mammals during siting.' },
+        { k: 'Economic impact', v: 90, c: 'var(--accent)', note: 'Creates thousands of skilled Scottish engineering, port and offshore technician jobs and supports clean-energy exports.' }
+      ],
+      art: () => `<rect width="400" height="230" fill="#d0ebff"/>
+        <rect x="0" y="126" width="400" height="104" fill="#1c7ed6" opacity=".78"/>
+        <path d="M0,126 Q50,118 100,126 T200,126 T300,126 T400,126" fill="none" stroke="#e7f5ff" stroke-width="3"/>
+        <rect x="112" y="54" width="7" height="84" fill="#f8f9fa"/>
+        <rect x="106" y="122" width="19" height="36" rx="5" fill="#fcc419"/>
+        <line x1="108" y1="158" x2="72" y2="215" stroke="#150b38" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="123" y1="158" x2="158" y2="215" stroke="#150b38" stroke-width="2" stroke-dasharray="4 3"/>
+        <g transform="translate(115.5 54)">
+          <line x1="0" y1="0" x2="0" y2="-36" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <line x1="0" y1="0" x2="31" y2="18" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <line x1="0" y1="0" x2="-31" y2="18" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <circle r="5" fill="#5f3dc4"/>
+        </g>
+        <text x="115" y="198" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Floating wind</text>
+        <rect x="284" y="168" width="12" height="44" fill="#dee2e6"/>
+        <circle cx="290" cy="166" r="20" fill="none" stroke="#96f2d7" stroke-width="3.5" stroke-dasharray="8 5"/>
+        <circle cx="290" cy="166" r="6" fill="#fff"/>
+        ${arrow(224, 166, 262, 166, 2.5, '#96f2d7')}
+        <text x="290" y="222" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Tidal turbine (Pentland Firth)</text>
+        <text x="290" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1864ab">Deep-water wind + predictable tides</text>`
+    },
+    {
+      e: '🛰️', n: 'Small satellites', title: 'Small satellites built in Glasgow',
+      scot: 'Glasgow manufactures more small satellites (CubeSats) than any other city in Europe, supported by Scottish launch sites such as SaxaVord Spaceport in Shetland.',
+      how: 'Shoebox-sized modular satellites carry cameras, radar and weather sensors into low Earth orbit for a fraction of the cost of old bus-sized spacecraft.',
+      scores: [
+        { k: 'Social impact', v: 84, c: 'var(--good)', note: 'Improves disaster warnings, rural broadband, maritime rescue and weather forecasting worldwide.' },
+        { k: 'Environmental impact', v: 76, c: 'var(--blue)', note: 'Tracks illegal deforestation, methane leaks and sea-ice melt — however, rocket launches and growing space debris must be managed carefully.' },
+        { k: 'Economic impact', v: 90, c: 'var(--accent)', note: 'Scotland’s fast-growing space sector supports thousands of high-value jobs in engineering, software and Earth-observation data.' }
+      ],
+      art: () => `<rect width="400" height="230" fill="#150b38"/>
+        <circle cx="62" cy="40" r="1.8" fill="#fff"/><circle cx="340" cy="36" r="2" fill="#fff"/><circle cx="290" cy="70" r="1.5" fill="#96f2d7"/><circle cx="140" cy="32" r="1.5" fill="#fff"/>
+        <ellipse cx="200" cy="252" rx="225" ry="74" fill="#1971c2" stroke="#74c0fc" stroke-width="3"/>
+        <path d="M135,184 Q175,176 218,192 Q250,180 285,196" fill="none" stroke="#51cf66" stroke-width="8" stroke-linecap="round" opacity=".75"/>
+        <polygon points="200,104 148,186 252,186" fill="#96f2d7" opacity=".18"/>
+        <g transform="translate(200 84)">
+          <rect x="-74" y="-12" width="48" height="24" rx="3" fill="#339af0" stroke="#e6fcf5" stroke-width="1.5"/>
+          <rect x="26" y="-12" width="48" height="24" rx="3" fill="#339af0" stroke="#e6fcf5" stroke-width="1.5"/>
+          <rect x="-22" y="-18" width="44" height="36" rx="5" fill="#ffd43b" stroke="#fff" stroke-width="2"/>
+          <circle cx="0" cy="18" r="5" fill="#96f2d7"/>
+        </g>
+        <text x="200" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#e6fcf5">Glasgow-built CubeSat scanning Earth</text>
+        <text x="200" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Tracks storms, shipping, crops &amp; melting sea ice</text>`
+    },
+    {
+      e: '🩻', n: 'AI diagnostics', title: 'AI in medical imaging & diagnostics',
+      scot: 'NHS Scotland has trialled AI tools in Aberdeen (breast screening) and across Scottish eye clinics (retinal scans) to help spot cancers and eye disease sooner.',
+      how: 'Trained on hundreds of thousands of anonymised scans, machine-learning algorithms highlight suspicious patterns in seconds so human clinicians can review urgent cases first.',
+      scores: [
+        { k: 'Social impact', v: 86, c: 'var(--good)', note: 'Earlier detection saves lives and cuts anxious waits, provided strict patient-data privacy and clinician oversight remain in place.' },
+        { k: 'Environmental impact', v: 58, c: 'var(--blue)', note: 'Reduces unnecessary repeat travel to clinics, though training huge AI models in data centres consumes significant electricity and cooling water.' },
+        { k: 'Economic impact', v: 84, c: 'var(--accent)', note: 'Helps overstretched NHS radiology teams handle rising scan numbers and cuts the high cost of treating late-stage illness.' }
+      ],
+      art: () => `<rect width="400" height="230" fill="${CL['surface-2']}"/>
+        <rect x="28" y="34" width="136" height="148" rx="12" fill="#1e242b" stroke="#495057" stroke-width="2"/>
+        <ellipse cx="96" cy="108" rx="44" ry="52" fill="none" stroke="#adb5bd" stroke-width="2.5" opacity=".7"/>
+        <path d="M96,58 V156 M66,82 Q96,74 126,82 M60,104 Q96,96 132,104 M66,126 Q96,118 126,126" stroke="#ced4da" stroke-width="2" fill="none" opacity=".65"/>
+        <circle cx="114" cy="96" r="14" fill="none" stroke="#ff6b6b" stroke-width="2.5" stroke-dasharray="4 2"/>
+        <text x="96" y="172" text-anchor="middle" font-size="10.5" fill="#dee2e6">Scan flagged</text>
+        ${arrow(170, 108, 212, 108, 3, CL.accent)}
+        <rect x="218" y="42" width="154" height="58" rx="10" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2"/>
+        <text x="295" y="66" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">AI Triage Assistant</text>
+        <text x="295" y="85" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Flags urgent case in seconds</text>
+        ${arrow(295, 104, 295, 126, 2.5, '#2b8a3e')}
+        <rect x="218" y="130" width="154" height="52" rx="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2"/>
+        <text x="295" y="153" text-anchor="middle" font-size="12" font-weight="800" fill="#2b8a3e">🩺 Radiologist decides</text>
+        <text x="295" y="170" text-anchor="middle" font-size="10.5" fill="#2b8a3e">Human clinician confirms</text>
+        <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">AI supports — rather than replaces — trained NHS clinicians</text>`
+    }
+  ];
+
+  let cur = 0;
+  $('#frCards').innerHTML = DATA.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const draw = () => {
+    $$('#frCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = DATA[cur];
+    $('#frSvg').innerHTML = d.art();
+    $('#frInfo').innerHTML = `<h3>${d.e} ${d.title}</h3>
+      <p class="small" style="margin:0 0 .5em"><b>How it works:</b> ${d.how}</p>
+      <p class="small" style="margin:0 0 .6em"><span class="badge p">Scottish / UK link</span> ${d.scot}</p>
+      <div class="sc-list">${d.scores.map(s => `<div class="sc-row"><div class="sc-top"><span>${s.k}</span><span style="color:${s.c}">${s.v}/100</span></div><div class="sc-bar"><i style="width:${s.v}%;background:${s.c}"></i></div><div class="sc-note">${s.note}</div></div>`).join('')}</div>`;
+  };
+  $('#frCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 2. Research & peer-review pipeline ---------- */
+(() => {
+  const STAGES = [
+    {
+      n: '1 · Lab bench', title: 'Stage 1: Hypothesis & lab bench',
+      conf: 22, badge: ['Early evidence', 'w'],
+      what: 'Researchers spot a problem, form a testable hypothesis and run controlled experiments using computer models, lab rigs or cell cultures.',
+      checks: 'Are variables controlled? Is there a control group? Are measurements repeatable?',
+      risk: 'Many ideas that look exciting in a petri dish or computer model fail once tested in complex real-world conditions.'
+    },
+    {
+      n: '2 · Peer review', title: 'Stage 2: Peer review & replication',
+      conf: 48, badge: ['Scrutinised', 'n'],
+      what: 'Before a journal publishes the paper, independent experts in the same field check the methods, data, statistics and conclusions. Other labs try to replicate the result.',
+      checks: 'Could bias, chance or faulty kit explain the result? Can another independent team get the same outcome?',
+      risk: 'Skipping peer review (for example, trusting a press release or unreviewed preprint) lets flawed claims spread fast.'
+    },
+    {
+      n: '3 · Trials', title: 'Stage 3: Clinical / field trials',
+      conf: 74, badge: ['Real-world tested', 'p'],
+      what: 'Medicines move through Phase 1–3 clinical trials in volunteers (often randomised and blinded). Engineering tech undergoes tough sea, flight or field trials.',
+      checks: 'Does it beat existing options in real life? What rare side effects or weather failures appear?',
+      risk: 'Small or short trials can miss rare side effects or long-term wear and tear.'
+    },
+    {
+      n: '4 · Regulation', title: 'Stage 4: Independent safety regulation',
+      conf: 90, badge: ['Verified safe', 'g'],
+      what: 'Independent UK bodies — such as the MHRA (medicines), CAA (aviation & drones) or SEPA (environment) — inspect all raw evidence before granting legal approval.',
+      checks: 'Do benefits clearly outweigh risks? Are manufacturing quality and safety standards met?',
+      risk: 'Without independent regulators, commercial pressure could push unsafe products onto the market.'
+    },
+    {
+      n: '5 · Rollout', title: 'Stage 5: Public rollout & monitoring',
+      conf: 98, badge: ['In everyday life', 'g'],
+      what: 'Approved innovations scale up into hospitals, homes or power grids (with cost-effectiveness checks like the Scottish Medicines Consortium). Monitoring continues for years.',
+      checks: 'Is access fair across communities? Are any ultra-rare issues emerging at population scale?',
+      risk: 'Even approved technologies need ongoing review so software, medicines and safety rules keep improving.'
+    }
+  ];
+
+  const sl = $('#plStage'), btns = $('#plBtns'), svg = $('#plSvg');
+  btns.innerHTML = STAGES.map((s, i) => `<button type="button" data-i="${i + 1}">${s.n}</button>`).join('');
+
+  const draw = () => {
+    const k = clamp(+sl.value, 1, 5), st = STAGES[k - 1];
+    $('#plStageV').textContent = `${k} / 5 — ${st.title.replace(/^Stage \d: /, '')}`;
+    $$('button', btns).forEach(b => b.classList.toggle('on', +b.dataset.i === k));
+
+    const xs = [48, 129, 210, 291, 372], y = 84;
+    let h = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+    // Connecting track
+    h += `<line x1="${xs[0]}" y1="${y}" x2="${xs[4]}" y2="${y}" stroke="${CL.line}" stroke-width="6" stroke-linecap="round"/>`;
+    if (k > 1) h += `<line x1="${xs[0]}" y1="${y}" x2="${xs[k - 1]}" y2="${y}" stroke="${CL.accent}" stroke-width="6" stroke-linecap="round"/>`;
+
+    const icons = ['🧪', '🔎', '🏥', '🛡️', '🌍'];
+    const lbls = ['Lab bench', 'Peer review', 'Trials', 'Regulation', 'Rollout'];
+    xs.forEach((x, i) => {
+      const done = i + 1 < k, active = i + 1 === k;
+      const fill = active ? CL.accent : done ? CL.good : CL.surface;
+      const stroke = active ? CL.accent : done ? CL.good : CL.line;
+      h += `<g data-stage="${i + 1}" style="cursor:pointer">
+        ${active ? `<circle cx="${x}" cy="${y}" r="28" fill="${CL.accent}" opacity=".18"/>` : ''}
+        <circle cx="${x}" cy="${y}" r="21" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+        <text x="${x}" y="${y + 6}" text-anchor="middle" font-size="17">${icons[i]}</text>
+        <text x="${x}" y="${y + 39}" text-anchor="middle" font-size="10.5" font-weight="${active ? 800 : 600}" fill="${active ? CL.accent : CL.ink}">${lbls[i]}</text>
+      </g>`;
+    });
+
+    // Confidence / evidence strength meter
+    h += `<rect x="26" y="150" width="368" height="78" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    h += `<text x="42" y="173" font-size="11.5" font-weight="700" fill="${CL.ink}">Confidence in safety &amp; effectiveness</text>`;
+    h += `<text x="378" y="173" text-anchor="end" font-size="12" font-weight="800" fill="${CL.accent}">${st.conf}%</text>`;
+    h += `<rect x="42" y="184" width="336" height="14" rx="7" fill="${CL['surface-2']}"/>`;
+    h += `<rect x="42" y="184" width="${Math.round(336 * st.conf / 100)}" height="14" rx="7" fill="${k >= 4 ? CL.good : k >= 2 ? CL.accent : CL.warn}"/>`;
+    h += `<text x="42" y="216" font-size="10.5" fill="${CL['ink-2']}">${k === 1 ? 'Promising idea — not yet independently checked' : k === 2 ? 'Independent scientists reviewing methods &amp; replicating data' : k === 3 ? 'Tested in people or real-world Scottish environments' : k === 4 ? 'Independent UK regulator verifies safety &amp; quality' : 'Available to the public with ongoing safety monitoring'}</text>`;
+    svg.innerHTML = h;
+
+    $('#plInfo').innerHTML = `<h3>${st.title} <span class="badge ${st.badge[1]}">${st.badge[0]}</span></h3>
+      <dl class="kv">
+        <dt>What happens</dt><dd>${st.what}</dd>
+        <dt>Key questions</dt><dd>${st.checks}</dd>
+        <dt>Why not skip?</dt><dd>${st.risk}</dd>
+      </dl>`;
+  };
+
+  sl.addEventListener('input', draw);
+  btns.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sl.value = b.dataset.i; draw(); });
+  svg.addEventListener('click', e => { const g = e.target.closest('[data-stage]'); if (!g) return; sl.value = g.dataset.stage; draw(); });
+  onTheme(draw);
+
+  quiz($('#plQuiz'), [
+    qz('Why is peer review an essential step before a new study is trusted?', 'Independent experts check the methods, controls and data for errors or bias', ['It guarantees a product is free to buy', 'It replaces the need for experiments'], 'Peer review catches mistakes and weak evidence before claims shape public decisions.'),
+    qz('A news headline cites an unreviewed preprint claiming a miracle cure tested on 12 lab mice. How should you judge it?', 'Treat it as very early, unproven evidence needing peer review and clinical trials', ['Assume it will be in NHS pharmacies next week', 'Ignore all medical science completely'], 'Lab models and preprints are Stage 1 — far from proven human treatments.'),
+    qz('Which Scottish city builds more small satellites than any other city in Europe?', 'Glasgow', ['Dundee', 'Stirling'], 'Glasgow is Europe’s small-satellite manufacturing hub, linking with Scottish spaceports.'),
+    qz('What is the main advantage of tidal stream turbines in the Pentland Firth over solar panels?', 'Tides are completely predictable years in advance', ['Tidal turbines need no maintenance', 'Tides only happen during summer'], 'Tides follow the Moon’s gravitational cycle, giving reliable, predictable renewable power.')
+  ]);
+})();
+
+/* ---------- 3. Impact lens evaluator ---------- */
+(() => {
+  const TECH = [
+    {
+      n: 'AI cancer screening',
+      summary: 'Machine-learning software assists NHS radiologists by checking mammograms and chest X-rays for tiny early signs of cancer.',
+      balance: 78,
+      lenses: [
+        { k: 'Social impact', score: 86, ck: 'good', text: 'Spots subtle tumours earlier, cuts patient waiting anxiety and helps address shortages of specialist radiologists across rural and urban Scotland.' },
+        { k: 'Environmental impact', score: 56, ck: 'blue', text: 'Fewer unnecessary hospital trips saves transport emissions, though training and running large AI servers uses substantial electricity and cooling water.' },
+        { k: 'Economic impact', score: 84, ck: 'accent', text: 'Treating cancer at Stage 1 costs far less than late-stage care and creates high-skill health-tech jobs in Scotland, despite upfront NHS software costs.' },
+        { k: 'Risks & safeguards', score: 66, ck: 'warn', text: '<b>Risks:</b> Bias if trained on narrow patient groups; false positives/negatives; patient-data leaks.<br><b>Safeguards:</b> Strict NHS anonymisation, diverse UK trial data, MHRA regulation and a human clinician making every final diagnosis.' }
+      ]
+    },
+    {
+      n: 'Autonomous delivery drones',
+      summary: 'Electric uncrewed aircraft flying programmed routes — already trialled in Orkney and the Hebrides for Royal Mail and NHS medical supplies.',
+      balance: 71,
+      lenses: [
+        { k: 'Social impact', score: 80, ck: 'good', text: 'Delivers urgent blood samples, medicines and post to remote Scottish islands in minutes instead of waiting hours for ferries or road links.' },
+        { k: 'Environmental impact', score: 74, ck: 'blue', text: 'Zero tailpipe emissions when charged with Scottish renewables — however, battery mining, noise and potential disturbance to nesting seabirds must be checked.' },
+        { k: 'Economic impact', score: 72, ck: 'accent', text: 'Lowers transport costs for rural clinics and builds UK aerospace skills, though charging hubs, weather limits and air-traffic systems need investment.' },
+        { k: 'Risks & safeguards', score: 58, ck: 'warn', text: '<b>Risks:</b> Mid-air collisions, severe Scottish winds, camera privacy over gardens.<br><b>Safeguards:</b> CAA flight corridors, detect-and-avoid radar, automatic safe-landing fail-safes and no-recording privacy zones.' }
+      ]
+    },
+    {
+      n: 'Direct air carbon capture',
+      summary: 'Large fan-and-filter facilities that chemically pull CO₂ straight out of outdoor air and pump it deep underground beneath the North Sea.',
+      balance: 64,
+      lenses: [
+        { k: 'Social impact', score: 68, ck: 'good', text: 'Could help tackle hard-to-abate emissions (like aviation) and protect coastal communities from climate extremes — but must not be used as an excuse to delay cutting fossil fuels.' },
+        { k: 'Environmental impact', score: 78, ck: 'blue', text: 'Permanently removes existing CO₂ when stored in depleted North Sea rock formations (e.g. proposals linked to Aberdeenshire’s Acorn project), provided clean renewable electricity powers the plant.' },
+        { k: 'Economic impact', score: 52, ck: 'accent', text: 'Reuses North Sea offshore engineering skills and pipelines, creating green jobs; however, capturing each tonne of CO₂ is currently very expensive.' },
+        { k: 'Risks & safeguards', score: 60, ck: 'warn', text: '<b>Risks:</b> Huge energy demand, high cost, and the moral hazard of burning more oil while hoping machines clean it up later.<br><b>Safeguards:</b> Independent verification of CO₂ storage, powering plants with surplus renewables and prioritising emissions cuts first.' }
+      ]
+    }
+  ];
+
+  const LENS_NAMES = ['Social impact', 'Environmental impact', 'Economic impact', 'Risks & safeguards'];
+  let ti = 0, li = 0;
+
+  const draw = () => {
+    const t = TECH[ti], L = t.lenses[li], Lcol = CL[L.ck];
+    let h = `<rect width="420" height="255" fill="${CL['surface-2']}"/>`;
+    h += `<text x="20" y="28" font-size="13" font-weight="800" fill="${CL.ink}">${t.n} — 4-lens scorecard</text>`;
+    h += `<text x="20" y="45" font-size="10.5" fill="${CL['ink-2']}">Click a bar or button to inspect each lens</text>`;
+
+    t.lenses.forEach((x, idx) => {
+      const y = 62 + idx * 36, act = idx === li, col = CL[x.ck];
+      h += `<g data-li="${idx}" style="cursor:pointer">
+        <rect x="16" y="${y - 6}" width="388" height="30" rx="8" fill="${act ? CL.surface : 'transparent'}" stroke="${act ? col : 'transparent'}" stroke-width="1.8"/>
+        <text x="24" y="${y + 13}" font-size="11" font-weight="${act ? 800 : 600}" fill="${act ? CL.ink : CL['ink-2']}">${x.k}</text>
+        <rect x="160" y="${y + 3}" width="195" height="12" rx="6" fill="${CL.line}" opacity=".55"/>
+        <rect x="160" y="${y + 3}" width="${Math.round(195 * x.score / 100)}" height="12" rx="6" fill="${col}" opacity="${act ? 1 : .72}"/>
+        <text x="394" y="${y + 13}" text-anchor="end" font-size="11" font-weight="800" fill="${col}">${x.score}%</text>
+      </g>`;
+    });
+
+    // Overall balance bar (Risks <-> Benefits)
+    const bx = 24 + Math.round(372 * t.balance / 100);
+    h += `<line x1="20" y1="208" x2="400" y2="208" stroke="${CL.line}"/>`;
+    h += `<text x="24" y="224" font-size="10.5" font-weight="700" fill="${CL.warn}">◀ Higher risk / trade-offs</text>`;
+    h += `<text x="396" y="224" text-anchor="end" font-size="10.5" font-weight="700" fill="${CL.good}">Stronger net benefit ▶</text>`;
+    h += `<rect x="24" y="232" width="372" height="10" rx="5" fill="${CL.line}"/>`;
+    h += `<rect x="24" y="232" width="${bx - 24}" height="10" rx="5" fill="${CL.accent}"/>`;
+    h += `<circle cx="${bx}" cy="237" r="7" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="3"/>`;
+    $('#imSvg').innerHTML = h;
+
+    $('#imInfo').innerHTML = `<h3>${t.n}</h3>
+      <p class="small muted" style="margin:0 0 .6em">${t.summary}</p>
+      <div class="sc-row" style="border-left:4px solid ${Lcol}">
+        <div class="sc-top"><span>${L.k}</span><span style="color:${Lcol}">${L.score} / 100</span></div>
+        <p class="small" style="margin:4px 0 0">${L.text}</p>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Switch lenses above to compare benefits against risks before reaching a balanced judgement.</p>`;
+  };
+
+  segOpts('#imTech', TECH.map(x => x.n), 0, i => { ti = i; draw(); });
+  const setLensButtons = idx => {
+    li = idx;
+    $$('#imLens button').forEach((b, k) => b.classList.toggle('on', k === li));
+    draw();
+  };
+  segOpts('#imLens', LENS_NAMES, 0, i => { li = i; draw(); });
+  $('#imSvg').addEventListener('click', e => { const g = e.target.closest('[data-li]'); if (!g) return; setLensButtons(+g.dataset.li); });
+  onTheme(draw);
+})();
+
+/* ---------- 4. Transferable STEM skills & Scottish career matcher ---------- */
+(() => {
+  const SKILLS = [
+    {
+      n: 'Data & coding', icon: '📊',
+      profile: [95, 70, 72, 65, 80],
+      why: 'Every modern science field runs on data — spotting patterns, checking statistics, training AI and testing predictions.',
+      routes: 'Foundation Apprenticeship (Software / Data, S5–S6) · Graduate Apprenticeship in Data Science · HND Computing · BSc Data Science / Bioinformatics.',
+      roles: [
+        { t: 'NHS Clinical Data Analyst (non-lab)', p: 'Tracks waiting times, vaccine uptake and diagnostic accuracy across Scottish health boards.' },
+        { t: 'Satellite Data Scientist (Glasgow / Edinburgh)', p: 'Turns CubeSat images into flood maps, crop forecasts and deforestation alerts.' },
+        { t: 'Bioinformatician', p: 'Uses Python and statistics to analyse DNA sequences for precision medicine.' }
+      ]
+    },
+    {
+      n: 'Hands-on engineering', icon: '⚙️',
+      profile: [72, 96, 82, 74, 68],
+      why: 'Turning equations and prototypes into working turbines, satellites, robots and hospital equipment takes practical problem solving.',
+      routes: 'Foundation Apprenticeship (Engineering) · Modern Apprenticeship (Wind Turbine / Space Technician) · College HNC/HND · MEng Mechanical / Electrical Engineering.',
+      roles: [
+        { t: 'Offshore Wind Turbine Technician (non-lab)', p: 'Maintains blades, generators and sensors on Scottish North Sea wind farms — often via a Modern Apprenticeship.' },
+        { t: 'Satellite Assembly Technician (Glasgow)', p: 'Builds and tests compact electronics and solar panels inside cleanrooms.' },
+        { t: 'Medical Device Engineer', p: 'Designs and repairs MRI scanners, prosthetics and keyhole-surgery tools.' }
+      ]
+    },
+    {
+      n: 'Helping people & health', icon: '🩺',
+      profile: [78, 66, 94, 88, 92],
+      why: 'Health and life sciences blend biology, teamwork, careful communication and strong ethics to improve everyday wellbeing.',
+      routes: 'Foundation Apprenticeship (Scientific Technologies / Health) · College HNC Applied Sciences · BSc Biomedical Science / Radiography / Pharmacy / Nursing.',
+      roles: [
+        { t: 'Diagnostic Radiographer (hospital)', p: 'Operates X-ray, CT and MRI scanners alongside new AI triage tools to help diagnose patients.' },
+        { t: 'Clinical Trial Coordinator (non-lab)', p: 'Recruits volunteers, checks ethical consent and tracks trial data safely.' },
+        { t: 'Biomedical Scientist', p: 'Analyses blood and tissue samples in NHS labs to guide doctors’ treatments.' }
+      ]
+    },
+    {
+      n: 'Environment & outdoors', icon: '🌿',
+      profile: [76, 82, 74, 86, 78],
+      why: 'Protecting biodiversity, restoring Scottish peatlands and siting renewable energy responsibly combines fieldwork with data.',
+      routes: 'Modern Apprenticeship (Rural / Environmental) · College HNC/HND Countryside Management · BSc Environmental Science / Marine Biology / Renewable Energy.',
+      roles: [
+        { t: 'Marine & Ecological Surveyor (non-lab)', p: 'Monitors seabirds, whales and habitats before offshore wind or tidal projects are built.' },
+        { t: 'Peatland Restoration Officer (Highlands)', p: 'Uses hydrology and drone mapping to lock carbon back into Scottish bogs.' },
+        { t: 'SEPA Environmental Protection Officer', p: 'Samples rivers, investigates pollution and advises industries on clean compliance.' }
+      ]
+    },
+    {
+      n: 'Communicating & design', icon: '🎨',
+      profile: [68, 74, 96, 84, 88],
+      why: 'Brilliant science fails if nobody understands it, trusts it or can use it. Clear visual design, writing and policy advice are vital STEM jobs.',
+      routes: 'Higher Sciences + English/Art · College HND Digital Design / Media · Degree in Science Communication, UX Design, Law (Patents) or Science Teaching.',
+      roles: [
+        { t: 'Science Communicator / Journalist (non-lab)', p: 'Explains vaccines, space missions and climate data clearly for museums, BBC or public health.' },
+        { t: 'Medical UX / Product Designer (non-lab)', p: 'Designs accessible health apps, insulin-pump interfaces and clear patient leaflets.' },
+        { t: 'Patent Attorney / Science Policy Adviser (non-lab)', p: 'Helps inventors protect new technology and advises Scottish Parliament on evidence.' }
+      ]
+    }
+  ];
+
+  const AXES = ['Data', 'Problem solving', 'Communication', 'Teamwork', 'Ethics'];
+  let cur = 0;
+
+  const draw = () => {
+    const s = SKILLS[cur];
+    const cx = 112, cy = 128, R = 70;
+    let h = `<rect width="420" height="260" fill="${CL['surface-2']}"/>`;
+    h += `<text x="112" y="24" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Transferable skill profile</text>`;
+    // Pentagon grid
+    [0.35, 0.7, 1].forEach(f => {
+      const pts = AXES.map((_, i) => {
+        const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
+        return `${(cx + Math.cos(a) * R * f).toFixed(1)},${(cy + Math.sin(a) * R * f).toFixed(1)}`;
+      }).join(' ');
+      h += `<polygon points="${pts}" fill="none" stroke="${CL.line}" stroke-width="1.2"/>`;
+    });
+    // Data polygon
+    const dpts = s.profile.map((v, i) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
+      return `${(cx + Math.cos(a) * R * v / 100).toFixed(1)},${(cy + Math.sin(a) * R * v / 100).toFixed(1)}`;
+    }).join(' ');
+    h += `<polygon points="${dpts}" fill="${CL.accent}" fill-opacity=".28" stroke="${CL.accent}" stroke-width="2.5"/>`;
+    AXES.forEach((lbl, i) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
+      const lx = cx + Math.cos(a) * (R + 18), ly = cy + Math.sin(a) * (R + 15);
+      h += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL['ink-2']}">${lbl}</text>`;
+    });
+
+    // Scottish qualification pathways ladder on right
+    h += `<text x="315" y="24" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Scottish STEM pathways</text>`;
+    const boxes = [
+      { y: 38, t: 'Foundation Apprenticeship', sub: 'S5–S6 alongside Highers', col: CL.blue },
+      { y: 90, t: 'Modern / Graduate App.', sub: 'Earn a wage while qualifying', col: CL.good },
+      { y: 142, t: 'College (NC / HNC / HND)', sub: 'Hands-on or uni entry route', col: CL.warn },
+      { y: 194, t: 'University (BSc / MEng)', sub: 'Research, clinical & specialist', col: CL.accent }
+    ];
+    boxes.forEach(b => {
+      h += `<rect x="224" y="${b.y}" width="182" height="42" rx="9" fill="${CL.surface}" stroke="${b.col}" stroke-width="1.8"/>`;
+      h += `<text x="234" y="${b.y + 17}" font-size="11" font-weight="800" fill="${b.col}">${b.t}</text>`;
+      h += `<text x="234" y="${b.y + 33}" font-size="9.8" fill="${CL['ink-2']}">${b.sub}</text>`;
+    });
+    h += `<text x="112" y="244" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">All routes can reach skilled STEM jobs</text>`;
+    $('#crSvg').innerHTML = h;
+
+    $('#crInfo').innerHTML = `<h3>${s.icon} ${s.n}</h3>
+      <p class="small" style="margin:0 0 .55em">${s.why}</p>
+      <div class="role-list">${s.roles.map(r => `<div class="role-card"><div class="rt">${r.t}</div><p class="rp">${r.p}</p></div>`).join('')}</div>
+      <p class="small" style="margin:8px 0 0"><b>Scottish pathways:</b> ${s.routes}</p>`;
+  };
+
+  segOpts('#crSkill', SKILLS.map(s => `${s.icon} ${s.n}`), 0, i => { cur = i; draw(); });
+  onTheme(draw);
+
+  quiz($('#crQuiz'), [
+    qz('Which statement about Scottish STEM careers is true?', 'Many STEM roles are non-lab jobs reached via Apprenticeships, College or University', ['You must have a PhD and work in a lab', 'Only people who study Physics can work in STEM'], 'Offshore wind technicians, data analysts, ecologists and science communicators all use STEM daily.'),
+    qz('How does a Modern Apprenticeship differ from full-time university?', 'You are employed and paid a wage while gaining a recognised qualification', ['You cannot work in engineering or tech', 'It is only available after retiring'], 'Modern and Graduate Apprenticeships combine real paid work with structured learning.'),
+    qz('Why is a balanced evaluation of Direct Air Carbon Capture important?', 'It can remove CO₂ permanently, but it is currently expensive and needs lots of clean energy', ['It works with zero electricity and costs nothing', 'It produces more coal for power stations'], 'Strong Fourth Level evaluations weigh both benefits and real-world limitations.'),
+    qz('Which safeguard is most important when deploying AI cancer screening in NHS hospitals?', 'Testing on diverse patient groups and keeping a trained clinician in charge of the final decision', ['Replacing all doctors immediately', 'Publishing raw patient scans publicly online'], 'Human oversight, privacy protection and bias checks keep medical AI safe and fair.')
+  ]);
+})();
+
+/* ---------- 5. Sorter & final quick check ---------- */
+(() => {
+  sorter($('#siSort'), [
+    { id: 'soc', label: '🩺 Social & health impact' },
+    { id: 'env', label: '🌍 Environmental & economic impact' },
+    { id: 'skl', label: '🧠 Transferable STEM skill' }
+  ], [
+    { t: 'Earlier cancer detection cutting NHS waiting times', b: 'soc' },
+    { t: 'One-off CRISPR therapy relieving sickle cell pain', b: 'soc' },
+    { t: 'Faster emergency medicine deliveries to Scottish islands', b: 'soc' },
+    { t: 'Floating wind cutting carbon emissions from electricity', b: 'env' },
+    { t: 'High-value space engineering jobs created in Glasgow', b: 'env' },
+    { t: 'Satellites tracking illegal deforestation from orbit', b: 'env' },
+    { t: 'Analysing datasets to spot trends and anomalies', b: 'skl' },
+    { t: 'Designing a fair test with clear control variables', b: 'skl' },
+    { t: 'Explaining scientific risks clearly to the public', b: 'skl' }
+  ]);
+
+  quiz($('#siQuiz'), [
+    qz('A company announces a new battery that charges in 10 seconds, based only on its own press release. What should happen before we accept the claim?', 'Independent peer review, replication and safety testing', ['Immediate nationwide rollout with no checks', 'Only an online poll of customers'], 'Independent scrutiny and replication turn bold marketing claims into reliable evidence.'),
+    qz('Which Scottish qualification lets S5/S6 pupils gain hands-on STEM employer experience while still at school?', 'Foundation Apprenticeship', ['Driving theory certificate', 'Postgraduate PhD'], 'Foundation Apprenticeships are taken alongside school subjects in S5 and S6.'),
+    qz('Which of these is an example of an ethical question about a new technology?', 'Is patient data kept private and is the treatment available fairly to everyone?', ['What voltage does the power cable carry?', 'How many millimetres wide is the microchip?'], 'Ethics considers fairness, consent, privacy and potential harm to people or the environment.'),
+    qz('Which combination shows all three impact lenses for floating offshore wind?', 'Reliable energy for homes (social), lower CO₂ (environmental) and skilled coastal jobs (economic)', ['Steel, copper and fibreglass', 'Wind speed, blade length and cable depth'], 'SCN 4-20a asks you to evaluate social, environmental and economic impacts on modern life.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

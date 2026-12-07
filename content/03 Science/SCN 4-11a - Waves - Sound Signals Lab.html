@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound Signals Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#9c36b5; --accent-soft:#f8f0fc; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#e599f7; --accent-soft:#31123a; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#e599f7; --accent-soft:#31123a; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#f8f0fc 0%,#e599f7 18%,#be4bdb 45%,#862e9c 72%,#2b0a36 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em;text-shadow:0 2px 12px rgba(43,10,54,.38)}
+.hero .sub{font-size:1.08rem;opacity:.96;max-width:640px;text-shadow:0 1px 8px rgba(43,10,54,.3)}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.92;text-shadow:0 1px 6px rgba(43,10,54,.3)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;max-width:700px}
+.chip{background:rgba(43,10,54,.28);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:12px;bottom:10px;width:340px;opacity:.92;pointer-events:none}
+@media (max-width:980px){.hero-art{width:270px;right:-20px;opacity:.52}}
+@media (max-width:760px){.hero-art{opacity:.2;right:-95px;bottom:-18px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(43,10,54,.34);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.38rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.22rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Acoustic violet-magenta Fourth Level accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.formula{display:inline-block;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);margin:4px 0 8px}
+
+:root[data-theme="dark"] .btn.primary{color:#2b0a36}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#2b0a36}}
+@media (max-width:480px){
+  .card{padding:16px}
+  .seg button{padding:7px 11px;font-size:.86rem}
+  .fc{height:270px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Forces, electricity and waves: vibrations and waves · Physics · Fourth Level</div>
+    <h1>Sound Signals</h1>
+    <p class="sub">Record, read and analyse sound waves on an oscilloscope. Explore how amplitude controls loudness and frequency controls pitch; calculate frequency, wave speed and echo distance; and investigate ultrasound, hearing ranges and decibel safety.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-11a</span>
+      <span class="chip"><b>20 Hz – 20 kHz</b> human hearing</span>
+      <span class="chip"><b>340 m/s</b> speed in air</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 380 280" aria-hidden="true"><g id="heroWave"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#oscilloscope">1 · Oscilloscope lab</a>
+    <a href="#measuring">2 · Reading wave traces</a>
+    <a href="#speed">3 · Wave speed &amp; echoes</a>
+    <a href="#hearing">4 · Hearing, ultrasound &amp; dB</a>
+    <a href="#sorter">5 · Signal sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 OSCILLOSCOPE WORKBENCH -->
+<section class="topic" id="oscilloscope">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Oscilloscope wave-trace workbench</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-11a</span><span class="tag">Fourth Level</span><span class="tag">Amplitude &amp; frequency</span></div>
+  <p class="lead">Every sound starts with a <b>vibration</b>. A microphone turns those sound vibrations into an electrical signal, and an <b>oscilloscope</b> draws that signal as a wave trace on a gridded screen. By reading the trace, sound engineers can tell two things immediately: taller waves mean a larger <b>amplitude</b> (a <b>louder</b> sound), and more waves squeezed onto the screen mean a higher <b>frequency</b> (a <b>higher pitch</b>).</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <span class="small muted">Try a preset sound or adjust the controls:</span>
+      <div class="seg" id="oscPreset" role="group" aria-label="Oscilloscope presets"></div>
+    </div>
+    <div class="grid2 even">
+      <div class="slider">
+        <div class="sl-head"><span>Amplitude (height from centre line)</span><b id="oscAmpV"></b></div>
+        <input type="range" id="oscAmp" min="1" max="5" step="0.5" value="2.5">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Frequency (waves across 0.01 s screen)</span><b id="oscFreqV"></b></div>
+        <input type="range" id="oscFreq" min="1" max="8" step="1" value="3">
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="oscSvg" viewBox="0 0 420 260" role="img" aria-label="Interactive oscilloscope sound wave trace"></svg>
+      <div class="info" id="oscInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Sound engineering link:</b> A microphone converts <b>sound energy → electrical signal</b>. Turning up an <b>amplifier</b> increases the wave’s <b>amplitude</b> (louder) without changing its frequency. Playing a higher note or adjusting pitch increases the <b>frequency</b> (more waves per second) without having to change loudness.</div>
+  </div>
+</section>
+
+<!-- 2 READING AMPLITUDE, WAVELENGTH & FREQUENCY -->
+<section class="topic" id="measuring">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Reading amplitude, wavelength &amp; frequency</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-11a</span><span class="tag">f = N ÷ t</span><span class="tag">Wave measurements</span></div>
+  <p class="lead">To describe a wave accurately, measure three quantities. <b>Amplitude</b> is the height from the <b>centre (rest) line</b> to a crest (or to a trough). <b>Wavelength (λ)</b> is the length of one complete wave — from one crest to the very next crest. <b>Frequency (f)</b> is the number of complete waves produced per second, measured in <b>Hertz (Hz)</b>, calculated using <b>f = N ÷ t</b> (where <i>N</i> is the number of complete waves and <i>t</i> is the time in seconds).</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="msMode" role="group" aria-label="Measurement overlay"></div>
+    </div>
+    <div class="grid2 even">
+      <div class="slider">
+        <div class="sl-head"><span>Complete waves on screen (N in 0.02 s)</span><b id="msNV"></b></div>
+        <input type="range" id="msN" min="2" max="8" step="1" value="4">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Wave amplitude (centre to crest)</span><b id="msAmpV"></b></div>
+        <input type="range" id="msAmp" min="1" max="4" step="0.5" value="3">
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="msSvg" viewBox="0 0 420 250" role="img" aria-label="Annotated wave trace showing amplitude, wavelength and wave count"></svg>
+      <div class="info" id="msInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — the #1 oscilloscope exam trap:</b> Amplitude is measured from the <b>centre (rest) line to a peak</b>, <b>NOT</b> from trough to peak! If a wave measures 6 grid squares from trough to peak, its amplitude is <b>3 squares</b> (half the total height).</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: oscilloscope traces &amp; f = N ÷ t</h3>
+    <div id="msQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 WAVE SPEED & ECHOES -->
+<section class="topic" id="speed">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Wave speed (v = f × λ) &amp; echoes</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-11a</span><span class="tag">v = f × λ</span><span class="tag">Longitudinal waves</span><span class="tag">d = v × t ÷ 2</span></div>
+  <p class="lead">Sound is a <b>longitudinal wave</b>: particles vibrate back and forth parallel to the direction the wave travels, forming squashed <b>compressions</b> and stretched-out <b>rarefactions</b>. Because particles must collide to pass vibrations on, sound travels <b>fastest in solids</b>, slower in liquids, slower still in gases, and <b>cannot travel in a vacuum</b>. Speed, frequency and wavelength are connected by <b>v = f × λ</b> (or <b>λ = v ÷ f</b>).</p>
+
+  <div class="card">
+    <h3>Wave speed &amp; wavelength in different media</h3>
+    <div class="row" style="margin-bottom:10px">
+      <div class="seg" id="spMed" role="group" aria-label="Choose a medium"></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Sound frequency (f)</span><b id="spFreqV"></b></div>
+      <input type="range" id="spFreq" min="100" max="2000" step="100" value="500">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="spSvg" viewBox="0 0 420 245" role="img" aria-label="Longitudinal sound wave particle spacing and speed comparison"></svg>
+      <div class="info" id="spInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Echo &amp; sonar distance simulator (d = v × t ÷ 2)</h3>
+    <p class="small muted">When sound reflects off a hard surface such as a cliff or the seabed, it returns as an <b>echo</b>. Ships use <b>sonar</b> pulses to map ocean depth and locate shoals of fish.</p>
+    <div class="row" style="margin-bottom:10px">
+      <div class="seg" id="ecMode" role="group" aria-label="Echo scenario"></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Time taken for echo to return (t)</span><b id="ecTimeV"></b></div>
+      <input type="range" id="ecTime" min="0.2" max="4.0" step="0.2" value="1.2">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="ecSvg" viewBox="0 0 420 220" role="img" aria-label="Echo and sonar round-trip distance diagram"></svg>
+      <div class="info" id="ecInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — halve the round-trip distance!</b> An echo travels all the way to the cliff or seabed <b>and back again</b>, so <b>v × t</b> gives <b>twice</b> the distance. Always divide by 2: <b>d = (v × t) ÷ 2</b>.</div>
+  </div>
+</section>
+
+<!-- 4 HEARING RANGE, ULTRASOUND & DECIBELS -->
+<section class="topic" id="hearing">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Hearing range, ultrasound &amp; decibels</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-11a</span><span class="tag">20 Hz – 20 kHz</span><span class="tag">Ultrasound</span><span class="tag">Hearing protection</span></div>
+  <p class="lead">A healthy young human ear detects frequencies from <b>20 Hz to 20,000 Hz (20 kHz)</b>, though the upper limit drops gradually with age or noise damage. Sound below 20 Hz is <b>infrasound</b>; sound above 20,000 Hz is <b>ultrasound</b> — used safely in prenatal medical scans, sonar and bat echolocation. Sound level is measured in <b>decibels (dB)</b>; repeated exposure above <b>85 dB</b> can permanently damage hearing.</p>
+
+  <div class="card">
+    <h3>Frequency bands: infrasound, human hearing &amp; ultrasound</h3>
+    <div class="row" style="margin-bottom:12px">
+      <div class="seg" id="hrBand" role="group" aria-label="Frequency band"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="hrSvg" viewBox="0 0 420 225" role="img" aria-label="Logarithmic frequency spectrum showing infrasound, human hearing and ultrasound"></svg>
+      <div class="info" id="hrInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Decibel (dB) safety chart &amp; hearing protection</h3>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <span class="small muted">Jump to an example sound or slide from 0 to 130 dB:</span>
+      <div class="seg" id="dbPreset" role="group" aria-label="Decibel examples"></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Sound level (decibels)</span><b id="dbValV"></b></div>
+      <input type="range" id="dbVal" min="0" max="130" step="5" value="65">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="dbSvg" viewBox="0 0 420 220" role="img" aria-label="Decibel loudness meter and 85 dB safety threshold"></svg>
+      <div class="info" id="dbInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: wave speed, echoes, ultrasound &amp; dB</h3>
+    <div id="hrQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 SOUND-SIGNAL SORTER -->
+<section class="topic" id="sorter">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Sound-signal sorter &amp; sound engineering review</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-11a</span><span class="tag">Active recall</span><span class="tag">Sound engineering</span></div>
+  <p class="lead">Pull everything together before tackling the flashcards and final test. Sort each statement or real-world application into the correct sound concept, then try the four review questions.</p>
+
+  <div class="card">
+    <h3>Sort the sound descriptions &amp; uses</h3>
+    <p class="small muted">Click a chip (or drag it) into <b>Amplitude &amp; Loudness</b>, <b>Frequency &amp; Pitch</b> or <b>Ultrasound &amp; Echoes</b>, then press <b>Check</b>.</p>
+    <div id="sigSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: sound engineering &amp; wave analysis</h3>
+    <div id="srQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-11a. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-11a: <i>By recording and analysing sound signals, I can describe how they can be manipulated and used in sound engineering.</i> · Benchmarks: interprets oscilloscope sound wave traces for amplitude (loudness) and frequency (pitch); uses f = N ÷ t and v = f × λ; compares speed of sound in solids, liquids, gases and vacuum; applies echoes (d = v × t ÷ 2), human hearing range (20 Hz – 20,000 Hz), ultrasound and decibel hearing protection · Links: SCN 4-11b (electromagnetic radiation), SCN 3-11a (light, refraction, lenses &amp; prisms).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Institute of Physics (IoP) Spark waves and acoustics teaching guidance. Speeds of sound are standard room-temperature values (air ≈ 340 m/s, water ≈ 1,500 m/s, steel ≈ 5,100 m/s).</p>
+    <p>S2 / S3 Science · Forces, electricity and waves · Physics · Fourth Level · Related pages: <a href="SCN 4-11b - Waves - Electromagnetic Radiation Lab.html" class="otherlink" data-file="SCN 4-11b - Waves - Electromagnetic Radiation Lab.html">Electromagnetic Radiation (Fourth Level)</a> · <a href="SCN 3-11a - Light - Refraction, Lenses and Prisms Lab.html" class="otherlink" data-file="SCN 3-11a - Light - Refraction, Lenses and Prisms Lab.html">Refraction, Lenses and Prisms (Third Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "sound4", "name": "S2/S3 Sound Signals Lab", "file": "sound4-progress.json", "topic": "sound signals, amplitude and frequency", "emoji": "🔊", "links": {}};
+
+const FLASHCARDS = [
+  ['Oscilloscopes', 'What does an oscilloscope display when connected to a microphone?', 'A wave trace showing the changing electrical signal produced by the sound vibrations over time.'],
+  ['Oscilloscopes', 'What property of a sound wave determines its loudness?', 'Amplitude — a larger amplitude (taller trace) means a louder sound.'],
+  ['Oscilloscopes', 'What property of a sound wave determines its pitch?', 'Frequency — a higher frequency (more waves across the screen) means a higher pitch.'],
+  ['Oscilloscopes', 'How does a louder sound of the same pitch look on an oscilloscope?', 'The waves are taller (greater amplitude), but the exact same number of waves fit across the screen.'],
+  ['Oscilloscopes', 'How does a higher-pitched sound of the same loudness look on an oscilloscope?', 'More complete waves are packed across the screen (shorter horizontal spacing), while the wave height stays the same.'],
+  ['Oscilloscopes', 'What does a quiet, low-pitched sound trace look like?', 'Short waves (small amplitude) that are spaced far apart (few waves across the screen).'],
+  ['Wave measurements', 'How do you measure amplitude on a wave trace?', 'From the centre (rest) line up to a crest (or down to a trough) — NEVER from trough to crest.'],
+  ['Wave measurements', 'A trace measures 8 grid divisions from trough to crest. What is its amplitude?', '4 divisions (half of the trough-to-crest height).'],
+  ['Wave measurements', 'What is wavelength (λ)?', 'The distance between two adjacent crests (or two identical points on consecutive waves), measured in metres (m).'],
+  ['Wave measurements', 'What is frequency and what is its unit?', 'The number of complete waves passing a point every second, measured in Hertz (Hz).'],
+  ['Wave measurements', 'State the formula linking frequency (f), number of waves (N) and time (t).', 'f = N ÷ t. For example, 6 waves in 0.02 s gives f = 6 ÷ 0.02 = 300 Hz.'],
+  ['Speed & echoes', 'What type of wave is sound, and how do the particles vibrate?', 'A longitudinal wave — particles vibrate back and forth parallel to the direction the wave travels, creating compressions and rarefactions.'],
+  ['Speed & echoes', 'State the wave equation linking speed (v), frequency (f) and wavelength (λ).', 'v = f × λ (wave speed in m/s = frequency in Hz × wavelength in m).'],
+  ['Speed & echoes', 'Compare the speed of sound in solids, liquids and gases.', 'Sound travels fastest in solids (e.g. steel ≈ 5,100 m/s), slower in liquids (water ≈ 1,500 m/s) and slowest in gases (air ≈ 340 m/s).'],
+  ['Speed & echoes', 'Why can sound not travel through a vacuum (like outer space)?', 'A vacuum contains no particles, and sound needs vibrating particles to pass energy along.'],
+  ['Speed & echoes', 'Why must you divide by 2 when calculating distance from an echo?', 'Because the sound wave travels to the reflecting surface AND back again — covering twice the one-way distance (d = v × t ÷ 2).'],
+  ['Speed & echoes', 'A ship’s sonar pulse returns from the seabed after 0.4 s (v = 1,500 m/s). How deep is the sea?', 'd = (1,500 × 0.4) ÷ 2 = 600 ÷ 2 = 300 m.'],
+  ['Hearing & ultrasound', 'What is the normal human hearing range?', '20 Hz to 20,000 Hz (20 kHz).'],
+  ['Hearing & ultrasound', 'What is ultrasound?', 'Sound waves with a frequency above 20,000 Hz (above the upper limit of human hearing).'],
+  ['Hearing & ultrasound', 'Give three uses of ultrasound.', 'Medical prenatal scanning, sonar depth/fish finding, industrial crack detection, and echolocation by bats and dolphins.'],
+  ['Hearing & ultrasound', 'Why is ultrasound used instead of X-rays to scan unborn babies?', 'Ultrasound is non-ionising and does not damage living cells, whereas X-rays are ionising radiation that can harm developing cells.'],
+  ['Hearing & ultrasound', 'What unit measures sound loudness, and above what level can prolonged noise damage hearing?', 'Decibels (dB). Repeated exposure above 85 dB can permanently damage hair cells in the inner ear.'],
+  ['Sound engineering', 'What energy change happens inside a microphone?', 'Sound energy is converted into an electrical signal.'],
+  ['Sound engineering', 'What does an amplifier do to a sound signal’s wave trace?', 'It increases the amplitude of the electrical signal so the loudspeaker produces a louder sound, without changing the frequency.'],
+  ['Sound engineering', 'How does an equaliser (EQ) manipulate a recorded sound signal?', 'It boosts or cuts the amplitude of selected frequency bands (such as low bass or high treble) to shape the tone.'],
+  ['Sound engineering', 'How do ear defenders protect sound engineers and concert staff?', 'They absorb and block sound wave energy before it reaches the eardrum, lowering the decibel level reaching the inner ear.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Oscilloscope traces', x: `A microphone converts sound vibrations into an [[electrical|magnetic|thermal|gravitational]] signal so it can be viewed on an [[oscilloscope|ammeter|thermometer|barometer]]. Making a sound louder increases the wave’s [[amplitude|wavelength|frequency|speed]], making the trace taller on screen. Raising the pitch increases the [[frequency|amplitude|loudness|decibels]], so [[more|fewer|taller|slower]] complete waves appear across the display.` },
+  { h: 'Amplitude, wavelength & frequency', x: `Amplitude is measured from the [[centre line|trough|bottom edge|left edge]] to a crest. If a trace measures 6 divisions from trough to crest, its amplitude is [[3 divisions|6 divisions|12 divisions|1.5 divisions]]. The distance from one crest to the next crest is the [[wavelength|amplitude|timebase|decibel]]. Frequency is the number of complete waves per second, measured in [[Hertz (Hz)|metres (m)|decibels (dB)|seconds (s)]]. If 8 waves occur in 0.02 s, the frequency is [[400 Hz|160 Hz|0.16 Hz|40 Hz]].` },
+  { h: 'Wave speed & media', x: `Sound travels as a [[longitudinal|transverse|electromagnetic|static]] wave made of compressions and rarefactions. Wave speed is calculated using [[v = f × λ|v = f ÷ λ|f = v × λ|λ = f × v]]. Sound travels fastest in [[solids|liquids|gases|vacuums]] because the particles are packed closely together. In air at room temperature, sound travels at about [[340 m/s|1,500 m/s|5,100 m/s|300,000,000 m/s]]. Sound cannot travel through a [[vacuum|metal rail|swimming pool|brick wall]] because there are no particles to vibrate.` },
+  { h: 'Echoes & sonar', x: `An echo is produced when a sound wave [[reflects|refracts|absorbs|diffracts]] off a hard surface. Because the sound travels to the barrier and back again, you calculate the one-way distance using [[d = v × t ÷ 2|d = v × t × 2|d = v ÷ t|d = t ÷ v]]. If you clap facing a cliff in air (340 m/s) and hear the echo 2.0 s later, the cliff is [[340 m|680 m|170 m|1,360 m]] away. Ships map the seabed using underwater [[sonar|radar|X-rays|infrared]] pulses, where sound travels at around [[1,500 m/s|340 m/s|150 m/s|5,100 m/s]].` },
+  { h: 'Hearing range, ultrasound & safety', x: `A healthy young human can hear frequencies between [[20 Hz and 20,000 Hz|0 Hz and 200 Hz|200 Hz and 2,000 Hz|20 kHz and 200 kHz]]. Sound waves with frequencies above 20,000 Hz are called [[ultrasound|infrasound|microwaves|echoes]]. Hospitals use ultrasound rather than X-rays to scan unborn babies because ultrasound is [[non-ionising|radioactive|magnetic|visible]]. Sound level is measured in [[decibels (dB)|Hertz (Hz)|metres (m)|Newtons (N)]], and prolonged exposure above [[85 dB|20 dB|45 dB|5 dB]] can permanently damage hearing.` }
+];
+
+const PAGE_CHECK = [
+  ['I can describe sound as a longitudinal wave made by vibrations and explain how a microphone and oscilloscope display it.', 'SCN 4-11a'],
+  ['I can read an oscilloscope trace to identify changes in amplitude (loudness) and frequency (pitch).', 'SCN 4-11a'],
+  ['I can measure amplitude from the centre line to a crest (not trough to crest) and wavelength from crest to crest.', 'SCN 4-11a'],
+  ['I can calculate frequency using f = N ÷ t and state the unit in Hertz (Hz).', 'SCN 4-11a'],
+  ['I can use v = f × λ to calculate wave speed, frequency or wavelength.', 'SCN 4-11a'],
+  ['I can explain why sound travels fastest in solids, slower in liquids and gases, and cannot travel in a vacuum.', 'SCN 4-11a'],
+  ['I can calculate distance or depth from an echo or sonar pulse using d = v × t ÷ 2.', 'SCN 4-11a'],
+  ['I can state the human hearing range (20 Hz – 20,000 Hz), give uses of ultrasound and explain how to protect hearing above 85 dB.', 'SCN 4-11a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(8, w * 2.2), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(5, w * 1.4);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+function dblArrow(x1, y1, x2, y2, w, c) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 8, p = 5;
+  const ax1 = x1 + h * Math.cos(a), ay1 = y1 + h * Math.sin(a);
+  const ax2 = x2 - h * Math.cos(a), ay2 = y2 - h * Math.sin(a);
+  return `<line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`
+    + `<polygon points="${x1},${y1} ${ax1 + p * Math.sin(a)},${ay1 - p * Math.cos(a)} ${ax1 - p * Math.sin(a)},${ay1 + p * Math.cos(a)}" fill="${c}"/>`
+    + `<polygon points="${x2},${y2} ${ax2 + p * Math.sin(a)},${ay2 - p * Math.cos(a)} ${ax2 - p * Math.sin(a)},${ay2 + p * Math.cos(a)}" fill="${c}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: glowing oscilloscope sound wave trace ---------- */
+(() => {
+  const g = $('#heroWave'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000, phase = s * 2.4;
+    let h = `<rect x="16" y="24" width="348" height="224" rx="22" fill="#1b0724" stroke="rgba(248,240,252,.35)" stroke-width="2.5"/>`;
+    h += `<rect x="30" y="38" width="266" height="196" rx="12" fill="#100417" stroke="rgba(229,153,247,.32)" stroke-width="1.5"/>`;
+    // Grid lines
+    for (let x = 56; x < 296; x += 26) h += `<line x1="${x}" y1="38" x2="${x}" y2="234" stroke="rgba(229,153,247,.14)" stroke-width="1"/>`;
+    for (let y = 62; y < 234; y += 24) h += `<line x1="30" y1="${y}" x2="296" y2="${y}" stroke="rgba(229,153,247,.14)" stroke-width="1"/>`;
+    h += `<line x1="30" y1="136" x2="296" y2="136" stroke="rgba(229,153,247,.38)" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    // Travelling modulated sound wave
+    let d1 = '', d2 = '';
+    for (let i = 0; i <= 120; i++) {
+      const px = 34 + i * 2.15;
+      const u = i / 120;
+      const env = 0.72 + 0.28 * Math.sin(u * Math.PI);
+      const y1 = 136 - Math.sin(u * Math.PI * 6 - phase) * 58 * env;
+      const y2 = 136 - Math.sin(u * Math.PI * 12 - phase * 1.4) * 22 * env;
+      d1 += (i ? 'L' : 'M') + px.toFixed(1) + ',' + y1.toFixed(1);
+      d2 += (i ? 'L' : 'M') + px.toFixed(1) + ',' + y2.toFixed(1);
+    }
+    h += `<path d="${d2}" fill="none" stroke="#74c0fc" stroke-width="2" opacity=".42"/>`;
+    h += `<path d="${d1}" fill="none" stroke="#da77f2" stroke-width="9" stroke-linecap="round" opacity=".28"/>`;
+    h += `<path d="${d1}" fill="none" stroke="#f3d9fa" stroke-width="3" stroke-linecap="round"/>`;
+    // Side dials & LEDs on oscilloscope panel
+    h += `<circle cx="330" cy="82" r="18" fill="#2b0a36" stroke="rgba(248,240,252,.4)" stroke-width="2"/>`;
+    h += `<line x1="330" y1="82" x2="${(330 + Math.cos(phase * .25) * 11).toFixed(1)}" y2="${(82 + Math.sin(phase * .25) * 11).toFixed(1)}" stroke="#e599f7" stroke-width="2.5" stroke-linecap="round"/>`;
+    h += `<circle cx="330" cy="142" r="18" fill="#2b0a36" stroke="rgba(248,240,252,.4)" stroke-width="2"/>`;
+    h += `<line x1="330" y1="142" x2="340" y2="134" stroke="#63e6be" stroke-width="2.5" stroke-linecap="round"/>`;
+    h += `<circle cx="322" cy="196" r="5" fill="#69db7c"/><circle cx="339" cy="196" r="5" fill="#e599f7" opacity="${(.55 + .45 * Math.sin(phase)).toFixed(2)}"/>`;
+    h += `<text x="330" y="114" text-anchor="middle" font-size="8.5" font-weight="700" fill="rgba(248,240,252,.72)">AMP</text>`;
+    h += `<text x="330" y="174" text-anchor="middle" font-size="8.5" font-weight="700" fill="rgba(248,240,252,.72)">FREQ</text>`;
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Oscilloscope wave-trace workbench ---------- */
+(() => {
+  const ampEl = $('#oscAmp'), freqEl = $('#oscFreq'), svg = $('#oscSvg');
+  const PRESETS = [
+    { label: 'Quiet low', a: 1.5, f: 2 },
+    { label: 'Loud low', a: 4.5, f: 2 },
+    { label: 'Quiet high', a: 1.5, f: 7 },
+    { label: 'Loud high', a: 4.5, f: 7 }
+  ];
+  $('#oscPreset').innerHTML = PRESETS.map((p, i) => `<button type="button" data-i="${i}">${p.label}</button>`).join('');
+
+  const syncPreset = () => {
+    const a = +ampEl.value, f = +freqEl.value;
+    $$('#oscPreset button').forEach((b, i) => b.classList.toggle('on', PRESETS[i].a === a && PRESETS[i].f === f));
+  };
+
+  const draw = () => {
+    const amp = +ampEl.value;
+    const waves = +freqEl.value;
+    const hz = waves * 100; // Full screen = 0.01 s (10 ms) -> f = N / 0.01 = N * 100 Hz
+    $('#oscAmpV').textContent = amp.toFixed(1) + ' div';
+    $('#oscFreqV').textContent = `${waves} wave${waves === 1 ? '' : 's'} (${hz} Hz)`;
+    syncPreset();
+
+    const ox = 30, oy = 25, W = 360, H = 200, midY = oy + H / 2;
+    const divX = W / 10, divY = H / 10; // 10x10 grid: 1 divY = 20px, max 5 divs each side
+    let s = `<rect width="420" height="260" fill="#13081a"/>`;
+    s += `<rect x="${ox}" y="${oy}" width="${W}" height="${H}" rx="8" fill="#1b0d24" stroke="#4c2361" stroke-width="2"/>`;
+    // Fine grid
+    for (let i = 1; i < 10; i++) {
+      const gx = ox + i * divX, gy = oy + i * divY;
+      s += `<line x1="${gx}" y1="${oy}" x2="${gx}" y2="${oy + H}" stroke="#3e1f52" stroke-width="1"/>`;
+      s += `<line x1="${ox}" y1="${gy}" x2="${ox + W}" y2="${gy}" stroke="#3e1f52" stroke-width="1"/>`;
+    }
+    // Centre rest line
+    s += `<line x1="${ox}" y1="${midY}" x2="${ox + W}" y2="${midY}" stroke="#8e5ea8" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+    // Centre ticks
+    for (let i = 0; i <= 10; i++) {
+      const gx = ox + i * divX;
+      s += `<line x1="${gx}" y1="${midY - 3}" x2="${gx}" y2="${midY + 3}" stroke="#b98ad4" stroke-width="1.2"/>`;
+    }
+    // Sine wave path
+    let d = '';
+    const steps = 220;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const x = ox + u * W;
+      const y = midY - Math.sin(u * waves * Math.PI * 2) * (amp * divY);
+      d += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
+    }
+    s += `<path d="${d}" fill="none" stroke="#be4bdb" stroke-width="8" stroke-linecap="round" opacity=".32"/>`;
+    s += `<path d="${d}" fill="none" stroke="#f3d9fa" stroke-width="2.8" stroke-linecap="round"/>`;
+    // Amplitude guide on first crest
+    const crestX = ox + (0.25 / waves) * W;
+    const crestY = midY - amp * divY;
+    s += dblArrow(crestX, midY, crestX, crestY, 2, '#63e6be');
+    s += `<rect x="${clamp(crestX + 6, ox + 6, ox + W - 78)}" y="${(midY + crestY) / 2 - 10}" width="72" height="19" rx="5" fill="#13081a" opacity=".88"/>`;
+    s += `<text x="${clamp(crestX + 42, ox + 42, ox + W - 42)}" y="${(midY + crestY) / 2 + 3}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#63e6be">a = ${amp.toFixed(1)} div</text>`;
+    // Axis labels
+    s += `<text x="${ox}" y="17" font-size="10.5" font-weight="700" fill="#e599f7">OSCILLOSCOPE TRACE · Timebase: 1 ms/div (0.01 s across screen)</text>`;
+    s += `<text x="${ox + 4}" y="${midY - 4}" font-size="9.5" fill="#d0bfff">0 (rest)</text>`;
+    s += `<text x="${ox}" y="246" font-size="10.5" fill="#d0bfff">0 ms</text>`;
+    s += `<text x="${ox + W / 2}" y="246" text-anchor="middle" font-size="10.5" fill="#d0bfff">5 ms (0.005 s)</text>`;
+    s += `<text x="${ox + W}" y="246" text-anchor="end" font-size="10.5" fill="#d0bfff">10 ms (0.01 s)</text>`;
+    svg.innerHTML = s;
+
+    const loud = amp <= 2 ? ['Quiet', 'n'] : amp <= 3.5 ? ['Medium volume', 'w'] : ['Loud', 'b'];
+    const pitch = waves <= 2 ? ['Low pitch', 'n'] : waves <= 5 ? ['Mid pitch', 'g'] : ['High pitch', 'w'];
+    $('#oscInfo').innerHTML = `<h3><span class="badge ${loud[1]}">${loud[0]}</span><span class="badge ${pitch[1]}">${pitch[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${amp.toFixed(1)} div</div><div class="l">Amplitude (loudness)</div></div>
+        <div class="stat"><div class="n">${hz} Hz</div><div class="l">Frequency (pitch)</div></div>
+        <div class="stat"><div class="n">${waves}</div><div class="l">Waves in 0.01 s</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em"><b>Reading the trace:</b> The wave rises <b>${amp.toFixed(1)} divisions</b> above the centre line (${loud[0].toLowerCase()}) and completes <b>${waves} full wave${waves === 1 ? '' : 's'}</b> across the 0.01 s screen, so <b>f = ${waves} ÷ 0.01 = ${hz} Hz</b> (${pitch[0].toLowerCase()}).</p>
+      <p class="small muted" style="margin:0">Notice that changing amplitude leaves the horizontal wave spacing unchanged, and changing frequency leaves the wave height unchanged.</p>`;
+  };
+
+  $('#oscPreset').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const p = PRESETS[+b.dataset.i];
+    ampEl.value = p.a; freqEl.value = p.f; draw();
+  });
+  ampEl.addEventListener('input', draw);
+  freqEl.addEventListener('input', draw);
+  onTheme(draw);
+})();
+
+/* ---------- 2. Reading amplitude, wavelength & frequency ---------- */
+(() => {
+  const nEl = $('#msN'), ampEl = $('#msAmp'), svg = $('#msSvg');
+  let mode = 0; // 0: amp, 1: wavelength, 2: count f=N/t, 3: all
+
+  const draw = () => {
+    const N = +nEl.value, amp = +ampEl.value, t = 0.02;
+    const freq = Math.round(N / t);
+    $('#msNV').textContent = `${N} waves (${freq} Hz)`;
+    $('#msAmpV').textContent = `${amp.toFixed(1)} divisions`;
+
+    const ox = 28, oy = 28, W = 364, H = 184, midY = oy + H / 2;
+    const divY = H / 8; // 4 divisions above and 4 below
+    const waveW = W / N;
+
+    let s = `<rect width="420" height="250" fill="#13081a"/>`;
+    s += `<rect x="${ox}" y="${oy}" width="${W}" height="${H}" rx="8" fill="#1b0d24" stroke="#4c2361" stroke-width="2"/>`;
+    // Grid
+    for (let i = 1; i < 8; i++) {
+      const gy = oy + i * divY;
+      s += `<line x1="${ox}" y1="${gy}" x2="${ox + W}" y2="${gy}" stroke="#381b4a" stroke-width="1"/>`;
+    }
+    for (let i = 1; i < 10; i++) {
+      const gx = ox + i * (W / 10);
+      s += `<line x1="${gx}" y1="${oy}" x2="${gx}" y2="${oy + H}" stroke="#381b4a" stroke-width="1"/>`;
+    }
+    // Wave count shading bands
+    if (mode === 2 || mode === 3) {
+      for (let k = 0; k < N; k++) {
+        const bx = ox + k * waveW;
+        if (k % 2 === 0) s += `<rect x="${bx}" y="${oy}" width="${waveW}" height="${H}" fill="#be4bdb" opacity=".12"/>`;
+        s += `<line x1="${bx + waveW}" y1="${oy}" x2="${bx + waveW}" y2="${oy + H}" stroke="#e599f7" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/>`;
+        s += `<circle cx="${bx + waveW / 2}" cy="${oy + 14}" r="9" fill="#9c36b5"/>`;
+        s += `<text x="${bx + waveW / 2}" y="${oy + 18}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${k + 1}</text>`;
+      }
+    }
+    // Rest line
+    s += `<line x1="${ox}" y1="${midY}" x2="${ox + W}" y2="${midY}" stroke="#a67bc2" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+    // Wave curve
+    let d = '';
+    for (let i = 0; i <= 220; i++) {
+      const u = i / 220;
+      const x = ox + u * W;
+      const y = midY - Math.sin(u * N * Math.PI * 2) * (amp * divY);
+      d += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
+    }
+    s += `<path d="${d}" fill="none" stroke="#e599f7" stroke-width="3" stroke-linecap="round"/>`;
+
+    // Amplitude overlay
+    if (mode === 0 || mode === 3) {
+      const cx1 = ox + waveW * 0.25, cy1 = midY - amp * divY;
+      s += dblArrow(cx1, midY, cx1, cy1, 2.4, '#63e6be');
+      const lx = Math.min(cx1 + 8, ox + W - 125);
+      s += `<rect x="${lx}" y="${(midY + cy1) / 2 - 10}" width="118" height="20" rx="5" fill="#102922" stroke="#63e6be" stroke-width="1"/>`;
+      s += `<text x="${lx + 59}" y="${(midY + cy1) / 2 + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#63e6be">Amplitude = ${amp.toFixed(1)} div</text>`;
+      if (mode === 0) {
+        // Show the trough-to-crest trap on the right side
+        const tx = ox + W - waveW * 0.25, tyTop = midY - amp * divY, tyBot = midY + amp * divY;
+        s += `<line x1="${tx}" y1="${tyTop}" x2="${tx}" y2="${tyBot}" stroke="#ff8787" stroke-width="2" stroke-dasharray="4 3"/>`;
+        s += `<rect x="${tx - 116}" y="${midY + 8}" width="110" height="20" rx="5" fill="#3a1a1a" stroke="#ff8787" stroke-width="1"/>`;
+        s += `<text x="${tx - 61}" y="${midY + 22}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ff8787">✗ 2a = ${(amp * 2).toFixed(1)} (not a!)</text>`;
+      }
+    }
+
+    // Wavelength overlay
+    if (mode === 1 || mode === 3) {
+      const p1 = ox + waveW * 0.25, p2 = ox + waveW * 1.25;
+      const py = Math.max(oy + 24, midY - amp * divY - 12);
+      s += `<line x1="${p1}" y1="${midY - amp * divY}" x2="${p1}" y2="${py}" stroke="#ffd43b" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+      s += `<line x1="${p2}" y1="${midY - amp * divY}" x2="${p2}" y2="${py}" stroke="#ffd43b" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+      s += dblArrow(p1, py, p2, py, 2.3, '#ffd43b');
+      const mx = (p1 + p2) / 2;
+      s += `<rect x="${clamp(mx - 48, ox + 4, ox + W - 100)}" y="${py - 19}" width="96" height="17" rx="5" fill="#2b2108" stroke="#ffd43b" stroke-width="1"/>`;
+      s += `<text x="${clamp(mx, ox + 52, ox + W - 52)}" y="${py - 7}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffd43b">Wavelength (λ)</text>`;
+    }
+
+    s += `<text x="${ox}" y="18" font-size="10.5" font-weight="700" fill="#e599f7">Total window time: t = 0.02 s · Complete waves: N = ${N}</text>`;
+    s += `<text x="${ox + W / 2}" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#f3d9fa">f = N ÷ t = ${N} ÷ 0.02 s = ${freq} Hz</text>`;
+    svg.innerHTML = s;
+
+    const tips = [
+      `<h3>Amplitude (centre line → peak)</h3>
+        <div class="formula">Amplitude a = ${amp.toFixed(1)} divisions</div>
+        <p class="small" style="margin:0 0 .5em">Always start measuring at the <b>centre (rest) line</b> and go up to a crest (or down to a trough). Here the total trough-to-crest height is <b>${(amp * 2).toFixed(1)} divisions</b>, so the amplitude is half of that: <b>${amp.toFixed(1)} divisions</b>.</p>
+        <p class="small muted" style="margin:0">Larger amplitude = greater sound energy = louder sound.</p>`,
+      `<h3>Wavelength (λ: crest → next crest)</h3>
+        <div class="formula">1 complete wave = 1 crest + 1 trough</div>
+        <p class="small" style="margin:0 0 .5em"><b>Wavelength (λ)</b> is the distance between two adjacent crests (or two adjacent troughs, or any two identical points on neighbouring waves), measured in <b>metres (m)</b>.</p>
+        <p class="small muted" style="margin:0">Notice what happens when you raise N from 2 to 8: packing more waves into the same space makes the wavelength <b>shorter</b>.</p>`,
+      `<h3>Wave count &amp; frequency (f = N ÷ t)</h3>
+        <div class="formula">f = N ÷ t = ${N} ÷ 0.02 = ${freq} Hz</div>
+        <p class="small" style="margin:0 0 .5em">Count every <b>complete</b> wave (numbered 1 to ${N} across the shaded bands). Divide the number of complete waves <i>N</i> by the time <i>t</i> in seconds to get frequency in <b>Hertz (Hz)</b>.</p>
+        <p class="small muted" style="margin:0">1 Hz means 1 complete wave passes a point every second.</p>`,
+      `<h3>All three wave measurements</h3>
+        <div class="stat-grid">
+          <div class="stat"><div class="n">${amp.toFixed(1)} div</div><div class="l">Amplitude (a)</div></div>
+          <div class="stat"><div class="n">${N}</div><div class="l">Waves (N) in 0.02 s</div></div>
+          <div class="stat"><div class="n">${freq} Hz</div><div class="l">Frequency (f)</div></div>
+        </div>
+        <p class="small muted" style="margin:0">Green = amplitude (centre to peak), gold = wavelength λ (crest to crest), purple badges = wave count N.</p>`
+    ];
+    $('#msInfo').innerHTML = tips[mode];
+  };
+
+  segOpts('#msMode', ['Amplitude (centre → peak)', 'Wavelength (peak → peak)', 'Wave count (f = N ÷ t)', 'Show all'], 0, i => { mode = i; draw(); });
+  nEl.addEventListener('input', draw);
+  ampEl.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#msQuiz'), [
+    qz('A sound trace measures 10 grid divisions from the bottom of a trough to the top of a crest. What is its amplitude?', '5 divisions', ['10 divisions', '20 divisions'], 'Amplitude is measured from the centre line to a crest — half of trough-to-crest height.'),
+    qz('Six complete sound waves appear on an oscilloscope screen representing 0.02 seconds. What is the frequency?', '300 Hz', ['120 Hz', '0.12 Hz'], 'f = N ÷ t = 6 ÷ 0.02 = 300 Hz.'),
+    qz('A singer holds a note at the same volume, then sings a higher note at the same volume. How does the trace change?', 'More waves appear across the screen, with the same height', ['The waves become taller, with the same number on screen', 'Fewer waves appear and they become shorter'], 'Higher pitch = higher frequency (more waves); same volume = same amplitude (same height).'),
+    qz('What is the distance from one wave crest to the very next crest called?', 'Wavelength (λ)', ['Amplitude', 'Frequency'], 'Wavelength is the length of one complete wave cycle, measured in metres.')
+  ]);
+})();
+
+/* ---------- 3. Wave speed (v = f * lambda) & echo simulator ---------- */
+(() => {
+  const MEDIA = [
+    { n: 'Air (340 m/s)', v: 340, state: 'Gas', cols: 16, rows: 3, why: 'Gas particles are far apart, so vibrations take longer to pass from one particle to the next.' },
+    { n: 'Water (1,500 m/s)', v: 1500, state: 'Liquid', cols: 24, rows: 4, why: 'Liquid particles are much closer together than in air, so collisions pass vibrations on over 4× faster.' },
+    { n: 'Steel (5,100 m/s)', v: 5100, state: 'Solid', cols: 32, rows: 5, why: 'Solid particles are tightly packed with strong bonds, transferring longitudinal vibrations 15× faster than air!' },
+    { n: 'Vacuum (0 m/s)', v: 0, state: 'Empty space', cols: 0, rows: 0, why: 'There are NO particles in a vacuum (such as outer space), so longitudinal sound waves cannot travel at all.' }
+  ];
+  let med = 0;
+  const fEl = $('#spFreq'), svg = $('#spSvg');
+
+  const drawSpeed = () => {
+    const m = MEDIA[med], f = +fEl.value;
+    $('#spFreqV').textContent = f.toLocaleString('en-GB') + ' Hz';
+    const lam = m.v ? (m.v / f) : 0;
+
+    let s = `<rect width="420" height="245" fill="${CL['surface-2']}"/>`;
+    // Top panel: longitudinal particle model
+    s += `<rect x="14" y="14" width="392" height="106" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    s += `<text x="24" y="31" font-size="11" font-weight="700" fill="${CL.ink}">${m.state}: ${m.n.split(' (')[0]} — longitudinal particle model</text>`;
+
+    if (m.v === 0) {
+      s += `<rect x="24" y="40" width="372" height="68" rx="8" fill="#13081a"/>`;
+      s += `<text x="210" y="72" text-anchor="middle" font-size="14" font-weight="800" fill="#e599f7">No particles = no sound wave</text>`;
+      s += `<text x="210" y="92" text-anchor="middle" font-size="11" fill="#d0bfff">Sound needs a medium (solid, liquid or gas) to travel</text>`;
+    } else {
+      // Draw particles bunched into compressions & rarefactions
+      const cycles = clamp(Math.round(f / 450) + 1, 2, 5);
+      for (let r = 0; r < m.rows; r++) {
+        const y = 48 + r * (54 / Math.max(1, m.rows - 1));
+        for (let c = 0; c < m.cols; c++) {
+          const u = c / (m.cols - 1);
+          const disp = Math.sin(u * cycles * Math.PI * 2) * (10 / cycles);
+          const x = 32 + u * 356 + disp;
+          const comp = Math.cos(u * cycles * Math.PI * 2) > 0.35;
+          s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${m.rows >= 5 ? 2.6 : 3.2}" fill="${comp ? CL.accent : CL.blue}" opacity="${comp ? .95 : .55}"/>`;
+        }
+      }
+      s += `<text x="34" y="114" font-size="9.5" font-weight="700" fill="${CL.accent}">● Compressions (bunched)</text>`;
+      s += `<text x="195" y="114" font-size="9.5" font-weight="700" fill="${CL.blue}">● Rarefactions (spread out)</text>`;
+    }
+
+    // Bottom panel: bar chart of speeds
+    s += `<text x="18" y="140" font-size="11" font-weight="700" fill="${CL['ink-2']}">Speed of sound comparison (m/s)</text>`;
+    MEDIA.forEach((it, i) => {
+      const y = 150 + i * 22;
+      const bw = Math.max(it.v ? 10 : 2, (it.v / 5100) * 245);
+      const act = i === med;
+      s += `<text x="18" y="${y + 12}" font-size="10.5" font-weight="${act ? 800 : 600}" fill="${act ? CL.accent : CL.ink}">${it.n.split(' (')[0]}</text>`;
+      s += `<rect x="82" y="${y + 2}" width="245" height="13" rx="6" fill="${CL.line}" opacity=".45"/>`;
+      s += `<rect x="82" y="${y + 2}" width="${bw.toFixed(1)}" height="13" rx="6" fill="${act ? CL.accent : CL.blue}" opacity="${act ? 1 : .5}"/>`;
+      s += `<text x="334" y="${y + 12}" font-size="10.5" font-weight="${act ? 800 : 600}" fill="${act ? CL.accent : CL['ink-2']}">${it.v.toLocaleString('en-GB')} m/s</text>`;
+    });
+    svg.innerHTML = s;
+
+    const lamTxt = m.v ? (lam >= 1 ? lam.toFixed(2) + ' m' : (lam * 100).toFixed(1) + ' cm (' + lam.toFixed(3) + ' m)') : '— (no wave)';
+    $('#spInfo').innerHTML = `<h3>${m.n.split(' (')[0]} · ${m.state}</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${m.v.toLocaleString('en-GB')} m/s</div><div class="l">Wave speed (v)</div></div>
+        <div class="stat"><div class="n">${f} Hz</div><div class="l">Frequency (f)</div></div>
+        <div class="stat"><div class="n">${m.v ? lam.toFixed(2) + ' m' : 'None'}</div><div class="l">Wavelength (λ = v ÷ f)</div></div>
+      </div>
+      ${m.v ? `<div class="formula">λ = v ÷ f = ${m.v.toLocaleString('en-GB')} ÷ ${f} = ${lamTxt}</div>` : `<div class="formula">No particles → v = 0 m/s</div>`}
+      <p class="small" style="margin:0 0 .45em">${m.why}</p>
+      <p class="small muted" style="margin:0">Notice: for the same frequency, sound has a <b>longer wavelength</b> in faster media (solids &gt; liquids &gt; gases).</p>`;
+  };
+
+  segOpts('#spMed', MEDIA.map(m => m.n), 0, i => { med = i; drawSpeed(); });
+  fEl.addEventListener('input', drawSpeed);
+  onTheme(drawSpeed);
+
+  /* Echo & sonar simulator */
+  const ECHO = [
+    { label: 'Clapping at a cliff (Air · 340 m/s)', v: 340, medium: 'air', target: 'cliff face', kind: 'cliff' },
+    { label: 'Ship sonar to seabed (Water · 1,500 m/s)', v: 1500, medium: 'seawater', target: 'seabed', kind: 'sonar' }
+  ];
+  let ecMode = 0;
+  const ecEl = $('#ecTime'), ecSvg = $('#ecSvg');
+
+  const drawEcho = () => {
+    const e = ECHO[ecMode], t = +ecEl.value;
+    const total = Math.round(e.v * t);
+    const dist = total / 2;
+    $('#ecTimeV').textContent = t.toFixed(1) + ' s';
+
+    let s = '';
+    if (e.kind === 'cliff') {
+      const cliffX = 165 + (t / 4.0) * 195;
+      s += `<rect width="420" height="220" fill="${CL['surface-2']}"/>`;
+      s += `<rect x="0" y="168" width="420" height="52" fill="#2b8a3e" opacity=".25"/>`;
+      // Cliff
+      s += `<polygon points="${cliffX},42 420,42 420,168 ${cliffX - 10},168" fill="#6c757d"/>`;
+      s += `<text x="${Math.min(cliffX + 34, 385)}" y="110" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Cliff</text>`;
+      // Person clapping
+      s += `<text x="40" y="150" text-anchor="middle" font-size="30">👏</text>`;
+      s += `<text x="40" y="186" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Source</text>`;
+      // Outgoing & returning arrows
+      s += arrow(66, 94, cliffX - 14, 94, 3, CL.accent);
+      s += `<text x="${(66 + cliffX - 14) / 2}" y="84" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.accent}">Out (${dist} m)</text>`;
+      s += arrow(cliffX - 14, 130, 66, 130, 3, CL.good, .95, '6 3');
+      s += `<text x="${(66 + cliffX - 14) / 2}" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.good}">Echo (${dist} m)</text>`;
+      s += `<text x="210" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Round trip = ${total.toLocaleString('en-GB')} m in ${t.toFixed(1)} s → Distance to cliff = ${dist.toLocaleString('en-GB')} m</text>`;
+    } else {
+      const bedY = 105 + (t / 4.0) * 65;
+      s += `<rect width="420" height="220" fill="#1864ab" opacity=".18"/>`;
+      s += `<rect x="0" y="0" width="420" height="48" fill="${CL['surface-2']}"/>`;
+      s += `<line x1="0" y1="48" x2="420" y2="48" stroke="#1864ab" stroke-width="2"/>`;
+      // Ship
+      s += `<path d="M168,48 L180,30 L244,30 L256,48 Z" fill="#495057"/><rect x="196" y="18" width="26" height="12" rx="2" fill="#e9ecef"/>`;
+      s += `<text x="210" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Survey ship (sonar)</text>`;
+      // Seabed
+      s += `<path d="M0,${bedY} Q110,${bedY - 8} 210,${bedY} T420,${bedY - 4} L420,220 L0,220 Z" fill="#8d6e63" opacity=".82"/>`;
+      s += `<text x="348" y="${bedY + 18}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Seabed</text>`;
+      // Down and up pulse arrows
+      s += arrow(188, 54, 188, bedY - 6, 3, CL.accent);
+      s += `<text x="176" y="${(54 + bedY) / 2}" text-anchor="end" font-size="10.5" font-weight="700" fill="${CL.accent}">Pulse down</text>`;
+      s += arrow(232, bedY - 6, 232, 54, 3, CL.good, .95, '6 3');
+      s += `<text x="244" y="${(54 + bedY) / 2}" font-size="10.5" font-weight="700" fill="${CL.good}">Echo back</text>`;
+      s += `<text x="210" y="210" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Depth d = (1,500 × ${t.toFixed(1)}) ÷ 2 = ${dist.toLocaleString('en-GB')} m</text>`;
+    }
+    ecSvg.innerHTML = s;
+
+    $('#ecInfo').innerHTML = `<h3>${e.kind === 'cliff' ? 'Echo off a cliff' : 'Underwater sonar depth'}</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${total.toLocaleString('en-GB')} m</div><div class="l">Total round trip (v × t)</div></div>
+        <div class="stat"><div class="n">${dist.toLocaleString('en-GB')} m</div><div class="l">One-way ${e.kind === 'cliff' ? 'distance' : 'depth'} (d)</div></div>
+      </div>
+      <div class="formula">d = (${e.v.toLocaleString('en-GB')} × ${t.toFixed(1)}) ÷ 2 = ${dist.toLocaleString('en-GB')} m</div>
+      <p class="small" style="margin:0">In <b>${t.toFixed(1)} s</b>, sound travels <b>${total.toLocaleString('en-GB')} m</b> through ${e.medium} — half going to the ${e.target} and half returning. Dividing by 2 gives the true distance of <b>${dist.toLocaleString('en-GB')} m</b>.</p>`;
+  };
+
+  segOpts('#ecMode', ECHO.map(e => e.label), 0, i => { ecMode = i; drawEcho(); });
+  ecEl.addEventListener('input', drawEcho);
+  onTheme(drawEcho);
+})();
+
+/* ---------- 4. Hearing range, ultrasound & decibels ---------- */
+(() => {
+  const BANDS = [
+    {
+      label: 'Infrasound (< 20 Hz)', range: 'Below 20 Hz', x1: 24, x2: 112, col: '#1864ab',
+      title: 'Infrasound (below 20 Hz)',
+      desc: 'Too low-pitched for human ears to hear, though strong infrasound can be felt as a rumble or vibration.',
+      uses: ['Elephants and blue whales communicate over many kilometres using infrasound.', 'Earthquakes, volcanic eruptions and storms generate infrasound detected by monitoring stations.', 'Travels long distances with very little absorption by air or water.']
+    },
+    {
+      label: 'Human hearing (20–20,000 Hz)', range: '20 Hz – 20,000 Hz (20 kHz)', x1: 112, x2: 292, col: '#9c36b5',
+      title: 'Audible human hearing range (20 Hz – 20 kHz)',
+      desc: 'Healthy young ears detect vibrations from 20 Hz (very deep bass) up to 20,000 Hz (very high treble).',
+      uses: ['Human speech sits mainly between 85 Hz and 3,000 Hz; a piano spans 27.5 Hz to 4,186 Hz.', 'Sound engineers shape these frequencies with equalisers (bass, mid, treble) when mixing music.', 'As people age — or suffer loud-noise damage — the top limit gradually falls (often to 14–16 kHz).']
+    },
+    {
+      label: 'Ultrasound (> 20,000 Hz)', range: 'Above 20,000 Hz (> 20 kHz)', x1: 292, x2: 396, col: '#2b8a3e',
+      title: 'Ultrasound (above 20,000 Hz)',
+      desc: 'Too high-pitched for humans to hear, yet short-wavelength ultrasound reflects sharply off boundaries inside bodies, oceans and metal structures.',
+      uses: ['<b>Medical scanning:</b> safe prenatal scans of unborn babies — non-ionising (unlike X-rays) so it does not damage cells.', '<b>Nature:</b> bats (20–120 kHz) and dolphins use echolocation to hunt in darkness; dogs hear up to ~45 kHz.', '<b>Industry &amp; sea:</b> sonar depth mapping, finding cracks inside aircraft wings and cleaning delicate jewellery.']
+    }
+  ];
+  let band = 1;
+  const hrSvg = $('#hrSvg');
+
+  const drawBand = () => {
+    const b = BANDS[band];
+    let s = `<rect width="420" height="225" fill="${CL['surface-2']}"/>`;
+    s += `<text x="210" y="22" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Acoustic Frequency Spectrum (log scale)</text>`;
+    // 3 band segments
+    BANDS.forEach((it, i) => {
+      const act = i === band;
+      s += `<rect x="${it.x1}" y="42" width="${it.x2 - it.x1}" height="48" rx="6" fill="${it.col}" opacity="${act ? .95 : .24}" stroke="${act ? CL.ink : 'none'}" stroke-width="${act ? 2 : 0}"/>`;
+      s += `<text x="${(it.x1 + it.x2) / 2}" y="64" text-anchor="middle" font-size="10.5" font-weight="800" fill="${act ? '#fff' : CL.ink}">${i === 0 ? 'Infrasound' : i === 1 ? 'Human hearing' : 'Ultrasound'}</text>`;
+      s += `<text x="${(it.x1 + it.x2) / 2}" y="80" text-anchor="middle" font-size="9.5" fill="${act ? '#f8f0fc' : CL['ink-2']}">${i === 0 ? '< 20 Hz' : i === 1 ? '20 – 20,000 Hz' : '> 20,000 Hz'}</text>`;
+    });
+    // Key ticks
+    const ticks = [[24, '1 Hz'], [112, '20 Hz'], [172, '200 Hz'], [232, '2 kHz'], [292, '20 kHz'], [396, '200 kHz+']];
+    ticks.forEach(([x, lbl]) => {
+      s += `<line x1="${x}" y1="90" x2="${x}" y2="100" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+      s += `<text x="${x}" y="113" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL['ink-2']}">${lbl}</text>`;
+    });
+    // Animal & tech range bars below
+    const bars = [
+      { n: '🐘 Elephant (5 Hz – 10 kHz)', x1: 68, x2: 274, y: 128, c: '#1864ab', inside: true },
+      { n: '🧑 Human (20 Hz – 20 kHz)', x1: 112, x2: 292, y: 150, c: '#9c36b5', inside: true },
+      { n: '🐕 Dog (40 Hz – 45 kHz)', x1: 130, x2: 318, y: 172, c: '#d97706', inside: true },
+      { n: '🦇 Bat & Sonar (20–120 kHz)', x1: 292, x2: 382, y: 194, c: '#2b8a3e', inside: false }
+    ];
+    bars.forEach(r => {
+      s += `<rect x="${r.x1}" y="${r.y}" width="${r.x2 - r.x1}" height="16" rx="8" fill="${r.c}" opacity=".88"/>`;
+      if (r.inside) {
+        s += `<text x="${(r.x1 + r.x2) / 2}" y="${r.y + 11.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${r.n}</text>`;
+      } else {
+        s += `<text x="${r.x1 - 8}" y="${r.y + 11.5}" text-anchor="end" font-size="10" font-weight="700" fill="${CL.ink}">${r.n}</text>`;
+      }
+    });
+    hrSvg.innerHTML = s;
+
+    $('#hrInfo').innerHTML = `<h3>${b.title}</h3>
+      <p class="small" style="margin:0 0 .5em">${b.desc}</p>
+      <ul class="clean small">${b.uses.map(u => `<li>${u}</li>`).join('')}</ul>`;
+  };
+  segOpts('#hrBand', BANDS.map(b => b.label), 1, i => { band = i; drawBand(); });
+  onTheme(drawBand);
+
+  /* Decibel safety chart */
+  const DB_EX = [
+    { l: 'Whisper (20)', v: 20 },
+    { l: 'Chat (60)', v: 60 },
+    { l: 'Road (85)', v: 85 },
+    { l: 'Concert (110)', v: 110 },
+    { l: 'Jet (130)', v: 130 }
+  ];
+  const DB_REFS = [
+    [0, 'Threshold of human hearing'],
+    [20, 'Quiet whisper or rustling leaves'],
+    [40, 'Quiet library'],
+    [60, 'Normal conversation'],
+    [75, 'Vacuum cleaner or classroom chatter'],
+    [85, 'Busy road / hairdryer — prolonged exposure risks hearing damage!'],
+    [100, 'Headphones at full volume or pneumatic drill'],
+    [110, 'Live rock concert or nightclub speakers'],
+    [120, 'Thunderclap or siren close by — threshold of pain'],
+    [130, 'Jet aircraft taking off nearby — instant ear damage risk']
+  ];
+  $('#dbPreset').innerHTML = DB_EX.map((x, i) => `<button type="button" data-v="${x.v}">${x.l}</button>`).join('');
+  const dbEl = $('#dbVal'), dbSvg = $('#dbSvg');
+
+  const drawDb = () => {
+    const db = +dbEl.value;
+    $('#dbValV').textContent = db + ' dB';
+    $$('#dbPreset button').forEach(b => b.classList.toggle('on', +b.dataset.v === db));
+
+    const ox = 24, W = 372;
+    const X = v => ox + (v / 130) * W;
+    let s = `<rect width="420" height="220" fill="${CL['surface-2']}"/>`;
+    s += `<text x="210" y="22" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Decibel (dB) Loudness &amp; Hearing Safety Scale</text>`;
+    // Safe / Caution / Danger zones
+    s += `<rect x="${X(0)}" y="52" width="${X(70) - X(0)}" height="38" rx="4" fill="#2b8a3e" opacity=".82"/>`;
+    s += `<rect x="${X(70)}" y="52" width="${X(85) - X(70)}" height="38" fill="#d97706" opacity=".85"/>`;
+    s += `<rect x="${X(85)}" y="52" width="${X(130) - X(85)}" height="38" rx="4" fill="#c92a2a" opacity=".88"/>`;
+    s += `<text x="${(X(0) + X(70)) / 2}" y="75" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Safe (0–70 dB)</text>`;
+    s += `<text x="${(X(85) + X(130)) / 2}" y="75" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Danger (&gt; 85 dB)</text>`;
+    // 85 dB danger threshold line
+    s += `<line x1="${X(85)}" y1="36" x2="${X(85)}" y2="118" stroke="${CL.bad}" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+    s += `<text x="${X(85)}" y="132" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.bad}">85 dB safety limit</text>`;
+    // Scale ticks
+    [0, 20, 40, 60, 85, 110, 130].forEach(v => {
+      s += `<line x1="${X(v)}" y1="90" x2="${X(v)}" y2="98" stroke="${CL['ink-2']}" stroke-width="1.4"/>`;
+      s += `<text x="${X(v)}" y="110" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">${v}</text>`;
+    });
+    // Pointer
+    const px = X(db);
+    s += `<polygon points="${px},50 ${px - 8},34 ${px + 8},34" fill="${CL.ink}"/>`;
+    s += `<line x1="${px}" y1="50" x2="${px}" y2="92" stroke="#fff" stroke-width="3"/>`;
+    // Example markers along bottom
+    const ex = [[20, '🤫', '20 dB'], [60, '🗣️', '60 dB'], [85, '🚗', '85 dB'], [110, '🎸', '110 dB'], [130, '✈️', '130 dB']];
+    ex.forEach(([v, em, t]) => {
+      s += `<text x="${X(v)}" y="168" text-anchor="middle" font-size="20">${em}</text>`;
+      s += `<text x="${X(v)}" y="185" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL['ink-2']}">${t}</text>`;
+    });
+    s += `<text x="210" y="208" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Every +10 dB sounds roughly twice as loud (10× the sound intensity)</text>`;
+    dbSvg.innerHTML = s;
+
+    let ref = DB_REFS[0];
+    DB_REFS.forEach(r => { if (Math.abs(r[0] - db) <= Math.abs(ref[0] - db)) ref = r; });
+    const risk = db <= 70 ? ['Safe level', 'g', 'Safe for everyday listening without hearing protection.']
+      : db <= 85 ? ['Caution — watch exposure time', 'w', 'Long daily exposure around 80–85 dB starts straining inner-ear hair cells. Take quiet breaks or lower volume.']
+      : ['Danger — ear protection needed!', 'b', 'Above 85 dB, loud sound can permanently bend or destroy delicate hair cells in the cochlea. Wear <b>ear defenders</b> or <b>earplugs</b>, lower headphone volume and stand further from speakers.'];
+    $('#dbInfo').innerHTML = `<h3><span class="badge ${risk[1]}">${risk[0]}</span> ${db} dB</h3>
+      <p class="small" style="margin:0 0 .5em"><b>Typical source:</b> ${ref[1]}.</p>
+      <p class="small" style="margin:0">${risk[2]}</p>`;
+  };
+  $('#dbPreset').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dbEl.value = b.dataset.v; drawDb(); });
+  dbEl.addEventListener('input', drawDb);
+  onTheme(drawDb);
+
+  quiz($('#hrQuiz'), [
+    qz('In which medium does sound travel the fastest?', 'Steel (solid)', ['Water (liquid)', 'Air (gas)', 'A vacuum'], 'Solid particles are tightly packed with strong bonds, passing longitudinal vibrations fastest (~5,100 m/s in steel).'),
+    qz('A sound wave in air (340 m/s) has a frequency of 170 Hz. What is its wavelength?', '2.0 m', ['0.5 m', '57,800 m'], 'Using v = f × λ → λ = v ÷ f = 340 ÷ 170 = 2.0 m.'),
+    qz('A fishing boat sends a sonar pulse down into seawater (1,500 m/s) and receives the echo 0.6 s later. How deep is the seabed?', '450 m', ['900 m', '1,800 m'], 'd = (v × t) ÷ 2 = (1,500 × 0.6) ÷ 2 = 900 ÷ 2 = 450 m.'),
+    qz('Why is ultrasound chosen over X-rays for routine scans of unborn babies?', 'Ultrasound is non-ionising and does not damage living cells', ['Ultrasound is brighter than X-rays', 'Humans can hear ultrasound clearly'], 'Ultrasound uses high-frequency sound waves (> 20 kHz), avoiding ionising radiation risk.')
+  ]);
+})();
+
+/* ---------- 5. Sound-signal sorter & review quiz ---------- */
+(() => {
+  sorter($('#sigSort'), [
+    { id: 'amp', label: '📢 Amplitude & Loudness' },
+    { id: 'freq', label: '🎵 Frequency & Pitch' },
+    { id: 'echo', label: '🦇 Ultrasound & Echoes' }
+  ], [
+    { t: 'Height of a wave from centre line to crest', b: 'amp' },
+    { t: 'Measured in decibels (dB); above 85 dB risks ear damage', b: 'amp' },
+    { t: 'Turning up an amplifier makes the trace taller', b: 'amp' },
+    { t: 'Number of complete waves per second, in Hertz (Hz)', b: 'freq' },
+    { t: 'Calculated using f = N ÷ t from an oscilloscope trace', b: 'freq' },
+    { t: 'Playing a higher note packs more waves across the screen', b: 'freq' },
+    { t: 'Sound above 20,000 Hz used for safe prenatal scans', b: 'echo' },
+    { t: 'Measuring seabed depth with sonar using d = v × t ÷ 2', b: 'echo' },
+    { t: 'Bats locating prey in the dark by timing reflected pulses', b: 'echo' }
+  ]);
+
+  quiz($('#srQuiz'), [
+    qz('A sound engineer boosts the amplifier gain on a recorded guitar track. What happens to the oscilloscope trace?', 'The wave becomes taller, with the same number of waves across the screen', ['More waves squeeze onto the screen at the same height', 'The wave becomes flatter and wider'], 'Amplification increases amplitude (loudness) without altering frequency (pitch).'),
+    qz('Why can astronauts in outer space not hear an explosion outside their spacecraft?', 'Outer space is a vacuum with no particles to carry longitudinal sound waves', ['Sound travels too fast in space to hear', 'The frequency is always below 20 Hz'], 'Sound is a mechanical longitudinal wave and requires a medium of particles.'),
+    qz('Which frequency is classified as ultrasound?', '40,000 Hz (40 kHz)', ['15 Hz', '440 Hz', '12,000 Hz'], 'Ultrasound is any sound wave above the 20,000 Hz upper limit of human hearing.'),
+    qz('How do ear defenders protect workers operating loud machinery at 105 dB?', 'They absorb and block sound wave energy before it reaches the eardrum', ['They increase the frequency into infrasound', 'They speed up the sound wave in air'], 'Absorbing acoustic energy lowers the decibel level reaching delicate inner-ear hair cells.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

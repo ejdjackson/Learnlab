@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dominant and Recessive Alleles Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#862e9c; --accent-soft:#f8f0fc; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#e599f7; --accent-soft:#2d1236; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#e599f7; --accent-soft:#2d1236; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#f8f0fc 0%,#e599f7 18%,#ae3ec9 45%,#862e9c 72%,#290a33 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-65px;bottom:-60px;width:380px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.38rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.25rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Genetic plum-violet accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.badge.p{background:var(--accent-soft);color:var(--accent)}
+.ctrl-lbl{font-size:.82rem;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+.ctrl-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px}
+
+:root[data-theme="dark"] .btn.primary{color:#290a33}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#290a33}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Biological systems: inheritance · Biology · Fourth Level</div>
+    <h1>Dominant &amp; Recessive Alleles</h1>
+    <p class="sub">Solve monohybrid genetic crosses at Fourth Level. Explore how allele pairs on chromosomes control genotypes and phenotypes, build live Punnett squares, follow classic P → F₁ → F₂ inheritance, simulate random fertilisation, and separate single-gene, polygenic and environmental variation.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-14c</span>
+      <span class="chip"><b>3 : 1</b> F₂ phenotype ratio</span>
+      <span class="chip"><b>2×2</b> Punnett squares</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroGen"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#alleles">1 · Genes &amp; alleles</a>
+    <a href="#punnett">2 · Punnett squares</a>
+    <a href="#generations">3 · P → F₁ → F₂ cross</a>
+    <a href="#random">4 · Random fertilisation</a>
+    <a href="#terms">5 · Terms &amp; variation</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 GENES, ALLELES, GENOTYPE & PHENOTYPE -->
+<section class="topic" id="alleles">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Genes, alleles, genotype &amp; phenotype</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14c</span><span class="tag">Fourth Level</span><span class="tag">Builds on SCN 3-14b</span></div>
+  <p class="lead">Every body cell holds matching pairs of <b>chromosomes</b> — one inherited from your mother and one from your father. A <b>gene</b> is a short section of DNA on a chromosome that codes for a characteristic. Different versions of the same gene are called <b>alleles</b>. A <b>dominant</b> allele (capital letter, e.g. <b>B</b>) always shows up if even one copy is present. A <b>recessive</b> allele (lower-case letter, e.g. <b>b</b>) only shows up when <i>both</i> chromosomes carry it. The pair of alleles is the <b>genotype</b> (<b>BB</b>, <b>Bb</b> or <b>bb</b>); the visible feature is the <b>phenotype</b>.</p>
+
+  <div class="card">
+    <h3>Interactive chromosome-pair explorer</h3>
+    <div class="ctrl-row">
+      <div>
+        <div class="ctrl-lbl">1. Choose a characteristic</div>
+        <div class="seg" id="alTrait" role="group" aria-label="Choose a characteristic"></div>
+      </div>
+      <div>
+        <div class="ctrl-lbl">2. Choose the allele pair (genotype)</div>
+        <div class="seg" id="alPair" role="group" aria-label="Choose an allele pair"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="alSvg" viewBox="0 0 420 245" role="img" aria-label="Chromosome pair and expressed phenotype diagram"></svg>
+      <div class="info" id="alInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — always use the same letter!</b> Both alleles of a single gene must use the <b>same letter</b>: capital for dominant, lower-case for recessive — for example <b>B</b> for brown fur and <b>b</b> for white fur, <b>NOT</b> <i>B</i> and <i>w</i>. Writing two different letters looks like two separate genes! Also avoid letters whose capital and lower-case look too alike (such as C/c or S/s).</div>
+  </div>
+</section>
+
+<!-- 2 PUNNETT SQUARE BUILDER -->
+<section class="topic" id="punnett">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Interactive monohybrid Punnett square builder</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14c</span><span class="tag">Monohybrid crosses</span><span class="tag">Ratios &amp; percentages</span></div>
+  <p class="lead">A <b>monohybrid cross</b> tracks the inheritance of a single characteristic controlled by one gene. When a parent makes <b>gametes</b> (sex cells: sperm/egg or pollen/ovule), each gamete receives just <b>one</b> allele from the pair. A <b>Punnett square</b> combines all possible parental gametes to predict the <b>genotype ratio</b> and <b>phenotype ratio</b> of the offspring.</p>
+
+  <div class="card">
+    <div class="ctrl-row">
+      <div>
+        <div class="ctrl-lbl">Trait</div>
+        <div class="seg" id="psTrait" role="group" aria-label="Choose trait for Punnett square"></div>
+      </div>
+      <div>
+        <div class="ctrl-lbl">Parent 1 genotype</div>
+        <div class="seg" id="psP1" role="group" aria-label="Parent 1 genotype"></div>
+      </div>
+      <div>
+        <div class="ctrl-lbl">Parent 2 genotype</div>
+        <div class="seg" id="psP2" role="group" aria-label="Parent 2 genotype"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="psSvg" viewBox="0 0 420 278" role="img" aria-label="Interactive 2 by 2 Punnett square"></svg>
+      <div class="info" id="psInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Three classic crosses to remember:</b> <b>TT × tt</b> gives <b>100% Tt</b> (all dominant); <b>Tt × Tt</b> gives a <b>3 : 1</b> phenotype ratio (<b>1 : 2 : 1</b> genotype ratio); and <b>Tt × tt</b> gives a <b>1 : 1</b> (50% : 50%) phenotype and genotype ratio.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: monohybrid Punnett squares</h3>
+    <div id="psQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 P -> F1 -> F2 CLASSIC MENDELIAN CROSS -->
+<section class="topic" id="generations">
+  <div class="sec-head"><span class="sec-num">03</span><h2>P → F₁ → F₂ classic Mendelian cross</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14c</span><span class="tag">True-breeding P</span><span class="tag">Reappearing recessive</span></div>
+  <p class="lead">How can a characteristic skip a generation and reappear in the grandchildren? Geneticists trace three generations: the <b>P</b> (parental) generation of two contrasting homozygous (true-breeding) parents (<b>TT × tt</b>); the <b>F₁</b> (first filial) generation, where every offspring is heterozygous (<b>Tt</b>) and the recessive trait disappears from view; and the <b>F₂</b> (second filial) generation (<b>Tt × Tt</b>), where the hidden recessive phenotype pops right back out in a <b>3 : 1</b> ratio!</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="genStep" role="group" aria-label="Choose generation"></div>
+      <div class="row">
+        <div class="seg" id="genTrait" role="group" aria-label="Choose Mendelian trait"></div>
+        <button class="btn" id="genPrev" type="button">◀ Prev</button>
+        <button class="btn primary" id="genNext" type="button">Next ▶</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="genSvg" viewBox="0 0 420 270" role="img" aria-label="P to F1 to F2 three generation cross diagram"></svg>
+      <div class="info" id="genInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Why did the recessive trait vanish in F₁?</b> It was <i>not</i> destroyed or blended away. Every F₁ plant carried the hidden recessive <b>t</b> allele alongside a dominant <b>T</b> allele. When two F₁ plants are crossed, half their gametes carry <b>t</b>, so 1 in 4 F₂ offspring inherit <b>tt</b>!</div>
+  </div>
+</section>
+
+<!-- 4 RANDOM FERTILISATION SIMULATOR -->
+<section class="topic" id="random">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Why real ratios differ from predictions</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14c</span><span class="tag">Random fertilisation</span><span class="tag">Sample size</span></div>
+  <p class="lead">A Punnett square for <b>Tt × Tt</b> predicts a <b>3 : 1</b> (75% : 25%) ratio — yet real litters of mice or small packets of pea seeds often turn out 2:2, 4:0 or 1:3. Why? Because <b>fertilisation is a random process</b>! Which sperm meets which egg is pure chance, just like tossing coins. Small samples bounce around wildly; only when <b>large numbers</b> of offspring are bred does the observed ratio settle close to 3 : 1.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div class="row">
+        <button class="btn primary" id="rf4" type="button">🌱 Breed 4 offspring</button>
+        <button class="btn" id="rf40" type="button">🌿 Breed 40 offspring</button>
+        <button class="btn" id="rfReset" type="button">↺ Clear &amp; restart</button>
+      </div>
+      <span class="small muted">Cross: <b>Tt × Tt</b> (predicted 75% Tall : 25% Dwarf)</span>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Fresh random trial size (step up to test sample size)</span><b id="rfNV"></b></div>
+      <input type="range" id="rfN" min="4" max="200" step="4" value="4">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="rfSvg" viewBox="0 0 420 265" role="img" aria-label="Random fertilisation offspring simulator and ratio bar chart"></svg>
+      <div class="info" id="rfInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: random fertilisation &amp; sample size</h3>
+    <div id="rfQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 VOCABULARY SORTER, VARIATION & PUNNETT QUICK CHECK -->
+<section class="topic" id="terms">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Genetics vocabulary &amp; types of variation</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14c</span><span class="tag">Discrete vs continuous</span><span class="tag">Inherited vs environmental</span></div>
+  <p class="lead">Not every human or plant feature follows a simple single-gene 3 : 1 pattern. Characteristics controlled by <b>one gene</b> show <b>discrete variation</b> (clear-cut categories like blood group or pea height). Most traits — such as adult height, hand span or skin colour — are <b>polygenic</b> (controlled by <b>many genes</b> working together), producing <b>continuous variation</b> across a smooth range. Finally, remember that many features are shaped by <b>both inherited genes and the environment</b> (such as diet, sunlight or exercise).</p>
+
+  <div class="card">
+    <h3>Compare single-gene, polygenic &amp; environmental variation</h3>
+    <div class="seg" id="varMode" role="group" aria-label="Variation type" style="margin-bottom:12px"></div>
+    <div class="grid2">
+      <svg class="scene" id="varSvg" viewBox="0 0 420 220" role="img" aria-label="Variation distribution and genes versus environment diagram"></svg>
+      <div class="info" id="varInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Genetics vocabulary sorter</h3>
+    <p class="small muted">Click a chip (or drag it) into <b>Genotype</b>, <b>Phenotype</b> or <b>Dominant / Recessive rule</b>, then press <b>Check</b>.</p>
+    <div id="genSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: solve the Punnett-square problems</h3>
+    <div id="genQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-14c. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-14c: <i>I can use my understanding of how characteristics are inherited to solve simple genetic problems and relate this to my understanding of DNA, genes and chromosomes.</i> · Benchmarks: gene, allele, dominant, recessive, genotype, phenotype, homozygous and heterozygous; monohybrid crosses and Punnett squares (P → F₁ → F₂); explaining differences between predicted and observed ratios through random fertilisation; single-gene vs polygenic traits and inherited vs environmental variation.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); SQA Biology inheritance guidance. Traits such as tongue rolling and earlobes are used in simplified single-gene form to practise monohybrid problem-solving.</p>
+    <p>S2 / S3 Science · Biological systems · Biology · Fourth Level · Related pages: <a href="SCN 3-14b - Biological Systems - DNA and Inheritance Lab.html" class="otherlink" data-file="SCN 3-14b - Biological Systems - DNA and Inheritance Lab.html">DNA and Inheritance (Third Level)</a> · <a href="SCN 4-14b - Biological Systems - Sexual and Asexual Reproduction Lab.html" class="otherlink" data-file="SCN 4-14b - Biological Systems - Sexual and Asexual Reproduction Lab.html">Sexual and Asexual Reproduction</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "alleles4", "name": "S2/S3 Dominant and Recessive Alleles Lab", "file": "alleles4-progress.json", "topic": "dominant and recessive alleles and monohybrid crosses", "emoji": "🧬", "links": {}};
+
+const FLASHCARDS = [
+  ['Genes & alleles', 'What is a gene?', 'A section of DNA on a chromosome that codes for a specific characteristic (by coding for a protein).'],
+  ['Genes & alleles', 'What is an allele?', 'A different form or version of the same gene (for example, T for tall stem and t for dwarf stem).'],
+  ['Genes & alleles', 'What is a dominant allele?', 'An allele that is always expressed in the phenotype whenever at least one copy is present (written as a capital letter, e.g. B).'],
+  ['Genes & alleles', 'What is a recessive allele?', 'An allele whose characteristic only shows in the phenotype when two copies are present (written as a lower-case letter, e.g. b).'],
+  ['Genes & alleles', 'What is the difference between genotype and phenotype?', 'Genotype is the pair of alleles an organism carries (e.g. Bb); phenotype is the visible characteristic produced (e.g. brown fur).'],
+  ['Genes & alleles', 'What do homozygous and heterozygous mean?', 'Homozygous means two identical alleles (BB or bb, also called true-breeding); heterozygous means two different alleles (Bb).'],
+
+  ['Punnett squares', 'What is a monohybrid cross?', 'A genetic cross that follows the inheritance of one characteristic controlled by a single gene.'],
+  ['Punnett squares', 'Why do we always use the same letter for both alleles of one gene?', 'To show they are two versions of the same gene — e.g. B (brown) and b (white), never B and w.'],
+  ['Punnett squares', 'How many alleles for a gene does each gamete (sperm or egg) carry?', 'Only one allele — because chromosomes split during gamete formation, then pair up again at fertilisation.'],
+  ['Punnett squares', 'What is the result of crossing TT × tt?', '100% heterozygous Tt offspring, all showing the dominant (tall) phenotype.'],
+  ['Punnett squares', 'What are the genotype and phenotype ratios of Tt × Tt?', 'Genotype ratio 1 TT : 2 Tt : 1 tt; phenotype ratio 3 dominant : 1 recessive (75% : 25%).'],
+  ['Punnett squares', 'What are the genotype and phenotype ratios of Tt × tt?', 'Genotype ratio 1 Tt : 1 tt; phenotype ratio 1 dominant : 1 recessive (50% : 50%).'],
+
+  ['P, F₁ & F₂ crosses', 'What do the letters P, F₁ and F₂ stand for in genetics?', 'P = parental generation; F₁ = first filial (offspring) generation; F₂ = second filial generation (offspring of crossing two F₁ individuals).'],
+  ['P, F₁ & F₂ crosses', 'What does “true-breeding” mean for a P generation parent?', 'It is homozygous (TT or tt), so all of its gametes carry the exact same allele.'],
+  ['P, F₁ & F₂ crosses', 'Why does the recessive phenotype disappear in the F₁ generation of TT × tt?', 'Every F₁ offspring is heterozygous (Tt), so the dominant T allele masks the recessive t allele.'],
+  ['P, F₁ & F₂ crosses', 'How does the recessive trait reappear in the F₂ generation?', 'Both F₁ parents (Tt) pass on t in half of their gametes, so 1 in 4 F₂ offspring inherit tt and show the recessive phenotype.'],
+  ['P, F₁ & F₂ crosses', 'How can a test cross reveal whether a tall plant is TT or Tt?', 'Cross it with a dwarf plant (tt). If any dwarf offspring appear, the tall parent must be heterozygous (Tt).'],
+
+  ['Random fertilisation', 'Why do real offspring ratios in small families often differ from 3 : 1?', 'Fertilisation is a random process — which gamete fuses with which happens by chance, so small samples can deviate from predicted ratios.'],
+  ['Random fertilisation', 'How can a geneticist get observed ratios closer to the predicted 3 : 1 ratio?', 'Breed and count a much larger sample size of offspring so random fluctuations average out.'],
+  ['Random fertilisation', 'If two heterozygous (Bb) mice have 3 brown babies in a row, what is the chance the 4th is white (bb)?', 'Still 25% (1 in 4) — every fertilisation is an independent random event with no memory of earlier births.'],
+  ['Random fertilisation', 'In a Tt × Tt cross, what percentage of offspring are predicted to be heterozygous (Tt)?', '50% (2 out of 4 squares in the Punnett square).'],
+  ['Random fertilisation', 'In a Tt × Tt cross, what percentage of offspring are predicted to be homozygous (TT or tt)?', '50% in total — 25% homozygous dominant (TT) plus 25% homozygous recessive (tt).'],
+
+  ['Variation & genetics', 'What is discrete variation? Give an example.', 'Variation that falls into clear-cut, separate categories — usually controlled by a single gene, e.g. ABO blood group or pea stem height.'],
+  ['Variation & genetics', 'What is polygenic inheritance?', 'Inheritance where a characteristic is controlled by many genes acting together, producing continuous variation (a smooth range of values).'],
+  ['Variation & genetics', 'Give two examples of polygenic traits showing continuous variation.', 'Human height, hand span, body mass, skin tone or leaf length.'],
+  ['Variation & genetics', 'Give an example of purely inherited variation and purely environmental variation.', 'Purely inherited: ABO blood group; purely environmental: scars, tattoos or the accent/language you speak.'],
+  ['Variation & genetics', 'Why is human height affected by both genes and the environment?', 'You inherit many genes setting your potential height, but nutrition, health and childhood conditions affect how much of that potential you reach.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Genes, alleles & genotypes', x: `A section of DNA on a chromosome that codes for a characteristic is a [[gene|gamete|phenotype|cell]]. Different versions of the same gene are called [[alleles|organs|clones|mutagens]]. An allele that shows in the phenotype whenever at least one copy is present is [[dominant|recessive|environmental|polygenic]]. The pair of alleles an organism carries is its [[genotype|phenotype|chromosome|habitat]], while an individual with two different alleles such as Bb is [[heterozygous|homozygous|true-breeding|recessive]].` },
+  { h: 'Monohybrid Punnett squares', x: `A genetic cross tracking one characteristic controlled by one gene is a [[monohybrid|polygenic|asexual|environmental]] cross. Both alleles of one gene must be written using the [[same letter|opposite colours|two different letters|numbers only]], with a capital letter for dominant and lower-case for recessive. Each gamete carries only [[one|two|four|forty-six]] allele for that gene. Crossing TT × tt produces [[100% Tt|50% TT and 50% tt|75% tall and 25% dwarf|all tt]] offspring, whereas crossing Tt × tt produces a [[1 : 1|3 : 1|2 : 1|4 : 0]] phenotype ratio.` },
+  { h: 'P, F₁ and F₂ generations', x: `In a classic Mendelian cross, the P generation starts with two contrasting [[homozygous|heterozygous|polygenic|random]] (true-breeding) parents. All offspring in the [[F₁|P|F₂|gamete]] generation are heterozygous and show only the dominant phenotype. The recessive allele is not lost; it is simply [[masked|destroyed|mutated|deleted]] by the dominant allele. Crossing two F₁ individuals (Tt × Tt) produces the F₂ generation with a genotype ratio of [[1 : 2 : 1|3 : 1|1 : 1|4 : 0]] and a phenotype ratio of [[3 : 1|1 : 1|1 : 2 : 1|2 : 2]].` },
+  { h: 'Random fertilisation & sample size', x: `A Punnett square gives the [[predicted|guaranteed|exact|forced]] ratio of offspring, not a fixed promise for small families. Real litters of four mice often show 2 : 2 or 4 : 0 instead of 3 : 1 because fertilisation is a [[random|controlled|identical|reversible]] process. Each fertilisation is independent, so two Bb parents always have a [[25%|50%|75%|0%]] chance of a bb baby on any birth. Observed ratios match predictions much more closely when scientists breed a [[large|tiny|single|zero]] number of offspring. In a Tt × Tt cross, [[50%|25%|75%|100%]] of offspring are expected to be heterozygous.` },
+  { h: 'Single-gene, polygenic & environmental variation', x: `Characteristics controlled by a single gene that fall into clear-cut categories show [[discrete|continuous|environmental|learned]] variation. Traits such as human height and hand span are controlled by many genes working together — this is called [[polygenic|monohybrid|recessive|homozygous]] inheritance. Polygenic traits typically produce a smooth range of measurements known as [[continuous|discrete|identical|true-breeding]] variation. ABO blood group is purely [[inherited|environmental|behavioural|acquired]], whereas adult height depends on both inherited genes and [[the environment|single alleles|Punnett squares|cell division]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can define chromosome, gene, allele, dominant and recessive accurately.', 'SCN 4-14c'],
+  ['I can distinguish between an organism’s genotype and its phenotype.', 'SCN 4-14c'],
+  ['I can identify homozygous (TT, tt) and heterozygous (Tt) genotypes using matching allele letters.', 'SCN 4-14c'],
+  ['I can construct a monohybrid Punnett square to predict offspring genotypes and phenotypes.', 'SCN 4-14c'],
+  ['I can state the expected ratios for key crosses (TT × tt → all Tt; Tt × Tt → 3:1; Tt × tt → 1:1).', 'SCN 4-14c'],
+  ['I can trace alleles through P, F₁ and F₂ generations and explain how a recessive trait reappears in F₂.', 'SCN 4-14c'],
+  ['I can explain why observed ratios in small samples often differ from predicted ratios due to random fertilisation.', 'SCN 4-14c'],
+  ['I can distinguish single-gene from polygenic inheritance, and inherited from environmental variation.', 'SCN 4-14c']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--accent-soft', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: DNA helix & 2×2 Punnett square ---------- */
+(() => {
+  const g = $('#heroGen'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000;
+    let h = '';
+    // Subtle glow behind Punnett square
+    h += `<circle cx="245" cy="215" r="130" fill="#f8f0fc" opacity=".09"/>`;
+    // DNA double helix on left side of hero art
+    let p1 = '', p2 = '', rungs = '';
+    for (let i = 0; i <= 18; i++) {
+      const y = 78 + i * 14;
+      const ph = i * 0.45 + s * 1.4;
+      const x1 = 112 + Math.sin(ph) * 28;
+      const x2 = 112 - Math.sin(ph) * 28;
+      p1 += (i ? 'L' : 'M') + x1.toFixed(1) + ',' + y;
+      p2 += (i ? 'L' : 'M') + x2.toFixed(1) + ',' + y;
+      if (i % 2 === 0) {
+        const op = 0.45 + 0.45 * Math.abs(Math.sin(ph));
+        rungs += `<line x1="${x1.toFixed(1)}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y}" stroke="#f3d9fa" stroke-width="2.6" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`;
+        rungs += `<circle cx="${x1.toFixed(1)}" cy="${y}" r="3.4" fill="#fff" opacity=".88"/><circle cx="${x2.toFixed(1)}" cy="${y}" r="3.4" fill="#e599f7" opacity=".92"/>`;
+      }
+    }
+    h += rungs;
+    h += `<path d="${p1}" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" opacity=".88"/>`;
+    h += `<path d="${p2}" fill="none" stroke="#eebefa" stroke-width="4.2" stroke-linecap="round" opacity=".82"/>`;
+
+    // 2x2 Punnett square grid on right side
+    const gx = 205, gy = 148, sz = 58, pulse = 0.5 + 0.5 * Math.sin(s * 1.8);
+    // Gamete headers
+    h += `<circle cx="${gx + 29}" cy="${gy - 22}" r="14" fill="rgba(255,255,255,.22)" stroke="#f8f0fc" stroke-width="1.5"/>`;
+    h += `<text x="${gx + 29}" y="${gy - 17}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">T</text>`;
+    h += `<circle cx="${gx + 91}" cy="${gy - 22}" r="14" fill="rgba(255,255,255,.14)" stroke="#eebefa" stroke-width="1.5"/>`;
+    h += `<text x="${gx + 91}" y="${gy - 17}" text-anchor="middle" font-size="14" font-weight="800" fill="#f8f0fc">t</text>`;
+
+    h += `<circle cx="${gx - 22}" cy="${gy + 29}" r="14" fill="rgba(255,255,255,.22)" stroke="#f8f0fc" stroke-width="1.5"/>`;
+    h += `<text x="${gx - 22}" y="${gy + 34}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">T</text>`;
+    h += `<circle cx="${gx - 22}" cy="${gy + 91}" r="14" fill="rgba(255,255,255,.14)" stroke="#eebefa" stroke-width="1.5"/>`;
+    h += `<text x="${gx - 22}" y="${gy + 96}" text-anchor="middle" font-size="14" font-weight="800" fill="#f8f0fc">t</text>`;
+
+    const cells = [
+      { x: gx, y: gy, txt: 'TT', rec: false, a: 0.24 + 0.08 * pulse },
+      { x: gx + 62, y: gy, txt: 'Tt', rec: false, a: 0.20 + 0.06 * (1 - pulse) },
+      { x: gx, y: gy + 62, txt: 'Tt', rec: false, a: 0.20 + 0.06 * (1 - pulse) },
+      { x: gx + 62, y: gy + 62, txt: 'tt', rec: true, a: 0.14 + 0.10 * pulse }
+    ];
+    cells.forEach(c => {
+      h += `<rect x="${c.x}" y="${c.y}" width="${sz}" height="${sz}" rx="12" fill="${c.rec ? 'rgba(116,185,240,' + (c.a + 0.1).toFixed(2) + ')' : 'rgba(255,255,255,' + c.a.toFixed(2) + ')'}" stroke="${c.rec ? '#a5d8ff' : '#f8f0fc'}" stroke-width="2"/>`;
+      h += `<text x="${c.x + sz / 2}" y="${c.y + 36}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${c.txt}</text>`;
+    });
+    h += `<text x="${gx + 60}" y="${gy + 146}" text-anchor="middle" font-size="13" font-weight="700" fill="#f8f0fc" opacity=".9">3 : 1 phenotype ratio</text>`;
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Interactive chromosome-pair explorer ---------- */
+(() => {
+  const TRAITS = [
+    {
+      btn: '🐭 Mouse fur (B / b)', dom: 'B', rec: 'b',
+      domName: 'Brown fur', recName: 'White fur',
+      geneName: 'Fur pigment gene',
+      drawPhen: isDom => {
+        const coat = isDom ? '#8d5524' : '#f8f9fa';
+        const ear = isDom ? '#a86b3a' : '#e9ecef';
+        const stroke = isDom ? '#5c3412' : '#adb5bd';
+        return `
+          <ellipse cx="322" cy="148" rx="46" ry="30" fill="${coat}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="282" cy="134" r="21" fill="${coat}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="286" cy="112" r="11" fill="${ear}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="286" cy="112" r="6" fill="#ffa8a8"/>
+          <circle cx="272" cy="130" r="3.2" fill="${isDom ? '#1f1c18' : '#e03131'}"/>
+          <circle cx="261" cy="138" r="3.5" fill="#ff8787"/>
+          <path d="M366,154 Q392,158 396,134 Q399,118 386,118" fill="none" stroke="#ffa8a8" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="300" cy="176" rx="9" ry="4.5" fill="#ffa8a8"/>
+          <ellipse cx="342" cy="176" rx="9" ry="4.5" fill="#ffa8a8"/>`;
+      }
+    },
+    {
+      btn: '🌱 Pea height (T / t)', dom: 'T', rec: 't',
+      domName: 'Tall stem', recName: 'Dwarf stem',
+      geneName: 'Stem height gene',
+      drawPhen: isDom => {
+        const topY = isDom ? 56 : 122;
+        return `
+          <line x1="274" y1="54" x2="274" y2="176" stroke="${CL['ink-2']}" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <text x="268" y="62" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">2m</text>
+          <text x="268" y="126" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">0.5m</text>
+          <polygon points="300,162 350,162 344,186 306,186" fill="#c97a40"/>
+          <rect x="296" y="156" width="58" height="8" rx="3" fill="#b0652f"/>
+          <line x1="325" y1="156" x2="325" y2="${topY}" stroke="#2b8a3e" stroke-width="5.5" stroke-linecap="round"/>
+          ${isDom
+            ? `<ellipse cx="310" cy="128" rx="14" ry="7" transform="rotate(-20 310 128)" fill="#40c057"/>
+               <ellipse cx="340" cy="108" rx="14" ry="7" transform="rotate(20 340 108)" fill="#2f9e44"/>
+               <ellipse cx="310" cy="84" rx="14" ry="7" transform="rotate(-22 310 84)" fill="#40c057"/>
+               <ellipse cx="340" cy="68" rx="13" ry="6.5" transform="rotate(22 340 68)" fill="#51cf66"/>
+               <circle cx="325" cy="52" r="7" fill="#ae3ec9"/>`
+            : `<ellipse cx="312" cy="142" rx="12" ry="6" transform="rotate(-18 312 142)" fill="#40c057"/>
+               <ellipse cx="338" cy="134" rx="12" ry="6" transform="rotate(18 338 134)" fill="#2f9e44"/>
+               <circle cx="325" cy="118" r="6" fill="#ae3ec9"/>`}`;
+      }
+    },
+    {
+      btn: '👂 Earlobes (E / e)', dom: 'E', rec: 'e',
+      domName: 'Free earlobes', recName: 'Attached earlobes',
+      geneName: 'Earlobe shape gene',
+      drawPhen: isDom => {
+        const lobe = isDom
+          ? `<path d="M308,160 C306,182 328,186 334,168 C338,158 344,148 344,124 C344,92 310,82 296,104 C290,114 294,132 302,146" fill="#f1c27d" stroke="#8d5524" stroke-width="2.5"/>`
+          : `<path d="M304,158 C306,170 318,174 330,164 C340,155 344,145 344,124 C344,92 310,82 296,104 C290,114 294,132 302,148" fill="#f1c27d" stroke="#8d5524" stroke-width="2.5"/>`;
+        return `
+          <line x1="302" y1="78" x2="302" y2="188" stroke="#8d5524" stroke-width="2" stroke-dasharray="4 3" opacity=".55"/>
+          ${lobe}
+          <path d="M312,110 C328,104 334,122 326,138 C320,148 312,146 312,134" fill="none" stroke="#8d5524" stroke-width="2"/>
+          ${isDom
+            ? `<circle cx="319" cy="172" r="10" fill="none" stroke="${CL.accent}" stroke-width="2.2" stroke-dasharray="3 2"/><text x="396" y="182" text-anchor="end" font-size="10.5" font-weight="700" fill="${CL.accent}">hangs free</text>`
+            : `<circle cx="308" cy="162" r="10" fill="none" stroke="${CL.blue}" stroke-width="2.2" stroke-dasharray="3 2"/><text x="396" y="182" text-anchor="end" font-size="10.5" font-weight="700" fill="${CL.blue}">joins side</text>`}`;
+      }
+    }
+  ];
+
+  let ti = 0, pi = 1; // start on heterozygous (Bb) so dominant masking is immediately visible!
+
+  const renderPairBtns = () => {
+    const tr = TRAITS[ti];
+    const opts = [
+      `${tr.dom}${tr.dom} (homozygous dom.)`,
+      `${tr.dom}${tr.rec} (heterozygous)`,
+      `${tr.rec}${tr.rec} (homozygous rec.)`
+    ];
+    $('#alPair').innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" class="${i === pi ? 'on' : ''}">${o}</button>`).join('');
+  };
+
+  const draw = () => {
+    const tr = TRAITS[ti];
+    const a1 = pi < 2 ? tr.dom : tr.rec;
+    const a2 = pi === 0 ? tr.dom : tr.rec;
+    const geno = a1 + a2;
+    const isDom = pi < 2;
+    const phen = isDom ? tr.domName : tr.recName;
+    const typeLbl = pi === 0 ? 'Homozygous dominant' : pi === 1 ? 'Heterozygous' : 'Homozygous recessive';
+    const badgeCls = pi === 0 ? 'p' : pi === 1 ? 'w' : 'n';
+
+    const chrom = (cx, label, allele) => {
+      const domA = allele === tr.dom;
+      const bandFill = domA ? CL.accent : CL.blue;
+      return `
+        <text x="${cx}" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">${label}</text>
+        <rect x="${cx - 14}" y="42" width="28" height="62" rx="14" fill="${CL.surface}" stroke="${CL['ink-2']}" stroke-width="2"/>
+        <rect x="${cx - 14}" y="116" width="28" height="72" rx="14" fill="${CL.surface}" stroke="${CL['ink-2']}" stroke-width="2"/>
+        <circle cx="${cx}" cy="110" r="8" fill="${CL.line}" stroke="${CL['ink-2']}" stroke-width="1.8"/>
+        <rect x="${cx - 16}" y="134" width="32" height="28" rx="6" fill="${bandFill}"/>
+        <text x="${cx}" y="154" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">${allele}</text>`;
+    };
+
+    let s = `<rect width="420" height="245" fill="${CL['surface-2']}"/>`;
+    s += chrom(66, 'From mother', a1);
+    s += chrom(146, 'From father', a2);
+    s += `<text x="106" y="210" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">${tr.geneName}</text>`;
+    s += `<text x="106" y="227" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">Genotype: ${geno}</text>`;
+    s += arrow(182, 126, 238, 126, 3, CL.accent);
+    s += `<text x="210" y="114" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">codes for</text>`;
+    s += `<rect x="246" y="26" width="158" height="196" rx="14" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.5"/>`;
+    s += tr.drawPhen(isDom);
+    s += `<text x="325" y="208" text-anchor="middle" font-size="13" font-weight="800" fill="${isDom ? CL.accent : CL.blue}">${phen}</text>`;
+    $('#alSvg').innerHTML = s;
+
+    const why = pi === 0
+      ? `Both chromosomes carry the dominant <b>${tr.dom}</b> allele, so the dominant phenotype (<b>${tr.domName.toLowerCase()}</b>) is expressed.`
+      : pi === 1
+      ? `One chromosome carries dominant <b>${tr.dom}</b> and the other carries recessive <b>${tr.rec}</b>. Because <b>${tr.dom}</b> is dominant, it masks <b>${tr.rec}</b> — so the phenotype is still <b>${tr.domName.toLowerCase()}</b>!`
+      : `Both chromosomes carry the recessive <b>${tr.rec}</b> allele with no dominant allele to mask it, so the recessive phenotype (<b>${tr.recName.toLowerCase()}</b>) is expressed.`;
+
+    $('#alInfo').innerHTML = `<h3><span class="badge ${badgeCls}">${typeLbl}</span> ${geno}</h3>
+      <dl class="kv">
+        <dt>Genotype</dt><dd><b>${geno}</b> (${a1} from mother, ${a2} from father)</dd>
+        <dt>Phenotype</dt><dd><b>${phen}</b></dd>
+        <dt>True-breeding?</dt><dd>${pi === 1 ? 'No — heterozygous (carries a hidden recessive allele)' : 'Yes — homozygous (all gametes carry the same allele)'}</dd>
+        <dt>Why?</dt><dd>${why}</dd>
+      </dl>`;
+  };
+
+  segOpts('#alTrait', TRAITS.map(t => t.btn), 0, i => { ti = i; renderPairBtns(); draw(); });
+  $('#alPair').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    pi = +b.dataset.i; renderPairBtns(); draw();
+  });
+  renderPairBtns();
+  onTheme(draw);
+})();
+
+/* ---------- 2. Interactive Monohybrid Punnett Square Builder ---------- */
+(() => {
+  const TRAITS = [
+    { btn: '🌱 Pea height (T/t)', D: 'T', r: 't', dom: 'Tall', rec: 'Dwarf', emD: '🌿', emR: '🌱' },
+    { btn: '🐭 Mouse fur (B/b)', D: 'B', r: 'b', dom: 'Brown', rec: 'White', emD: '🤎', emR: '🤍' },
+    { btn: '👅 Tongue rolling (R/r)', D: 'R', r: 'r', dom: 'Roller', rec: 'Non-roller', emD: '👅', emR: '➖' }
+  ];
+
+  let ti = 0, p1 = 1, p2 = 1; // Default Tt × Tt
+
+  const genoStr = (tr, idx) => idx === 0 ? tr.D + tr.D : idx === 1 ? tr.D + tr.r : tr.r + tr.r;
+  const gametes = (tr, idx) => idx === 0 ? [tr.D, tr.D] : idx === 1 ? [tr.D, tr.r] : [tr.r, tr.r];
+  const pair = (tr, a, b) => (a === tr.D || b === tr.r) ? a + b : b + a; // Capital always first
+
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+
+  const renderParentBtns = () => {
+    const tr = TRAITS[ti];
+    const opts = [tr.D + tr.D, tr.D + tr.r, tr.r + tr.r];
+    $('#psP1').innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" class="${i === p1 ? 'on' : ''}">${o}</button>`).join('');
+    $('#psP2').innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" class="${i === p2 ? 'on' : ''}">${o}</button>`).join('');
+  };
+
+  const draw = () => {
+    const tr = TRAITS[ti];
+    const g1 = gametes(tr, p1), g2 = gametes(tr, p2);
+    const cells = [
+      pair(tr, g1[0], g2[0]), pair(tr, g1[1], g2[0]),
+      pair(tr, g1[0], g2[1]), pair(tr, g1[1], g2[1])
+    ];
+    const DD = tr.D + tr.D, Dr = tr.D + tr.r, rr = tr.r + tr.r;
+    const cDD = cells.filter(x => x === DD).length;
+    const cDr = cells.filter(x => x === Dr).length;
+    const crr = cells.filter(x => x === rr).length;
+    const nDom = cDD + cDr, nRec = crr;
+
+    // Phenotype ratio text
+    let pRatio = '';
+    if (nDom === 4) pRatio = `All ${tr.dom}`;
+    else if (nRec === 4) pRatio = `All ${tr.rec}`;
+    else { const d = gcd(nDom, nRec); pRatio = `${nDom / d} : ${nRec / d}`; }
+
+    // Genotype ratio text
+    const gParts = [];
+    const gDiv = gcd(gcd(cDD, cDr), crr) || 1;
+    if (cDD) gParts.push(`${cDD / gDiv} ${DD}`);
+    if (cDr) gParts.push(`${cDr / gDiv} ${Dr}`);
+    if (crr) gParts.push(`${crr / gDiv} ${rr}`);
+    const gRatio = gParts.join(' : ');
+
+    // Draw SVG Punnett square
+    const gx = 138, gy = 74, cw = 112, ch = 82, gap = 8;
+    let s = `<rect width="420" height="278" fill="${CL['surface-2']}"/>`;
+    s += `<text x="${gx + cw + gap / 2}" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="${CL['ink-2']}">Parent 1 (${genoStr(tr, p1)}) gametes</text>`;
+    s += `<text x="28" y="${gy + ch + gap / 2}" text-anchor="middle" font-size="12" font-weight="800" fill="${CL['ink-2']}" transform="rotate(-90 28 ${gy + ch + gap / 2})">Parent 2 (${genoStr(tr, p2)}) gametes</text>`;
+
+    // Gamete circles
+    const gamChip = (cx, cy, a) => {
+      const domA = a === tr.D;
+      return `<circle cx="${cx}" cy="${cy}" r="18" fill="${domA ? CL.accent : CL.blue}"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">${a}</text>`;
+    };
+    s += gamChip(gx + cw / 2, 48, g1[0]);
+    s += gamChip(gx + cw + gap + cw / 2, 48, g1[1]);
+    s += gamChip(88, gy + ch / 2, g2[0]);
+    s += gamChip(88, gy + ch + gap + ch / 2, g2[1]);
+
+    // 4 offspring cells
+    cells.forEach((gt, idx) => {
+      const col = idx % 2, row = Math.floor(idx / 2);
+      const x = gx + col * (cw + gap), y = gy + row * (ch + gap);
+      const isDom = gt !== rr;
+      const fill = isDom ? CL['accent-soft'] : CL.surface;
+      const stroke = isDom ? CL.accent : CL.blue;
+      s += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>`;
+      s += `<text x="${x + cw / 2}" y="${y + 38}" text-anchor="middle" font-size="24" font-weight="800" fill="${isDom ? CL.accent : CL.blue}">${gt}</text>`;
+      s += `<text x="${x + cw / 2}" y="${y + 62}" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.ink}">${isDom ? tr.emD + ' ' + tr.dom : tr.emR + ' ' + tr.rec}</text>`;
+    });
+
+    s += `<text x="210" y="264" text-anchor="middle" font-size="12" font-weight="700" fill="${CL['ink-2']}">Cross: ${genoStr(tr, p1)} × ${genoStr(tr, p2)} · Genotypes: ${gRatio}</text>`;
+    $('#psSvg').innerHTML = s;
+
+    let note = '';
+    if ((p1 === 0 && p2 === 2) || (p1 === 2 && p2 === 0)) note = `<b>Classic P → F₁ cross!</b> Every offspring inherits one <b>${tr.D}</b> and one <b>${tr.r}</b>, giving 100% heterozygous <b>${Dr}</b> (${tr.dom.toLowerCase()}).`;
+    else if (p1 === 1 && p2 === 1) note = `<b>Classic F₁ × F₁ cross!</b> Crossing two heterozygotes produces the famous <b>3 : 1</b> phenotype ratio and <b>1 : 2 : 1</b> genotype ratio.`;
+    else if ((p1 === 1 && p2 === 2) || (p1 === 2 && p2 === 1)) note = `<b>Classic 1 : 1 test cross!</b> Half the offspring are heterozygous <b>${Dr}</b> (${tr.dom.toLowerCase()}) and half are homozygous recessive <b>${rr}</b> (${tr.rec.toLowerCase()}).`;
+    else if (p1 === 0 && p2 === 0) note = `Both parents are homozygous dominant (<b>${DD}</b>), so 100% of offspring inherit <b>${DD}</b>.`;
+    else if (p1 === 2 && p2 === 2) note = `Both parents are homozygous recessive (<b>${rr}</b>), so 100% of offspring inherit <b>${rr}</b> and show the recessive phenotype.`;
+    else note = `Because one parent is homozygous dominant (<b>${DD}</b>), every offspring gets at least one <b>${tr.D}</b> allele — so 100% show the dominant phenotype (50% ${DD}, 50% ${Dr}).`;
+
+    $('#psInfo').innerHTML = `<h3>${genoStr(tr, p1)} × ${genoStr(tr, p2)} predictions</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${nDom * 25}%</div><div class="l">${tr.dom} (${nDom}/4)</div></div>
+        <div class="stat"><div class="n">${nRec * 25}%</div><div class="l">${tr.rec} (${nRec}/4)</div></div>
+        <div class="stat"><div class="n">${pRatio}</div><div class="l">Phenotype ratio</div></div>
+        <div class="stat"><div class="n" style="font-size:1.05rem">${gRatio}</div><div class="l">Genotype ratio</div></div>
+      </div>
+      <p class="small" style="margin:0">${note}</p>`;
+  };
+
+  segOpts('#psTrait', TRAITS.map(t => t.btn), 0, i => { ti = i; renderParentBtns(); draw(); });
+  $('#psP1').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; p1 = +b.dataset.i; renderParentBtns(); draw(); });
+  $('#psP2').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; p2 = +b.dataset.i; renderParentBtns(); draw(); });
+  renderParentBtns();
+  onTheme(draw);
+
+  quiz($('#psQuiz'), [
+    qz('A homozygous tall pea plant (TT) is crossed with a dwarf plant (tt). What are all the offspring?', '100% Tt (all tall)', ['50% tall and 50% dwarf', '75% tall and 25% dwarf'], 'Every gamete from TT carries T and every gamete from tt carries t, so all offspring are Tt.'),
+    qz('Two heterozygous pea plants (Tt × Tt) are crossed. What is the predicted phenotype ratio?', '3 tall : 1 dwarf', ['1 tall : 1 dwarf', '2 tall : 2 dwarf'], 'TT, Tt and Tt are all tall (3), while only tt is dwarf (1).'),
+    qz('A heterozygous brown mouse (Bb) is crossed with a white mouse (bb). What is the expected phenotype ratio?', '1 brown : 1 white (50% each)', ['3 brown : 1 white', '100% brown'], 'Gametes are B, b × b, b → 2 Bb (brown) : 2 bb (white), which simplifies to 1 : 1.'),
+    qz('Which allele notation is written correctly for one gene controlling mouse fur colour?', 'B for brown, b for white (written Bb if heterozygous)', ['B for brown, w for white (written Bw)', 't for tall, B for brown'], 'Always use the same letter (capital dominant, lower-case recessive), with the capital written first.')
+  ]);
+})();
+
+/* ---------- 3. P -> F1 -> F2 Classic Mendelian Cross Stepper ---------- */
+(() => {
+  const TRAITS = [
+    { btn: '🌱 Pea height (T/t)', D: 'T', r: 't', dom: 'Tall', rec: 'Dwarf', emD: '🌿', emR: '🌱' },
+    { btn: '🌸 Pea flowers (P/p)', D: 'P', r: 'p', dom: 'Purple', rec: 'White', emD: '🟣', emR: '⚪' }
+  ];
+  let step = 0, ti = 0;
+
+  const updateBtns = () => {
+    $$('#genStep button').forEach((b, i) => b.classList.toggle('on', i === step));
+    $('#genPrev').disabled = step === 0;
+    $('#genNext').disabled = step === 2;
+  };
+
+  const draw = () => {
+    const tr = TRAITS[ti], DD = tr.D + tr.D, Dr = tr.D + tr.r, rr = tr.r + tr.r;
+    const node = (cx, cy, gt, phen, isDom, hi) => {
+      const w = 82, h = 44;
+      const stroke = hi ? (isDom ? CL.accent : CL.blue) : CL.line;
+      const sw = hi ? 2.8 : 1.5;
+      const op = hi ? 1 : 0.48;
+      return `<g opacity="${op}">
+        <rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="10" fill="${isDom ? CL['accent-soft'] : CL.surface}" stroke="${stroke}" stroke-width="${sw}"/>
+        <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="14" font-weight="800" fill="${isDom ? CL.accent : CL.blue}">${gt}</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">${isDom ? tr.emD : tr.emR} ${phen}</text>
+      </g>`;
+    };
+
+    let s = `<rect width="420" height="270" fill="${CL['surface-2']}"/>`;
+    // Row labels
+    const rLbl = (y, txt, act) => `<text x="16" y="${y + 5}" font-size="13" font-weight="800" fill="${act ? CL.accent : CL['ink-2']}">${txt}</text>`;
+    s += rLbl(44, 'P', step === 0);
+    s += rLbl(132, 'F₁', step === 1);
+    s += rLbl(222, 'F₂', step === 2);
+
+    // P row
+    s += node(135, 44, DD, tr.dom, true, step === 0);
+    s += `<text x="218" y="50" text-anchor="middle" font-size="18" font-weight="800" fill="${CL['ink-2']}">×</text>`;
+    s += node(300, 44, rr, tr.rec, false, step === 0);
+
+    // Arrows P -> F1
+    s += arrow(155, 68, 198, 106, 2.2, step >= 1 ? CL.accent : CL.line, step >= 1 ? .9 : .45);
+    s += arrow(280, 68, 238, 106, 2.2, step >= 1 ? CL.blue : CL.line, step >= 1 ? .9 : .45);
+    s += `<text x="150" y="94" font-size="10.5" font-weight="700" fill="${CL.accent}">gamete ${tr.D}</text>`;
+    s += `<text x="255" y="94" font-size="10.5" font-weight="700" fill="${CL.blue}">gamete ${tr.r}</text>`;
+
+    // F1 row (two F1 individuals crossed to make F2)
+    s += node(155, 132, Dr, tr.dom, true, step === 1);
+    s += `<text x="218" y="138" text-anchor="middle" font-size="16" font-weight="800" fill="${CL['ink-2']}" opacity="${step >= 1 ? 1 : .4}">×</text>`;
+    s += node(280, 132, Dr, tr.dom, true, step === 1);
+
+    // Arrows F1 -> F2
+    [82, 174, 266, 358].forEach(tx => {
+      s += arrow(218, 156, tx, 196, 2, step === 2 ? CL.accent : CL.line, step === 2 ? .85 : .35);
+    });
+
+    // F2 row (4 offspring)
+    s += node(82, 222, DD, tr.dom, true, step === 2);
+    s += node(174, 222, Dr, tr.dom, true, step === 2);
+    s += node(266, 222, Dr, tr.dom, true, step === 2);
+    s += node(358, 222, rr, tr.rec, false, step === 2);
+
+    if (step === 2) {
+      s += `<rect x="313" y="196" width="90" height="52" rx="12" fill="none" stroke="${CL.warn}" stroke-width="2.5" stroke-dasharray="5 3"/>`;
+      s += `<text x="358" y="262" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.warn}">Reappears! (1 in 4)</text>`;
+    } else if (step === 1) {
+      s += `<text x="218" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">100% ${tr.dom} — recessive ${tr.r} is hidden!</text>`;
+    } else {
+      s += `<text x="218" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Two true-breeding parents</text>`;
+    }
+    $('#genSvg').innerHTML = s;
+
+    const info = [
+      {
+        badge: ['p', 'Step 1 · Parental (P)'],
+        title: `True-breeding cross: ${DD} × ${rr}`,
+        cross: `Homozygous dominant (<b>${DD}</b>, ${tr.dom.toLowerCase()}) × homozygous recessive (<b>${rr}</b>, ${tr.rec.toLowerCase()}).`,
+        gam: `Parent 1 makes only <b>${tr.D}</b> gametes; Parent 2 makes only <b>${tr.r}</b> gametes.`,
+        res: `Every fertilisation joins one <b>${tr.D}</b> with one <b>${tr.r}</b> — click <b>Next</b> to inspect the F₁ generation!`,
+        key: `True-breeding parents are always homozygous, so their gametes carry only one type of allele.`
+      },
+      {
+        badge: ['w', 'Step 2 · First filial (F₁)'],
+        title: `All F₁ offspring are ${Dr} (100% ${tr.dom})`,
+        cross: `Every F₁ offspring receives <b>${tr.D}</b> from one parent and <b>${tr.r}</b> from the other.`,
+        gam: `When two F₁ plants breed, each parent produces <b>50% ${tr.D}</b> and <b>50% ${tr.r}</b> gametes.`,
+        res: `Genotypes: <b>100% ${Dr}</b> · Phenotypes: <b>100% ${tr.dom}</b>. The ${tr.rec.toLowerCase()} phenotype has completely vanished from sight!`,
+        key: `The recessive <b>${tr.r}</b> allele is still present inside every F₁ cell — it is just masked by dominant <b>${tr.D}</b>.`
+      },
+      {
+        badge: ['g', 'Step 3 · Second filial (F₂)'],
+        title: `F₁ × F₁ (${Dr} × ${Dr}) → 3 : 1 ratio`,
+        cross: `Two heterozygous F₁ individuals (<b>${Dr} × ${Dr}</b>) are crossed.`,
+        gam: `Both parents pass on <b>${tr.D}</b> or <b>${tr.r}</b> at random, giving four equally likely pairs.`,
+        res: `Genotype ratio <b>1 ${DD} : 2 ${Dr} : 1 ${rr}</b> · Phenotype ratio <b>3 ${tr.dom} : 1 ${tr.rec}</b> (75% : 25%).`,
+        key: `The hidden recessive trait (${tr.rec.toLowerCase()}) reappears in <b>1 out of 4</b> F₂ offspring when two <b>${tr.r}</b> alleles meet!`
+      }
+    ][step];
+
+    $('#genInfo').innerHTML = `<h3><span class="badge ${info.badge[0]}">${info.badge[1]}</span><br>${info.title}</h3>
+      <dl class="kv">
+        <dt>Cross</dt><dd>${info.cross}</dd>
+        <dt>Gametes</dt><dd>${info.gam}</dd>
+        <dt>Result</dt><dd>${info.res}</dd>
+        <dt>Key point</dt><dd>${info.key}</dd>
+      </dl>`;
+    updateBtns();
+  };
+
+  segOpts('#genStep', ['1 · P (TT × tt)', '2 · F₁ (all Tt)', '3 · F₂ (3 : 1)'], 0, i => { step = i; draw(); });
+  segOpts('#genTrait', TRAITS.map(t => t.btn), 0, i => {
+    ti = i;
+    const tr = TRAITS[ti];
+    const lbls = [`1 · P (${tr.D}${tr.D} × ${tr.r}${tr.r})`, `2 · F₁ (all ${tr.D}${tr.r})`, `3 · F₂ (3 : 1)`];
+    $$('#genStep button').forEach((b, k) => b.textContent = lbls[k]);
+    draw();
+  });
+  $('#genPrev').onclick = () => { if (step > 0) { step--; draw(); } };
+  $('#genNext').onclick = () => { if (step < 2) { step++; draw(); } };
+  onTheme(draw);
+})();
+
+/* ---------- 4. Random Fertilisation Simulator (Tt × Tt) ---------- */
+(() => {
+  const sl = $('#rfN'), svg = $('#rfSvg');
+  let history = []; // array of 'TT' | 'Tt' | 'tt'
+
+  const breedOne = () => {
+    const a1 = Math.random() < 0.5 ? 'T' : 't';
+    const a2 = Math.random() < 0.5 ? 'T' : 't';
+    return a1 === 'T' && a2 === 'T' ? 'TT' : a1 === 't' && a2 === 't' ? 'tt' : 'Tt';
+  };
+
+  const addBatch = n => {
+    for (let i = 0; i < n; i++) history.push(breedOne());
+    draw();
+  };
+
+  const freshTrial = n => {
+    history = [];
+    for (let i = 0; i < n; i++) history.push(breedOne());
+    draw();
+  };
+
+  const draw = () => {
+    const nVal = +sl.value;
+    $('#rfNV').textContent = nVal + ' offspring';
+    const tot = history.length;
+    const nTT = history.filter(x => x === 'TT').length;
+    const nTt = history.filter(x => x === 'Tt').length;
+    const ntt = history.filter(x => x === 'tt').length;
+    const nDom = nTT + nTt;
+    const pDom = tot ? Math.round(nDom / tot * 100) : 0;
+    const pRec = tot ? 100 - pDom : 0;
+    const obsRatio = !tot ? '—' : ntt === 0 ? `${nDom} : 0` : `${(nDom / ntt).toFixed(tot >= 20 ? 2 : 1)} : 1`;
+    const diff = tot ? Math.abs(pDom - 75) : 0;
+
+    let s = `<rect width="420" height="265" fill="${CL['surface-2']}"/>`;
+    // Top panel: visual offspring chips/dots
+    s += `<text x="16" y="22" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Latest offspring sample (showing up to 60 of ${tot}):</text>`;
+    const shown = history.slice(-60);
+    if (!tot) {
+      s += `<text x="210" y="76" text-anchor="middle" font-size="13" fill="${CL['ink-2']}">Click “Breed 4 offspring” or “Breed 40 offspring” above</text>`;
+    } else if (tot <= 12) {
+      const gap = Math.min(34, 384 / Math.max(tot, 4));
+      const startX = 210 - (tot - 1) * gap / 2;
+      shown.forEach((gt, i) => {
+        const cx = startX + i * gap, dom = gt !== 'tt';
+        s += `<circle cx="${cx}" cy="66" r="14" fill="${dom ? CL.accent : CL.blue}"/>`;
+        s += `<text x="${cx}" y="71" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">${gt}</text>`;
+      });
+    } else {
+      const cols = 15, dx = 25, dy = 22;
+      shown.forEach((gt, i) => {
+        const cx = 34 + (i % cols) * dx, cy = 42 + Math.floor(i / cols) * dy;
+        const dom = gt !== 'tt';
+        s += `<circle cx="${cx}" cy="${cy}" r="8" fill="${dom ? CL.accent : CL.blue}" opacity=".92"/>`;
+      });
+    }
+
+    // Legend
+    s += `<circle cx="24" cy="134" r="5.5" fill="${CL.accent}"/><text x="35" y="138" font-size="11" font-weight="700" fill="${CL.ink}">Tall (TT or Tt)</text>`;
+    s += `<circle cx="136" cy="134" r="5.5" fill="${CL.blue}"/><text x="147" y="138" font-size="11" font-weight="700" fill="${CL.ink}">Dwarf (tt)</text>`;
+
+    // Bottom panel: Observed vs Predicted horizontal bars
+    const bx = 94, bw = 278;
+    s += `<rect x="14" y="148" width="392" height="106" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    s += `<text x="24" y="170" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Predicted</text>`;
+    s += `<rect x="${bx}" y="158" width="${bw * 0.75}" height="20" rx="5" fill="${CL.accent}" opacity=".45"/>`;
+    s += `<rect x="${bx + bw * 0.75}" y="158" width="${bw * 0.25}" height="20" rx="5" fill="${CL.blue}" opacity=".45"/>`;
+    s += `<text x="${bx + bw * 0.375}" y="172" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">75% Tall</text>`;
+    s += `<text x="${bx + bw * 0.875}" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.ink}">25%</text>`;
+
+    s += `<text x="24" y="210" font-size="11.5" font-weight="800" fill="${CL.ink}">Observed</text>`;
+    const domW = tot ? bw * (nDom / tot) : 0;
+    const recW = tot ? bw * (ntt / tot) : 0;
+    if (domW > 0) s += `<rect x="${bx}" y="196" width="${domW.toFixed(1)}" height="24" rx="5" fill="${CL.accent}"/>`;
+    if (recW > 0) s += `<rect x="${(bx + domW).toFixed(1)}" y="196" width="${recW.toFixed(1)}" height="24" rx="5" fill="${CL.blue}"/>`;
+    if (domW >= 48) s += `<text x="${(bx + domW / 2).toFixed(1)}" y="212" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">${pDom}%</text>`;
+    if (recW >= 34) s += `<text x="${(bx + domW + recW / 2).toFixed(1)}" y="212" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">${pRec}%</text>`;
+
+    // Dashed 75% target line
+    const tx75 = bx + bw * 0.75;
+    s += `<line x1="${tx75}" y1="153" x2="${tx75}" y2="228" stroke="${CL.ink}" stroke-width="2" stroke-dasharray="4 3"/>`;
+    s += `<text x="${tx75}" y="243" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Predicted 3 : 1 (75%)</text>`;
+    svg.innerHTML = s;
+
+    const badge = !tot ? ['n', 'Ready'] : tot < 20 ? ['w', 'Small sample — high chance of drift'] : diff <= 5 ? ['g', 'Close to predicted 3 : 1!'] : ['p', 'Getting closer to 3 : 1'];
+    const msg = !tot
+      ? 'Press <b>Breed 4 offspring</b> to see how messy a small family can be, then press <b>Breed 40 offspring</b> to watch the ratio settle near 3 : 1.'
+      : tot < 20
+      ? `With only <b>${tot}</b> offspring, random fertilisation often misses 3 : 1 (you got <b>${nDom} tall : ${ntt} dwarf</b>). Try clicking <b>Breed 4 offspring</b> again or jumping to <b>40+</b>!`
+      : `With <b>${tot}</b> offspring (${nTT} TT, ${nTt} Tt, ${ntt} tt), random fluctuations average out and the observed ratio (<b>${obsRatio}</b>) moves close to the predicted <b>3 : 1</b> (75% : 25%).`;
+
+    $('#rfInfo').innerHTML = `<h3><span class="badge ${badge[0]}">${badge[1]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${tot}</div><div class="l">Total offspring</div></div>
+        <div class="stat"><div class="n">${nDom} (${pDom}%)</div><div class="l">Tall (TT / Tt)</div></div>
+        <div class="stat"><div class="n">${ntt} (${pRec}%)</div><div class="l">Dwarf (tt)</div></div>
+        <div class="stat"><div class="n">${obsRatio}</div><div class="l">Observed (vs 3 : 1)</div></div>
+      </div>
+      <p class="small" style="margin:0">${msg}</p>`;
+  };
+
+  $('#rf4').onclick = () => addBatch(4);
+  $('#rf40').onclick = () => addBatch(40);
+  $('#rfReset').onclick = () => { history = []; draw(); };
+  sl.addEventListener('input', () => freshTrial(+sl.value));
+
+  // Start with a lively 4-offspring sample on load
+  freshTrial(4);
+  onTheme(draw);
+
+  quiz($('#rfQuiz'), [
+    qz('Two heterozygous mice (Bb × Bb) have a litter of 4 babies: 2 brown and 2 white instead of 3 : 1. Why?', 'Fertilisation is a random process, and 4 offspring is a very small sample', ['The Punnett square rule is broken for mice', 'White fur suddenly became dominant'], 'Random gamete fusion means small litters often differ from predicted ratios.'),
+    qz('How can a plant breeder check whether a cross truly follows a 3 : 1 ratio?', 'Grow and count hundreds of offspring so random chance averages out', ['Count only the first 4 seeds', 'Pick only the tallest plants to count'], 'Large sample sizes bring observed ratios much closer to the predicted 3 : 1.'),
+    qz('Both parents are heterozygous (Ee) for free earlobes. Their first 3 children all have free earlobes. What is the chance their 4th child has attached earlobes (ee)?', '25% (1 in 4) — each fertilisation is independent', ['100% — it is overdue', '0% — they only make E gametes'], 'Just like coin tosses, earlier births never change the odds of the next fertilisation.')
+  ]);
+})();
+
+/* ---------- 5. Variation explorer, genetics vocabulary sorter & Punnett quick check ---------- */
+(() => {
+  const VARS = [
+    {
+      btn: 'Single-gene (discrete)',
+      title: 'Single-gene inheritance → Discrete variation',
+      badge: ['p', '1 gene · clear categories'],
+      desc: 'Controlled by a <b>single gene</b> (often with dominant and recessive alleles). Individuals fall into neat, separate groups with no in-between values.',
+      ex: 'Pea stem height (tall or dwarf), ABO blood group (A, B, AB or O), earlobes (simplified), mouse fur pigment.',
+      draw: () => `<rect width="420" height="220" fill="${CL['surface-2']}"/>
+        <line x1="56" y1="176" x2="372" y2="176" stroke="${CL['ink-2']}" stroke-width="2"/>
+        <line x1="56" y1="36" x2="56" y2="176" stroke="${CL['ink-2']}" stroke-width="2"/>
+        <rect x="92" y="64" width="66" height="112" rx="6" fill="${CL.accent}"/>
+        <rect x="184" y="102" width="66" height="74" rx="6" fill="${CL.blue}"/>
+        <rect x="276" y="138" width="66" height="38" rx="6" fill="${CL.good}"/>
+        <text x="125" y="194" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Group O</text>
+        <text x="217" y="194" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Group A</text>
+        <text x="309" y="194" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Group B/AB</text>
+        <text x="214" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">Bar chart: distinct, separate categories</text>`
+    },
+    {
+      btn: 'Polygenic (continuous)',
+      title: 'Polygenic inheritance → Continuous variation',
+      badge: ['n', 'Many genes · smooth range'],
+      desc: 'Controlled by <b>many genes</b> acting together. Instead of just two types, measurements span a continuous range from a minimum to a maximum, forming a bell-shaped curve.',
+      ex: 'Human height, hand span, foot length, skin tone, seed mass and milk yield in cattle.',
+      draw: () => {
+        const hs = [14, 34, 68, 108, 130, 108, 68, 34, 14];
+        let bars = '', curve = '';
+        hs.forEach((h, i) => {
+          const x = 68 + i * 32, y = 176 - h;
+          bars += `<rect x="${x}" y="${y}" width="29" height="${h}" rx="3" fill="${CL.accent}" opacity="${(0.35 + h / 210).toFixed(2)}"/>`;
+          curve += (i ? 'L' : 'M') + (x + 14.5) + ',' + y;
+        });
+        return `<rect width="420" height="220" fill="${CL['surface-2']}"/>
+          <line x1="56" y1="176" x2="372" y2="176" stroke="${CL['ink-2']}" stroke-width="2"/>
+          <line x1="56" y1="36" x2="56" y2="176" stroke="${CL['ink-2']}" stroke-width="2"/>
+          ${bars}
+          <path d="${curve}" fill="none" stroke="${CL.blue}" stroke-width="3" stroke-linecap="round"/>
+          <text x="82" y="194" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Shorter</text>
+          <text x="212" y="194" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Most near average</text>
+          <text x="342" y="194" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Taller</text>
+          <text x="214" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.blue}">Histogram: smooth bell-shaped range</text>`;
+      }
+    },
+    {
+      btn: 'Genes + environment',
+      title: 'Inherited vs environmental variation',
+      badge: ['g', 'Nature + nurture'],
+      desc: 'Some traits are <b>purely inherited</b> (blood group), some are <b>purely environmental</b> (scars, tattoos, accent), and many depend on <b>both</b> — genes set the blueprint, and the environment shapes the outcome.',
+      ex: 'Adult height (genes + nutrition), plant growth (genes + light, water &amp; soil minerals), skin tanning (genes + UV sunlight).',
+      draw: () => `<rect width="420" height="220" fill="${CL['surface-2']}"/>
+        <circle cx="145" cy="112" r="68" fill="${CL.accent}" opacity=".24" stroke="${CL.accent}" stroke-width="2.4"/>
+        <circle cx="275" cy="112" r="68" fill="${CL.good}" opacity=".24" stroke="${CL.good}" stroke-width="2.4"/>
+        <text x="114" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">Inherited</text>
+        <text x="114" y="114" text-anchor="middle" font-size="10.5" fill="${CL.ink}">Blood group</text>
+        <text x="114" y="130" text-anchor="middle" font-size="10.5" fill="${CL.ink}">Natural eye</text>
+        <text x="114" y="143" text-anchor="middle" font-size="10.5" fill="${CL.ink}">colour</text>
+        <text x="306" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.good}">Environment</text>
+        <text x="306" y="114" text-anchor="middle" font-size="10.5" fill="${CL.ink}">Scars</text>
+        <text x="306" y="130" text-anchor="middle" font-size="10.5" fill="${CL.ink}">Language</text>
+        <text x="306" y="143" text-anchor="middle" font-size="10.5" fill="${CL.ink}">Tattoos</text>
+        <text x="210" y="98" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">BOTH</text>
+        <text x="210" y="116" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Height</text>
+        <text x="210" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Mass</text>
+        <text x="210" y="146" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Plant size</text>
+        <text x="210" y="204" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Many real traits are shaped by genes and environment together</text>`
+    }
+  ];
+  let vm = 0;
+  const drawVar = () => {
+    const v = VARS[vm];
+    $('#varSvg').innerHTML = v.draw();
+    $('#varInfo').innerHTML = `<h3><span class="badge ${v.badge[0]}">${v.badge[1]}</span><br>${v.title}</h3>
+      <p style="margin:0 0 .6em">${v.desc}</p>
+      <p class="small muted" style="margin:0"><b>Examples:</b> ${v.ex}</p>`;
+  };
+  segOpts('#varMode', VARS.map(v => v.btn), 0, i => { vm = i; drawVar(); });
+  onTheme(drawVar);
+
+  // 9-item Genetics vocabulary sorter
+  sorter($('#genSort'), [
+    { id: 'gt', label: '🧬 Genotype' },
+    { id: 'ph', label: '👀 Phenotype' },
+    { id: 'dr', label: '📏 Dominant / Recessive rule' }
+  ], [
+    { t: 'Tt (one tall, one dwarf allele)', b: 'gt' },
+    { t: 'bb (homozygous recessive)', b: 'gt' },
+    { t: 'BB (homozygous dominant)', b: 'gt' },
+    { t: 'Brown mouse fur', b: 'ph' },
+    { t: 'Dwarf pea plant stem', b: 'ph' },
+    { t: 'Attached earlobes', b: 'ph' },
+    { t: 'Needs only one copy to show (capital letter)', b: 'dr' },
+    { t: 'Hidden in heterozygous Bb individuals', b: 'dr' },
+    { t: 'Only expressed when homozygous (e.g. tt)', b: 'dr' }
+  ]);
+
+  // 4-question Punnett-square & inheritance Quick check
+  quiz($('#genQuiz'), [
+    qz('In mice, black fur (B) is dominant to white fur (b). A homozygous black mouse (BB) is crossed with a white mouse (bb). What are the offspring?', '100% black fur (all Bb)', ['75% black, 25% white', '50% black, 50% white'], 'Every offspring inherits B from one parent and b from the other → 100% Bb (black).'),
+    qz('Two heterozygous tongue rollers (Rr × Rr) have children. What percentage chance does each child have of being a non-roller (rr)?', '25% (1 in 4)', ['50% (1 in 2)', '75% (3 in 4)'], 'Punnett square gives 1 RR : 2 Rr : 1 rr — so 1 in 4 (25%) are rr.'),
+    qz('A heterozygous tall pea plant (Tt) is crossed with a dwarf pea plant (tt). What is the expected phenotype ratio?', '1 tall : 1 dwarf (50% : 50%)', ['3 tall : 1 dwarf', 'All tall'], 'Gametes T, t × t, t give 2 Tt (tall) and 2 tt (dwarf), simplifying to 1 : 1.'),
+    qz('Human height shows a smooth range of measurements from short to tall. What explains this?', 'Polygenic inheritance (many genes), also influenced by diet and environment', ['A single recessive allele only', 'Asexual reproduction'], 'Many genes contribute to height (continuous variation), alongside nutrition and health.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

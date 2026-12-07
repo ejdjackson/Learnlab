@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circle Angles, Similarity, Transformations and Symmetry Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#1971c2; --accent-soft:#e7f5ff; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(20,40,65,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151b; --surface:#181f28; --surface-2:#212b36; --ink:#edf3f8; --ink-2:#a4b3c2; --line:#303d4c;
+    --accent:#74c0fc; --accent-soft:#102a45; --blue:#74c0fc; --blue-soft:#14293d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11151b; --surface:#181f28; --surface-2:#212b36; --ink:#edf3f8; --ink-2:#a4b3c2; --line:#303d4c;
+  --accent:#74c0fc; --accent-soft:#102a45; --blue:#74c0fc; --blue-soft:#14293d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e7f5ff 0%,#74c0fc 18%,#228be6 45%,#1864ab 72%,#0a1d37 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(2.15rem,6vw,3.9rem);margin:0 0 .18em;letter-spacing:-.03em;text-shadow:0 2px 14px rgba(10,29,55,.35)}
+.hero .sub{font-size:1.08rem;opacity:.95;max-width:660px;text-shadow:0 1px 10px rgba(10,29,55,.3)}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.9;text-shadow:0 1px 6px rgba(10,29,55,.28)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(10,29,55,.34);border:1px solid rgba(255,255,255,.34);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.04rem}
+.hero-art{position:absolute;right:-36px;bottom:-58px;width:410px;opacity:.92;pointer-events:none;z-index:0}
+@media (max-width:760px){.hero-art{opacity:.14;right:-150px;width:340px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(10,29,55,.5);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem;backdrop-filter:blur(4px)}
+@keyframes heroSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes heroPulse{0%,100%{opacity:.78}50%{opacity:1}}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero-star{transform-origin:305px 282px;animation:heroSpin 24s linear infinite}
+.hero-circle{animation:heroFloat 5.2s ease-in-out infinite}
+.hero-angle{animation:heroPulse 3.4s ease-in-out infinite}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+@media (max-width:480px){.card{padding:15px}}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+.grid2>*{min-width:0}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.sm{padding:5px 10px;font-size:.84rem;border-radius:8px}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+:root[data-theme="dark"] .btn.primary{color:#0a1d37}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0a1d37}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Separated bordered .seg buttons */
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap;background:transparent;border:0;padding:0;max-width:100%}
+.seg button{border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);transition:background .15s,border-color .15s,color .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.seg button.good,.scen-item .seg button.good,.mq-opts button.good{background:var(--good);border-color:var(--good);color:#fff}
+.seg button.bad,.scen-item .seg button.bad,.mq-opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.4em;font-size:1rem}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean,ol.clean{margin:0;padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.row{margin-top:6px}
+.scen-item p{margin:0;flex:1 1 240px;font-size:.95rem;min-width:0}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- Lab kit & sliders ---- */
+.slider{margin:6px 0 2px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* ---- Maths Lab additions ---- */
+:root{--x:#1971c2;--one:#e67700;--x2:#7048e8;--muted:var(--ink-2);--sunk:var(--surface-2);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--x:#74c0fc;--one:#ffc078;--x2:#b197fc}}
+:root[data-theme="dark"]{--x:#74c0fc;--one:#ffc078;--x2:#b197fc}
+.alg{font-family:var(--mono);font-weight:700;overflow-wrap:anywhere}
+.v{color:var(--x)}.v2{color:var(--x2)}.k{color:var(--one)}
+.model{background:var(--surface-2);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+@media (max-width:480px){.model{padding:12px}}
+.model h3{margin:0;font-size:1.02rem}
+.notes{display:grid;gap:12px;align-content:start;min-width:0}
+.notes p{margin:0}
+.watch{border-left:4px solid var(--bad);padding:10px 14px;background:var(--bad-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.watch b:first-child{color:var(--bad)}
+.tip{border-left:4px solid var(--good);padding:10px 14px;background:var(--good-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.scroll{overflow-x:auto;max-width:100%}
+.steps{display:grid;gap:6px;font-family:var(--mono);font-size:.96rem;font-variant-numeric:tabular-nums;overflow-x:auto}
+.steps div{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:3px 0;border-bottom:1px dashed color-mix(in srgb,var(--line) 75%,transparent)}
+.steps div:last-child{border-bottom:0}
+.steps .why{font-family:system-ui,-apple-system,sans-serif;color:var(--ink-2);font-size:.85rem}
+.result{font-family:var(--mono);font-size:1.12rem;font-weight:700;color:var(--accent)}
+table.mt{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.mt td,table.mt th{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.mt th{background:var(--surface-2);font-weight:700;font-size:.84rem;color:var(--ink-2)}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+.badge{display:inline-block;font-size:.78rem;font-weight:800;border-radius:8px;padding:3px 9px}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.svg-frame{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;display:block;width:100%;height:auto}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px}
+.ang-pill{font-family:var(--mono);font-size:.82rem;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2)}
+.ang-pill.hit{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+
+/* Practice & Mastery */
+.pq-list{display:grid;gap:10px}
+.pq{display:grid;grid-template-columns:minmax(0,1fr) 150px 28px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media (max-width:560px){.pq{grid-template-columns:minmax(0,1fr) 28px}.pq label{grid-column:1/-1}}
+.pq input{font-family:var(--mono);font-size:1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.mark{font-weight:800;text-align:center}.mark.ok{color:var(--good)}.mark.no{color:var(--bad)}
+
+.pr-box{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
+.pr-q{font-size:1.12rem;font-weight:600;margin:6px 0 4px;line-height:1.5;overflow-wrap:break-word}
+.pr-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pr-sk{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.85rem;cursor:pointer}
+.pr-sk span{margin-left:6px;color:var(--ink-2);font-family:var(--mono);font-size:.78rem}
+.pr-sk.sec{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface));font-weight:600}
+.mq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.mq-h{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.mq-n{font-family:var(--mono);font-weight:800;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:2px 8px}
+.mq-l{font-size:.8rem;color:var(--ink-2);flex:1;min-width:120px}
+.mq-q{line-height:1.5;overflow-wrap:break-word}
+.mq-a{margin-top:8px}
+.mq-in{width:min(220px,100%)}
+.mq-sol .steps,#prSol .steps{margin-top:8px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Maths · Shape · Fourth Level</div>
+    <h1>Circle Angles, Similarity, Transformations &amp; Symmetry</h1>
+    <p class="sub">Prove circle angle rules with semicircles, radii and tangents, scale similar shapes and their areas by k², slide and reflect coordinates across four quadrants, and spin shapes to count rotational symmetry.</p>
+    <div class="chips">
+      <span class="chip"><b>90°</b> semicircle &amp; tangent</span>
+      <span class="chip"><b>Area × k²</b> similarity</span>
+      <span class="chip"><b>(x + dx, y + dy)</b> transforms</span>
+      <span class="chip"><b id="chipCards"></b> practice skills</span>
+      <span class="chip"><b>10</b>-question mastery test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 420 420" aria-hidden="true">
+    <!-- Circle with semicircle right angle & tangent -->
+    <g class="hero-circle">
+      <circle cx="155" cy="145" r="88" fill="rgba(10,29,55,.22)" stroke="#e7f5ff" stroke-width="4.5"/>
+      <!-- Diameter AB -->
+      <line x1="67" y1="145" x2="243" y2="145" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>
+      <!-- Inscribed semicircle triangle with 90° at C -->
+      <polygon points="67,145 243,145 198,68" fill="rgba(116,192,252,.22)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Right-angle box at C(198,68) -->
+      <path class="hero-angle" d="M186,75 L193,87 L205,80" fill="none" stroke="#ffd43b" stroke-width="3.5"/>
+      <!-- Centre dot O -->
+      <circle cx="155" cy="145" r="5" fill="#ffd43b"/>
+      <!-- Radius to bottom point + tangent line -->
+      <line x1="155" y1="145" x2="155" y2="233" stroke="#74c0fc" stroke-width="3.5"/>
+      <line x1="62" y1="233" x2="275" y2="233" stroke="#ffd43b" stroke-width="4" stroke-linecap="round"/>
+      <rect class="hero-angle" x="155" y="218" width="15" height="15" fill="none" stroke="#ffd43b" stroke-width="3"/>
+      <text x="198" y="54" text-anchor="middle" fill="#ffd43b" font-family="ui-monospace,Menlo,monospace" font-weight="800" font-size="18">90°</text>
+    </g>
+    <!-- Rotating symmetry star (order 6) -->
+    <g class="hero-star">
+      <polygon points="305,216 320,256 362,249 335,282 362,315 320,308 305,348 290,308 248,315 275,282 248,249 290,256" fill="rgba(231,245,255,.22)" stroke="#e7f5ff" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="305" cy="282" r="14" fill="rgba(10,29,55,.45)" stroke="#ffd43b" stroke-width="3"/>
+      <circle cx="305" cy="216" r="5" fill="#ffd43b"/>
+    </g>
+    <text x="305" y="384" text-anchor="middle" fill="#e7f5ff" font-family="ui-monospace,Menlo,monospace" font-weight="800" font-size="16" opacity=".9">order 6 · 60°</text>
+  </svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#circle-angles">1 · Circle angles</a>
+    <a href="#similarity">2 · Similarity</a>
+    <a href="#transforms">3 · Transformations</a>
+    <a href="#symmetry">4 · Rotational symmetry</a>
+    <a href="#practice">5 · Check yourself</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#pract">7 · Practice</a>
+    <a href="#mastery">8 · Mastery test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 CIRCLE ANGLE RULES -->
+<section class="topic" id="circle-angles">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Circle angle rules: semicircles, radii &amp; tangents</h2></div>
+  <div class="tags"><span class="tag">MTH 4-17a</span></div>
+  <p class="lead">Three circle theorems unlock almost every Fourth level circle-angle puzzle: an angle in a <b>semicircle</b> is <b>90°</b>, a <b>tangent</b> meets a radius at <b>90°</b>, and any two <b>radii</b> form an <b>isosceles triangle</b>.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="seg" id="caRule" role="group" aria-label="Circle angle rule">
+          <button type="button" data-r="semi" class="on">Semicircle = 90°</button>
+          <button type="button" data-r="tang">Tangent ⊥ radius</button>
+          <button type="button" data-r="isos">Isosceles radii</button>
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span id="caAngLab">Move vertex C (angle at A)</span><b id="caAngV"></b></div>
+          <input type="range" id="caAng" min="20" max="70" step="1" value="32">
+        </div>
+        <div class="scroll"><svg id="caSvg" class="svg-frame" viewBox="0 0 460 275" role="img" aria-label="Interactive circle angle rules diagram"></svg></div>
+        <div class="steps" id="caSteps"></div>
+      </div>
+      <div class="notes">
+        <p class="result" id="caHeadline">∠ACB = 90° anywhere on the semicircle</p>
+        <ul class="clean">
+          <li><b>Angle in a semicircle:</b> if a triangle's longest side is a <b>diameter</b> (passing through the centre O), the opposite angle on the circumference is always <span class="alg">90°</span>.</li>
+          <li><b>Tangent meets radius:</b> a tangent just touches the circle at one point. The radius drawn to that point of contact meets the tangent at <span class="alg">90°</span>.</li>
+          <li><b>Isosceles radius triangle:</b> every radius of the same circle has the same length (<span class="alg">OA = OB = r</span>), so the two base angles opposite the radii are always <b>equal</b>.</li>
+        </ul>
+        <div class="tip"><b>Always sum to 180°:</b> once a circle rule gives you one right angle (<span class="alg">90°</span>) or a pair of equal base angles, use <span class="alg">angles in a triangle = 180°</span> to find every remaining angle.</div>
+        <div class="watch"><b>Watch out:</b> always check whether the chord actually passes through the <b>centre</b> before using the semicircle rule! A triangle drawn on an ordinary chord (not a diameter) does <b>not</b> have a 90° angle.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="caQuiz"></div>
+  </div>
+</section>
+
+<!-- 2 SIMILAR SHAPES & SCALE FACTORS -->
+<section class="topic" id="similarity">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Similar shapes &amp; scale factors</h2></div>
+  <div class="tags"><span class="tag">MTH 4-17b</span></div>
+  <p class="lead">Two shapes are <b>similar</b> when they have the exact same angles and every side is multiplied by the same <b>linear scale factor <span class="alg">k</span></b>. Crucially, while lengths multiply by <span class="alg">k</span>, areas multiply by <span class="alg">k²</span>.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row" style="justify-content:space-between">
+          <div class="seg" id="simShape" role="group" aria-label="Shape type">
+            <button type="button" data-s="tri" class="on">Triangles</button>
+            <button type="button" data-s="rect">Rectangles</button>
+          </div>
+          <div class="row" id="simPresets">
+            <button type="button" class="btn sm" data-k="0.5">k = 0.5</button>
+            <button type="button" class="btn sm" data-k="1.5">k = 1.5</button>
+            <button type="button" class="btn sm" data-k="2">k = 2</button>
+            <button type="button" class="btn sm" data-k="3">k = 3</button>
+          </div>
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Linear scale factor k</span><b id="simKV"></b></div>
+          <input type="range" id="simK" min="0.5" max="3" step="0.25" value="2">
+        </div>
+        <div class="scroll"><svg id="simSvg" class="svg-frame" viewBox="0 0 460 250" role="img" aria-label="Similar shapes scaled by linear factor k and area factor k squared"></svg></div>
+        <div class="steps" id="simSteps"></div>
+      </div>
+      <div class="notes">
+        <p class="result">k = new length ÷ old length</p>
+        <ul class="clean">
+          <li><b>Enlargement (<span class="alg">k &gt; 1</span>):</b> the new shape is bigger than the original.</li>
+          <li><b>Reduction (<span class="alg">0 &lt; k &lt; 1</span>):</b> the new shape is smaller than the original (e.g. <span class="alg">k = 0.5</span> halves every side).</li>
+          <li><b>Corresponding angles stay identical:</b> scaling changes side lengths, never angles!</li>
+          <li><b>Area scale factor = <span class="alg">k²</span>:</b> both base and height multiply by <span class="alg">k</span>, so <span class="alg">New Area = Old Area × k²</span>.</li>
+        </ul>
+        <div class="info">
+          <h3>Why does area scale by k²?</h3>
+          <p class="small" style="margin:0">Double every side (<span class="alg">k = 2</span>) and you can fit <span class="alg">2 × 2 = 4</span> copies of the original shape inside the enlargement. Triple every side (<span class="alg">k = 3</span>) and <span class="alg">3 × 3 = 9</span> copies fit inside! Try <span class="alg">k = 2</span> and <span class="alg">k = 3</span> on the model to see the tiles.</p>
+        </div>
+        <div class="watch"><b>Watch out:</b> always put the <b>new</b> (target) side on top of <span class="alg">k = new ÷ old</span>. If you want a smaller length, check that your <span class="alg">k</span> is less than 1 — and never forget to <b>square</b> <span class="alg">k</span> before scaling an area!</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="simQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 TRANSLATIONS & REFLECTIONS ON A GRID -->
+<section class="topic" id="transforms">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Translations &amp; reflections on a grid</h2></div>
+  <div class="tags"><span class="tag">MTH 4-18b</span></div>
+  <p class="lead">A <b>translation</b> slides every point by the same horizontal and vertical steps <span class="alg">(x + dx, y + dy)</span>. A <b>reflection</b> flips a shape across a mirror line so each vertex sits at the same perpendicular distance on the opposite side.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="seg" id="trMode" role="group" aria-label="Transformation mode">
+          <button type="button" data-m="trans" class="on">Translation</button>
+          <button type="button" data-m="refl">Reflection</button>
+        </div>
+        <div id="trTransCtrl">
+          <div class="slider">
+            <div class="sl-head"><span>Horizontal shift dx (left / right)</span><b id="trDxV"></b></div>
+            <input type="range" id="trDx" min="-4" max="4" step="1" value="4">
+          </div>
+          <div class="slider">
+            <div class="sl-head"><span>Vertical shift dy (down / up)</span><b id="trDyV"></b></div>
+            <input type="range" id="trDy" min="-4" max="3" step="1" value="-3">
+          </div>
+        </div>
+        <div id="trReflCtrl" style="display:none">
+          <div class="seg" id="trMirror" role="group" aria-label="Mirror line">
+            <button type="button" data-l="x" class="on">x-axis (y = 0)</button>
+            <button type="button" data-l="y">y-axis (x = 0)</button>
+            <button type="button" data-l="yx">Line y = x</button>
+          </div>
+        </div>
+        <div class="scroll"><svg id="trSvg" class="svg-frame" viewBox="0 0 460 310" role="img" aria-label="Four quadrant coordinate grid showing translation or reflection"></svg></div>
+        <div class="info" style="padding:10px 12px">
+          <table class="mt" id="trTbl"></table>
+        </div>
+      </div>
+      <div class="notes">
+        <p class="result" id="trRuleText">(x, y) → (x + 4, y − 3)</p>
+        <ul class="clean">
+          <li><b>Translation by <span class="alg">(dx, dy)</span>:</b> add <span class="alg">dx</span> to every x-coordinate and <span class="alg">dy</span> to every y-coordinate. Positive <span class="alg">dx</span> goes right; negative goes left. Positive <span class="alg">dy</span> goes up; negative goes down.</li>
+          <li><b>Reflect in the x-axis:</b> <span class="alg">(x, y) → (x, −y)</span> — x stays the same, y flips sign.</li>
+          <li><b>Reflect in the y-axis:</b> <span class="alg">(x, y) → (−x, y)</span> — x flips sign, y stays the same.</li>
+          <li><b>Reflect in the line <span class="alg">y = x</span>:</b> <span class="alg">(x, y) → (y, x)</span> — swap the coordinates!</li>
+        </ul>
+        <div class="tip"><b>Congruence check:</b> both translations and reflections preserve exact side lengths and angles — the image is <b>congruent</b> to the original. Translations keep the same orientation; reflections flip it like a mirror.</div>
+        <div class="watch"><b>Watch out:</b> reflecting in the <b>x-axis</b> changes the <b>y</b>-coordinate (not x!), because the point flips vertically across the horizontal x-axis.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="trQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 ROTATIONAL SYMMETRY -->
+<section class="topic" id="symmetry">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Rotational symmetry</h2></div>
+  <div class="tags"><span class="tag">MTH 4-19a</span></div>
+  <p class="lead">The <b>order of rotational symmetry</b> is the number of times a shape fits exactly onto its original outline during one full <span class="alg">360°</span> turn (including the final return at <span class="alg">360°</span>).</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="seg" id="symShape" role="group" aria-label="Shape to rotate">
+          <button type="button" data-s="tri" class="on">Equilateral △</button>
+          <button type="button" data-s="sq">Square</button>
+          <button type="button" data-s="rect">Rectangle</button>
+          <button type="button" data-s="para">Parallelogram</button>
+          <button type="button" data-s="hex">Regular hexagon</button>
+          <button type="button" data-s="pin">Pinwheel</button>
+          <button type="button" data-s="scal">Scalene △</button>
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Rotation angle (clockwise)</span><b id="symAngV"></b></div>
+          <input type="range" id="symAng" min="0" max="360" step="15" value="0">
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary sm" id="symSpin">▶ Spin 360°</button>
+          <button type="button" class="btn sm" id="symReset">↺ Reset 0°</button>
+          <span class="badge n" id="symMatchBadge">Start position (0°)</span>
+        </div>
+        <div class="scroll"><svg id="symSvg" class="svg-frame" viewBox="0 0 460 245" role="img" aria-label="Interactive rotating shape showing rotational symmetry matches"></svg></div>
+        <div class="pill-row" id="symPills"></div>
+        <div class="steps" id="symSteps"></div>
+      </div>
+      <div class="notes">
+        <p class="result" id="symHeadline">Order 3 · matches every 120°</p>
+        <ul class="clean">
+          <li><b>Order of rotational symmetry:</b> count every exact fit as you turn from <span class="alg">1°</span> up to <span class="alg">360°</span>.</li>
+          <li><b>Smallest angle of rotation:</b> <span class="alg">360° ÷ order</span>. For example, order 4 matches every <span class="alg">360° ÷ 4 = 90°</span>.</li>
+          <li><b>Regular polygons:</b> a regular <span class="alg">n</span>-sided polygon always has rotational symmetry of <b>order <span class="alg">n</span></b> and <span class="alg">n</span> lines of symmetry.</li>
+          <li><b>Rotational without reflection:</b> shapes like a <b>parallelogram</b> (order 2) or a <b>pinwheel</b> (order 4) have rotational symmetry even though they have <b>0 lines of symmetry</b>!</li>
+        </ul>
+        <div class="watch"><b>Watch out:</b> never say "order 0"! Every shape fits onto itself once after a full <span class="alg">360°</span> turn, so a shape with no rotational symmetry (like a scalene triangle) has <b>order 1</b>.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="symQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 CHECK YOURSELF -->
+<section class="topic" id="practice">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Check yourself</h2></div>
+  <p class="lead">Twelve quick questions across all four outcomes. For coordinates, type like <span class="alg">(3, −2)</span> or <span class="alg">3, -2</span>. Type your answers and press <b>Mark my answers</b>.</p>
+  <div class="card" id="qz"></div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland numeracy and mathematics benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 ENDLESS PRACTICE -->
+<section class="topic" id="pract">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Practice: endless questions</h2></div>
+  <p class="lead">Every question has fresh numbers, so you can practise as long as you like. Pick a skill (or leave it on mixed) and a level. Get <b>3 right in a row</b> at Core or Exam level and that skill is marked <b>secure ✓</b>. Get one wrong and you'll see a worked solution.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;gap:10px">
+      <select id="prSkill" aria-label="Skill"></select>
+      <div class="seg" id="prLevel" role="group" aria-label="Level"><button type="button" data-l="1">Starter</button><button type="button" data-l="2" class="on">Core</button><button type="button" data-l="3">Exam style</button></div>
+    </div>
+    <div class="pr-box">
+      <div class="small muted" id="prTopic"></div>
+      <div class="pr-q" id="prQ" aria-live="polite"></div>
+      <div class="row" style="margin-top:8px"><div id="prA"></div><button class="btn primary" type="button" id="prCheck">Check</button><button class="btn" type="button" id="prNext">Next question ▶</button></div>
+      <div class="fb" id="prFb" aria-live="polite"></div>
+      <div id="prSol"></div>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="prBar" style="width:0"></i></div>
+    <div class="small muted" id="prStat" style="margin-top:6px"></div>
+    <div class="pr-skills" id="prSkills"></div>
+  </div>
+</section>
+
+<!-- 8 MASTERY TEST -->
+<section class="topic" id="mastery">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Mastery test</h2></div>
+  <p class="lead">Ten exam-style questions that get harder as you go, mixing every skill on this page. Work them out on paper, type your answers, then press <b>Mark my test</b>. Your best score is saved. <b>New test</b> gives you fresh numbers.</p>
+  <div class="card" id="mList"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="mProg" style="width:0"></i></div>
+    <span class="small" id="mCount"></span>
+    <button class="btn primary" id="mCheck" type="button">Mark my test</button>
+    <button class="btn" id="mNew" type="button">🔄 New test</button>
+    <span class="small muted" id="mBest"></span>
+  </div>
+  <div class="card" id="mResult" style="display:none"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> MTH 4-17a: angle properties of circles (semicircles, tangents and radii) · MTH 4-17b: similar shapes, linear scale factor and area scaling · MTH 4-18b: translations and reflections on a coordinate grid · MTH 4-19a: rotational symmetry and order of symmetry.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Numeracy and Mathematics</i>.</p>
+    <p>S2 / S3 Maths · Shape · Fourth Level · Related pages: <a href="MTH 3-16a, 3-17a, 3-19a - Shape - Angles, Triangles and Symmetry Lab.html" class="otherlink" data-file="MTH 3-16a, 3-17a, 3-19a - Shape - Angles, Triangles and Symmetry Lab.html">Angles, Triangles and Symmetry</a> · <a href="MTH 3-17b, 3-17c, 3-18a, 4-18a - Shape - Scale, Bearings and Coordinates Lab.html" class="otherlink" data-file="MTH 3-17b, 3-17c, 3-18a, 4-18a - Shape - Scale, Bearings and Coordinates Lab.html">Scale, Bearings and Coordinates</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Maths helpers ---------- */
+const byId = id => document.getElementById(id);
+const mcss = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const neg = n => n < 0 ? '−' + Math.abs(n) : String(n);
+const rnd = (x, dp) => { const f = Math.pow(10, dp); return Math.round((x + Number.EPSILON) * f) / f; };
+const mnf = (x, dp) => (dp === undefined ? String(rnd(x, 6)) : x.toFixed(dp)).replace('-', '−');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+function onDraw(fn) { onTheme(fn); }
+
+/* Typed practice questions: [question, [accepted answers]] */
+const _norm = s => s.toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/×|\*/g, 'x').replace(/\^(\d)/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).replace(/£/g, '').replace(/,(?=\d{3}\b)/g, '').replace(/^[a-z]=(?=-?[\d.]+$)/, '').replace(/\.00$/, '');
+const _units = s => s.replace(/(%|cm²|cm³|m²|m³|mm²|km\/h|mph|cm|mm|km|kg|miles|mins|minutes|min|hours|hrs|hr|h|°|degrees|deg|ml|litres|l|g|m|p)$/, '');
+function practice(id, qs) {
+  const el = byId(id);
+  el.innerHTML = `<div class="pq-list">${qs.map((q, i) => `<div class="pq"><label for="${id}q${i}">${i + 1}. ${q[0]}</label><input id="${id}q${i}" autocomplete="off" spellcheck="false" autocapitalize="off"><span class="mark" id="${id}m${i}"></span></div>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="${id}mark">Mark my answers</button><button class="btn" type="button" id="${id}show">Show answers</button><button class="btn" type="button" id="${id}clr">Clear</button><span class="fb" id="${id}score" aria-live="polite"></span></div>`;
+  const accept = qs.map(q => q[1].map(_norm));
+  byId(id + 'mark').onclick = () => {
+    let s = 0;
+    qs.forEach((q, i) => {
+      const v = _norm(byId(id + 'q' + i).value);
+      const ok = !!v && (accept[i].includes(v) || accept[i].includes(_units(v)));
+      if (ok) s++;
+      const m = byId(id + 'm' + i); m.textContent = v ? (ok ? '✓' : '✗') : ''; m.className = 'mark ' + (ok ? 'ok' : 'no');
+    });
+    const n = qs.length, sc = byId(id + 'score'); sc.className = 'fb ' + (s >= n * 0.6 ? 'good' : 'bad');
+    sc.textContent = `${s} / ${n} · ` + (s >= n * 0.9 ? 'Secure: well done!' : s >= n * 0.6 ? 'Nearly there: revisit the ones you missed.' : 'Work back through the models above.');
+  };
+  byId(id + 'show').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = q[1][0].replace(/-/g, '−'); });
+  byId(id + 'clr').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = ''; byId(id + 'score').textContent = ''; });
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+quiz = (function (orig) {
+  const seed = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const mix = it => {
+    let h = seed(it.q), idx = it.opts.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    if (idx[0] === it.a && idx.length > 1) idx.push(idx.shift());
+    return Object.assign({}, it, { opts: idx.map(i => it.opts[i]), a: idx.indexOf(it.a) });
+  };
+  return function (el, items) { return orig(el, items.every(it => it.a === 0) ? items.map(mix) : items); };
+})(quiz);
+
+const PAGE = {"key": "maths-4-shape", "name": "S2/S3 Maths Fourth Level Shape Lab", "file": "maths-4-shape-progress.json", "topic": "circle angles, similarity, transformations and rotational symmetry", "emoji": "🔷", "codes": ["MTH 4-17a", "MTH 4-17b", "MTH 4-18b", "MTH 4-19a"], "links": {}};
+const PAGE_CHECK = [
+  ['I can use the angle in a semicircle (90°) and isosceles radius triangles to find missing angles in circles.', 'MTH 4-17a'],
+  ['I can use the rule that a tangent meets a radius at 90° to calculate missing angles and lengths.', 'MTH 4-17a'],
+  ['I can calculate a linear scale factor (enlargement or reduction) and use it to find missing sides on similar shapes.', 'MTH 4-17b'],
+  ['I can use the area scale factor k² to calculate the area of a similar shape.', 'MTH 4-17b'],
+  ['I can translate a point or shape across four quadrants and write the translation vector.', 'MTH 4-18b'],
+  ['I can reflect points and shapes across the x-axis, y-axis and the line y = x.', 'MTH 4-18b'],
+  ['I can identify the order of rotational symmetry of 2D shapes and find the smallest angle of rotation (360° ÷ order).', 'MTH 4-19a'],
+  ['I can distinguish between rotational symmetry and line (reflection) symmetry, including shapes with order 1.', 'MTH 4-19a']
+];
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Question generators ---------- */
+const GEN = {};
+let _rand = Math.random;
+const ri = (a, b) => a + Math.floor(_rand() * (b - a + 1));
+const pick = arr => arr[Math.floor(_rand() * arr.length)];
+const shuf = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(_rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const seeded = (seed, fn) => { let s = (seed >>> 0) || 1; const old = _rand; _rand = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; try { return fn(); } finally { _rand = old; } };
+const ns = x => mnf(rnd(x, 6));
+const choice = (q, right, wrong, sol) => { const o = shuf([right, ...wrong]); return { q, opts: o, a: o.indexOf(right), sol }; };
+const _num = s => { s = String(s).replace(/[−–]/g, '-').replace(/[£,\s]/g, ''); const f = s.match(/^(-?\d+)\/(\d+)$/); if (f) return +f[1] / +f[2]; return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; };
+function gcheck(Q, raw) {
+  if (Q.opts) return +raw === Q.a;
+  if (Q.check) { try { return !!Q.check(String(raw)); } catch (e) { return false; } }
+  if (Q.tol != null) { const n = _num(_units(_norm(String(raw)))); return !isNaN(n) && Q.a.some(x => Math.abs(_num(String(x)) - n) <= Q.tol); }
+  const v = _norm(String(raw)); if (!v) return false;
+  const acc = Q.a.map(x => _norm(String(x)));
+  if (acc.includes(v) || acc.includes(_units(v))) return true;
+  if (Q.exact) return false;
+  const n = _num(_units(v)); if (isNaN(n)) return false;
+  return acc.some(x => { const m = _num(_units(x)); return !isNaN(m) && Math.abs(m - n) < 1e-9 * Math.max(1, Math.abs(m)); });
+}
+const shownAns = Q => Q.opts ? Q.opts[Q.a] : String(Q.a[0]).replace(/-/g, '−');
+const _ptCheck = (x, y) => raw => { const m = raw.replace(/[()\s]/g, '').replace(/[−–]/g, '-').match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/); return !!m && +m[1] === x && +m[2] === y; };
+const _pt = (x, y) => `(${ns(x)}, ${ns(y)})`;
+
+/* ---------- GEN['MTH 4-17a'] : Circle angle rules (4 skills) ---------- */
+GEN['MTH 4-17a'] = [
+  { t: 'Angle in a semicircle', f: L => {
+    if (L === 1) {
+      const a = ri(18, 72), b = 90 - a;
+      return { q: `AB is a diameter of a circle and C lies on the circumference. If ∠CAB = <b>${a}°</b>, find ∠ABC.`, a: [b], sol: [[`∠ACB = 90°`, 'angle in a semicircle'], [`∠ABC = 180° − 90° − ${a}° = ${b}°`, 'angles in a triangle sum to 180°']] };
+    }
+    if (L === 2) {
+      const a = ri(22, 68), b = 90 - a, ext = 180 - b;
+      return { q: `AB is a diameter of a circle, C lies on the circumference and ∠CAB = <b>${a}°</b>. Line AB is extended past B to D. Find the exterior angle ∠CBD.`, a: [ext], sol: [[`∠ACB = 90°`, 'angle in a semicircle'], [`∠CBA = 90° − ${a}° = ${b}°`, 'triangle angle sum'], [`∠CBD = 180° − ${b}° = ${ext}°`, 'angles on a straight line']] };
+    }
+    const mult = pick([2, 3, 4, 5]), x = 90 / (mult + 1);
+    const askBig = _rand() < .5, ans = askBig ? mult * x : x;
+    return { q: `AB is a diameter of a circle and C lies on the circumference. ∠CAB = <b>x</b> and ∠ABC = <b>${mult}x</b>. Find the size of the ${askBig ? 'larger' : 'smaller'} acute angle.`, a: [ans], sol: [[`∠ACB = 90°`, 'angle in a semicircle'], [`x + ${mult}x = 90° ⇒ ${mult + 1}x = 90°`, 'acute angles sum to 90°'], [`x = ${x}°${askBig ? `, so ${mult}x = ${ans}°` : ''}`, '']] };
+  } },
+  { t: 'Tangent & radius right angle', f: L => {
+    if (L === 1) {
+      const a = ri(22, 68), b = 90 - a;
+      return { q: `PT is a tangent to a circle with centre O at point P. If ∠POT = <b>${a}°</b>, find ∠PTO.`, a: [b], sol: [[`∠OPT = 90°`, 'tangent meets radius at 90°'], [`∠PTO = 180° − 90° − ${a}° = ${b}°`, 'angles in triangle OPT']] };
+    }
+    if (L === 2) {
+      const a = ri(18, 66), b = 90 - a;
+      return { q: `A tangent meets radius OP at P. A chord PQ makes an angle of <b>${a}°</b> with the radius OP (inside the circle). Find the acute angle between chord PQ and the tangent at P.`, a: [b], sol: [[`Angle between radius and tangent = 90°`, 'tangent ⊥ radius'], [`Angle between chord and tangent = 90° − ${a}° = ${b}°`, 'subtract from the right angle']] };
+    }
+    const tr = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]);
+    const findHyp = _rand() < .5;
+    if (findHyp) {
+      return { q: `PT is a tangent to a circle with centre O at P. Radius OP = <b>${tr[0]} cm</b> and tangent PT = <b>${tr[1]} cm</b>. Find the length OT.`, a: [tr[2]], sol: [[`∠OPT = 90°`, 'tangent meets radius at 90°'], [`OT² = ${tr[0]}² + ${tr[1]}² = ${tr[0]*tr[0]} + ${tr[1]*tr[1]} = ${tr[2]*tr[2]}`, 'Pythagoras in right triangle OPT'], [`OT = √${tr[2]*tr[2]} = ${tr[2]} cm`, '']] };
+    }
+    return { q: `PT is a tangent to a circle with centre O at P. Radius OP = <b>${tr[0]} cm</b> and distance OT = <b>${tr[2]} cm</b>. Find the tangent length PT.`, a: [tr[1]], sol: [[`∠OPT = 90°`, 'tangent meets radius at 90°'], [`PT² = ${tr[2]}² − ${tr[0]}² = ${tr[2]*tr[2]} − ${tr[0]*tr[0]} = ${tr[1]*tr[1]}`, 'shorter side by Pythagoras'], [`PT = √${tr[1]*tr[1]} = ${tr[1]} cm`, '']] };
+  } },
+  { t: 'Isosceles radius triangles', f: L => {
+    if (L === 1) {
+      const cen = ri(20, 70) * 2, base = (180 - cen) / 2;
+      return { q: `OA and OB are radii of a circle with centre O. If ∠AOB = <b>${cen}°</b>, find ∠OAB.`, a: [base], sol: [[`OA = OB`, 'both are radii, so triangle OAB is isosceles'], [`∠OAB = ∠OBA = (180° − ${cen}°) ÷ 2 = ${base}°`, 'equal base angles']] };
+    }
+    if (L === 2) {
+      const base = ri(24, 72), cen = 180 - 2 * base;
+      return { q: `OA and OB are radii of a circle with centre O. If ∠OAB = <b>${base}°</b>, find the centre angle ∠AOB.`, a: [cen], sol: [[`∠OBA = ∠OAB = ${base}°`, 'isosceles triangle (OA = OB)'], [`∠AOB = 180° − 2 × ${base}° = ${cen}°`, 'triangle angle sum']] };
+    }
+    const base = ri(25, 68), cen = 180 - 2 * base, adj = 180 - cen;
+    return { q: `AC is a diameter of a circle with centre O, and B lies on the circumference. If ∠OAB = <b>${base}°</b>, find the centre angle ∠BOC.`, a: [adj], sol: [[`∠OBA = ${base}°`, 'OA = OB (radii)'], [`∠AOB = 180° − 2 × ${base}° = ${cen}°`, 'triangle OAB'], [`∠BOC = 180° − ${cen}° = ${adj}°`, 'angles on diameter AC']] };
+  } },
+  { t: 'Multi-step circle angles', f: L => {
+    if (L === 1) {
+      return pick([
+        choice('AB is a diameter of a circle and C is any point on the circumference. What is ∠ACB?', '90°', ['45°', '60°', '180°'], [['Any angle in a semicircle is always 90°', '']]),
+        choice('A tangent touches a circle at point P, and O is the centre. What is the angle between radius OP and the tangent?', '90°', ['45°', '120°', '180°'], [['A tangent always meets a radius at 90°', '']]),
+        choice('OA and OB are two radii of a circle. What type of triangle is OAB?', 'Isosceles', ['Scalene', 'Right-angled', 'Obtuse only'], [['Since OA = OB = r, triangle OAB always has two equal sides (isosceles)', '']])
+      ]);
+    }
+    if (L === 2) {
+      const a = ri(24, 66), b = 90 - a;
+      return { q: `AB is a diameter with centre O, and C lies on the circumference. If ∠OAC = <b>${a}°</b>, find ∠OCB.`, a: [b], sol: [[`∠OCA = ∠OAC = ${a}°`, 'OA = OC (radii)'], [`∠ACB = 90°`, 'angle in a semicircle'], [`∠OCB = 90° − ${a}° = ${b}°`, 'subtract from 90°']] };
+    }
+    const angT = ri(22, 58), cen = 90 - angT, base = (180 - cen) / 2;
+    const cenEven = cen % 2 === 0 ? cen : cen + 1, tFixed = 90 - cenEven, bFixed = (180 - cenEven) / 2;
+    return { q: `PT is a tangent at P to a circle with centre O, and ∠PTO = <b>${tFixed}°</b>. Line OT crosses the circle at Q. Find ∠OPQ.`, a: [bFixed], sol: [[`∠OPT = 90°`, 'tangent ⊥ radius'], [`∠POT = 90° − ${tFixed}° = ${cenEven}°`, 'triangle OPT'], [`OP = OQ (radii), so ∠OPQ = (180° − ${cenEven}°) ÷ 2 = ${bFixed}°`, 'isosceles triangle OPQ']] };
+  } }
+];
+
+/* ---------- GEN['MTH 4-17b'] : Similar shapes & scale factors (4 skills) ---------- */
+GEN['MTH 4-17b'] = [
+  { t: 'Find the scale factor k', f: L => {
+    if (L === 1) {
+      const k = pick([2, 3, 4, 5]), oldL = ri(3, 12), newL = oldL * k;
+      return { q: `A triangle has base <b>${oldL} cm</b>. A similar enlarged triangle has corresponding base <b>${newL} cm</b>. Find the enlargement scale factor k.`, a: [k], sol: [[`k = new ÷ old = ${newL} ÷ ${oldL} = ${k}`, 'new length on top']] };
+    }
+    if (L === 2) {
+      const k = pick([0.5, 1.5, 2.5, 0.25]), oldL = k === 0.25 ? pick([8, 12, 16, 20]) : pick([4, 6, 8, 10, 12, 16]), newL = rnd(oldL * k, 2);
+      return { q: `Shape A has side <b>${oldL} cm</b> and similar shape B has corresponding side <b>${ns(newL)} cm</b>. Find the scale factor from A to B (as a decimal).`, a: [k], sol: [[`k = new ÷ old = ${ns(newL)} ÷ ${oldL} = ${ns(k)}`, k < 1 ? 'k < 1 means a reduction' : 'k > 1 means an enlargement']] };
+    }
+    const k = pick([0.4, 0.6, 0.75, 0.8, 1.2, 1.25, 1.6]), oldL = pick([10, 20, 25, 40]), newL = rnd(oldL * k, 2);
+    return { q: `A logo is scaled from width <b>${oldL} cm</b> to width <b>${ns(newL)} cm</b>. Find the linear scale factor k (as a decimal).`, a: [k], sol: [[`k = new ÷ old = ${ns(newL)} ÷ ${oldL} = ${ns(k)}`, k < 1 ? 'reduction scale factor' : 'enlargement scale factor']] };
+  } },
+  { t: 'Missing side (enlargement)', f: L => {
+    if (L === 1) {
+      const k = pick([2, 3, 4]), a = ri(3, 9), b = ri(4, 11);
+      return { q: `Two rectangles are similar. The smaller is <b>${a} cm</b> by <b>${b} cm</b>. The larger has corresponding side <b>${a * k} cm</b>. Find its other side.`, a: [b * k], sol: [[`k = ${a * k} ÷ ${a} = ${k}`, 'scale factor'], [`Missing side = ${b} × ${k} = ${b * k} cm`, 'multiply by k']] };
+    }
+    if (L === 2) {
+      const k = pick([1.5, 2.5, 1.25]), a = pick([4, 8, 12]), b = pick([6, 8, 10, 12, 16]), a2 = rnd(a * k, 2), b2 = rnd(b * k, 2);
+      return { q: `Two triangles are similar. Triangle P has sides <b>${a} cm</b> and <b>${b} cm</b>. The larger triangle Q has corresponding side <b>${ns(a2)} cm</b>. Find the side corresponding to ${b} cm.`, a: [b2], sol: [[`k = ${ns(a2)} ÷ ${a} = ${ns(k)}`, 'new ÷ old'], [`Missing side = ${b} × ${ns(k)} = ${ns(b2)} cm`, '']] };
+    }
+    const k = pick([1.5, 2, 2.5, 3]), top = pick([4, 6, 8]), extra = rnd(top * (k - 1), 2), baseS = pick([4, 6, 8, 10]), baseL = rnd(baseS * k, 2);
+    return { q: `A small triangle sits inside a similar large triangle sharing the top vertex. The small triangle has left side <b>${top} cm</b> and base <b>${baseS} cm</b>. The left side extends a further <b>${ns(extra)} cm</b> to the bottom. Find the large triangle's base.`, a: [baseL], sol: [[`Full large side = ${top} + ${ns(extra)} = ${ns(top + extra)} cm`, 'add both parts first!'], [`k = ${ns(top + extra)} ÷ ${top} = ${ns(k)}`, 'linear scale factor'], [`Large base = ${baseS} × ${ns(k)} = ${ns(baseL)} cm`, '']] };
+  } },
+  { t: 'Missing side (reduction)', f: L => {
+    if (L === 1) {
+      const k = pick([0.5, 0.25]), a = k === 0.25 ? pick([8, 12, 16, 20]) : pick([6, 8, 10, 12, 14]), b = k === 0.25 ? pick([12, 16, 24, 28]) : pick([10, 14, 18, 22]);
+      return { q: `A shape is reduced by a scale factor of <b>${k}</b>. A side on the original shape is <b>${b} cm</b>. Find its new length.`, a: [rnd(b * k, 2)], sol: [[`New length = ${b} × ${k} = ${ns(b * k)} cm`, 'multiply by the reduction scale factor']] };
+    }
+    if (L === 2) {
+      const k = pick([0.4, 0.5, 0.6, 0.75, 0.8]), a = pick([10, 20]), b = pick([15, 20, 25, 30]), a2 = rnd(a * k, 2), b2 = rnd(b * k, 2);
+      return { q: `Two posters are mathematically similar. The large poster is <b>${a} cm</b> wide and <b>${b} cm</b> tall. The reduced poster is <b>${ns(a2)} cm</b> wide. Find its height.`, a: [b2], sol: [[`k = ${ns(a2)} ÷ ${a} = ${ns(k)}`, 'reduction: new ÷ old < 1'], [`Height = ${b} × ${ns(k)} = ${ns(b2)} cm`, '']] };
+    }
+    const k = pick([0.4, 0.5, 0.6, 0.75, 0.8]), orig = pick([15, 20, 25, 30, 40]), reduced = rnd(orig * k, 2);
+    return { q: `A diagram is reduced using scale factor <b>k = ${k}</b>. After reduction, a side measures <b>${ns(reduced)} cm</b>. What was its original length?`, a: [orig], sol: [[`Original × ${k} = ${ns(reduced)}`, 'work backwards'], [`Original = ${ns(reduced)} ÷ ${k} = ${orig} cm`, 'divide by k']] };
+  } },
+  { t: 'Area scale factor (k²)', f: L => {
+    if (L === 1) {
+      const k = pick([2, 3, 4, 5]), area = ri(5, 18), ans = area * k * k;
+      return { q: `A shape with area <b>${area} cm²</b> is enlarged by a linear scale factor of <b>k = ${k}</b>. Find the area of the enlarged shape.`, a: [ans], sol: [[`Area scale factor = k² = ${k}² = ${k * k}`, 'square the linear scale factor'], [`New area = ${area} × ${k * k} = ${ans} cm²`, '']] };
+    }
+    if (L === 2) {
+      const k = pick([2, 3, 1.5]), oldL = k === 1.5 ? pick([4, 6, 8]) : ri(3, 8), newL = rnd(oldL * k, 2), area = k === 1.5 ? pick([8, 12, 16, 20]) : ri(6, 20), ans = rnd(area * k * k, 2);
+      return { q: `Two triangles are similar. The smaller has base <b>${oldL} cm</b> and area <b>${area} cm²</b>. The larger has corresponding base <b>${ns(newL)} cm</b>. Find the larger triangle's area.`, a: [ans], sol: [[`k = ${ns(newL)} ÷ ${oldL} = ${ns(k)}`, 'linear scale factor'], [`Area scale factor = ${ns(k)}² = ${ns(k * k)}`, 'square k for area'], [`New area = ${area} × ${ns(k * k)} = ${ns(ans)} cm²`, '']] };
+    }
+    if (_rand() < .5) {
+      const k = pick([0.5, 0.4, 0.25]), area = k === 0.25 ? pick([32, 48, 64, 80]) : pick([20, 40, 50, 100]), ans = rnd(area * k * k, 2);
+      return { q: `A photo with area <b>${area} cm²</b> is reduced by a linear scale factor of <b>k = ${k}</b>. Find the area of the smaller photo.`, a: [ans], sol: [[`Area scale factor = k² = ${k}² = ${ns(k * k)}`, 'square k'], [`New area = ${area} × ${ns(k * k)} = ${ns(ans)} cm²`, '']] };
+    }
+    const k = pick([2, 3, 4, 5]), area1 = ri(4, 15), area2 = area1 * k * k;
+    return { q: `Two similar shapes have areas <b>${area1} cm²</b> and <b>${area2} cm²</b>. Find the linear scale factor k from the smaller to the larger shape.`, a: [k], sol: [[`Area scale factor k² = ${area2} ÷ ${area1} = ${k * k}`, 'new area ÷ old area'], [`k = √${k * k} = ${k}`, 'square root to get linear scale factor']] };
+  } }
+];
+
+/* ---------- GEN['MTH 4-18b'] : Translations & reflections on a grid (4 skills) ---------- */
+GEN['MTH 4-18b'] = [
+  { t: 'Translate a point', f: L => {
+    if (L === 1) {
+      const x = ri(1, 6), y = ri(1, 6), dx = ri(1, 5), dy = ri(1, 5);
+      return { q: `Translate point <b>A${_pt(x, y)}</b> by <b>${dx} units right</b> and <b>${dy} units up</b>. Give the image coordinates. (Type like 5, 7)`, a: [_pt(x + dx, y + dy)], check: _ptCheck(x + dx, y + dy), sol: [[`x' = ${x} + ${dx} = ${x + dx}`, 'right adds to x'], [`y' = ${y} + ${dy} = ${y + dy}`, 'up adds to y'], [`Image A' = ${_pt(x + dx, y + dy)}`, '']] };
+    }
+    if (L === 2) {
+      const x = ri(-5, 5), y = ri(-5, 5), dx = ri(1, 6) * pick([-1, 1]), dy = ri(1, 6) * pick([-1, 1]);
+      const hTxt = dx > 0 ? `${dx} right` : `${-dx} left`, vTxt = dy > 0 ? `${dy} up` : `${-dy} down`;
+      return { q: `Translate point <b>P${_pt(x, y)}</b> by <b>${hTxt}</b> and <b>${vTxt}</b>. Give the image coordinates. (Type like 3, −2)`, a: [_pt(x + dx, y + dy)], check: _ptCheck(x + dx, y + dy), sol: [[`x' = ${ns(x)} ${dx >= 0 ? '+' : '−'} ${Math.abs(dx)} = ${ns(x + dx)}`, hTxt], [`y' = ${ns(y)} ${dy >= 0 ? '+' : '−'} ${Math.abs(dy)} = ${ns(y + dy)}`, vTxt], [`Image P' = ${_pt(x + dx, y + dy)}`, '']] };
+    }
+    const x = ri(-4, 4), y = ri(-4, 4), dx1 = ri(-4, 4) || 2, dy1 = ri(-4, 4) || -2, dx2 = ri(-4, 4) || -3, dy2 = ri(-4, 4) || 3;
+    return { q: `Point <b>A${_pt(x, y)}</b> is translated by vector <b>(${ns(dx1)}, ${ns(dy1)})</b> and then by <b>(${ns(dx2)}, ${ns(dy2)})</b>. Find the final coordinates. (Type like 2, −1)`, a: [_pt(x + dx1 + dx2, y + dy1 + dy2)], check: _ptCheck(x + dx1 + dx2, y + dy1 + dy2), sol: [[`Total shift = (${ns(dx1)} + ${ns(dx2)}, ${ns(dy1)} + ${ns(dy2)}) = (${ns(dx1 + dx2)}, ${ns(dy1 + dy2)})`, 'combine both vectors'], [`Final image = ${_pt(x + dx1 + dx2, y + dy1 + dy2)}`, 'add to original coordinates']] };
+  } },
+  { t: 'Find the translation vector', f: L => {
+    const x1 = L === 1 ? ri(0, 5) : ri(-6, 5), y1 = L === 1 ? ri(0, 5) : ri(-6, 5);
+    const dx = L === 1 ? ri(1, 6) : ri(1, 7) * pick([-1, 1]), dy = L === 1 ? ri(1, 6) : ri(1, 7) * pick([-1, 1]);
+    const x2 = x1 + dx, y2 = y1 + dy;
+    if (L < 3) {
+      return { q: `A translation moves <b>A${_pt(x1, y1)}</b> to <b>A'${_pt(x2, y2)}</b>. Write the translation vector (dx, dy). (Type like 3, −2)`, a: [_pt(dx, dy)], check: _ptCheck(dx, dy), sol: [[`dx = ${ns(x2)} − (${ns(x1)}) = ${ns(dx)}`, 'new x − old x'], [`dy = ${ns(y2)} − (${ns(y1)}) = ${ns(dy)}`, 'new y − old y'], [`Vector = ${_pt(dx, dy)}`, '']] };
+    }
+    const bx = ri(-5, 5), by = ri(-5, 5);
+    return { q: `A translation maps <b>A${_pt(x1, y1)}</b> to <b>A'${_pt(x2, y2)}</b>. Under the same translation, where does <b>B${_pt(bx, by)}</b> move to? (Type like 3, −2)`, a: [_pt(bx + dx, by + dy)], check: _ptCheck(bx + dx, by + dy), sol: [[`Vector = (${ns(x2)} − ${ns(x1)}, ${ns(y2)} − ${ns(y1)}) = ${_pt(dx, dy)}`, 'find shift from A to A\''], [`B' = (${ns(bx)} + ${ns(dx)}, ${ns(by)} + ${ns(dy)}) = ${_pt(bx + dx, by + dy)}`, 'apply same shift to B']] };
+  } },
+  { t: 'Reflect in an axis', f: L => {
+    if (L === 1) {
+      const x = ri(1, 7), y = ri(1, 7), ax = pick(['x', 'y']);
+      const nx = ax === 'y' ? -x : x, ny = ax === 'x' ? -y : y;
+      return { q: `Reflect point <b>P${_pt(x, y)}</b> in the <b>${ax}-axis</b>. Give the image coordinates. (Type like 3, −2)`, a: [_pt(nx, ny)], check: _ptCheck(nx, ny), sol: [[ax === 'x' ? 'Reflection in x-axis: (x, y) → (x, −y)' : 'Reflection in y-axis: (x, y) → (−x, y)', ''], [`P' = ${_pt(nx, ny)}`, '']] };
+    }
+    if (L === 2) {
+      const x = ri(1, 7) * pick([-1, 1]), y = ri(1, 7) * pick([-1, 1]), ax = pick(['x', 'y']);
+      const nx = ax === 'y' ? -x : x, ny = ax === 'x' ? -y : y;
+      return { q: `Reflect point <b>Q${_pt(x, y)}</b> in the <b>${ax}-axis</b>. Give the image coordinates. (Type like −3, 4)`, a: [_pt(nx, ny)], check: _ptCheck(nx, ny), sol: [[ax === 'x' ? 'Flip the sign of y; x stays the same' : 'Flip the sign of x; y stays the same', ''], [`Q' = ${_pt(nx, ny)}`, '']] };
+    }
+    const vert = _rand() < .5, m = ri(1, 4) * pick([-1, 1]);
+    let x = ri(-4, 5), y = ri(-4, 5);
+    if (vert && x === m) x = m + 2;
+    if (!vert && y === m) y = m + 2;
+    const nx = vert ? 2 * m - x : x, ny = vert ? y : 2 * m - y;
+    const lineTxt = vert ? `x = ${ns(m)}` : `y = ${ns(m)}`;
+    const dist = vert ? Math.abs(x - m) : Math.abs(y - m);
+    return { q: `Reflect point <b>R${_pt(x, y)}</b> in the mirror line <b>${lineTxt}</b>. Give the image coordinates. (Type like 3, −2)`, a: [_pt(nx, ny)], check: _ptCheck(nx, ny), sol: [[`Distance from R to ${lineTxt} is ${dist} unit${dist === 1 ? '' : 's'}`, 'go the same distance to the opposite side'], [`R' = ${_pt(nx, ny)}`, '']] };
+  } },
+  { t: 'Reflect in y = x & identify', f: L => {
+    if (L === 1) {
+      let x = ri(1, 7), y = ri(1, 7); if (x === y) y = x + 2;
+      return { q: `Reflect point <b>A${_pt(x, y)}</b> in the diagonal line <b>y = x</b>. Give the image coordinates. (Type like 5, 2)`, a: [_pt(y, x)], check: _ptCheck(y, x), sol: [[`Reflection in y = x swaps coordinates: (x, y) → (y, x)`, ''], [`A' = ${_pt(y, x)}`, '']] };
+    }
+    if (L === 2) {
+      let x = ri(2, 6), y = ri(1, 7); if (x === y) y = x + 1;
+      const mode = pick(['x', 'y', 'yx']);
+      const img = mode === 'x' ? _pt(x, -y) : mode === 'y' ? _pt(-x, y) : _pt(y, x);
+      const ans = mode === 'x' ? 'Reflection in the x-axis' : mode === 'y' ? 'Reflection in the y-axis' : 'Reflection in the line y = x';
+      const wrong = ['Reflection in the x-axis', 'Reflection in the y-axis', 'Reflection in the line y = x', 'Translation by (2, 2)'].filter(w => w !== ans);
+      return choice(`Which single transformation maps <b>A${_pt(x, y)}</b> to <b>A'${img}</b>?`, ans, wrong, [[`${_pt(x, y)} → ${img}`, mode === 'x' ? 'y changed sign' : mode === 'y' ? 'x changed sign' : 'x and y swapped']]);
+    }
+    let x = ri(-5, 5) || 2, y = ri(-5, 5) || -3; if (x === y) y += 2;
+    const dx = ri(-3, 3) || 2, dy = ri(-3, 3) || -1;
+    const fx = y + dx, fy = x + dy;
+    return { q: `Point <b>P${_pt(x, y)}</b> is first reflected in the line <b>y = x</b>, then translated by <b>(${ns(dx)}, ${ns(dy)})</b>. Find the final coordinates. (Type like 3, −2)`, a: [_pt(fx, fy)], check: _ptCheck(fx, fy), sol: [[`After reflection in y = x: ${_pt(y, x)}`, 'swap x and y'], [`After translation (${ns(dx)}, ${ns(dy)}): ${_pt(fx, fy)}`, 'add dx and dy']] };
+  } }
+];
+
+/* ---------- GEN['MTH 4-19a'] : Rotational symmetry (4 skills) ---------- */
+GEN['MTH 4-19a'] = [
+  { t: 'Order of rotational symmetry', f: L => {
+    const bank1 = [['a square', 4], ['a rectangle (not a square)', 2], ['an equilateral triangle', 3], ['a regular hexagon', 6], ['a scalene triangle', 1]];
+    const bank2 = [['a parallelogram', 2], ['a rhombus', 2], ['a regular pentagon', 5], ['a regular octagon', 8], ['a kite', 1], ['an isosceles triangle', 1]];
+    const bank3 = [['a regular decagon (10 sides)', 10], ['a regular nonagon (9 sides)', 9], ['a regular dodecagon (12 sides)', 12], ['a 4-blade pinwheel', 4], ['an isosceles trapezium', 1]];
+    const [name, ord] = pick(L === 1 ? bank1 : L === 2 ? bank2 : bank3);
+    return { q: `What is the <b>order of rotational symmetry</b> of ${name}?`, a: [ord], sol: [[`It fits onto itself ${ord} time${ord === 1 ? '' : 's'} in a full 360° turn`, ord === 1 ? 'never say order 0 — always order 1!' : `matches every ${360 / ord}°`]] };
+  } },
+  { t: 'Angle of rotation (360° ÷ order)', f: L => {
+    if (L === 1) {
+      const ord = pick([2, 3, 4, 6]), ang = 360 / ord;
+      return { q: `A shape has rotational symmetry of <b>order ${ord}</b>. What is the smallest angle (in degrees) you can turn it so it looks identical?`, a: [ang], sol: [[`360° ÷ ${ord} = ${ang}°`, 'full turn ÷ order']] };
+    }
+    if (L === 2) {
+      const [name, ord] = pick([['a regular pentagon', 5], ['a regular hexagon', 6], ['a regular octagon', 8], ['a regular decagon', 10], ['an equilateral triangle', 3]]);
+      const ang = 360 / ord;
+      return { q: `What is the smallest angle of rotation that maps <b>${name}</b> onto itself?`, a: [ang], sol: [[`Order of rotational symmetry = ${ord}`, ''], [`Smallest angle = 360° ÷ ${ord} = ${ang}°`, '']] };
+    }
+    const ord = pick([3, 4, 5, 6, 8, 9, 10, 12]), ang = 360 / ord;
+    return { q: `A geometric logo looks identical every time you rotate it by <b>${ang}°</b>. What is its order of rotational symmetry?`, a: [ord], sol: [[`Order = 360° ÷ ${ang}° = ${ord}`, 'how many turns of ' + ang + '° make 360°']] };
+  } },
+  { t: 'Rotational vs line symmetry', f: L => {
+    if (L === 1) {
+      return choice('Which shape has rotational symmetry of order 2, but <b>0 lines of symmetry</b>?', 'Parallelogram', ['Rectangle', 'Square', 'Kite'], [['A parallelogram fits onto itself after a 180° turn, but has no mirror line', '']]);
+    }
+    if (L === 2) {
+      return pick([
+        choice('Which quadrilateral has <b>order 2</b> rotational symmetry and <b>2 lines</b> of symmetry?', 'Rectangle', ['Parallelogram', 'Square', 'Kite'], [['A rectangle (not a square) has 2 lines of symmetry and rotational order 2', '']]),
+        choice('Which shape has <b>1 line</b> of symmetry and rotational symmetry of <b>order 1</b>?', 'Kite', ['Rhombus', 'Parallelogram', 'Rectangle'], [['A kite has 1 mirror line down the middle, and only fits onto itself after a full 360° turn (order 1)', '']]),
+        choice('A shape has no rotational symmetry at all. What is its order of rotational symmetry?', '1', ['0', '2', '360'], [['Every shape matches itself once in a full 360° turn, so the minimum order is 1', '']])
+      ]);
+    }
+    return pick([
+      choice('A 4-blade pinwheel has rotational symmetry of order 4. How many lines of reflection symmetry does it have?', '0', ['4', '2', '1'], [['Turning it 90° matches, but flipping it reverses the blade slant so there are 0 mirror lines', '']]),
+      choice('Which shape has <b>rotational order 4</b> and <b>4 lines</b> of symmetry?', 'Square', ['Rhombus', 'Rectangle', 'Pinwheel'], [['A square is a regular 4-gon: 4 lines of symmetry and rotational order 4', '']]),
+      choice('A regular hexagon is compared with a non-square rhombus. What is the difference between their orders of rotational symmetry?', '4', ['2', '3', '6'], [['Regular hexagon = order 6; rhombus = order 2; 6 − 2 = 4', '']])
+    ]);
+  } },
+  { t: 'Complete rotational symmetry', f: L => {
+    if (L === 1) {
+      const ord = pick([3, 4, 5, 6]), step = 360 / ord;
+      return { q: `A regular tile has rotational symmetry of <b>order ${ord}</b>. It matches at ${step}°. What is the <b>next</b> angle at which it matches?`, a: [step * 2], sol: [[`Matches occur every ${step}°`, '360° ÷ ' + ord], [`Next match = ${step}° + ${step}° = ${step * 2}°`, '']] };
+    }
+    if (L === 2) {
+      const ord = pick([4, 5, 6, 8]), step = 360 / ord, k = ri(1, ord - 2), cur = k * step, nextAng = (k + 1) * step;
+      return { q: `A wheel trim has rotational symmetry of <b>order ${ord}</b>. It has been turned <b>${cur}°</b> clockwise so it matches itself. What is the next matching angle?`, a: [nextAng], sol: [[`Angle step = 360° ÷ ${ord} = ${step}°`, ''], [`Next match = ${cur}° + ${step}° = ${nextAng}°`, '']] };
+    }
+    const ord = pick([5, 6, 8, 9, 10, 12]), step = 360 / ord, rem = 360 - step;
+    return { q: `A windmill pattern has rotational symmetry of <b>order ${ord}</b>. You turn it clockwise to its <b>first</b> match, then want to continue turning clockwise back to the exact starting mark. How many more degrees must you turn it?`, a: [rem], sol: [[`First match is at 360° ÷ ${ord} = ${step}°`, ''], [`Remaining turn to 360° = 360° − ${step}° = ${rem}°`, '']] };
+  } }
+];
+
+/* ================================================================
+   INTERACTIVE MODEL 01: Circle angle rules (MTH 4-17a)
+   ================================================================ */
+let caMode = 'semi';
+const caCfg = {
+  semi: { min: 20, max: 70, step: 1, val: 32, lab: 'Move vertex C (angle ∠CAB)' },
+  tang: { min: 30, max: 65, step: 1, val: 52, lab: 'Central angle ∠POT' },
+  isos: { min: 30, max: 140, step: 2, val: 64, lab: 'Central angle ∠AOB' }
+};
+$$('#caRule button').forEach(b => b.onclick = () => {
+  caMode = b.dataset.r;
+  $$('#caRule button').forEach(x => x.classList.toggle('on', x === b));
+  const c = caCfg[caMode], sl = byId('caAng');
+  sl.min = c.min; sl.max = c.max; sl.step = c.step; sl.value = c.val;
+  byId('caAngLab').textContent = c.lab;
+  redrawAll();
+});
+
+onDraw(function () {
+  const ang = +byId('caAng').value;
+  byId('caAngV').textContent = ang + '°';
+  const ink = mcss('--ink'), ink2 = mcss('--ink-2'), line = mcss('--line'), surf = mcss('--surface'),
+        s2 = mcss('--surface-2'), acc = mcss('--accent'), one = mcss('--one'), x2 = mcss('--x2'), good = mcss('--good');
+  let g = '', rows = [];
+
+  if (caMode === 'semi') {
+    const cx = 148, cy = 148, R = 94;
+    const rad = 2 * ang * Math.PI / 180;
+    const Ax = cx - R, Ay = cy, Bx = cx + R, By = cy;
+    const Cx = cx + R * Math.cos(rad), Cy = cy - R * Math.sin(rad);
+    const B_ang = 90 - ang;
+    // Right-angle box at C
+    const ux1 = (Ax - Cx) / Math.hypot(Ax - Cx, Ay - Cy), uy1 = (Ay - Cy) / Math.hypot(Ax - Cx, Ay - Cy);
+    const ux2 = (Bx - Cx) / Math.hypot(Bx - Cx, By - Cy), uy2 = (By - Cy) / Math.hypot(Bx - Cx, By - Cy);
+    const q = 14;
+    const p1x = Cx + ux1 * q, p1y = Cy + uy1 * q;
+    const p2x = Cx + (ux1 + ux2) * q, p2y = Cy + (uy1 + uy2) * q;
+    const p3x = Cx + ux2 * q, p3y = Cy + uy2 * q;
+
+    g += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${acc}" fill-opacity=".07" stroke="${line}" stroke-width="2"/>`;
+    g += `<path d="M${Ax},${Ay} A${R},${R} 0 0 1 ${Bx},${By}" fill="none" stroke="${acc}" stroke-width="3"/>`;
+    g += `<polygon points="${Ax},${Ay} ${Bx},${By} ${Cx.toFixed(1)},${Cy.toFixed(1)}" fill="${acc}" fill-opacity=".16" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    g += `<line x1="${Ax}" y1="${Ay}" x2="${Bx}" y2="${By}" stroke="${one}" stroke-width="3.2"/>`;
+    g += `<path d="M${p1x.toFixed(1)},${p1y.toFixed(1)} L${p2x.toFixed(1)},${p2y.toFixed(1)} L${p3x.toFixed(1)},${p3y.toFixed(1)}" fill="none" stroke="${good}" stroke-width="2.6"/>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${one}"/><text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="13" font-weight="700" fill="${one}">O (centre)</text>`;
+    g += `<circle cx="${Ax}" cy="${Ay}" r="4" fill="${ink}"/><text x="${Ax - 14}" y="${Ay + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">A</text>`;
+    g += `<circle cx="${Bx}" cy="${By}" r="4" fill="${ink}"/><text x="${Bx + 14}" y="${By + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">B</text>`;
+    g += `<circle cx="${Cx.toFixed(1)}" cy="${Cy.toFixed(1)}" r="5" fill="${good}"/>`;
+    const cLabX = cx + (R + 18) * Math.cos(rad), cLabY = cy - (R + 18) * Math.sin(rad);
+    g += `<text x="${cLabX.toFixed(1)}" y="${(cLabY + 4).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="800" fill="${good}">C (90°)</text>`;
+    g += `<text x="${Ax + 28}" y="${Ay - 8}" font-size="13" font-weight="700" fill="${acc}">${ang}°</text>`;
+    g += `<text x="${Bx - 28}" y="${By - 8}" text-anchor="end" font-size="13" font-weight="700" fill="${x2}">${B_ang}°</text>`;
+
+    // Proof box on right
+    g += `<rect x="280" y="24" width="166" height="226" rx="12" fill="${s2}" stroke="${line}" stroke-width="1.5"/>`;
+    g += `<text x="363" y="50" text-anchor="middle" font-size="13" font-weight="800" fill="${ink}">Semicircle Proof</text>`;
+    g += `<text x="294" y="80" font-size="12.5" font-weight="700" fill="${one}">AB = diameter (through O)</text>`;
+    g += `<text x="294" y="108" font-size="13" font-weight="700" fill="${good}">∠ACB = 90°  (fixed!)</text>`;
+    g += `<text x="294" y="136" font-size="13" font-weight="700" fill="${acc}">∠CAB = ${ang}°</text>`;
+    g += `<text x="294" y="164" font-size="13" font-weight="700" fill="${x2}">∠CBA = ${B_ang}°</text>`;
+    g += `<line x1="294" y1="180" x2="432" y2="180" stroke="${line}" stroke-width="1.5"/>`;
+    g += `<text x="294" y="204" font-size="12.5" font-weight="700" fill="${ink}">Sum = 90° + ${ang}° + ${B_ang}°</text>`;
+    g += `<text x="294" y="228" font-size="14" font-weight="800" fill="${good}">= 180° ✓</text>`;
+
+    byId('caHeadline').textContent = `∠ACB = 90° anywhere on the semicircle`;
+    rows = [
+      [`∠ACB = <strong>90°</strong>`, 'angle in a semicircle (AB passes through centre O)'],
+      [`∠CAB = ${ang}°`, 'chosen by slider'],
+      [`∠CBA = 180° − 90° − ${ang}° = <strong>${B_ang}°</strong>`, 'angles in △ABC sum to 180°'],
+      [`Check: 90° + ${ang}° + ${B_ang}° = <strong>180° ✓</strong>`, 'always true']
+    ];
+  } else if (caMode === 'tang') {
+    const cx = 118, cy = 152, R = 82;
+    const Px = cx, Py = cy - R;
+    const rad = ang * Math.PI / 180;
+    const Tx = Px + R * Math.tan(rad), Ty = Py;
+    const T_ang = 90 - ang;
+
+    g += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${acc}" fill-opacity=".09" stroke="${acc}" stroke-width="2.5"/>`;
+    // Tangent line
+    g += `<line x1="26" y1="${Py}" x2="${Math.min(445, Tx + 36).toFixed(1)}" y2="${Py}" stroke="${one}" stroke-width="3.2"/>`;
+    // Triangle OPT
+    g += `<polygon points="${cx},${cy} ${Px},${Py} ${Tx.toFixed(1)},${Ty}" fill="${acc}" fill-opacity=".16" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    // Radius OP highlighted
+    g += `<line x1="${cx}" y1="${cy}" x2="${Px}" y2="${Py}" stroke="${acc}" stroke-width="3.2"/>`;
+    // Right angle square at P
+    g += `<rect x="${Px}" y="${Py}" width="15" height="15" fill="none" stroke="${good}" stroke-width="2.6"/>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${ink}"/><text x="${cx - 14}" y="${cy + 14}" font-size="14" font-weight="800" fill="${ink}">O</text>`;
+    g += `<circle cx="${Px}" cy="${Py}" r="4.5" fill="${good}"/><text x="${Px - 4}" y="${Py - 12}" text-anchor="middle" font-size="14" font-weight="800" fill="${good}">P (90°)</text>`;
+    g += `<circle cx="${Tx.toFixed(1)}" cy="${Ty}" r="4.5" fill="${x2}"/><text x="${(Tx + 10).toFixed(1)}" y="${Ty - 10}" font-size="14" font-weight="800" fill="${x2}">T</text>`;
+    g += `<text x="36" y="${Py - 10}" font-size="12" font-weight="700" fill="${one}">Tangent</text>`;
+    g += `<text x="${cx - 10}" y="${(cy + Py) / 2 + 4}" text-anchor="end" font-size="12" font-weight="700" fill="${acc}">radius</text>`;
+    g += `<text x="${cx + 10}" y="${cy - 20}" font-size="13" font-weight="700" fill="${acc}">${ang}°</text>`;
+    g += `<text x="${(Tx - 24).toFixed(1)}" y="${Ty + 19}" text-anchor="end" font-size="13" font-weight="700" fill="${x2}">${T_ang}°</text>`;
+
+    // Proof box at bottom right
+    g += `<rect x="278" y="132" width="168" height="128" rx="12" fill="${s2}" stroke="${line}" stroke-width="1.5"/>`;
+    g += `<text x="362" y="155" text-anchor="middle" font-size="13" font-weight="800" fill="${ink}">Tangent-Radius Proof</text>`;
+    g += `<text x="292" y="180" font-size="12.5" font-weight="700" fill="${good}">∠OPT = 90°  (tangent ⊥ r)</text>`;
+    g += `<text x="292" y="202" font-size="12.5" font-weight="700" fill="${acc}">∠POT = ${ang}°</text>`;
+    g += `<text x="292" y="224" font-size="12.5" font-weight="700" fill="${x2}">∠PTO = 90° − ${ang}° = ${T_ang}°</text>`;
+    g += `<text x="292" y="246" font-size="12.5" font-weight="800" fill="${good}">Sum = 90°+${ang}°+${T_ang}° = 180° ✓</text>`;
+
+    byId('caHeadline').textContent = `Tangent PT meets radius OP at 90°`;
+    rows = [
+      [`∠OPT = <strong>90°</strong>`, 'a tangent always meets a radius at right angles'],
+      [`∠POT = ${ang}°`, 'central angle at O'],
+      [`∠PTO = 180° − 90° − ${ang}° = <strong>${T_ang}°</strong>`, 'angles in △OPT sum to 180°'],
+      [`Check: 90° + ${ang}° + ${T_ang}° = <strong>180° ✓</strong>`, 'triangle OPT is always right-angled']
+    ];
+  } else {
+    const cx = 148, cy = 136, R = 94;
+    const half = (ang / 2) * Math.PI / 180;
+    const Ax = cx - R * Math.sin(half), Ay = cy + R * Math.cos(half);
+    const Bx = cx + R * Math.sin(half), By = cy + R * Math.cos(half);
+    const base = (180 - ang) / 2;
+
+    g += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${acc}" fill-opacity=".07" stroke="${acc}" stroke-width="2.5"/>`;
+    g += `<polygon points="${cx},${cy} ${Ax.toFixed(1)},${Ay.toFixed(1)} ${Bx.toFixed(1)},${By.toFixed(1)}" fill="${acc}" fill-opacity=".17" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    // Radii highlighted with equal tick marks
+    g += `<line x1="${cx}" y1="${cy}" x2="${Ax.toFixed(1)}" y2="${Ay.toFixed(1)}" stroke="${one}" stroke-width="3.2"/>`;
+    g += `<line x1="${cx}" y1="${cy}" x2="${Bx.toFixed(1)}" y2="${By.toFixed(1)}" stroke="${one}" stroke-width="3.2"/>`;
+    const tick = (x1, y1, x2, y2) => {
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+      const nx = -dy / len * 6, ny = dx / len * 6;
+      return `<line x1="${(mx - nx).toFixed(1)}" y1="${(my - ny).toFixed(1)}" x2="${(mx + nx).toFixed(1)}" y2="${(my + ny).toFixed(1)}" stroke="${one}" stroke-width="2.8"/>`;
+    };
+    g += tick(cx, cy, Ax, Ay) + tick(cx, cy, Bx, By);
+    g += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${ink}"/><text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">O</text>`;
+    g += `<circle cx="${Ax.toFixed(1)}" cy="${Ay.toFixed(1)}" r="4.5" fill="${x2}"/><text x="${(Ax - 14).toFixed(1)}" y="${(Ay + 14).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="800" fill="${x2}">A</text>`;
+    g += `<circle cx="${Bx.toFixed(1)}" cy="${By.toFixed(1)}" r="4.5" fill="${x2}"/><text x="${(Bx + 14).toFixed(1)}" y="${(By + 14).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="800" fill="${x2}">B</text>`;
+    g += `<text x="${cx}" y="${cy + 30}" text-anchor="middle" font-size="13" font-weight="800" fill="${acc}">${ang}°</text>`;
+    g += `<text x="${(Ax + 18).toFixed(1)}" y="${(Ay - 7).toFixed(1)}" font-size="13" font-weight="700" fill="${x2}">${base}°</text>`;
+    g += `<text x="${(Bx - 18).toFixed(1)}" y="${(By - 7).toFixed(1)}" text-anchor="end" font-size="13" font-weight="700" fill="${x2}">${base}°</text>`;
+    g += `<text x="${((cx + Ax) / 2 - 14).toFixed(1)}" y="${((cy + Ay) / 2).toFixed(1)}" text-anchor="end" font-size="12" font-weight="700" fill="${one}">r</text>`;
+    g += `<text x="${((cx + Bx) / 2 + 14).toFixed(1)}" y="${((cy + By) / 2).toFixed(1)}" font-size="12" font-weight="700" fill="${one}">r</text>`;
+
+    // Proof box on right
+    g += `<rect x="280" y="24" width="166" height="226" rx="12" fill="${s2}" stroke="${line}" stroke-width="1.5"/>`;
+    g += `<text x="363" y="50" text-anchor="middle" font-size="13" font-weight="800" fill="${ink}">Isosceles Radii</text>`;
+    g += `<text x="294" y="80" font-size="12.5" font-weight="700" fill="${one}">OA = OB = radius r</text>`;
+    g += `<text x="294" y="108" font-size="13" font-weight="700" fill="${acc}">∠AOB = ${ang}°</text>`;
+    g += `<text x="294" y="136" font-size="12.5" font-weight="700" fill="${x2}">∠OAB = ∠OBA</text>`;
+    g += `<text x="294" y="160" font-size="12.5" font-weight="700" fill="${x2}">= (180° − ${ang}°) ÷ 2 = ${base}°</text>`;
+    g += `<line x1="294" y1="180" x2="432" y2="180" stroke="${line}" stroke-width="1.5"/>`;
+    g += `<text x="294" y="204" font-size="12.5" font-weight="700" fill="${ink}">Sum = ${ang}° + ${base}° + ${base}°</text>`;
+    g += `<text x="294" y="228" font-size="14" font-weight="800" fill="${good}">= 180° ✓</text>`;
+
+    byId('caHeadline').textContent = `OA = OB (radii) ⇒ equal base angles = ${base}°`;
+    rows = [
+      [`OA = OB = r`, 'any two radii of the same circle are equal'],
+      [`∠OAB = ∠OBA = (180° − ${ang}°) ÷ 2 = <strong>${base}°</strong>`, 'equal base angles of isosceles △OAB'],
+      [`Check: ${ang}° + ${base}° + ${base}° = <strong>180° ✓</strong>`, 'angles in a triangle sum to 180°']
+    ];
+  }
+  byId('caSvg').innerHTML = g;
+  byId('caSteps').innerHTML = steps(rows);
+});
+byId('caAng').addEventListener('input', redrawAll);
+
+/* ================================================================
+   INTERACTIVE MODEL 02: Similar shapes & scale factors (MTH 4-17b)
+   ================================================================ */
+let simMode = 'tri';
+$$('#simShape button').forEach(b => b.onclick = () => {
+  simMode = b.dataset.s;
+  $$('#simShape button').forEach(x => x.classList.toggle('on', x === b));
+  redrawAll();
+});
+$$('#simPresets button').forEach(b => b.onclick = () => {
+  byId('simK').value = b.dataset.k;
+  redrawAll();
+});
+
+onDraw(function () {
+  const k = +byId('simK').value, k2 = rnd(k * k, 4);
+  const kind = k > 1 ? 'Enlargement (k > 1)' : k < 1 ? 'Reduction (0 < k < 1)' : 'Congruent (k = 1)';
+  byId('simKV').textContent = `k = ${ns(k)}  ·  ${kind}`;
+  const ink = mcss('--ink'), ink2 = mcss('--ink-2'), line = mcss('--line'),
+        acc = mcss('--accent'), one = mcss('--one'), x2 = mcss('--x2'), good = mcss('--good');
+  let g = '', rows = [];
+  const baseY = 195;
+
+  // Status pill inside SVG top
+  const badgeCol = k > 1 ? good : k < 1 ? one : acc;
+  g += `<rect x="14" y="10" width="210" height="24" rx="12" fill="${badgeCol}" fill-opacity=".16" stroke="${badgeCol}" stroke-width="1.2"/>`;
+  g += `<text x="119" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="${badgeCol}">${kind}</text>`;
+  g += `<rect x="242" y="10" width="204" height="24" rx="12" fill="${x2}" fill-opacity=".15" stroke="${x2}" stroke-width="1.2"/>`;
+  g += `<text x="344" y="26" text-anchor="middle" font-size="12" font-weight="800" fill="${x2}">Area factor k² = ${ns(k2)}×</text>`;
+
+  if (simMode === 'tri') {
+    const b0 = 4, h0 = 3, c0 = 5, A0 = 6;
+    const b1 = rnd(b0 * k, 2), h1 = rnd(h0 * k, 2), c1 = rnd(c0 * k, 2), A1 = rnd(A0 * k2, 2);
+    const px = 14.5;
+    const ox = 46, ow = b0 * px, oh = h0 * px;
+    const nx = 186, nw = b1 * px, nh = h1 * px;
+
+    // Original triangle
+    g += `<polygon points="${ox},${baseY} ${ox + ow},${baseY} ${ox},${baseY - oh}" fill="${acc}" fill-opacity=".22" stroke="${acc}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    g += `<rect x="${ox}" y="${baseY - 10}" width="10" height="10" fill="none" stroke="${ink}" stroke-width="1.4"/>`;
+    g += `<text x="${ox + ow / 2}" y="${baseY + 18}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ink}">${b0} cm</text>`;
+    g += `<text x="${ox - 8}" y="${baseY - oh / 2 + 4}" text-anchor="end" font-size="12.5" font-weight="700" fill="${ink}">${h0} cm</text>`;
+    g += `<text x="${ox + ow / 2 + 12}" y="${baseY - oh / 2 - 4}" font-size="12" font-weight="700" fill="${ink2}">${c0} cm</text>`;
+    g += `<text x="${ox + ow / 2}" y="${baseY + 38}" text-anchor="middle" font-size="12" font-weight="800" fill="${acc}">Original · A = ${A0} cm²</text>`;
+
+    // Arrow between shapes
+    g += `<line x1="${ox + ow + 18}" y1="${baseY - 26}" x2="${nx - 24}" y2="${baseY - 26}" stroke="${one}" stroke-width="2.5"/>`;
+    g += `<polygon points="${nx - 18},${baseY - 26} ${nx - 28},${baseY - 31} ${nx - 28},${baseY - 21}" fill="${one}"/>`;
+    g += `<text x="${(ox + ow + nx) / 2}" y="${baseY - 36}" text-anchor="middle" font-size="12" font-weight="800" fill="${one}">× ${ns(k)}</text>`;
+
+    // Image triangle
+    g += `<polygon points="${nx},${baseY} ${nx + nw},${baseY} ${nx},${baseY - nh}" fill="${x2}" fill-opacity=".2" stroke="${x2}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    // If k is 2 or 3, show k² congruent mini-triangles tiling it!
+    if (k === 2 || k === 3) {
+      for (let i = 1; i < k; i++) {
+        const y = baseY - i * oh, xEnd = nx + (k - i) * ow;
+        g += `<line x1="${nx}" y1="${y}" x2="${xEnd}" y2="${y}" stroke="${x2}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".8"/>`;
+        const x = nx + i * ow, yTop = baseY - (k - i) * oh;
+        g += `<line x1="${x}" y1="${baseY}" x2="${x}" y2="${yTop}" stroke="${x2}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".8"/>`;
+        // Diagonal segments completing the k² copies
+        g += `<line x1="${nx}" y1="${baseY - i * oh}" x2="${nx + i * ow}" y2="${baseY}" stroke="${x2}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".8"/>`;
+      }
+    }
+    const rsz = Math.min(14, Math.max(7, 10 * k));
+    g += `<rect x="${nx}" y="${baseY - rsz}" width="${rsz}" height="${rsz}" fill="none" stroke="${ink}" stroke-width="1.4"/>`;
+    g += `<text x="${nx + nw / 2}" y="${baseY + 18}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${x2}">${ns(b1)} cm</text>`;
+    g += `<text x="${nx - 7}" y="${baseY - nh / 2 + 4}" text-anchor="end" font-size="12.5" font-weight="700" fill="${x2}">${ns(h1)} cm</text>`;
+    g += `<text x="${nx + nw / 2 + 12}" y="${baseY - nh / 2 - 4}" font-size="12" font-weight="700" fill="${x2}">${ns(c1)} cm</text>`;
+    g += `<text x="${nx + Math.max(nw / 2, 54)}" y="${baseY + 38}" text-anchor="middle" font-size="12" font-weight="800" fill="${x2}">Image · A = ${ns(A1)} cm²</text>`;
+
+    rows = [
+      [`k = new ÷ old = ${ns(b1)} ÷ ${b0} = <strong>${ns(k)}</strong>`, kind],
+      [`Sides: ${b0}→<strong>${ns(b1)}</strong>, ${h0}→<strong>${ns(h1)}</strong>, ${c0}→<strong>${ns(c1)}</strong> cm`, `every length × ${ns(k)}`],
+      [`Area scale factor: k² = ${ns(k)}² = <strong>${ns(k2)}</strong>`, 'square k for area'],
+      [`New area = ${A0} × ${ns(k2)} = <strong>${ns(A1)} cm²</strong>`, `check: ½ × ${ns(b1)} × ${ns(h1)} = ${ns(A1)} cm² ✓`]
+    ];
+  } else {
+    const l0 = 6, w0 = 4, A0 = 24;
+    const l1 = rnd(l0 * k, 2), w1 = rnd(w0 * k, 2), A1 = rnd(A0 * k2, 2);
+    const px = 11.2;
+    const ox = 38, ow = l0 * px, oh = w0 * px;
+    const nx = 178, nw = l1 * px, nh = w1 * px;
+
+    g += `<rect x="${ox}" y="${baseY - oh}" width="${ow}" height="${oh}" fill="${acc}" fill-opacity=".22" stroke="${acc}" stroke-width="2.6"/>`;
+    g += `<text x="${ox + ow / 2}" y="${baseY + 18}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ink}">${l0} cm</text>`;
+    g += `<text x="${ox - 7}" y="${baseY - oh / 2 + 4}" text-anchor="end" font-size="12.5" font-weight="700" fill="${ink}">${w0} cm</text>`;
+    g += `<text x="${ox + ow / 2}" y="${baseY + 38}" text-anchor="middle" font-size="12" font-weight="800" fill="${acc}">Original · A = ${A0} cm²</text>`;
+
+    g += `<line x1="${ox + ow + 14}" y1="${baseY - 24}" x2="${nx - 22}" y2="${baseY - 24}" stroke="${one}" stroke-width="2.5"/>`;
+    g += `<polygon points="${nx - 16},${baseY - 24} ${nx - 26},${baseY - 29} ${nx - 26},${baseY - 19}" fill="${one}"/>`;
+    g += `<text x="${(ox + ow + nx) / 2 - 2}" y="${baseY - 34}" text-anchor="middle" font-size="12" font-weight="800" fill="${one}">× ${ns(k)}</text>`;
+
+    g += `<rect x="${nx}" y="${baseY - nh}" width="${nw}" height="${nh}" fill="${x2}" fill-opacity=".2" stroke="${x2}" stroke-width="2.6"/>`;
+    if (k === 2 || k === 3) {
+      for (let i = 1; i < k; i++) {
+        g += `<line x1="${nx + i * ow}" y1="${baseY - nh}" x2="${nx + i * ow}" y2="${baseY}" stroke="${x2}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+        g += `<line x1="${nx}" y1="${baseY - i * oh}" x2="${nx + nw}" y2="${baseY - i * oh}" stroke="${x2}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+      }
+      g += `<text x="${nx + nw / 2}" y="${baseY - nh / 2 + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="${x2}">${k * k} copies</text>`;
+    }
+    g += `<text x="${nx + nw / 2}" y="${baseY + 18}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${x2}">${ns(l1)} cm</text>`;
+    g += `<text x="${nx - 7}" y="${baseY - nh / 2 + 4}" text-anchor="end" font-size="12.5" font-weight="700" fill="${x2}">${ns(w1)} cm</text>`;
+    g += `<text x="${nx + Math.max(nw / 2, 54)}" y="${baseY + 38}" text-anchor="middle" font-size="12" font-weight="800" fill="${x2}">Image · A = ${ns(A1)} cm²</text>`;
+
+    rows = [
+      [`k = new ÷ old = ${ns(l1)} ÷ ${l0} = <strong>${ns(k)}</strong>`, kind],
+      [`Length = ${l0} × ${ns(k)} = <strong>${ns(l1)} cm</strong>; Breadth = ${w0} × ${ns(k)} = <strong>${ns(w1)} cm</strong>`, 'multiply both sides by k'],
+      [`Area scale factor: k² = ${ns(k)}² = <strong>${ns(k2)}</strong>`, 'both dimensions scale by k'],
+      [`New area = ${A0} × ${ns(k2)} = <strong>${ns(A1)} cm²</strong>`, `check: ${ns(l1)} × ${ns(w1)} = ${ns(A1)} cm² ✓`]
+    ];
+  }
+  byId('simSvg').innerHTML = g;
+  byId('simSteps').innerHTML = steps(rows);
+});
+byId('simK').addEventListener('input', redrawAll);
+
+/* ================================================================
+   INTERACTIVE MODEL 03: Translations & reflections on a grid (MTH 4-18b)
+   ================================================================ */
+let trMode = 'trans', trMir = 'x';
+$$('#trMode button').forEach(b => b.onclick = () => {
+  trMode = b.dataset.m;
+  $$('#trMode button').forEach(x => x.classList.toggle('on', x === b));
+  byId('trTransCtrl').style.display = trMode === 'trans' ? '' : 'none';
+  byId('trReflCtrl').style.display = trMode === 'refl' ? '' : 'none';
+  redrawAll();
+});
+$$('#trMirror button').forEach(b => b.onclick = () => {
+  trMir = b.dataset.l;
+  $$('#trMirror button').forEach(x => x.classList.toggle('on', x === b));
+  redrawAll();
+});
+
+onDraw(function () {
+  const dx = +byId('trDx').value, dy = +byId('trDy').value;
+  byId('trDxV').textContent = (dx > 0 ? '+' + dx + ' (right)' : dx < 0 ? '−' + (-dx) + ' (left)' : '0');
+  byId('trDyV').textContent = (dy > 0 ? '+' + dy + ' (up)' : dy < 0 ? '−' + (-dy) + ' (down)' : '0');
+
+  const ink = mcss('--ink'), ink2 = mcss('--ink-2'), line = mcss('--line'),
+        acc = mcss('--accent'), one = mcss('--one'), x2 = mcss('--x2'), good = mcss('--good');
+  const OX = 160, OY = 155, U = 23; // 6 units each way: x 22..298, y 17..293
+  const gx = x => OX + x * U, gy = y => OY - y * U;
+
+  let g = '';
+  // Grid lines
+  for (let i = -6; i <= 6; i++) {
+    const isAx = i === 0;
+    g += `<line x1="${gx(i)}" y1="${gy(6)}" x2="${gx(i)}" y2="${gy(-6)}" stroke="${isAx ? ink : line}" stroke-width="${isAx ? 1.8 : 1}"/>`;
+    g += `<line x1="${gx(-6)}" y1="${gy(i)}" x2="${gx(6)}" y2="${gy(i)}" stroke="${isAx ? ink : line}" stroke-width="${isAx ? 1.8 : 1}"/>`;
+    if (i !== 0 && i % 2 === 0) {
+      g += `<text x="${gx(i)}" y="${OY + 14}" text-anchor="middle" font-size="10.5" fill="${ink2}">${neg(i)}</text>`;
+      g += `<text x="${OX - 7}" y="${gy(i) + 4}" text-anchor="end" font-size="10.5" fill="${ink2}">${neg(i)}</text>`;
+    }
+  }
+  g += `<text x="${gx(6) + 8}" y="${OY + 4}" font-size="12" font-weight="800" fill="${ink}">x</text>`;
+  g += `<text x="${OX + 7}" y="${gy(6) - 4}" font-size="12" font-weight="800" fill="${ink}">y</text>`;
+
+  const orig = trMode === 'trans'
+    ? [['A', -2, 1], ['B', 1, 1], ['C', -2, 3]]
+    : [['A', 1, 3], ['B', 3, 4], ['C', 1, 5]];
+
+  let img, ruleStr, descStr;
+  if (trMode === 'trans') {
+    img = orig.map(([l, x, y]) => [l + "'", x + dx, y + dy]);
+    const sx = dx === 0 ? 'x' : `x ${dx > 0 ? '+' : '−'} ${Math.abs(dx)}`;
+    const sy = dy === 0 ? 'y' : `y ${dy > 0 ? '+' : '−'} ${Math.abs(dy)}`;
+    ruleStr = `(x, y) → (${sx}, ${sy})`;
+    descStr = `Vector (${neg(dx)}, ${neg(dy)})`;
+    // Translation arrows
+    orig.forEach((p, i) => {
+      const q = img[i];
+      if (p[1] !== q[1] || p[2] !== q[2]) {
+        g += `<line x1="${gx(p[1])}" y1="${gy(p[2])}" x2="${gx(q[1])}" y2="${gy(q[2])}" stroke="${one}" stroke-width="${i === 0 ? 2.2 : 1.3}" stroke-dasharray="5 4" opacity="${i === 0 ? .95 : .55}"/>`;
+      }
+    });
+  } else {
+    if (trMir === 'x') {
+      img = orig.map(([l, x, y]) => [l + "'", x, -y]);
+      ruleStr = '(x, y) → (x, −y)'; descStr = 'Mirror: x-axis (y = 0)';
+      g += `<line x1="${gx(-6)}" y1="${gy(0)}" x2="${gx(6)}" y2="${gy(0)}" stroke="${one}" stroke-width="3.5" stroke-dasharray="8 5"/>`;
+    } else if (trMir === 'y') {
+      img = orig.map(([l, x, y]) => [l + "'", -x, y]);
+      ruleStr = '(x, y) → (−x, y)'; descStr = 'Mirror: y-axis (x = 0)';
+      g += `<line x1="${gx(0)}" y1="${gy(6)}" x2="${gx(0)}" y2="${gy(-6)}" stroke="${one}" stroke-width="3.5" stroke-dasharray="8 5"/>`;
+    } else {
+      img = orig.map(([l, x, y]) => [l + "'", y, x]);
+      ruleStr = '(x, y) → (y, x)'; descStr = 'Mirror: line y = x';
+      g += `<line x1="${gx(-6)}" y1="${gy(-6)}" x2="${gx(6)}" y2="${gy(6)}" stroke="${one}" stroke-width="3.5" stroke-dasharray="8 5"/>`;
+    }
+    orig.forEach((p, i) => {
+      const q = img[i];
+      g += `<line x1="${gx(p[1])}" y1="${gy(p[2])}" x2="${gx(q[1])}" y2="${gy(q[2])}" stroke="${ink2}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".65"/>`;
+    });
+  }
+
+  // Original polygon
+  g += `<polygon points="${orig.map(p => `${gx(p[1])},${gy(p[2])}`).join(' ')}" fill="${acc}" fill-opacity=".22" stroke="${acc}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  // Image polygon
+  g += `<polygon points="${img.map(p => `${gx(p[1])},${gy(p[2])}`).join(' ')}" fill="${x2}" fill-opacity=".24" stroke="${x2}" stroke-width="2.5" stroke-linejoin="round"/>`;
+
+  // Vertex dots & labels
+  orig.forEach(([l, x, y]) => {
+    g += `<circle cx="${gx(x)}" cy="${gy(y)}" r="3.8" fill="${acc}"/>`;
+    g += `<text x="${gx(x) - 6}" y="${gy(y) - 6}" text-anchor="end" font-size="11.5" font-weight="800" fill="${acc}">${l}</text>`;
+  });
+  img.forEach(([l, x, y]) => {
+    g += `<circle cx="${gx(x)}" cy="${gy(y)}" r="3.8" fill="${x2}"/>`;
+    g += `<text x="${gx(x) + 6}" y="${gy(y) - 6}" font-size="11.5" font-weight="800" fill="${x2}">${l}</text>`;
+  });
+
+  // Side info panel inside SVG
+  g += `<rect x="314" y="20" width="136" height="270" rx="12" fill="${mcss('--surface-2')}" stroke="${line}" stroke-width="1.4"/>`;
+  g += `<text x="382" y="45" text-anchor="middle" font-size="12.5" font-weight="800" fill="${ink}">${trMode === 'trans' ? 'Translation' : 'Reflection'}</text>`;
+  g += `<text x="382" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="${one}">${descStr}</text>`;
+  g += `<line x1="326" y1="80" x2="438" y2="80" stroke="${line}" stroke-width="1.2"/>`;
+  g += `<text x="326" y="102" font-size="11.5" font-weight="700" fill="${acc}">Original (blue)</text>`;
+  orig.forEach(([l, x, y], i) => {
+    g += `<text x="326" y="${122 + i * 20}" font-size="12" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="${ink}">${l} ${_pt(x, y)}</text>`;
+  });
+  g += `<line x1="326" y1="184" x2="438" y2="184" stroke="${line}" stroke-width="1.2"/>`;
+  g += `<text x="326" y="206" font-size="11.5" font-weight="700" fill="${x2}">Image (purple)</text>`;
+  img.forEach(([l, x, y], i) => {
+    g += `<text x="326" y="${226 + i * 20}" font-size="12" font-family="ui-monospace,Menlo,monospace" font-weight="700" fill="${x2}">${l} ${_pt(x, y)}</text>`;
+  });
+
+  byId('trSvg').innerHTML = g;
+  byId('trRuleText').textContent = ruleStr;
+  byId('trTbl').innerHTML = `<thead><tr><th>Vertex</th><th>Original</th><th>Image</th><th>Rule</th></tr></thead><tbody>` +
+    orig.map((p, i) => `<tr><td><b>${p[0]} → ${img[i][0]}</b></td><td class="alg">${_pt(p[1], p[2])}</td><td class="alg v2">${_pt(img[i][1], img[i][2])}</td><td class="small muted">${ruleStr}</td></tr>`).join('') + `</tbody>`;
+});
+['trDx', 'trDy'].forEach(id => byId(id).addEventListener('input', redrawAll));
+
+/* ================================================================
+   INTERACTIVE MODEL 04: Rotational symmetry (MTH 4-19a)
+   ================================================================ */
+const SYM_SHAPES = {
+  tri:  { name: 'Equilateral triangle', order: 3, lines: 3, pts: () => [0, 1, 2].map(i => { const a = -Math.PI / 2 + i * 2 * Math.PI / 3; return [Math.cos(a) * 80, Math.sin(a) * 80]; }) },
+  sq:   { name: 'Square', order: 4, lines: 4, pts: () => [[0, -82], [82, 0], [0, 82], [-82, 0]].map(([x, y]) => { const c = Math.SQRT1_2; return [x * c - y * c, x * c + y * c]; }) },
+  rect: { name: 'Rectangle', order: 2, lines: 2, pts: () => [[-84, -46], [84, -46], [84, 46], [-84, 46]] },
+  para: { name: 'Parallelogram', order: 2, lines: 0, pts: () => [[-52, -46], [88, -46], [52, 46], [-88, 46]] },
+  hex:  { name: 'Regular hexagon', order: 6, lines: 6, pts: () => [0, 1, 2, 3, 4, 5].map(i => { const a = -Math.PI / 2 + i * Math.PI / 3; return [Math.cos(a) * 80, Math.sin(a) * 80]; }) },
+  pin:  { name: 'Pinwheel (4 blades)', order: 4, lines: 0, pts: () => {
+    const out = [];
+    for (let i = 0; i < 4; i++) {
+      const a0 = -Math.PI / 2 + i * Math.PI / 2;
+      const a1 = a0 + 0.55;
+      const a2 = a0 + Math.PI / 2;
+      out.push([Math.cos(a0) * 82, Math.sin(a0) * 82], [Math.cos(a1) * 44, Math.sin(a1) * 44], [Math.cos(a2) * 16, Math.sin(a2) * 16]);
+    }
+    return out;
+  } },
+  scal: { name: 'Scalene triangle', order: 1, lines: 0, pts: () => [[-20, -76], [82, 48], [-74, 56]] }
+};
+let symKey = 'tri', symRaf = 0;
+const stopSpin = () => { if (symRaf) { cancelAnimationFrame(symRaf); symRaf = 0; byId('symSpin').textContent = '▶ Spin 360°'; } };
+
+$$('#symShape button').forEach(b => b.onclick = () => {
+  stopSpin();
+  symKey = b.dataset.s;
+  $$('#symShape button').forEach(x => x.classList.toggle('on', x === b));
+  byId('symAng').value = 0;
+  redrawAll();
+});
+
+byId('symReset').onclick = () => { stopSpin(); byId('symAng').value = 0; redrawAll(); };
+byId('symSpin').onclick = () => {
+  if (symRaf) { stopSpin(); return; }
+  const sl = byId('symAng');
+  if (reduceMotion.matches) {
+    const sh = SYM_SHAPES[symKey], step = 360 / sh.order;
+    const cur = +sl.value;
+    const next = cur >= 360 ? step : Math.min(360, Math.floor(cur / step + 1) * step);
+    sl.value = next; redrawAll(); return;
+  }
+  if (+sl.value >= 360) sl.value = 0;
+  let val = +sl.value, last = 0;
+  byId('symSpin').textContent = '⏸ Pause';
+  const tick = ts => {
+    const dt = last ? Math.min(ts - last, 40) : 16; last = ts;
+    val += dt * 0.085;
+    if (val >= 360) { sl.value = 360; redrawAll(); stopSpin(); return; }
+    sl.value = Math.round(val);
+    redrawAll();
+    symRaf = requestAnimationFrame(tick);
+  };
+  symRaf = requestAnimationFrame(tick);
+};
+
+onDraw(function () {
+  const sh = SYM_SHAPES[symKey], ang = +byId('symAng').value;
+  const stepAng = 360 / sh.order;
+  const matchAngles = Array.from({ length: sh.order }, (_, i) => (i + 1) * stepAng);
+  const isMatch = ang > 0 && matchAngles.some(m => Math.abs(ang - m) <= 2);
+  const hitsSoFar = matchAngles.filter(m => ang >= m - 2).length;
+
+  byId('symAngV').textContent = `${ang}°`;
+  const badge = byId('symMatchBadge');
+  if (ang === 0) { badge.className = 'badge n'; badge.textContent = 'Start position (0°)'; }
+  else if (isMatch) { badge.className = 'badge g'; badge.textContent = `Exact match #${hitsSoFar}! ✓`; }
+  else { badge.className = 'badge n'; badge.textContent = `Turned ${ang}° · ${hitsSoFar} of ${sh.order} matches`; }
+
+  const ink = mcss('--ink'), ink2 = mcss('--ink-2'), line = mcss('--line'),
+        acc = mcss('--accent'), one = mcss('--one'), good = mcss('--good'), s2 = mcss('--surface-2');
+  const cx = 140, cy = 124;
+  const pts = sh.pts();
+  const polyPts = pts.map(([x, y]) => `${(cx + x).toFixed(1)},${(cy + y).toFixed(1)}`).join(' ');
+  const [vx, vy] = pts[0]; // Tracker vertex A
+
+  let g = '';
+  // Reference turn circle & arc
+  g += `<circle cx="${cx}" cy="${cy}" r="94" fill="none" stroke="${line}" stroke-width="1.2" stroke-dasharray="3 4"/>`;
+  if (ang > 0 && ang < 360) {
+    const rArc = 32, aRad = (ang - 90) * Math.PI / 180;
+    const x2p = cx + rArc * Math.cos(aRad), y2p = cy + rArc * Math.sin(aRad);
+    const large = ang > 180 ? 1 : 0;
+    g += `<path d="M${cx},${cy - rArc} A${rArc},${rArc} 0 ${large} 1 ${x2p.toFixed(1)},${y2p.toFixed(1)}" fill="none" stroke="${one}" stroke-width="3"/>`;
+  } else if (ang === 360) {
+    g += `<circle cx="${cx}" cy="${cy}" r="32" fill="none" stroke="${good}" stroke-width="3"/>`;
+  }
+  // Ghost outline at 0°
+  g += `<polygon points="${polyPts}" fill="none" stroke="${ink2}" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>`;
+  // Rotating shape
+  g += `<g transform="rotate(${ang} ${cx} ${cy})">`;
+  g += `<polygon points="${polyPts}" fill="${isMatch ? good : acc}" fill-opacity="${isMatch ? '.26' : '.2'}" stroke="${isMatch ? good : acc}" stroke-width="2.8" stroke-linejoin="round"/>`;
+  g += `<circle cx="${(cx + vx).toFixed(1)}" cy="${(cy + vy).toFixed(1)}" r="6" fill="${one}" stroke="#fff" stroke-width="1.6"/>`;
+  g += `</g>`;
+  // Centre of rotation cross
+  g += `<circle cx="${cx}" cy="${cy}" r="4" fill="${ink}"/>`;
+  g += `<line x1="${cx - 7}" y1="${cy}" x2="${cx + 7}" y2="${cy}" stroke="${ink}" stroke-width="1.5"/>`;
+  g += `<line x1="${cx}" y1="${cy - 7}" x2="${cx}" y2="${cy + 7}" stroke="${ink}" stroke-width="1.5"/>`;
+
+  // Live readout panel on right
+  g += `<rect x="266" y="18" width="180" height="208" rx="12" fill="${s2}" stroke="${line}" stroke-width="1.4"/>`;
+  g += `<text x="356" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="${ink}">${sh.name}</text>`;
+  g += `<text x="356" y="84" text-anchor="middle" font-size="30" font-family="ui-monospace,Menlo,monospace" font-weight="800" fill="${isMatch ? good : acc}">${ang}°</text>`;
+  g += `<text x="356" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="${isMatch ? good : ink2}">${isMatch ? 'Exact fit on outline ✓' : ang === 0 ? 'Slide or spin to test' : 'Not an exact fit'}</text>`;
+  g += `<line x1="282" y1="122" x2="430" y2="122" stroke="${line}" stroke-width="1.2"/>`;
+  g += `<text x="282" y="146" font-size="12.5" font-weight="700" fill="${ink}">Rotational order:</text><text x="430" y="146" text-anchor="end" font-size="14" font-weight="800" fill="${acc}">${sh.order}</text>`;
+  g += `<text x="282" y="170" font-size="12.5" font-weight="700" fill="${ink}">Step angle:</text><text x="430" y="170" text-anchor="end" font-size="13" font-weight="800" fill="${one}">${stepAng}°</text>`;
+  g += `<text x="282" y="194" font-size="12.5" font-weight="700" fill="${ink}">Lines of symmetry:</text><text x="430" y="194" text-anchor="end" font-size="13" font-weight="800" fill="${ink2}">${sh.lines}</text>`;
+  g += `<text x="282" y="216" font-size="12" font-weight="700" fill="${good}">Matches counted: ${hitsSoFar} / ${sh.order}</text>`;
+
+  byId('symSvg').innerHTML = g;
+  byId('symHeadline').textContent = `Order ${sh.order} · ${sh.order === 1 ? 'only matches at 360° (no rotational symmetry)' : `matches every ${stepAng}°`}`;
+  byId('symPills').innerHTML = matchAngles.map(m => `<span class="ang-pill${ang >= m - 2 ? ' hit' : ''}">${ang >= m - 2 ? '✓ ' : ''}${m}°</span>`).join('');
+  byId('symSteps').innerHTML = steps([
+    [`Order of rotational symmetry = <strong>${sh.order}</strong>`, sh.order === 1 ? 'fits only after a full 360° turn' : `fits onto itself ${sh.order} times in 360°`],
+    [`Smallest angle = 360° ÷ ${sh.order} = <strong>${stepAng}°</strong>`, 'matches at ' + matchAngles.map(m => m + '°').join(', ')],
+    [`Lines of reflection symmetry = <strong>${sh.lines}</strong>`, sh.lines === 0 && sh.order > 1 ? 'rotational symmetry WITHOUT mirror lines!' : '']
+  ]);
+});
+byId('symAng').addEventListener('input', () => { stopSpin(); redrawAll(); });
+
+/* ================================================================
+   05 CHECK YOURSELF (12 typed-answer questions)
+   ================================================================ */
+practice('qz', [
+  ['AB is a diameter of a circle and C lies on the circumference. If ∠CAB = 34°, find ∠ABC.', ['56', '56°']],
+  ['PT is a tangent to a circle with centre O at P. If ∠POT = 48°, find ∠PTO.', ['42', '42°']],
+  ['OA and OB are radii of a circle with centre O. If ∠AOB = 70°, find base angle ∠OAB.', ['55', '55°']],
+  ['A triangle with base 5 cm is enlarged to a similar triangle with base 15 cm. Find the scale factor k.', ['3']],
+  ['Two similar shapes have linear scale factor k = 2.5. A side on the smaller shape is 8 cm. Find the corresponding side on the larger shape.', ['20', '20cm']],
+  ['A rectangle of area 12 cm² is enlarged by linear scale factor k = 3. Find the new area in cm².', ['108', '108cm²']],
+  ['Translate point A(−2, 5) by 6 units right and 3 units down. Give the image coordinates.', ['(4,2)', '4,2']],
+  ['Reflect point P(3, −4) in the x-axis. Give the image coordinates.', ['(3,4)', '3,4']],
+  ['Reflect point Q(−5, 2) in the line y = x. Give the image coordinates.', ['(2,-5)', '2,-5']],
+  ['What is the order of rotational symmetry of a parallelogram?', ['2']],
+  ['What is the smallest angle of rotation (in degrees) for a regular pentagon?', ['72', '72°']],
+  ['What is the order of rotational symmetry of a scalene triangle?', ['1']]
+]);
+
+/* ================================================================
+   QUICK CHECKS (Sections 01–04)
+   ================================================================ */
+quiz($('#caQuiz'), [
+  { q: 'AB is a diameter of a circle and C is on the circumference. If ∠CAB = 28°, what is ∠CBA?', opts: ['62°', '28°', '90°', '152°'], a: 0, why: 'Angle in a semicircle ∠ACB = 90°, so ∠CBA = 180° − 90° − 28° = 62°.' },
+  { q: 'A tangent meets radius OP at point P. If ∠OPT = 90° and ∠POT = 55°, what is ∠PTO?', opts: ['35°', '55°', '45°', '125°'], a: 0, why: '180° − 90° − 55° = 35°.' },
+  { q: 'OA and OB are two radii of a circle with ∠AOB = 100°. What is ∠OAB?', opts: ['40°', '50°', '80°', '100°'], a: 0, why: 'Triangle OAB is isosceles (OA = OB), so (180° − 100°) ÷ 2 = 40°.' }
+]);
+quiz($('#simQuiz'), [
+  { q: 'A side of 12 cm is scaled to 6 cm on a similar shape. What is the scale factor k?', opts: ['0.5', '2', '6', '0.25'], a: 0, why: 'k = new ÷ old = 6 ÷ 12 = 0.5 (a reduction).' },
+  { q: 'Two similar triangles have linear scale factor k = 3. The smaller has area 10 cm². What is the larger area?', opts: ['90 cm²', '30 cm²', '60 cm²', '100 cm²'], a: 0, why: 'Area scales by k² = 3² = 9, so 10 × 9 = 90 cm².' },
+  { q: 'If two shapes are mathematically similar, what happens to their corresponding angles?', opts: ['They stay exactly the same', 'They multiply by k', 'They multiply by k²', 'They halve'], a: 0, why: 'Similar shapes always have identical corresponding angles.' }
+]);
+quiz($('#trQuiz'), [
+  { q: 'Point (2, −1) is translated 3 units left and 4 units up. Where does it land?', opts: ['(−1, 3)', '(5, 3)', '(−1, −5)', '(5, −5)'], a: 0, why: 'x: 2 − 3 = −1; y: −1 + 4 = 3.' },
+  { q: 'Point (4, 5) is reflected in the y-axis. What is its image?', opts: ['(−4, 5)', '(4, −5)', '(−4, −5)', '(5, 4)'], a: 0, why: 'Reflecting in the y-axis flips the sign of x: (x, y) → (−x, y).' },
+  { q: 'Point (−2, 6) is reflected in the line y = x. What is its image?', opts: ['(6, −2)', '(2, −6)', '(−2, −6)', '(2, 6)'], a: 0, why: 'Reflecting in y = x swaps the x and y coordinates.' }
+]);
+quiz($('#symQuiz'), [
+  { q: 'A regular octagon has rotational symmetry of order 8. What is its smallest angle of rotation?', opts: ['45°', '60°', '36°', '90°'], a: 0, why: '360° ÷ 8 = 45°.' },
+  { q: 'Which shape has rotational symmetry of order 2 but 0 lines of reflection symmetry?', opts: ['Parallelogram', 'Rectangle', 'Equilateral triangle', 'Kite'], a: 0, why: 'A parallelogram maps onto itself after a 180° turn, but cannot be folded cleanly along any mirror line.' },
+  { q: 'A scalene triangle has no rotational symmetry. What is its order of rotational symmetry?', opts: ['1', '0', '3', '360'], a: 0, why: 'Every shape fits onto itself once after a full 360° turn, so the order is 1 (never 0).' }
+]);
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', prac: PAGE.key + '-prac', mast: PAGE.key + '-mast' };
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), prac: store.get(KEYS.prac, { sec: [], st: {} }), mast: store.get(KEYS.mast, {}) };
+  if (!MEM.prac.sec) MEM.prac = { sec: [], st: {} };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 06. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 07. Practice: endless questions ---------- */
+const SKILLS = PAGE.codes.flatMap(c => (GEN[c] || []).map((s, i) => ({ t: s.t, f: s.f, id: c + '#' + i, code: c })));
+const qHTML = (Q, name) => Q.opts ? `<div class="seg mq-opts" role="group" data-name="${name}">${Q.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div>` : `<input class="num-in mq-in" id="${name}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Your answer">`;
+const solHTML = Q => `<div class="steps">${steps((Q.sol || []).map(s => Array.isArray(s) ? s : [s, '']))}</div><p class="small" style="margin:.4em 0 0">Answer: <b>${shownAns(Q)}</b></p>`;
+(() => {
+  if (!SKILLS.length) return;
+  let level = 2, cur = null, done = false, pickVal = null;
+  const P = () => PROG.MEM.prac, st = id => (P().st[id] = P().st[id] || [0, 0, 0]);
+  const sel = $('#prSkill');
+  sel.innerHTML = `<option value="">All skills, mixed</option>` + SKILLS.map((s, i) => `<option value="${i}">${s.t}</option>`).join('');
+  const drawSkills = () => {
+    const sec = new Set(P().sec);
+    $('#prSkills').innerHTML = SKILLS.map((s, i) => { const [r, t] = st(s.id); return `<button type="button" class="pr-sk${sec.has(s.id) ? ' sec' : ''}" data-i="${i}">${sec.has(s.id) ? '✓ ' : ''}${s.t}<span>${r}/${t}</span></button>`; }).join('');
+    const n = SKILLS.filter(s => sec.has(s.id)).length;
+    $('#prBar').style.width = (n / SKILLS.length * 100) + '%'; $('#prStat').textContent = `${n} of ${SKILLS.length} skills secure`;
+  };
+  const next = () => {
+    const sec = new Set(P().sec);
+    let i = sel.value === '' ? null : +sel.value;
+    if (i === null) { const open = SKILLS.map((s, k) => k).filter(k => !sec.has(SKILLS[k].id)); i = open.length && Math.random() < .75 ? pick(open) : ri(0, SKILLS.length - 1); }
+    const s = SKILLS[i]; cur = { s, Q: s.f(level) }; done = false; pickVal = null;
+    $('#prTopic').textContent = s.t + ' · ' + ['', 'Starter', 'Core', 'Exam style'][level];
+    $('#prQ').innerHTML = cur.Q.q; $('#prA').innerHTML = qHTML(cur.Q, 'prIn');
+    $('#prFb').textContent = ''; $('#prFb').className = 'fb'; $('#prSol').innerHTML = ''; $('#prCheck').disabled = false;
+    const inp = $('#prIn'); if (inp) { inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done ? next() : check(); } }); }
+  };
+  const check = () => {
+    if (done || !cur) return;
+    const raw = cur.Q.opts ? pickVal : $('#prIn').value; if (raw === null || raw === '') return;
+    const ok = gcheck(cur.Q, raw), a = st(cur.s.id); done = true;
+    a[1]++; if (ok) { a[0]++; a[2]++; } else a[2] = 0;
+    const sec = new Set(P().sec); let newly = false;
+    if (ok && level >= 2 && a[2] >= 3 && !sec.has(cur.s.id)) { sec.add(cur.s.id); newly = true; }
+    PROG.put('prac', { sec: [...sec], st: P().st });
+    const fb = $('#prFb'); fb.className = 'fb ' + (ok ? 'good' : 'bad');
+    fb.textContent = ok ? (newly ? '✓ Correct! Three in a row: skill secure 🎉' : `✓ Correct!${a[2] > 1 ? ' ' + a[2] + ' in a row.' : ''}`) : '✗ Not quite. Here is a worked solution:';
+    if (!ok) $('#prSol').innerHTML = solHTML(cur.Q);
+    if (cur.Q.opts) $$('#prA .mq-opts button').forEach((b, k) => { b.classList.toggle('good', k === cur.Q.a); b.classList.toggle('bad', k === +raw && !ok); });
+    drawSkills(); $('#prNext').focus();
+  };
+  $('#prA').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || done) return; pickVal = b.dataset.k; $$('#prA .mq-opts button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#prCheck').onclick = check; $('#prNext').onclick = next;
+  $('#prLevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; level = +b.dataset.l; $$('#prLevel button').forEach(x => x.classList.toggle('on', x === b)); next(); });
+  sel.onchange = next;
+  $('#prSkills').addEventListener('click', e => { const b = e.target.closest('.pr-sk'); if (!b) return; sel.value = b.dataset.i; next(); $('#prQ').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  window.PRQ = () => cur && cur.Q;
+  PROG.onLoad(drawSkills); drawSkills(); next();
+})();
+
+/* ---------- 08. Mastery test: 10 questions ---------- */
+(() => {
+  if (!SKILLS.length) return;
+  const LV = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
+  let QS = [], marked = false;
+  const M = () => PROG.MEM.mast;
+  const make = seed => seeded(seed, () => { let order = []; while (order.length < 10) order = order.concat(shuf(SKILLS.map((s, i) => i))); return LV.map((l, k) => ({ s: SKILLS[order[k]], Q: SKILLS[order[k]].f(l), l })); });
+  const render = () => {
+    if (!M().seed) PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} }));
+    QS = make(M().seed); marked = false; const ans = M().ans || {};
+    $('#mList').innerHTML = QS.map((x, i) => `<div class="mq" data-i="${i}"><div class="mq-h"><span class="mq-n">${i + 1}</span><span class="mq-l">${x.s.t} · ${['', 'Starter', 'Core', 'Exam style'][x.l]}</span><span class="mark" id="mMark${i}"></span></div><div class="mq-q">${x.Q.q}</div><div class="mq-a">${qHTML(x.Q, 'mIn' + i)}</div><div class="mq-sol" id="mSol${i}"></div></div>`).join('');
+    QS.forEach((x, i) => { const v = ans[i]; if (v == null) return; if (x.Q.opts) { const b = $(`#mList .mq[data-i="${i}"] .mq-opts button[data-k="${v}"]`); if (b) b.classList.add('on'); } else $('#mIn' + i).value = v; });
+    $('#mResult').style.display = 'none'; count();
+    $('#mBest').textContent = M().best != null ? `Best so far: ${M().best}%` : 'Not taken yet';
+  };
+  const count = () => { const a = M().ans || {}, n = QS.filter((x, i) => a[i] != null && a[i] !== '').length; $('#mProg').style.width = n * 10 + '%'; $('#mCount').textContent = `${n} / 10 answered`; };
+  const setAns = (i, v) => { const a = Object.assign({}, M().ans || {}); a[i] = v; PROG.put('mast', Object.assign({}, M(), { ans: a })); count(); };
+  $('#mList').addEventListener('input', e => { const m = e.target.id.match(/^mIn(\d+)$/); if (m) setAns(+m[1], e.target.value); });
+  $('#mList').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || marked) return; const i = +b.closest('.mq').dataset.i; $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b)); setAns(i, b.dataset.k); });
+  const mark = () => {
+    marked = true; const a = M().ans || {}; let ok = 0;
+    QS.forEach((x, i) => {
+      const v = a[i], good = v != null && v !== '' && gcheck(x.Q, v); if (good) ok++;
+      const mk = $('#mMark' + i); mk.textContent = good ? '✓' : '✗'; mk.className = 'mark ' + (good ? 'ok' : 'no');
+      $('#mSol' + i).innerHTML = good ? '' : solHTML(x.Q);
+      if (x.Q.opts) $$(`#mList .mq[data-i="${i}"] .mq-opts button`).forEach((b, k) => { b.classList.toggle('good', k === x.Q.a); b.classList.toggle('bad', String(k) === String(v) && !good); });
+    });
+    const pct = ok * 10, best = Math.max(pct, M().best || 0);
+    PROG.put('mast', Object.assign({}, M(), { last: pct, best }));
+    const msg = pct >= 90 ? 'Outstanding: you have mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 70 ? 'Great work. Study the worked solutions for the ones you missed, then try a new test.' : pct >= 50 ? 'Good effort. Use Practice on the skills you dropped, then try a new test.' : 'Keep going! Work through the models and Practice above, then try again.';
+    const R2 = $('#mResult'); R2.style.display = ''; R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / 10 (${pct}%)</h3><p style="margin:.4em 0 0">${msg}</p>`;
+    $('#mBest').textContent = `Best so far: ${best}%`; R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  window.MQ = () => QS.map(x => x.Q);
+  $('#mCheck').onclick = mark;
+  $('#mNew').onclick = () => { PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} })); render(); $('#mastery').scrollIntoView({ behavior: 'smooth' }); };
+  PROG.onLoad(render); render();
+})();
+
+$('#chipCards').textContent = SKILLS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

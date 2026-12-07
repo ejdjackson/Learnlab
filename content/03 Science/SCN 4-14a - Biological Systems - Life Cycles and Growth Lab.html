@@ -1,0 +1,1640 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life Cycles and Growth Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#099268; --accent-soft:#e6fcf5; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#63e6be; --accent-soft:#0c2e24; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#63e6be; --accent-soft:#0c2e24; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e6fcf5 0%,#63e6be 18%,#20c997 45%,#099268 72%,#052e22 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.95;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.9}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;max-width:730px}
+.chip{background:rgba(5,46,34,.28);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-36px;bottom:-36px;width:345px;opacity:.92;pointer-events:none}
+@media (max-width:960px){.hero-art{opacity:.26;right:-90px}}
+@media (max-width:760px){.hero-art{opacity:.18;right:-125px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(5,46,34,.32);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.3rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.78rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Comparator table & panels */
+.pick-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media (max-width:760px){.pick-row{grid-template-columns:1fr}}
+.pick-box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.pick-lbl{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.cyc-pane{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.cyc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.cyc-head h3{margin:0;font-size:1.05rem}
+.tbl-wrap{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:12px}
+table.cmp{width:100%;border-collapse:collapse;font-size:.92rem;min-width:480px}
+table.cmp th,table.cmp td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+table.cmp thead th{background:var(--surface-2);font-weight:750;color:var(--ink)}
+table.cmp tbody tr:last-child th,table.cmp tbody tr:last-child td{border-bottom:0}
+table.cmp tbody th{width:24%;color:var(--ink-2);font-weight:700;background:color-mix(in srgb,var(--surface-2) 55%,var(--surface))}
+table.cmp td{width:38%}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.2rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & botanical teal-jade accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+
+:root[data-theme="dark"] .btn.primary{color:#052e22}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#052e22}}
+@media (max-width:480px){
+  .card{padding:15px}
+  .seg button{padding:7px 10px;font-size:.86rem}
+  .fc{height:270px}
+  .fc .face .q{font-size:1.08rem}
+  table.cmp{font-size:.85rem;min-width:420px}
+  table.cmp th,table.cmp td{padding:8px 9px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Biological systems: inheritance · Biology · Fourth Level</div>
+    <h1>Life Cycles &amp; Growth</h1>
+    <p class="sub">Compare how contrasting plants and animals grow, change and reproduce. Place butterflies, frogs, Scottish Atlantic salmon, mammals and flowering plants side by side; step through complete and incomplete metamorphosis; read S-shaped, germination and moulting growth curves; and test the trade-off between egg numbers and parental care.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-14a</span>
+      <span class="chip"><b>5</b> contrasting organisms</span>
+      <span class="chip"><b>3</b> growth curve shapes</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 360 360" aria-hidden="true"><g id="heroCycle"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#compare">1 · Compare life cycles</a>
+    <a href="#metamorphosis">2 · Metamorphosis</a>
+    <a href="#growth">3 · Growth curves</a>
+    <a href="#parental">4 · Offspring &amp; care</a>
+    <a href="#sorter-sec">5 · Sorter &amp; check</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 LIFE-CYCLE COMPARATOR -->
+<section class="topic" id="compare">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Side-by-side life-cycle comparator</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14a</span><span class="tag">Fourth Level</span><span class="tag">Builds on SCN 3-14a</span></div>
+  <p class="lead">Every living organism follows a <b>life cycle</b> — the sequence of stages from fertilisation through growth and development to reproducing and starting the next generation. Different groups solve the challenge of surviving in completely different ways: some transform their entire body plan, some migrate thousands of kilometres between rivers and oceans, and others raise just one or two young with years of care.</p>
+
+  <div class="card">
+    <h3>Choose two organisms to compare</h3>
+    <div class="pick-row">
+      <div class="pick-box">
+        <div class="pick-lbl">Organism A</div>
+        <div class="seg" id="pickA" role="group" aria-label="Choose Organism A"></div>
+      </div>
+      <div class="pick-box">
+        <div class="pick-lbl">Organism B</div>
+        <div class="seg" id="pickB" role="group" aria-label="Choose Organism B"></div>
+      </div>
+    </div>
+
+    <div class="grid2 even">
+      <div class="cyc-pane">
+        <div class="cyc-head"><h3 id="cycTitleA"></h3><span class="badge n" id="cycTagA"></span></div>
+        <svg class="scene" id="cmpSvgA" viewBox="0 0 360 255" role="img" aria-label="Organism A life cycle diagram"></svg>
+      </div>
+      <div class="cyc-pane">
+        <div class="cyc-head"><h3 id="cycTitleB"></h3><span class="badge g" id="cycTagB"></span></div>
+        <svg class="scene" id="cmpSvgB" viewBox="0 0 360 255" role="img" aria-label="Organism B life cycle diagram"></svg>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="cmp" aria-label="Life cycle comparison table">
+        <thead>
+          <tr><th>Feature</th><th id="thA"></th><th id="thB"></th></tr>
+        </thead>
+        <tbody id="cmpRows"></tbody>
+      </table>
+    </div>
+    <div class="callout" id="cmpNote" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- 2 METAMORPHOSIS STEP-BY-STEP -->
+<section class="topic" id="metamorphosis">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Metamorphosis step-by-step</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14a</span><span class="tag">Complete vs incomplete</span><span class="tag">Niche separation</span></div>
+  <p class="lead"><b>Metamorphosis</b> is a major change in body form between the young stage and the adult stage. In <b>complete metamorphosis</b> (butterflies, beetles, flies), a feeding <b>larva</b> enters a resting <b>pupa</b> stage where its tissues are rebuilt into an adult. In <b>amphibian metamorphosis</b> (frogs, toads), an aquatic, gill-breathing tadpole transforms into a lung-breathing adult. In <b>incomplete metamorphosis</b> (dragonflies, grasshoppers), a wingless <b>nymph</b> moults repeatedly straight into an adult — with <i>no pupa stage</i>.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="metaType" role="group" aria-label="Choose metamorphosis type"></div>
+      <div class="seg" id="metaBtns" role="group" aria-label="Jump to stage"></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Life-cycle stage</span><b id="metaStageV"></b></div>
+      <input type="range" id="metaStage" min="1" max="4" step="1" value="1">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="metaSvg" viewBox="0 0 430 275" role="img" aria-label="Interactive metamorphosis stage diagram"></svg>
+      <div class="info" id="metaInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Why separate niches matter:</b> A caterpillar chews nettle leaves while an adult butterfly drinks flower nectar; a tadpole grazes pond algae while an adult frog hunts insects on land. Because young and adults live in different <b>niches</b>, parents and offspring <b>do not compete for the same food</b> — boosting survival for the whole species.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: metamorphosis &amp; development</h3>
+    <div id="metaQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 GROWTH CURVES & MEASURING GROWTH -->
+<section class="topic" id="growth">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Growth curves &amp; measuring growth</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14a</span><span class="tag">S-curve &amp; moulting</span><span class="tag">Dry mass vs wet mass</span></div>
+  <p class="lead"><b>Growth</b> is a permanent increase in size and dry mass caused by <b>cell division</b> (making more cells) and <b>cell enlargement</b>. Plotting mass or length against time produces different curve shapes depending on an organism’s skeleton, nutrition and life cycle.</p>
+
+  <div class="card">
+    <div class="seg" id="grType" role="group" aria-label="Choose growth curve organism" style="margin-bottom:8px"></div>
+    <div class="slider">
+      <div class="sl-head"><span>Age / Time through lifespan</span><b id="grAgeV"></b></div>
+      <input type="range" id="grAge" min="0" max="100" step="5" value="25">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="grSvg" viewBox="0 0 440 275" role="img" aria-label="Interactive biological growth curve"></svg>
+      <div class="info" id="grInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — Dry mass vs wet mass:</b> Measuring <b>wet (fresh) mass</b> is quick and keeps the organism alive, but water content fluctuates wildly with drinking, rain, sweating or wilting — so wet mass is unreliable. Scientists measure <b>dry mass</b> (drying samples in a warm oven until all water evaporates and mass stays constant) to record true new biological tissue. The catch? Drying <i>kills</i> the organism, so it is mainly used on large batches of identical plants or seeds.</div>
+  </div>
+</section>
+
+<!-- 4 OFFSPRING NUMBER VS PARENTAL CARE -->
+<section class="topic" id="parental">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Offspring numbers vs parental care</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14a</span><span class="tag">Survival trade-off</span><span class="tag">Energy budget</span></div>
+  <p class="lead">Every parent has a limited supply of <b>energy, food and time</b>. Organisms therefore sit along a spectrum. At one end, species like frogs and Scottish Atlantic salmon release <b>thousands of tiny eggs</b> with little or no parental care — most are eaten, but enough survive. At the other end, birds of prey and mammals invest heavily in <b>one or two young</b>, feeding, warming and defending them so most reach adulthood.</p>
+
+  <div class="card">
+    <div class="seg" id="pcPresets" role="group" aria-label="Species presets" style="margin-bottom:8px"></div>
+    <div class="slider">
+      <div class="sl-head"><span>Parental care investment</span><b id="pcCareV"></b></div>
+      <input type="range" id="pcCare" min="0" max="100" step="5" value="15">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="pcSvg" viewBox="0 0 430 275" role="img" aria-label="Offspring number versus parental care trade-off model"></svg>
+      <div class="info" id="pcInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: growth curves &amp; survival strategies</h3>
+    <div id="pcQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 SORTER & SYNTHESIS CHECK -->
+<section class="topic" id="sorter-sec">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Life-cycle sorter &amp; review check</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14a</span><span class="tag">Classification</span><span class="tag">Application</span></div>
+  <p class="lead">Test how cleanly you can separate <b>complete metamorphosis</b>, <b>direct development</b> and the <b>flowering plant life cycle</b>, then tackle four Fourth Level synthesis questions.</p>
+
+  <div class="card">
+    <h3>Sort the organisms &amp; features</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="lcSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: comparing contrasting organisms</h3>
+    <div id="lcQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These statements match the Education Scotland Fourth Level science benchmarks for SCN 4-14a. Tick each one when you can explain it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-14a: <i>Through investigation, I can compare and contrast how different organisms grow and develop.</i> · Benchmarks: investigate and compare the life cycles of at least two contrasting organisms; complete and incomplete metamorphosis vs direct development; growth curves, moulting and dry vs wet mass; offspring numbers vs parental care · Links: SCN 3-14a (fertilisation &amp; embryonic development), SCN 4-02a (natural &amp; artificial plant propagation), SCN 4-14b (sexual &amp; asexual reproduction).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); NatureScot (Scottish Atlantic salmon &amp; amphibian guidance); Butterfly Conservation Scotland. Growth curves and survival models are simplified to highlight key biological patterns.</p>
+    <p>S2 / S3 Science · Biological systems · Biology · Fourth Level · Related pages: <a href="SCN 3-14a - Biological Systems - Fertilisation and Development Lab.html" class="otherlink" data-file="SCN 3-14a - Biological Systems - Fertilisation and Development Lab.html">Fertilisation and Development (Third Level)</a> · <a href="SCN 4-02a - Planet Earth - Natural and Artificial Plant Propagation Lab.html" class="otherlink" data-file="SCN 4-02a - Planet Earth - Natural and Artificial Plant Propagation Lab.html">Natural and Artificial Plant Propagation</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "lifecyc4", "name": "S2/S3 Life Cycles and Growth Lab", "file": "lifecyc4-progress.json", "topic": "life cycles and growth", "emoji": "🦋", "links": {}};
+
+const FLASHCARDS = [
+  ['Life cycles', 'What is a life cycle?', 'The sequence of stages an organism passes through from fertilisation, growth and development to reproducing and producing the next generation.'],
+  ['Life cycles', 'Describe the main stages of a Scottish Atlantic salmon’s life cycle.', 'Eggs in a river gravel nest (redd) → alevins & parr in freshwater → smolts migrate to the Atlantic Ocean to grow → adults return to their home river to spawn.'],
+  ['Life cycles', 'Why do Atlantic salmon migrate from rivers out to the ocean?', 'The open ocean has far richer food supplies, allowing salmon to grow large and store energy before swimming back upriver to breed.'],
+  ['Life cycles', 'What are the main stages of a flowering plant’s life cycle?', 'Pollination and fertilisation → seed and fruit formation → seed dispersal → germination → growth into a mature flowering plant.'],
+  ['Life cycles', 'What is direct development? Give two examples.', 'Development where the young are born or hatched looking like miniature versions of the adult with no larval or pupal stage, e.g. humans and red deer.'],
+  ['Life cycles', 'How does fertilisation in a frog differ from fertilisation in a mammal?', 'Frogs use external fertilisation in pond water (releasing thousands of eggs and sperm), whereas mammals use internal fertilisation inside the female’s body.'],
+  ['Metamorphosis', 'What is metamorphosis?', 'A major biological change in body shape, organs and often habitat between the young stage and the adult stage.'],
+  ['Metamorphosis', 'Name the four stages of complete metamorphosis in order.', 'Egg → larva (e.g. caterpillar) → pupa (e.g. chrysalis) → adult.'],
+  ['Metamorphosis', 'What happens inside a butterfly’s pupa (chrysalis)?', 'The pupa does not feed; inside its protective case, larval tissues are broken down and reorganised to form the adult wings, legs and mouthparts.'],
+  ['Metamorphosis', 'How does incomplete metamorphosis differ from complete metamorphosis?', 'Incomplete metamorphosis (egg → nymph → adult, e.g. dragonflies and grasshoppers) has NO pupa stage; the nymph gradually gains adult features over several moults.'],
+  ['Metamorphosis', 'What major body changes happen as a tadpole turns into a frog?', 'Gills are replaced by lungs, hind and front legs grow, the tail is reabsorbed, and the gut shortens to switch from eating algae to hunting insects.'],
+  ['Metamorphosis', 'Why is it an advantage that caterpillars and adult butterflies occupy different niches?', 'Caterpillars eat leaves while butterflies drink nectar, so parents and offspring do not compete with each other for the same food supply.'],
+  ['Growth curves', 'What shape is a typical mammal or human growth curve?', 'An S-shaped (sigmoid) curve: rapid growth in infancy, steady childhood growth, a teenage growth spurt at puberty, and a flat plateau at adult size.'],
+  ['Growth curves', 'What causes the teenage growth spurt on a human growth curve?', 'A surge of sex hormones and growth hormone during puberty speeds up bone and muscle growth before adult height is reached.'],
+  ['Growth curves', 'Why do crabs and insects have a stepped growth curve?', 'Their hard outer exoskeleton cannot stretch, so size stays flat until they shed it (moult) and expand rapidly while the new cuticle is still soft.'],
+  ['Growth curves', 'What is moulting (ecdysis) in arthropods?', 'Shedding the old, tight exoskeleton so the animal can swell in size before its new exoskeleton hardens.'],
+  ['Growth curves', 'Why does an annual plant’s dry mass dip slightly during germination?', 'Before green leaves open to photosynthesise, the seedling uses up stored food (starch) in respiration to grow its first root and shoot.'],
+  ['Measuring growth', 'What is biological growth?', 'A permanent increase in size and dry mass caused by cell division and cell enlargement.'],
+  ['Measuring growth', 'What is the difference between wet (fresh) mass and dry mass?', 'Wet mass includes all the water inside an organism; dry mass is the mass remaining after all water has been removed in a warm oven.'],
+  ['Measuring growth', 'Why is dry mass a more accurate measure of growth than wet mass?', 'Water content changes constantly with drinking, rainfall, transpiration or sweating, whereas dry mass measures only real new biological tissue.'],
+  ['Measuring growth', 'What is the main disadvantage of measuring dry mass?', 'Drying out all the water kills the organism, so you cannot weigh the same individual repeatedly — scientists must sample large batches instead.'],
+  ['Offspring & care', 'What is the trade-off between offspring number and parental care?', 'Because parents have limited energy, species either produce thousands of offspring with little care (low survival %) or 1–2 young with intense care (high survival %).'],
+  ['Offspring & care', 'Why do frogs and Atlantic salmon produce thousands of eggs?', 'They give little or no care after laying, so predators and weather kill most young; producing huge numbers ensures a few still survive to breed.'],
+  ['Offspring & care', 'Why do golden eagles and red deer usually raise only one or two young at a time?', 'Feeding, warming and protecting offspring takes huge amounts of energy, so raising few young gives each one a very high chance of reaching adulthood.'],
+  ['Offspring & care', 'How do flowering plants give embryos a head start without caring for seedlings?', 'They pack a nutrient store (starch, oils or proteins) inside a protective seed coat and disperse seeds away from the shaded parent plant.'],
+  ['Offspring & care', 'Can both high-offspring and high-care strategies keep a population stable?', 'Yes — on average, a stable species only needs about two offspring per pair of parents to survive and reproduce in the next generation.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Comparing life cycles', x: `A [[life cycle|food web|growth spurt|dry mass]] is the full sequence of stages from fertilisation to producing the next generation. Frogs and salmon use [[external|internal|asexual|plant]] fertilisation in water, whereas mammals fertilise eggs inside the female’s body. Scottish Atlantic salmon hatch in a gravel river nest called a [[redd|pupa|ovule|spore]], migrate out to the [[ocean|desert|canopy|soil]] to feed and grow, and later return to their home river to spawn. Mammals show [[direct development|complete metamorphosis|incomplete metamorphosis|germination]], with young resembling miniature adults.` },
+  { h: 'Metamorphosis & niches', x: `Butterflies undergo [[complete metamorphosis|direct development|incomplete metamorphosis|seed dispersal]] through four stages: egg, larva, pupa and adult. Inside the [[pupa|egg|nymph|redd]], larval tissues break down and reorganise into adult wings and organs. Dragonflies and grasshoppers go through incomplete metamorphosis, where a wingless [[nymph|chrysalis|tadpole|seedling]] moults into an adult with no pupa stage. As a tadpole turns into a frog, gills are replaced by [[lungs|antennae|petals|scales]]. Because caterpillars eat leaves and butterflies drink nectar, separate niches prevent parent–offspring [[competition|pollination|respiration|moulting]].` },
+  { h: 'Growth curves & moulting', x: `Biological growth is a permanent increase in size caused by [[cell division|photosynthesis|wilting|migration]] and cell enlargement. A human or mammal follows an [[S-shaped|stepped|flat|circular]] growth curve, including a steep teenage [[growth spurt|germination dip|moulting phase|larval stage]] driven by puberty hormones. Insects and crabs are encased in a rigid outer [[exoskeleton|backbone|placenta|seed coat]] that cannot stretch. They therefore show a [[stepped|smooth|downward|straight]] growth curve, expanding suddenly each time they moult.` },
+  { h: 'Measuring growth & germination', x: `Measuring [[wet mass|dry mass|bone length|wing span]] is easy and does not harm an animal, but it is unreliable because an organism’s [[water|carbon|protein|mineral]] content changes from hour to hour. Heating samples until all water evaporates gives [[dry mass|fresh mass|live weight|cell volume]], which accurately reflects new biological tissue, although drying [[kills|feeds|warms|pollinates]] the organism. During the first days of seed germination, an annual plant’s dry mass dips slightly because it uses stored starch in [[respiration|photosynthesis|transpiration|fertilisation]] before its green leaves open.` },
+  { h: 'Offspring numbers & parental care', x: `Every species faces an evolutionary trade-off because parents have a limited budget of [[energy|oxygen|gravity|light]]. Frogs and Atlantic salmon lay [[thousands|one or two|zero|half a dozen]] of eggs with little or no after-care, resulting in a very [[low|guaranteed|complete|100%]] percentage surviving to adulthood. By contrast, golden eagles and mammals invest heavily in [[parental care|external fertilisation|pupa building|moulting]], feeding and protecting one or two young so that a [[high|tiny|zero|random]] proportion reach adulthood.` }
+];
+
+const PAGE_CHECK = [
+  ['I can compare and contrast the life cycles of at least two contrasting organisms (such as a butterfly, frog, Atlantic salmon, mammal or flowering plant).', 'SCN 4-14a'],
+  ['I can describe the four stages of complete metamorphosis (egg, larva, pupa, adult) and explain what happens inside the pupa.', 'SCN 4-14a'],
+  ['I can distinguish complete metamorphosis, incomplete metamorphosis and direct development with real examples.', 'SCN 4-14a'],
+  ['I can explain how separate larval and adult niches prevent competition between parents and offspring.', 'SCN 4-14a'],
+  ['I can interpret S-shaped mammal growth curves, annual plant germination curves and stepped arthropod moulting curves.', 'SCN 4-14a'],
+  ['I can explain why dry mass is a more accurate measure of biological growth than wet mass, and state its main limitation.', 'SCN 4-14a'],
+  ['I can explain the trade-off between producing many offspring and providing high parental care.', 'SCN 4-14a'],
+  ['I can trace the main stages of a flowering plant’s life cycle from pollination and seed dispersal to germination and flowering.', 'SCN 4-14a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(5.5, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+const isDark = () => {
+  const t = document.documentElement.dataset.theme;
+  return t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+};
+onTheme(() => {
+  ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--accent-soft', '--good', '--good-soft', '--bad', '--bad-soft', '--blue', '--blue-soft', '--warn', '--warn-soft'].forEach(v => CL[v.slice(2)] = cssv(v));
+});
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: circular butterfly, sprout & salmon life-cycle arrows ---------- */
+(() => {
+  const g = $('#heroCycle'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000;
+    const rot = (s * 14) % 360;
+    const flap = 0.78 + 0.22 * Math.sin(s * 6);
+    const bob = Math.sin(s * 2.1) * 3.5;
+    let h = `<circle cx="180" cy="180" r="136" fill="rgba(5,46,34,.18)"/>`;
+    h += `<circle cx="180" cy="180" r="98" fill="none" stroke="rgba(230,252,245,.28)" stroke-width="2" stroke-dasharray="6 6"/>`;
+
+    // Rotating 4 curved life-cycle arrows
+    h += `<g transform="rotate(${rot.toFixed(1)} 180 180)">`;
+    for (let k = 0; k < 4; k++) {
+      h += `<g transform="rotate(${k * 90} 180 180)">
+        <path d="M214,88 A98,98 0 0,1 272,146" fill="none" stroke="#e6fcf5" stroke-width="4" stroke-linecap="round" opacity=".82"/>
+        <polygon points="274,154 263,141 279,138" fill="#e6fcf5" opacity=".9"/>
+      </g>`;
+    }
+    h += `</g>`;
+
+    // Centre botanical sprout
+    h += `<circle cx="180" cy="180" r="46" fill="rgba(5,46,34,.36)" stroke="rgba(230,252,245,.4)" stroke-width="2"/>`;
+    h += `<path d="M180,206 L180,162" stroke="#96f2d7" stroke-width="4" stroke-linecap="round"/>`;
+    h += `<path d="M180,178 Q154,168 154,148 Q174,148 180,170" fill="#63e6be"/>`;
+    h += `<path d="M180,170 Q206,158 206,138 Q186,138 180,162" fill="#38d9a9"/>`;
+
+    // Top medallion: eggs / seed
+    h += `<g transform="translate(180,${(76 + bob * 0.5).toFixed(1)})">
+      <circle r="30" fill="#063d2d" stroke="#96f2d7" stroke-width="2"/>
+      <circle cx="-8" cy="4" r="7" fill="#ffd43b"/><circle cx="7" cy="6" r="7" fill="#ffe066"/><circle cx="0" cy="-7" r="7" fill="#fff3bf"/>
+    </g>`;
+
+    // Right medallion: caterpillar / leaf
+    h += `<g transform="translate(284,${(180 - bob * 0.5).toFixed(1)})">
+      <circle r="30" fill="#063d2d" stroke="#96f2d7" stroke-width="2"/>
+      <path d="M-18,12 Q0,18 18,10" stroke="#63e6be" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="-12" cy="2" r="6" fill="#8ce99a"/><circle cx="-3" cy="-2" r="6.5" fill="#51cf66"/><circle cx="6" cy="0" r="6.5" fill="#8ce99a"/><circle cx="14" cy="-3" r="6" fill="#ffd43b"/>
+    </g>`;
+
+    // Bottom medallion: leaping Atlantic salmon
+    h += `<g transform="translate(180,${(284 - bob * 0.5).toFixed(1)})">
+      <circle r="30" fill="#063d2d" stroke="#96f2d7" stroke-width="2"/>
+      <path d="M-18,2 Q0,-12 16,0 Q0,10 -18,2 Z" fill="#a5d8ff"/>
+      <polygon points="-16,2 -24,-6 -24,10" fill="#74c0fc"/>
+      <circle cx="9" cy="-1" r="2" fill="#052e22"/>
+      <path d="M-16,13 Q-6,8 4,13 T20,13" stroke="#74c0fc" stroke-width="2" fill="none"/>
+    </g>`;
+
+    // Left medallion: fluttering butterfly
+    h += `<g transform="translate(76,${(180 + bob * 0.5).toFixed(1)})">
+      <circle r="30" fill="#063d2d" stroke="#96f2d7" stroke-width="2"/>
+      <g transform="scale(${flap.toFixed(2)},1)">
+        <ellipse cx="-11" cy="-6" rx="11" ry="8" fill="#ffd43b" transform="rotate(-20 -11 -6)"/>
+        <ellipse cx="11" cy="-6" rx="11" ry="8" fill="#ffd43b" transform="rotate(20 11 -6)"/>
+        <ellipse cx="-9" cy="7" rx="8" ry="6" fill="#ff922b" transform="rotate(15 -9 7)"/>
+        <ellipse cx="9" cy="7" rx="8" ry="6" fill="#ff922b" transform="rotate(-15 9 7)"/>
+      </g>
+      <rect x="-2" y="-11" width="4" height="22" rx="2" fill="#e6fcf5"/>
+    </g>`;
+
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Side-by-side life-cycle comparator ---------- */
+(() => {
+  const ORGS = [
+    {
+      name: '🦋 Butterfly',
+      short: 'Butterfly (Peacock)',
+      tag: 'Complete metamorphosis',
+      centre: ['Complete', 'metamorphosis'],
+      stages: [
+        { e: '🥚', t: '1. Egg', s: 'Laid on host leaf' },
+        { e: '🐛', t: '2. Larva', s: 'Caterpillar eats' },
+        { e: '🫘', t: '3. Pupa', s: 'Chrysalis rebuild' },
+        { e: '🦋', t: '4. Adult', s: 'Flies & breeds' }
+      ],
+      fert: 'Internal (mating on land; fertilised eggs laid on food plants such as nettles).',
+      meta: 'Complete metamorphosis (4 distinct stages including a reorganising pupa).',
+      hab: 'Terrestrial throughout, but larva crawls on host leaves while adult flies between flowers.',
+      offspring: 'High (~100–400 eggs per female).',
+      care: 'None after laying eggs on the right host plant.',
+      sum: 'uses complete metamorphosis so leaf-eating caterpillars never compete with nectar-drinking adults'
+    },
+    {
+      name: '🐸 Frog',
+      short: 'Common Frog',
+      tag: 'Amphibian metamorphosis',
+      centre: ['Amphibian', 'water → land'],
+      stages: [
+        { e: '🫧', t: '1. Spawn', s: 'Jelly egg clump' },
+        { e: '〰️', t: '2. Tadpole', s: 'Gills & tail' },
+        { e: '🦎', t: '3. Froglet', s: 'Legs & lungs' },
+        { e: '🐸', t: '4. Adult', s: 'Damp land & pond' }
+      ],
+      fert: 'External in pond water (male clasps female and fertilises eggs as they are released).',
+      meta: 'Amphibian metamorphosis (gills → lungs, tail absorbed, limbs grow; no pupa).',
+      hab: 'Major habitat shift: fully aquatic tadpole in pond → damp terrestrial adult returning to breed.',
+      offspring: 'Very high (~1,000–4,000 eggs in frogspawn).',
+      care: 'None after spawning (jelly coat gives brief protection only).',
+      sum: 'undergoes amphibian metamorphosis, switching from an aquatic gill-breathing tadpole to a land-living adult'
+    },
+    {
+      name: '🐟 Atlantic Salmon',
+      short: 'Scottish Atlantic Salmon',
+      tag: 'Freshwater ↔ Ocean',
+      centre: ['Anadromous', 'river ↔ sea'],
+      stages: [
+        { e: '🟠', t: '1. Eggs in redd', s: 'River gravel nest' },
+        { e: '🐠', t: '2. Alevin & parr', s: 'Freshwater stream' },
+        { e: '🐟', t: '3. Smolt', s: 'Migrates to sea' },
+        { e: '🌊', t: '4. Ocean adult', s: 'Returns to spawn' }
+      ],
+      fert: 'External in clean, oxygen-rich river gravel nests (redds).',
+      meta: 'No true metamorphosis, but physiological transformation (smoltification) to tolerate salt water.',
+      hab: 'Huge migration: Scottish rivers → North Atlantic feeding grounds → back to exact natal river.',
+      offspring: 'Very high (~4,000–10,000 eggs per female).',
+      care: 'Minimal (female buries eggs in gravel redd for shelter, then leaves).',
+      sum: 'migrates between Scottish rivers and the North Atlantic Ocean, laying thousands of eggs in gravel redds'
+    },
+    {
+      name: '🧑 Human / Mammal',
+      short: 'Human / Mammal',
+      tag: 'Direct development',
+      centre: ['Direct', 'development'],
+      stages: [
+        { e: '🤰', t: '1. Embryo/foetus', s: 'Grows via placenta' },
+        { e: '👶', t: '2. Infant', s: 'Fed on milk' },
+        { e: '🧒', t: '3. Adolescent', s: 'Growth spurt' },
+        { e: '🧑', t: '4. Adult', s: 'Reproduces' }
+      ],
+      fert: 'Internal; embryo develops safely inside the uterus nourished by the placenta.',
+      meta: 'Direct development (born looking like a smaller version of the adult; no metamorphosis).',
+      hab: 'No habitat shift — young live alongside parents in the same terrestrial environment.',
+      offspring: 'Very low (usually 1–2 young per pregnancy).',
+      care: 'Very high (milk feeding, warmth, protection and teaching for months or years).',
+      sum: 'uses internal development and direct growth with very few offspring but intense parental care'
+    },
+    {
+      name: '🌼 Flowering Plant',
+      short: 'Flowering Plant',
+      tag: 'Seed & pollination cycle',
+      centre: ['Flowering', 'plant cycle'],
+      stages: [
+        { e: '🌰', t: '1. Seed', s: 'Dispersed & dormant' },
+        { e: '🌱', t: '2. Germination', s: 'Root & shoot grow' },
+        { e: '🌿', t: '3. Mature plant', s: 'Photosynthesises' },
+        { e: '🌼', t: '4. Flower', s: 'Pollination → seed' }
+      ],
+      fert: 'Pollination (by insects or wind) followed by internal fertilisation inside the flower’s ovule.',
+      meta: 'No animal metamorphosis; shifts from dormant seed → vegetative growth → reproductive flowering.',
+      hab: 'Rooted in one place after germination; seeds disperse by wind, water or animals to new ground.',
+      offspring: 'Medium to very high (dozens to thousands of seeds per plant).',
+      care: 'No after-care, but parent packs a food store (starch/oils) inside each seed.',
+      sum: 'relies on pollination, seed dispersal and germination with a built-in seed food store instead of parental care'
+    }
+  ];
+
+  let idxA = 0, idxB = 2;
+
+  const drawCycle = (svgEl, org, accentCol) => {
+    const cx = 180, cy = 128, r = 74;
+    let h = `<rect width="360" height="255" fill="${CL['surface-2']}"/>`;
+    // Subtle circular ring
+    h += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${CL.line}" stroke-width="2" stroke-dasharray="5 5"/>`;
+
+    // 4 clockwise curved arrows between nodes
+    const arcs = [
+      `M224,62 Q266,72 276,94`,
+      `M276,162 Q266,184 224,194`,
+      `M136,194 Q94,184 84,162`,
+      `M84,94 Q94,72 136,62`
+    ];
+    const tips = [
+      [278, 98, 268, 90, 281, 86],
+      [220, 196, 232, 187, 231, 200],
+      [82, 158, 92, 166, 79, 170],
+      [140, 60, 128, 69, 129, 56]
+    ];
+    arcs.forEach((d, i) => {
+      const p = tips[i];
+      h += `<path d="${d}" fill="none" stroke="${accentCol}" stroke-width="2.6" stroke-linecap="round"/>`;
+      h += `<polygon points="${p[0]},${p[1]} ${p[2]},${p[3]} ${p[4]},${p[5]}" fill="${accentCol}"/>`;
+    });
+
+    // Centre badge
+    h += `<circle cx="${cx}" cy="${cy}" r="42" fill="${CL.surface}" stroke="${accentCol}" stroke-width="2"/>`;
+    h += `<text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="11" font-weight="800" fill="${accentCol}">${org.centre[0]}</text>`;
+    h += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">${org.centre[1]}</text>`;
+
+    // 4 stage cards: top, right, bottom, left
+    const pos = [[180, 34], [292, 128], [180, 222], [68, 128]];
+    org.stages.forEach((st, i) => {
+      const [x, y] = pos[i], w = i % 2 === 0 ? 132 : 122, bh = 52;
+      h += `<rect x="${x - w / 2}" y="${y - bh / 2}" width="${w}" height="${bh}" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.5"/>`;
+      h += `<text x="${x}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">${st.e} ${st.t}</text>`;
+      h += `<text x="${x}" y="${y + 12}" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">${st.s}</text>`;
+    });
+
+    svgEl.innerHTML = h;
+  };
+
+  const render = () => {
+    const A = ORGS[idxA], B = ORGS[idxB];
+    $('#cycTitleA').textContent = 'A · ' + A.short;
+    $('#cycTagA').textContent = A.tag;
+    $('#cycTitleB').textContent = 'B · ' + B.short;
+    $('#cycTagB').textContent = B.tag;
+    drawCycle($('#cmpSvgA'), A, CL.blue);
+    drawCycle($('#cmpSvgB'), B, CL.accent);
+
+    $('#thA').textContent = A.name;
+    $('#thB').textContent = B.name;
+    const rows = [
+      ['Fertilisation', A.fert, B.fert],
+      ['Metamorphosis / growth', A.meta, B.meta],
+      ['Habitat shift', A.hab, B.hab],
+      ['Offspring count', A.offspring, B.offspring],
+      ['Parental care', A.care, B.care]
+    ];
+    $('#cmpRows').innerHTML = rows.map(([k, va, vb]) => `<tr><th>${k}</th><td>${va}</td><td>${vb}</td></tr>`).join('');
+
+    if (idxA === idxB) {
+      $('#cmpNote').innerHTML = `<b>Same organism selected:</b> Pick a different organism for A or B to compare and contrast two contrasting life cycles side by side.`;
+    } else {
+      $('#cmpNote').innerHTML = `<b>Key contrast:</b> The <b>${A.short}</b> ${A.sum}, whereas the <b>${B.short}</b> ${B.sum}. Both cycles still pass genetic information from parents to the next generation.`;
+    }
+  };
+
+  segOpts('#pickA', ORGS.map(o => o.name), idxA, i => { idxA = i; render(); });
+  segOpts('#pickB', ORGS.map(o => o.name), idxB, i => { idxB = i; render(); });
+  onTheme(render);
+})();
+
+/* ---------- 2. Metamorphosis step-by-step ---------- */
+(() => {
+  const TYPES = [
+    {
+      name: '🦋 Complete (Butterfly)',
+      kind: 'Complete metamorphosis (4 stages)',
+      stages: [
+        {
+          n: 'Stage 1: Egg', short: '1 · Egg', hab: 'Underside of stinging nettle leaf', diet: 'Stored yolk inside egg',
+          what: 'The adult butterfly chooses the exact host plant her larvae can eat and lays clusters of tiny ribbed eggs, gluing them under leaves out of sight of birds.',
+          niche: 'Eggs stay safely tucked under leaves while adult butterflies range freely across sunny meadows.'
+        },
+        {
+          n: 'Stage 2: Larva (Caterpillar)', short: '2 · Larva', hab: 'Host plant stems & leaves', diet: 'Solid plant leaves (chewing jaws)',
+          what: 'The caterpillar is a dedicated eating and growing machine. It has strong chewing mouthparts, eats almost continuously and moults its skin four or five times as it grows rapidly.',
+          niche: 'Different diet from the adult! Leaf-chewing larvae never compete with nectar-sipping butterflies.'
+        },
+        {
+          n: 'Stage 3: Pupa (Chrysalis)', short: '3 · Pupa', hab: 'Hanging camouflaged from a twig', diet: 'None (lives on stored fat)',
+          what: 'Inside the tough, camouflaged chrysalis, the caterpillar’s body is largely broken down and rebuilt from clusters of cells into wings, antennae, compound eyes and a coiled proboscis.',
+          niche: 'A stationary transformation stage bridging the crawling larval niche and the flying adult niche.'
+        },
+        {
+          n: 'Stage 4: Adult Butterfly', short: '4 · Adult', hab: 'Open air, woodland edges & meadows', diet: 'Liquid flower nectar (proboscis)',
+          what: 'The adult emerges, pumps fluid into its folded wings until they stiffen, and flies off to feed on nectar, find a mate, disperse to new habitats and lay eggs.',
+          niche: 'Dispersal & reproduction specialist — uses flowers instead of leaves, avoiding competition with its own caterpillars.'
+        }
+      ]
+    },
+    {
+      name: '🐸 Amphibian (Frog)',
+      kind: 'Amphibian metamorphosis (water → land)',
+      stages: [
+        {
+          n: 'Stage 1: Frogspawn (Eggs)', short: '1 · Spawn', hab: 'Shallow sunlit pond water', diet: 'Yolk inside each egg',
+          what: 'In spring, frogs gather at ponds and release 1,000–4,000 eggs fertilised externally. A clear jelly coat absorbs warmth, lets oxygen diffuse in and deters some small predators.',
+          niche: 'Aquatic start in still water — warm, shallow ponds speed up embryonic development.'
+        },
+        {
+          n: 'Stage 2: Tadpole', short: '2 · Tadpole', hab: 'Fully underwater in pond', diet: 'Pond algae & soft water plants',
+          what: 'The newly hatched tadpole breathes dissolved oxygen through feathery gills and swims using a muscular finned tail. It has a long coiled gut suited to digesting plant algae.',
+          niche: 'Herbivorous pond grazer — completely separate habitat and diet from insect-eating adult frogs.'
+        },
+        {
+          n: 'Stage 3: Froglet', short: '3 · Froglet', hab: 'Pond edge & floating weeds', diet: 'Transitioning to tiny aquatic insects',
+          what: 'Controlled by thyroid hormones, hind legs sprout first, then front legs. Lungs develop as gills disappear, and the tail is gradually reabsorbed to provide nutrients during the switch.',
+          niche: 'Halfway between water and land — begins gulping air at the surface as its body remodels.'
+        },
+        {
+          n: 'Stage 4: Adult Frog', short: '4 · Adult', hab: 'Damp grassland, woodland & pond edges', diet: 'Carnivorous (flies, slugs, beetles)',
+          what: 'Now breathing air through lungs and moist skin, the adult hops onto land with powerful hind legs and catches live invertebrate prey with a sticky tongue, returning to ponds each spring to breed.',
+          niche: 'Terrestrial predator — occupies damp land and eats animal prey, so it never competes with algae-eating tadpoles.'
+        }
+      ]
+    },
+    {
+      name: '🪰 Incomplete (Dragonfly)',
+      kind: 'Incomplete metamorphosis (NO pupa)',
+      stages: [
+        {
+          n: 'Stage 1: Egg', short: '1 · Egg', hab: 'Inserted into pondweed stems or water', diet: 'Stored yolk inside egg',
+          what: 'The female dragonfly dips her abdomen into pond water or slits aquatic plant stems to lay hundreds of tiny eggs that hatch after a few weeks.',
+          niche: 'Begins life underwater, protected inside submerged plant stems.'
+        },
+        {
+          n: 'Stage 2: Young Nymph (Naiad)', short: '2 · Young nymph', hab: 'Pond floor & weed beds', diet: 'Mosquito larvae & water fleas',
+          what: 'Instead of a caterpillar, a wingless aquatic nymph hatches. It already has six legs and compound eyes, breathes using internal gills, and ambushes prey with a hinged lower jaw.',
+          niche: 'Underwater ambush predator — eats aquatic larvae rather than flying insects.'
+        },
+        {
+          n: 'Stage 3: Mature Nymph (Moulting)', short: '3 · Mature nymph', hab: 'Climbs reed stem above water', diet: 'Tadpoles & larger pond insects',
+          what: 'Over 1–3 years the nymph moults 10–15 times, growing larger with visible wing pads on its back. Notice there is NO pupa stage — it simply climbs up a reed stem for its final moult.',
+          niche: 'Prepares directly for aerial life without ever entering a dormant chrysalis.'
+        },
+        {
+          n: 'Stage 4: Adult Dragonfly', short: '4 · Adult', hab: 'Open air over ponds & marshes', diet: 'Flying midges, flies & mosquitoes',
+          what: 'The skin splits down the back and the adult pulls free, pumps blood into four shimmering wings and takes flight to hunt midges in mid-air and reproduce.',
+          niche: 'Aerial hunter — even without a pupa stage, living in air vs underwater still prevents parent–offspring competition!'
+        }
+      ]
+    }
+  ];
+
+  let typeIdx = 0, stageIdx = 0;
+  const sl = $('#metaStage'), svg = $('#metaSvg');
+
+  const drawScene = (tp, st) => {
+    let s = '';
+    if (tp === 0) {
+      // Butterfly scenes
+      if (st === 0) {
+        s += `<rect x="18" y="84" width="394" height="162" rx="12" fill="${CL['good-soft']}"/>`;
+        s += `<path d="M70,198 Q180,108 355,152 Q265,222 70,198 Z" fill="#2f9e44"/>`;
+        s += `<path d="M84,194 Q205,155 340,154" stroke="#96f2d7" stroke-width="2.5" fill="none"/>`;
+        [[175, 160], [192, 152], [208, 162], [186, 174], [204, 176], [220, 164]].forEach(([x, y]) => {
+          s += `<ellipse cx="${x}" cy="${y}" rx="6.5" ry="8.5" fill="#fff3bf" stroke="#d97706" stroke-width="1.5"/>`;
+        });
+        s += `<text x="215" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.ink}">Tiny fertilised eggs glued under a nettle leaf</text>`;
+      } else if (st === 1) {
+        s += `<rect x="18" y="84" width="394" height="162" rx="12" fill="${CL['good-soft']}"/>`;
+        s += `<path d="M54,212 Q215,154 378,194 Q320,236 54,212 Z" fill="#2b8a3e"/>`;
+        // Chewed bite notch
+        s += `<circle cx="298" cy="178" r="14" fill="${CL['good-soft']}"/>`;
+        // Caterpillar segments
+        for (let k = 0; k < 7; k++) {
+          const cx = 128 + k * 24, cy = 178 - Math.sin(k * 0.65) * 9;
+          s += `<circle cx="${cx}" cy="${cy}" r="15" fill="${k % 2 ? '#51cf66' : '#2f9e44'}" stroke="#052e22" stroke-width="1.5"/>`;
+          s += `<line x1="${cx}" y1="${cy + 14}" x2="${cx}" y2="${cy + 22}" stroke="#052e22" stroke-width="2.5" stroke-linecap="round"/>`;
+        }
+        s += `<circle cx="288" cy="166" r="14" fill="#ffd43b" stroke="#052e22" stroke-width="1.5"/>`;
+        s += `<circle cx="294" cy="163" r="2.8" fill="#1f1c18"/>`;
+        s += `<text x="215" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.ink}">Larva (caterpillar): rapid feeding &amp; moulting on leaves</text>`;
+      } else if (st === 2) {
+        s += `<rect x="18" y="84" width="394" height="162" rx="12" fill="${CL['warn-soft']}"/>`;
+        s += `<path d="M55,112 Q215,102 375,118" stroke="#6d4c41" stroke-width="8" stroke-linecap="round" fill="none"/>`;
+        s += `<line x1="215" y1="108" x2="215" y2="128" stroke="#495057" stroke-width="3"/>`;
+        s += `<path d="M215,126 C244,136 248,192 215,228 C182,192 186,136 215,126 Z" fill="#20c997" stroke="#087f5b" stroke-width="2.5"/>`;
+        s += `<path d="M196,158 Q215,165 234,158 M194,178 Q215,186 236,178 M200,198 Q215,204 230,198" stroke="#e6fcf5" stroke-width="2" fill="none"/>`;
+        s += `<text x="112" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">No feeding</text>`;
+        s += `<text x="318" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Tissues rebuild</text>`;
+        s += `<text x="318" y="178" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">into wings &amp; legs</text>`;
+      } else {
+        s += `<rect x="18" y="84" width="394" height="162" rx="12" fill="${CL['blue-soft']}"/>`;
+        // Flower
+        s += `<path d="M298,244 L298,176" stroke="#2b8a3e" stroke-width="5"/>`;
+        for (let k = 0; k < 6; k++) {
+          const a = k * Math.PI / 3;
+          s += `<ellipse cx="${298 + Math.cos(a) * 16}" cy="${172 + Math.sin(a) * 16}" rx="10" ry="7" transform="rotate(${k * 60} ${298 + Math.cos(a) * 16} ${172 + Math.sin(a) * 16})" fill="#f06595"/>`;
+        }
+        s += `<circle cx="298" cy="172" r="8" fill="#ffd43b"/>`;
+        // Butterfly
+        s += `<ellipse cx="152" cy="146" rx="40" ry="26" fill="#ff922b" transform="rotate(-22 152 146)" stroke="#7f1d1d" stroke-width="2"/>`;
+        s += `<ellipse cx="222" cy="146" rx="40" ry="26" fill="#ff922b" transform="rotate(22 222 146)" stroke="#7f1d1d" stroke-width="2"/>`;
+        s += `<ellipse cx="158" cy="182" rx="28" ry="20" fill="#ffd43b" transform="rotate(18 158 182)" stroke="#7f1d1d" stroke-width="2"/>`;
+        s += `<ellipse cx="216" cy="182" rx="28" ry="20" fill="#ffd43b" transform="rotate(-18 216 182)" stroke="#7f1d1d" stroke-width="2"/>`;
+        s += `<circle cx="144" cy="142" r="7" fill="#1864ab"/><circle cx="230" cy="142" r="7" fill="#1864ab"/>`;
+        s += `<rect x="183" y="132" width="8" height="60" rx="4" fill="#212529" stroke="${CL.line}" stroke-width="1"/>`;
+        s += `<path d="M185,132 Q174,114 166,116 M189,132 Q200,114 208,116" stroke="${CL.ink}" stroke-width="2" fill="none"/>`;
+        s += `<text x="215" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Adult flies, drinks nectar &amp; lays eggs on host plants</text>`;
+      }
+    } else if (tp === 1) {
+      // Frog scenes
+      if (st === 0) {
+        s += `<rect x="18" y="84" width="394" height="162" rx="12" fill="${CL['blue-soft']}"/>`;
+        s += `<rect x="18" y="128" width="394" height="118" rx="12" fill="#4dabf7" opacity=".32"/>`;
+        for (let k = 0; k < 14; k++) {
+          const x = 148 + (k % 5) * 32 + (k > 9 ? 16 : 0), y = 148 + Math.floor(k / 5) * 26;
+          s += `<circle cx="${x}" cy="${y}" r="14" fill="rgba(255,255,255,.55)" stroke="#74c0fc" stroke-width="1.5"/>`;
+          s += `<circle cx="${x}" cy="${y}" r="5" fill="#212529"/>`;
+        }
+        s += `<text x="215" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.ink}">Jelly-coated frogspawn (1,000–4,000 eggs in pond)</text>`;
+      } else if (st === 1) {
+        s += `<rect x="18" y="84" width="394" height="162" rx="12" fill="${CL['blue-soft']}"/>`;
+        s += `<rect x="18" y="116" width="394" height="130" rx="12" fill="#339af0" opacity=".28"/>`;
+        // Pondweed
+        s += `<path d="M72,246 Q62,196 76,154 M92,246 Q104,200 88,162" stroke="#2f9e44" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+        // Tadpole
+        s += `<path d="M236,174 Q295,156 344,174 Q295,192 236,174 Z" fill="#495057" opacity=".85"/>`;
+        s += `<ellipse cx="204" cy="174" rx="40" ry="22" fill="#343a40"/>`;
+        s += `<circle cx="182" cy="168" r="4" fill="#fff"/><circle cx="181" cy="168" r="2" fill="#000"/>`;
+        // Feathery gills
+        s += `<path d="M222,160 l10,-8 M225,165 l12,-4 M222,188 l10,8" stroke="#e64980" stroke-width="2.5" stroke-linecap="round"/>`;
+        s += `<text x="234" y="144" font-size="11" font-weight="700" fill="${CL.bad}">Gills</text>`;
+        s += `<text x="215" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Aquatic tadpole breathes with gills &amp; grazes algae</text>`;
+      } else if (st === 2) {
+        s += `<rect x="18" y="84" width="394" height="162" rx="12" fill="${CL['blue-soft']}"/>`;
+        s += `<rect x="18" y="144" width="394" height="102" rx="12" fill="#339af0" opacity=".28"/>`;
+        s += `<text x="348" y="136" font-size="10.5" font-weight="700" fill="${CL.blue}">Water surface</text>`;
+        // Froglet
+        s += `<path d="M242,164 Q276,156 298,166 Q274,174 242,164 Z" fill="#5c940d" opacity=".75"/>`;
+        s += `<ellipse cx="206" cy="164" rx="38" ry="21" fill="#40c057"/>`;
+        s += `<path d="M226,180 L244,202 L222,208 M188,180 L174,202" stroke="#2b8a3e" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+        s += `<circle cx="184" cy="154" r="6" fill="#ffd43b"/><circle cx="183" cy="154" r="2.5" fill="#1f1c18"/>`;
+        s += `<text x="215" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Froglet: legs grow, lungs develop &amp; tail shrinks</text>`;
+      } else {
+        s += `<rect x="18" y="84" width="394" height="162" rx="12" fill="${CL['good-soft']}"/>`;
+        s += `<rect x="18" y="196" width="394" height="50" rx="12" fill="#8ce99a" opacity=".55"/>`;
+        // Adult frog
+        s += `<ellipse cx="185" cy="176" rx="44" ry="26" fill="#2f9e44"/>`;
+        s += `<circle cx="212" cy="148" r="10" fill="#2f9e44"/><circle cx="214" cy="146" r="5" fill="#ffd43b"/><circle cx="215" cy="146" r="2.5" fill="#1f1c18"/>`;
+        s += `<path d="M150,188 Q128,176 138,204 L164,206 M206,192 L220,210" stroke="#2b8a3e" stroke-width="8" stroke-linecap="round" fill="none"/>`;
+        // Sticky tongue & fly
+        s += `<path d="M226,166 Q268,158 308,144" stroke="#e64980" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+        s += `<circle cx="314" cy="142" r="5" fill="#212529"/><ellipse cx="312" cy="136" rx="5" ry="3" fill="#fff"/>`;
+        s += `<text x="215" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Adult frog: breathes with lungs &amp; hunts insects on land</text>`;
+      }
+    } else {
+      // Dragonfly incomplete metamorphosis scenes
+      if (st === 0) {
+        s += `<rect x="18" y="84" width="394" height="162" rx="12" fill="${CL['blue-soft']}"/>`;
+        s += `<rect x="18" y="122" width="394" height="124" rx="12" fill="#4dabf7" opacity=".28"/>`;
+        s += `<path d="M210,244 L210,126" stroke="#2f9e44" stroke-width="10" stroke-linecap="round"/>`;
+        [[210, 152], [210, 170], [210, 188], [210, 206]].forEach(([x, y]) => {
+          s += `<ellipse cx="${x + 9}" cy="${y}" rx="6" ry="3.5" fill="#ffd43b" stroke="#d97706" stroke-width="1.2"/>`;
+        });
+        s += `<text x="215" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Eggs inserted into submerged pondweed stems</text>`;
+      } else if (st === 1) {
+        s += `<rect x="18" y="84" width="394" height="162" rx="12" fill="${CL['blue-soft']}"/>`;
+        s += `<rect x="18" y="120" width="394" height="126" rx="12" fill="#339af0" opacity=".28"/>`;
+        s += `<ellipse cx="215" cy="182" rx="46" ry="16" fill="#795548"/>`;
+        s += `<circle cx="164" cy="180" r="12" fill="#6d4c41"/><circle cx="158" cy="176" r="3" fill="#ffd43b"/>`;
+        [182, 204, 224].forEach(x => { s += `<path d="M${x},194 l-8,20 M${x},170 l-6,-18" stroke="#5d4037" stroke-width="3" stroke-linecap="round"/>`; });
+        s += `<text x="215" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Young nymph: wingless underwater hunter (6 legs)</text>`;
+      } else if (st === 2) {
+        s += `<rect x="18" y="84" width="394" height="162" rx="12" fill="${CL['blue-soft']}"/>`;
+        s += `<rect x="18" y="196" width="394" height="50" rx="12" fill="#339af0" opacity=".32"/>`;
+        s += `<line x1="215" y1="246" x2="215" y2="96" stroke="#2f9e44" stroke-width="9" stroke-linecap="round"/>`;
+        s += `<ellipse cx="215" cy="154" rx="15" ry="34" fill="#6d4c41"/>`;
+        // Wing pads!
+        s += `<ellipse cx="204" cy="148" rx="6" ry="14" fill="#a5d8ff" transform="rotate(-14 204 148)"/>`;
+        s += `<ellipse cx="226" cy="148" rx="6" ry="14" fill="#a5d8ff" transform="rotate(14 226 148)"/>`;
+        s += `<text x="322" y="146" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">Wing pads grow</text>`;
+        s += `<text x="322" y="162" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.bad}">NO pupa stage!</text>`;
+        s += `<text x="106" y="156" text-anchor="middle" font-size="11" fill="${CL.ink}">Climbs reed for</text>`;
+        s += `<text x="106" y="170" text-anchor="middle" font-size="11" fill="${CL.ink}">final moult</text>`;
+      } else {
+        s += `<rect x="18" y="84" width="394" height="162" rx="12" fill="${CL['accent-soft']}"/>`;
+        // Outstretched dragonfly
+        s += `<ellipse cx="145" cy="144" rx="64" ry="12" fill="rgba(165,216,255,.78)" stroke="#1864ab" stroke-width="1.5" transform="rotate(-10 145 144)"/>`;
+        s += `<ellipse cx="285" cy="144" rx="64" ry="12" fill="rgba(165,216,255,.78)" stroke="#1864ab" stroke-width="1.5" transform="rotate(10 285 144)"/>`;
+        s += `<ellipse cx="152" cy="168" rx="56" ry="11" fill="rgba(165,216,255,.68)" stroke="#1864ab" stroke-width="1.5" transform="rotate(8 152 168)"/>`;
+        s += `<ellipse cx="278" cy="168" rx="56" ry="11" fill="rgba(165,216,255,.68)" stroke="#1864ab" stroke-width="1.5" transform="rotate(-8 278 168)"/>`;
+        s += `<rect x="209" y="132" width="12" height="94" rx="6" fill="#099268"/>`;
+        s += `<circle cx="215" cy="126" r="11" fill="#1864ab"/><circle cx="209" cy="123" r="4" fill="#63e6be"/><circle cx="221" cy="123" r="4" fill="#63e6be"/>`;
+        s += `<text x="215" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Adult dragonfly: 4 wings, hunts midges in mid-air</text>`;
+      }
+    }
+    return s;
+  };
+
+  const renderStageBtns = () => {
+    const T = TYPES[typeIdx];
+    $('#metaBtns').innerHTML = T.stages.map((st, i) => `<button type="button" data-i="${i}" class="${i === stageIdx ? 'on' : ''}">${st.short}</button>`).join('');
+  };
+
+  const draw = () => {
+    const T = TYPES[typeIdx], S = T.stages[stageIdx];
+    $('#metaStageV').textContent = `${stageIdx + 1} of 4 · ${S.n.replace(/^Stage \d+: /, '')}`;
+    renderStageBtns();
+
+    // Top 4-stage flow bar
+    let h = `<rect width="430" height="275" fill="${CL['surface-2']}"/>`;
+    const xs = [60, 163, 267, 370];
+    for (let i = 0; i < 3; i++) {
+      h += arrow(xs[i] + 38, 42, xs[i + 1] - 38, 42, 2.2, i < stageIdx ? CL.accent : CL['ink-2'], i < stageIdx ? .95 : .45);
+    }
+    const onAcc = isDark() ? '#052e22' : '#ffffff';
+    const onAccSub = isDark() ? '#094331' : '#e6fcf5';
+    T.stages.forEach((st, i) => {
+      const active = i === stageIdx;
+      h += `<rect x="${xs[i] - 38}" y="22" width="76" height="40" rx="10" fill="${active ? CL.accent : CL.surface}" stroke="${active ? CL.accent : CL.line}" stroke-width="${active ? 2.5 : 1.5}"/>`;
+      h += `<text x="${xs[i]}" y="39" text-anchor="middle" font-size="10.5" font-weight="800" fill="${active ? onAcc : CL.ink}">${st.short}</text>`;
+      h += `<text x="${xs[i]}" y="53" text-anchor="middle" font-size="9.2" fill="${active ? onAccSub : CL['ink-2']}">${i === 3 ? 'Reproduces' : 'Step ' + (i + 1)}</text>`;
+    });
+
+    h += drawScene(typeIdx, stageIdx);
+    h += `<text x="215" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">${T.kind}</text>`;
+    svg.innerHTML = h;
+
+    $('#metaInfo').innerHTML = `<span class="badge g">${T.kind}</span><h3>${S.n}</h3>
+      <dl class="kv" style="margin-bottom:.6em">
+        <dt>Habitat</dt><dd>${S.hab}</dd>
+        <dt>Food</dt><dd>${S.diet}</dd>
+      </dl>
+      <p style="margin:0 0 .55em">${S.what}</p>
+      <p class="small muted" style="margin:0"><b>Niche link:</b> ${S.niche}</p>`;
+  };
+
+  segOpts('#metaType', TYPES.map(t => t.name), 0, i => { typeIdx = i; draw(); });
+  $('#metaBtns').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    stageIdx = +b.dataset.i; sl.value = stageIdx + 1; draw();
+  });
+  sl.addEventListener('input', () => { stageIdx = +sl.value - 1; draw(); });
+  onTheme(draw);
+
+  quiz($('#metaQuiz'), [
+    qz('Which sequence correctly shows the four stages of complete metamorphosis?', 'Egg → larva → pupa → adult', ['Egg → nymph → adult', 'Egg → pupa → larva → adult'], 'Complete metamorphosis always passes through a reorganising pupa stage between larva and adult.'),
+    qz('How does incomplete metamorphosis (e.g. a dragonfly) differ from complete metamorphosis?', 'It has a nymph stage and no pupa stage', ['It has no egg stage', 'The adult never grows wings'], 'In incomplete metamorphosis, wingless nymphs moult directly into winged adults without forming a pupa.'),
+    qz('Why is it helpful that caterpillars eat leaves while adult butterflies drink nectar?', 'Parents and offspring occupy different niches and do not compete for food', ['Caterpillars cannot digest any plants', 'Butterflies feed their caterpillars nectar'], 'Separate larval and adult niches reduce competition and increase survival.'),
+    qz('Which breathing change happens as a tadpole transforms into an adult frog?', 'Gills are replaced by lungs', ['Lungs are replaced by gills', 'Both tadpoles and adult frogs breathe only through gills'], 'Tadpoles use gills in pond water; adult frogs develop lungs (plus moist skin) for breathing air.')
+  ]);
+})();
+
+/* ---------- 3. Growth curves & measuring growth ---------- */
+(() => {
+  const CURVES = [
+    {
+      name: '🧑 Human / Mammal',
+      badge: 'S-shaped (sigmoid) curve',
+      xAxis: 'Age (years)',
+      xTicks: ['0y', '5y', '10y', '15y', '20y', '25y'],
+      yLabel: 'Body mass / height',
+      unitAge: p => `${(p * 0.25).toFixed(p % 4 === 0 ? 0 : 1)} years`,
+      fn: p => {
+        // 0..100 -> 0..25 years: rapid infancy (0-8%), steady childhood (8-44%), teenage spurt (44-72%), plateau (72-100%)
+        if (p <= 12) return 6 + p * 1.9;
+        if (p <= 44) return 28.8 + (p - 12) * 0.78;
+        if (p <= 74) {
+          const u = (p - 44) / 30;
+          return 53.8 + 42.2 * (3 * u * u - 2 * u * u * u);
+        }
+        return 96 + (p - 74) * 0.08;
+      },
+      callout: { p: 59, text: 'Teenage growth spurt' },
+      phase: p => p <= 12
+        ? ['Infancy (rapid early growth)', 'Very fast', 'Milk nutrition & rapid cell division', 'Babies double their birth mass within months as bones, muscles and the brain grow rapidly.']
+        : p <= 44
+        ? ['Childhood (steady growth)', 'Steady', 'Balanced diet & growth hormone', 'Growth slows to a steady, predictable pace through primary school years.']
+        : p <= 74
+        ? ['Adolescence (growth spurt)', 'Rapid surge', 'Puberty hormones + growth hormone', 'A sudden burst of hormones triggers the teenage growth spurt, giving the steepest part of the S-curve.']
+        : ['Adulthood (plateau)', 'Near zero', 'Growth plates in bones fuse', 'Cell division continues to repair and replace worn cells, but overall height and skeletal size level off.']
+    },
+    {
+      name: '🌻 Annual plant',
+      badge: 'Germination dip + S-curve',
+      xAxis: 'Time after sowing (weeks)',
+      xTicks: ['0w', '5w', '10w', '15w', '20w', '25w'],
+      yLabel: 'Dry mass (g)',
+      unitAge: p => `Week ${Math.round(p * 0.25)}`,
+      fn: p => {
+        // Starts at 14 (seed food store), dips to 7 at p=12 (germination respiration), then shoots up to 96 at p=82, drops slightly to 80 at p=100 (seed dispersal/senescence)
+        if (p <= 14) return 14 - 7.5 * Math.sin(p / 14 * Math.PI * 0.85);
+        if (p <= 82) {
+          const u = (p - 14) / 68;
+          return 10.6 + 85.4 / (1 + Math.exp(-7.5 * (u - 0.48)));
+        }
+        return 95.5 - (p - 82) * 0.85;
+      },
+      callout: { p: 11, text: 'Germination dip (respiration)' },
+      phase: p => p <= 14
+        ? ['Germination (dry mass drops!)', 'Negative (dip)', 'Respiration uses seed starch', 'Before green leaves emerge, the seedling cannot photosynthesise — it burns stored starch in respiration to grow its first root and shoot, so dry mass temporarily falls!']
+        : p <= 68
+        ? ['Vegetative growth (rapid rise)', 'Very fast', 'Photosynthesis in green leaves', 'Once green leaves open in sunlight, photosynthesis makes far more glucose than respiration uses — building stems, roots and leaves rapidly.']
+        : p <= 84
+        ? ['Flowering & seed formation', 'Levelling off', 'Energy shifts to reproduction', 'Dry mass peaks as the plant produces flowers, pollen, fruits and nutrient-rich seeds.']
+        : ['Autumn senescence & dispersal', 'Declining', 'Seeds dispersed; leaves die back', 'Seeds scatter and leaves wither, so the parent annual plant’s dry mass falls as its one-year life cycle ends.']
+    },
+    {
+      name: '🦀 Crab / Insect',
+      badge: 'Stepped moulting curve',
+      xAxis: 'Lifespan & moults',
+      xTicks: ['Hatch', 'Moult 1', 'Moult 2', 'Moult 3', 'Moult 4', 'Adult'],
+      yLabel: 'Body length / width',
+      unitAge: p => p < 18 ? 'Instar 1 (pre-moult)' : p < 38 ? 'Instar 2 (after moult 1)' : p < 58 ? 'Instar 3 (after moult 2)' : p < 78 ? 'Instar 4 (after moult 3)' : 'Adult (after final moult)',
+      fn: p => {
+        const steps = [12, 30, 52, 74, 94];
+        const cuts = [18, 38, 58, 78];
+        let v = steps[0];
+        for (let i = 0; i < cuts.length; i++) {
+          if (p >= cuts[i] + 3) v = steps[i + 1];
+          else if (p >= cuts[i] - 1) {
+            const u = (p - (cuts[i] - 1)) / 4;
+            v = steps[i] + (steps[i + 1] - steps[i]) * clamp(u, 0, 1);
+            break;
+          }
+        }
+        return v;
+      },
+      callout: { p: 38, text: 'Moult (ecdysis) jump' },
+      phase: p => {
+        const nearMoult = [18, 38, 58, 78].some(c => Math.abs(p - c) <= 4);
+        if (nearMoult) {
+          return ['Moulting (ecdysis)!', 'Sudden vertical jump', 'Old exoskeleton shed; soft body swells', 'The arthropod splits and crawls out of its tight exoskeleton, swallows water or air to expand rapidly, and then hardens a larger new shell.'];
+        }
+        if (p >= 82) {
+          return ['Adult plateau', 'Zero (size fixed)', 'Hardened adult exoskeleton', 'Many adult insects (and mature crabs) stop moulting once they reach full reproductive size.'];
+        }
+        return ['Inter-moult plateau', 'Zero external size change', 'Rigid exoskeleton prevents stretching', 'Between moults, tissues grow inside while outer length stays flat — producing the horizontal steps on the graph.'];
+      }
+    }
+  ];
+
+  let cur = 0;
+  const sl = $('#grAge'), svg = $('#grSvg');
+
+  const draw = () => {
+    const C = CURVES[cur], p = +sl.value, val = C.fn(p);
+    $('#grAgeV').textContent = C.unitAge(p);
+
+    const X = t => 58 + t * 3.52, Y = v => 222 - v * 1.78;
+    let h = `<rect width="440" height="275" fill="${CL['surface-2']}"/>`;
+
+    // Horizontal gridlines
+    [0, 25, 50, 75, 100].forEach(g => {
+      h += `<line x1="58" y1="${Y(g).toFixed(1)}" x2="412" y2="${Y(g).toFixed(1)}" stroke="${CL.line}" stroke-width="1" stroke-dasharray="${g ? '3 4' : ''}"/>`;
+      h += `<text x="50" y="${(Y(g) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="${CL['ink-2']}">${g}%</text>`;
+    });
+
+    // Axes
+    h += `<line x1="58" y1="36" x2="58" y2="222" stroke="${CL['ink-2']}" stroke-width="1.8"/>`;
+    h += `<line x1="58" y1="222" x2="412" y2="222" stroke="${CL['ink-2']}" stroke-width="1.8"/>`;
+    h += `<text x="16" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}" transform="rotate(-90 16 132)">${C.yLabel}</text>`;
+    h += `<text x="235" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">${C.xAxis}</text>`;
+    C.xTicks.forEach((tk, i) => {
+      const tx = X(i * 20);
+      h += `<line x1="${tx}" y1="222" x2="${tx}" y2="227" stroke="${CL['ink-2']}"/>`;
+      h += `<text x="${tx}" y="242" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${tk}</text>`;
+    });
+
+    // Build curve polyline & translucent fill
+    let d = '', area = `M${X(0).toFixed(1)},222 `;
+    for (let t = 0; t <= 100; t += 1) {
+      const px = X(t).toFixed(1), py = Y(C.fn(t)).toFixed(1);
+      d += (t ? 'L' : 'M') + px + ',' + py;
+      area += `L${px},${py} `;
+    }
+    area += `L${X(100).toFixed(1)},222 Z`;
+    h += `<path d="${area}" fill="${CL.accent}" opacity=".14"/>`;
+    h += `<path d="${d}" fill="none" stroke="${CL.accent}" stroke-width="3.2" stroke-linejoin="round"/>`;
+
+    // Key feature callout annotation
+    const cx = X(C.callout.p), cy = Y(C.fn(C.callout.p));
+    const lblX = cur === 1 ? cx + 82 : cur === 2 ? cx + 78 : cx - 78;
+    const lblY = cur === 1 ? cy - 36 : cy - 28;
+    h += arrow(lblX, lblY + 6, cx + (cur === 0 ? -4 : 4), cy - 5, 1.8, CL.warn, .95);
+    h += `<rect x="${lblX - 66}" y="${lblY - 14}" width="132" height="22" rx="8" fill="${CL['warn-soft']}" stroke="${CL.warn}" stroke-width="1.2"/>`;
+    h += `<text x="${lblX}" y="${lblY + 1}" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.warn}">${C.callout.text}</text>`;
+
+    // Current cursor & glowing dot
+    const px = X(p), py = Y(val);
+    h += `<line x1="${px.toFixed(1)}" y1="36" x2="${px.toFixed(1)}" y2="222" stroke="${CL.ink}" stroke-width="1.4" stroke-dasharray="4 3" opacity=".65"/>`;
+    h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" fill="${CL.accent}" opacity=".25"/>`;
+    h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${CL.accent}" stroke="${CL.surface}" stroke-width="2"/>`;
+    h += `<text x="66" y="26" font-size="11.5" font-weight="800" fill="${CL.ink}">${C.name} · ${C.badge}</text>`;
+    svg.innerHTML = h;
+
+    const [phTitle, rate, driver, desc] = C.phase(p);
+    $('#grInfo').innerHTML = `<span class="badge g">${C.badge}</span><h3>${phTitle}</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${Math.round(val)}%</div><div class="l">Relative adult size</div></div>
+        <div class="stat"><div class="n" style="font-size:1.05rem">${rate}</div><div class="l">Growth rate</div></div>
+      </div>
+      <p style="margin:0 0 .5em"><b>Main driver:</b> ${driver}.</p>
+      <p class="small" style="margin:0">${desc}</p>`;
+  };
+
+  segOpts('#grType', CURVES.map(c => c.name), 0, i => { cur = i; draw(); });
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+})();
+
+/* ---------- 4. Offspring number vs parental care simulator ---------- */
+(() => {
+  const sl = $('#pcCare'), svg = $('#pcSvg');
+  const PRESETS = [
+    { l: '🐸 Frog / Salmon (5%)', v: 5 },
+    { l: '🐟 Stickleback (35%)', v: 35 },
+    { l: '🐦 Robin (65%)', v: 65 },
+    { l: '🦅 Eagle / Mammal (95%)', v: 95 }
+  ];
+
+  const profile = c => {
+    if (c <= 20) return {
+      sp: '🐸 Common frog / 🐟 Atlantic salmon',
+      badge: ['High offspring · Minimal care', 'n'],
+      offText: c <= 5 ? '~4,000 eggs' : '~1,500 eggs',
+      offBar: Math.round(96 - c * 1.1),
+      survPct: +(0.4 + c * 0.12).toFixed(1),
+      energy: 'Very low per egg',
+      strat: 'Broadcast or gravel spawning with no after-care',
+      why: 'Almost all energy goes into making huge numbers of eggs. Predators, cold snaps and disease remove over 97% of young — yet out of thousands, a handful still survive to breed.'
+    };
+    if (c <= 50) return {
+      sp: '🐟 Three-spined stickleback',
+      badge: ['Moderate offspring · Short nest guard', 'w'],
+      offText: '~120–300 eggs',
+      offBar: Math.round(74 - (c - 20) * 1.2),
+      survPct: +(3 + (c - 20) * 0.55).toFixed(0),
+      energy: 'Moderate (nest building & fanning)',
+      strat: 'Male builds a nest, fans oxygen-rich water over eggs and chases away predators',
+      why: 'Guarding the nest for a few weeks raises survival markedly compared with unguarded spawn, so the parent needs far fewer eggs.'
+    };
+    if (c <= 80) return {
+      sp: '🐦 Scottish robin / 🦊 Red fox',
+      badge: ['Small brood · Active feeding', 'g'],
+      offText: '4–6 chicks / cubs',
+      offBar: Math.round(38 - (c - 50) * 0.75),
+      survPct: Math.round(22 + (c - 50) * 1.35),
+      energy: 'High (nest, warmth & daily feeding)',
+      strat: 'Parents incubate eggs, bring food dozens of times a day and defend the nest',
+      why: 'Feeding and warming a small brood demands constant effort from both parents, pushing survival well above 30–60%.'
+    };
+    return {
+      sp: '🦅 Golden eagle / 🦌 Red deer / 🧑 Human',
+      badge: ['1–2 young · Intense parental care', 'g'],
+      offText: '1–2 young',
+      offBar: Math.round(clamp(16 - (c - 80) * 0.4, 7, 16)),
+      survPct: Math.round(68 + (c - 80) * 1.25),
+      energy: 'Maximum (months to years)',
+      strat: 'Long gestation/incubation, milk or hunted prey, protection and learned survival skills',
+      why: 'Because almost all parental energy is focused on one or two offspring, survival to adulthood is very high (70–95%+). Losing even one young is a huge energy cost.'
+    };
+  };
+
+  const draw = () => {
+    const c = +sl.value, P = profile(c);
+    $('#pcCareV').textContent = c + '% investment';
+    $$('#pcPresets button').forEach((b, i) => b.classList.toggle('on', PRESETS[i].v === c));
+
+    let h = `<rect width="430" height="275" fill="${CL['surface-2']}"/>`;
+    h += `<text x="18" y="26" font-size="12" font-weight="800" fill="${CL.ink}">Trade-off bars · ${P.sp}</text>`;
+
+    const bars = [
+      { lbl: 'Offspring per breeding cycle', val: P.offText, pct: P.offBar, col: CL.blue },
+      { lbl: 'Survival rate to adulthood', val: P.survPct + '%', pct: clamp(P.survPct, 4, 100), col: CL.good },
+      { lbl: 'Energy & time per offspring', val: c + '%', pct: Math.max(4, c), col: CL.warn }
+    ];
+    bars.forEach((b, i) => {
+      const y = 44 + i * 38;
+      h += `<text x="18" y="${y}" font-size="11" font-weight="700" fill="${CL['ink-2']}">${b.lbl}</text>`;
+      h += `<text x="412" y="${y}" text-anchor="end" font-size="11" font-weight="800" fill="${b.col}">${b.val}</text>`;
+      h += `<rect x="18" y="${y + 6}" width="394" height="14" rx="7" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1"/>`;
+      h += `<rect x="18" y="${y + 6}" width="${(3.94 * b.pct).toFixed(1)}" height="14" rx="7" fill="${b.col}"/>`;
+    });
+
+    // Cohort visual preview box
+    h += `<rect x="18" y="160" width="394" height="98" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.2"/>`;
+    h += `<text x="30" y="179" font-size="11" font-weight="800" fill="${CL.ink}">Sample brood survival (green = reaches adulthood)</text>`;
+
+    const dots = c <= 20 ? 48 : c <= 50 ? 22 : c <= 80 ? 8 : 2;
+    const surv = Math.max(1, Math.min(dots, Math.round(dots * P.survPct / 100)));
+    if (dots === 2) {
+      [155, 275].forEach((x, i) => {
+        const ok = i < surv;
+        h += `<circle cx="${x}" cy="212" r="21" fill="${ok ? CL['good-soft'] : CL['bad-soft']}" stroke="${ok ? CL.good : CL.bad}" stroke-width="2.5"/>`;
+        h += `<text x="${x}" y="218" text-anchor="middle" font-size="18" font-weight="800" fill="${ok ? CL.good : CL.bad}">${ok ? '✓' : '✗'}</text>`;
+      });
+    } else if (dots === 8) {
+      for (let i = 0; i < 8; i++) {
+        const x = 58 + i * 44, ok = i < surv;
+        h += `<circle cx="${x}" cy="212" r="13" fill="${ok ? CL['good-soft'] : CL['bad-soft']}" stroke="${ok ? CL.good : CL.bad}" stroke-width="2"/>`;
+        h += `<text x="${x}" y="216" text-anchor="middle" font-size="12" font-weight="800" fill="${ok ? CL.good : CL.bad}">${ok ? '✓' : '·'}</text>`;
+      }
+    } else {
+      const cols = dots === 48 ? 16 : 11;
+      for (let i = 0; i < dots; i++) {
+        const col = i % cols, row = Math.floor(i / cols);
+        const x = 42 + col * (348 / (cols - 1)), y = 196 + row * 17;
+        const ok = i < Math.max(2, surv);
+        h += `<circle cx="${x.toFixed(1)}" cy="${y}" r="${dots === 48 ? 5 : 7}" fill="${ok ? CL.good : CL.line}" stroke="${ok ? CL.good : CL['ink-2']}" stroke-width="1"/>`;
+      }
+    }
+    h += `<text x="215" y="249" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.accent}">Different strategies — both keep the species’ population stable</text>`;
+    svg.innerHTML = h;
+
+    $('#pcInfo').innerHTML = `<span class="badge ${P.badge[1]}">${P.badge[0]}</span><h3>${P.sp}</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n" style="font-size:1.1rem">${P.offText}</div><div class="l">Offspring / cycle</div></div>
+        <div class="stat"><div class="n">${P.survPct}%</div><div class="l">Survival to adult</div></div>
+      </div>
+      <p style="margin:0 0 .5em"><b>Strategy:</b> ${P.strat}.</p>
+      <p class="small" style="margin:0">${P.why}</p>`;
+  };
+
+  $('#pcPresets').innerHTML = PRESETS.map((p, i) => `<button type="button" data-i="${i}">${p.l}</button>`).join('');
+  $('#pcPresets').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    sl.value = PRESETS[+b.dataset.i].v; draw();
+  });
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#pcQuiz'), [
+    qz('Why does an annual plant’s dry mass dip slightly during early germination?', 'It uses up stored starch in respiration before green leaves open to photosynthesise', ['It loses all its roots', 'It stops taking in water'], 'Once green leaves emerge, photosynthesis overtakes respiration and dry mass rises steeply.'),
+    qz('Why does a crab or insect show a stepped growth curve?', 'Its rigid exoskeleton cannot stretch, so it grows in sudden jumps right after moulting', ['It only eats once a year', 'Its bones shrink in winter'], 'Between moults outer size stays flat; right after moulting the soft body expands rapidly.'),
+    qz('Why is dry mass more reliable than wet mass when measuring plant growth?', 'Wet mass varies with water content, whereas dry mass measures real new biological tissue', ['Dry mass keeps the plant alive longer', 'Wet mass is always zero'], 'Water intake or wilting shifts wet mass without any real growth in cells.'),
+    qz('Why do Atlantic salmon lay thousands of eggs while golden eagles raise only 1–2 chicks?', 'Salmon give no after-care so survival % is tiny; eagles invest huge care so survival % is high', ['Salmon live longer than eagles', 'Eagles cannot lay eggs'], 'Limited parental energy creates a trade-off between offspring quantity and care per offspring.')
+  ]);
+})();
+
+/* ---------- 5. Life-cycle sorter & synthesis check ---------- */
+(() => {
+  sorter($('#lcSort'), [
+    { id: 'cm', label: '🦋 Complete metamorphosis' },
+    { id: 'dd', label: '🦌 Direct development' },
+    { id: 'pl', label: '🌼 Plant life cycle' }
+  ], [
+    { t: 'Butterfly (egg → caterpillar → chrysalis → adult)', b: 'cm' },
+    { t: 'Ladybird (egg → larva → pupa → adult)', b: 'cm' },
+    { t: 'Has a pupa stage where body tissues reorganise', b: 'cm' },
+    { t: 'Red deer calf growing steadily into an adult', b: 'dd' },
+    { t: 'Human baby with no larval or pupal stage', b: 'dd' },
+    { t: 'Young resemble miniature versions of the adult', b: 'dd' },
+    { t: 'Pollination followed by fertilisation in an ovule', b: 'pl' },
+    { t: 'Seed dispersal away from the parent plant', b: 'pl' },
+    { t: 'Germination where root and shoot emerge from a seed', b: 'pl' }
+  ]);
+
+  quiz($('#lcQuiz'), [
+    qz('Where does a Scottish Atlantic salmon hatch, and where does it do most of its adult growing?', 'Hatches in a freshwater river gravel redd, then migrates to the Atlantic Ocean to grow', ['Hatches in the open ocean, then moves to freshwater to grow', 'Spends its entire life inside a single pond'], 'Salmon are anadromous: freshwater nursery → nutrient-rich ocean feeding → return to natal river to spawn.'),
+    qz('Which organism develops via incomplete metamorphosis (egg → nymph → adult)?', 'Dragonfly', ['Peacock butterfly', 'Red deer'], 'Dragonfly nymphs live underwater and moult repeatedly directly into winged adults with no pupa.'),
+    qz('Why is seed dispersal an important stage in a flowering plant’s life cycle?', 'It moves seedlings away from the parent so they do not compete for light, water and minerals', ['It prevents pollination from happening', 'It stops respiration during germination'], 'Dispersal by wind, water or animals helps colonise new sunlit patches.'),
+    qz('Which statement best contrasts a frog and a human under SCN 4-14a?', 'Frogs use external fertilisation, amphibian metamorphosis and thousands of eggs; humans use internal fertilisation, direct development and intense parental care', ['Both undergo complete metamorphosis with a pupa stage', 'Both lay thousands of eggs with no parental care'], 'Comparing fertilisation, development type, habitat shift and parental care gives a thorough SCN 4-14a contrast.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

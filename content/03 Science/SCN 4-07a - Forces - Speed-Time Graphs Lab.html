@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed-Time Graphs Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#1971c2; --accent-soft:#e7f5ff; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#74c0fc; --accent-soft:#0d2847; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#74c0fc; --accent-soft:#0d2847; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e7f5ff 0%,#74c0fc 18%,#228be6 45%,#1864ab 72%,#0a1d37 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;max-width:740px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:8px;bottom:10px;width:360px;opacity:.92;pointer-events:none}
+@media (max-width:960px){.hero-art{width:300px;right:-24px;opacity:.55}}
+@media (max-width:760px){.hero-art{opacity:.2;right:-90px;bottom:-16px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.35rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.79rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+.eq-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem;line-height:1.65;margin:10px 0;overflow-x:auto}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.22rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Forces Fourth Level electric royal blue accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.65rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+
+:root[data-theme="dark"] .btn.primary{color:#0a1d37}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0a1d37}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Forces, electricity and waves: forces · Physics · Fourth Level</div>
+    <h1>Speed–Time Graphs</h1>
+    <p class="sub">Read motion directly from a graph. Spot constant speed, acceleration and braking at a glance; calculate acceleration from the gradient using <b>a = (v − u) / t</b>; and find total distance travelled from the area under the graph.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-07a</span>
+      <span class="chip"><b>a = (v − u) / t</b> gradient</span>
+      <span class="chip"><b>Area</b> = distance</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 380 270" aria-hidden="true"><g id="heroGraph"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#shapes">1 · Graph shapes</a>
+    <a href="#gradient">2 · Acceleration (gradient)</a>
+    <a href="#area">3 · Distance (area)</a>
+    <a href="#builder">4 · Journey builder</a>
+    <a href="#practice">5 · Matcher &amp; practice</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 GRAPH SHAPES -->
+<section class="topic" id="shapes">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Reading speed–time graph shapes</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-07a</span><span class="tag">Fourth Level</span><span class="tag">Motion graphs</span></div>
+  <p class="lead">A <b>speed–time graph</b> plots <b>speed</b> (in m/s) on the vertical y-axis against <b>time</b> (in s) on the horizontal x-axis. The shape and steepness of the line tell you immediately how the object’s motion is changing: a line flat on the time axis means <b>at rest</b>, a horizontal line above zero means <b>constant speed</b>, an upward slope means <b>acceleration</b> (speeding up), and a downward slope means <b>deceleration</b> (slowing down).</p>
+
+  <div class="card">
+    <h3>Compare five key motion profiles</h3>
+    <div class="src-cards" id="shCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="shSvg" viewBox="0 0 420 290" role="img" aria-label="Interactive speed-time graph with synchronised speedometer and moving vehicle track"></svg>
+      <div class="info" id="shInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — Speed–time vs Distance–time graphs:</b> This is the #1 exam trap in physics! On a <i>distance–time</i> graph, a flat horizontal line means the object has stopped. On a <b>speed–time</b> graph, a flat horizontal line above zero means the object is moving at a <b>constant speed</b> — it is still moving! An object is only stopped (at rest) when the line lies flat along the time axis at <b>speed = 0 m/s</b>.</div>
+  </div>
+</section>
+
+<!-- 2 ACCELERATION FROM GRADIENT -->
+<section class="topic" id="gradient">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Acceleration from gradient: a = (v − u) / t</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-07a</span><span class="tag">Gradient = rise ÷ run</span><span class="tag">m/s²</span></div>
+  <p class="lead"><b>Acceleration</b> is the change in speed every second, measured in <b>metres per second squared (m/s²)</b>. On a speed–time graph, acceleration equals the <b>gradient</b> (steepness) of the line: <b>a = (v − u) / t</b>, where <b>u</b> is the initial speed, <b>v</b> is the final speed, and <b>t</b> is the time taken. A steeper slope means a larger acceleration; a downward slope gives a <b>negative</b> value, meaning <b>deceleration</b>.</p>
+
+  <div class="card">
+    <div class="grid2 even" style="margin-bottom:8px">
+      <div>
+        <div class="slider">
+          <div class="sl-head"><span>Initial speed <b>u</b></span><b id="grUV"></b></div>
+          <input type="range" id="grU" min="0" max="30" step="2" value="4">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Final speed <b>v</b></span><b id="grVV"></b></div>
+          <input type="range" id="grV" min="0" max="30" step="2" value="20">
+        </div>
+      </div>
+      <div>
+        <div class="slider">
+          <div class="sl-head"><span>Time taken <b>t</b></span><b id="grTV"></b></div>
+          <input type="range" id="grT" min="2" max="20" step="2" value="8">
+        </div>
+        <p class="small muted" style="margin:12px 0 0">Try setting <b>v</b> lower than <b>u</b> to see a downward slope and a <b>negative acceleration</b> (deceleration), or set <b>v = u</b> for zero acceleration.</p>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <svg class="scene" id="grSvg" viewBox="0 0 420 265" role="img" aria-label="Speed-time graph showing gradient triangle with rise and run"></svg>
+      <div class="info" id="grInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: graph shapes &amp; acceleration</h3>
+    <div id="grQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 DISTANCE FROM AREA -->
+<section class="topic" id="area">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Distance from the area under the graph</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-07a</span><span class="tag">Triangles &amp; rectangles</span><span class="tag">Total distance</span></div>
+  <p class="lead">You can find the <b>total distance travelled</b> (in metres) by calculating the <b>area underneath a speed–time graph</b> — between the plotted line and the horizontal time axis. Split the graph vertically into simple shapes: <b>rectangles</b> (<b>area = b × h</b>) for constant-speed sections and <b>triangles</b> (<b>area = ½ × b × h</b>) for uniform acceleration or braking, then add all the areas together.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="arSeg" role="group" aria-label="Select shaded area stage"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="arSvg" viewBox="0 0 420 260" role="img" aria-label="Three-stage speed-time graph split into triangle, rectangle and triangle areas"></svg>
+      <div class="info" id="arInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Why does area give distance?</b> For constant speed, <b>distance = speed × time</b> — which is simply height × base of the rectangle! When an object accelerates uniformly from rest to speed <i>v</i>, its average speed is half of <i>v</i>, so <b>distance = ½ × base × height</b> — the exact area of the triangle.</div>
+  </div>
+</section>
+
+<!-- 4 JOURNEY BUILDER -->
+<section class="topic" id="builder">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Journey builder &amp; live calculator</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-07a</span><span class="tag">Trapezium journey</span><span class="tag">Average speed</span></div>
+  <p class="lead">Real journeys — like a ScotRail train pulling away from a station, cruising along the track, and braking into the next platform — combine all three motion stages into a <b>trapezium</b> speed–time graph. Adjust the cruise speed and the time spent in each stage to see how acceleration, braking and total distance change.</p>
+
+  <div class="card">
+    <div class="grid2 even">
+      <div>
+        <div class="slider">
+          <div class="sl-head"><span>Cruise speed <b>v</b></span><b id="jbVV"></b></div>
+          <input type="range" id="jbV" min="4" max="30" step="2" value="18">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Acceleration time <b>t₁</b></span><b id="jbT1V"></b></div>
+          <input type="range" id="jbT1" min="2" max="15" step="1" value="6">
+        </div>
+      </div>
+      <div>
+        <div class="slider">
+          <div class="sl-head"><span>Cruise time <b>t₂</b></span><b id="jbT2V"></b></div>
+          <input type="range" id="jbT2" min="0" max="20" step="1" value="10">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Braking time <b>t₃</b></span><b id="jbT3V"></b></div>
+          <input type="range" id="jbT3" min="2" max="15" step="1" value="4">
+        </div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="jbSvg" viewBox="0 0 420 265" role="img" aria-label="Live trapezium speed-time graph with shaded stages and average speed line"></svg>
+      <div class="info" id="jbInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: area under the graph &amp; journeys</h3>
+    <div id="jbQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 MATCHER & PRACTICE -->
+<section class="topic" id="practice">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Graph-shape matcher &amp; real-world journeys</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-07a</span><span class="tag">Interpreting data</span><span class="tag">Calculations</span></div>
+  <p class="lead">Put everything together. First match everyday motion descriptions to the exact line shape they produce on a speed–time graph, then practise four exam-style speed–time calculations.</p>
+
+  <div class="card">
+    <h3>Sort the motions onto a speed–time graph</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching graph-shape bucket, then press <b>Check</b>.</p>
+    <div id="shSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: speed–time calculations</h3>
+    <div id="prQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-07a. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-07a: <i>I can use appropriate methods to measure, calculate and display graphically the speed of an object, and show how these methods can be used in a selected application.</i> · Benchmarks: plot and interpret speed–time graphs; calculate acceleration from the gradient using a = (v − u) / t in m/s²; calculate total distance travelled from the area under a speed–time graph using triangles and rectangles · Links: SCN 3-07a &amp; 3-08a (friction, mass and weight), SCN 4-07b (acceleration, Newton’s second law and transport safety), MNU 4-11a (area and gradient).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Institute of Physics (IoP) <i>IOPSpark</i> guidance on teaching motion graphs. Journeys assume uniform acceleration and braking to model straight-line speed–time graphs clearly.</p>
+    <p>S2 / S3 Science · Forces, electricity and waves · Physics · Fourth Level · Related pages: <a href="SCN 3-07a, 3-08a - Forces - Friction and Weight Lab.html" class="otherlink" data-file="SCN 3-07a, 3-08a - Forces - Friction and Weight Lab.html">Friction and Weight (Third Level)</a> · <a href="SCN 4-07b - Forces - Acceleration and Transport Safety Lab.html" class="otherlink" data-file="SCN 4-07b - Forces - Acceleration and Transport Safety Lab.html">Acceleration and Transport Safety (Fourth Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = n => Math.abs(n) < 1e-9 ? '0' : Number.isInteger(Math.round(n * 1e6) / 1e6) ? String(Math.round(n)) : n.toFixed(2).replace(/\.?0+$/, '');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "stgraph4", "name": "S2/S3 Speed-Time Graphs Lab", "file": "stgraph4-progress.json", "topic": "speed-time graphs", "emoji": "📈", "links": {}};
+
+const FLASHCARDS = [
+  ['Graph shapes', 'Which quantity goes on the vertical (y) axis of a speed–time graph?', 'Speed, usually measured in metres per second (m/s).'],
+  ['Graph shapes', 'Which quantity goes on the horizontal (x) axis of a speed–time graph?', 'Time, usually measured in seconds (s).'],
+  ['Graph shapes', 'What does a horizontal line above zero show on a speed–time graph?', 'Constant (steady) speed — the object is still moving and its acceleration is 0 m/s².'],
+  ['Graph shapes', 'How is a stationary object (at rest) shown on a speed–time graph?', 'A flat horizontal line lying directly along the time axis at speed = 0 m/s.'],
+  ['Graph shapes', 'What does a straight line sloping upwards show on a speed–time graph?', 'Constant (uniform) acceleration — the object’s speed increases by the same amount every second.'],
+  ['Graph shapes', 'What does a straight line sloping downwards show on a speed–time graph?', 'Constant (uniform) deceleration — the object is slowing down steadily.'],
+  ['Acceleration', 'What is the formula for acceleration?', 'a = (v − u) / t, where u is initial speed, v is final speed and t is time taken.'],
+  ['Acceleration', 'What are the standard units of acceleration?', 'Metres per second squared (m/s²).'],
+  ['Acceleration', 'How do you find acceleration from a speed–time graph?', 'Calculate the gradient (slope) of the line: rise ÷ run = (v − u) / t.'],
+  ['Acceleration', 'What does a steeper upward slope on a speed–time graph tell you?', 'A greater (larger) acceleration — the speed is increasing more rapidly.'],
+  ['Acceleration', 'What does a negative value of acceleration (e.g. −3 m/s²) mean?', 'Deceleration — the object is slowing down by 3 m/s every second.'],
+  ['Acceleration', 'A cyclist speeds up from 2 m/s to 14 m/s in 4 s. What is their acceleration?', 'a = (14 − 2) / 4 = 12 / 4 = 3 m/s².'],
+  ['Area & distance', 'What does the area underneath a speed–time graph represent?', 'The total distance travelled by the object (in metres).'],
+  ['Area & distance', 'How do you calculate the area of a rectangular section under a speed–time graph?', 'Area = base × height (time × constant speed).'],
+  ['Area & distance', 'How do you calculate the area of a triangular section under a speed–time graph?', 'Area = ½ × base × height (½ × time × change in speed).'],
+  ['Area & distance', 'A car accelerates uniformly from 0 to 20 m/s in 6 s. How far does it travel?', 'Area of triangle = ½ × 6 × 20 = 60 m.'],
+  ['Area & distance', 'How do you find total distance for a multi-stage trapezium speed–time graph?', 'Split the area into simple triangles and rectangles, calculate each area separately, and add them together.'],
+  ['Journeys', 'What are the three stages shown by a standard trapezium speed–time graph?', '1. Constant acceleration, 2. Constant (cruise) speed, and 3. Constant deceleration (braking) back to rest.'],
+  ['Journeys', 'How do you calculate the average speed of a whole multi-stage journey?', 'Average speed = total distance travelled ÷ total time taken (v̄ = d / t).'],
+  ['Journeys', 'A train accelerates for 10 s to 20 m/s, cruises for 20 s, then stops in 10 s. What is the total distance?', 'Area 1 = ½×10×20 = 100 m; Area 2 = 20×20 = 400 m; Area 3 = ½×10×20 = 100 m; Total = 600 m.'],
+  ['Journeys', 'If a vehicle brakes from 24 m/s to rest in 6 s, what is its acceleration?', 'a = (0 − 24) / 6 = −4 m/s² (a deceleration of 4 m/s²).'],
+  ['Journeys', 'On a trapezium journey, why is the average speed always lower than the cruise speed?', 'Because the object travels more slowly while accelerating up to cruise speed and while braking back down to rest.'],
+  ['Exam traps', 'What is the difference between a horizontal line on a speed–time graph and on a distance–time graph?', 'On a speed–time graph it means constant speed (still moving); on a distance–time graph it means stationary (stopped).'],
+  ['Exam traps', 'When a car slows down from 15 m/s to 5 m/s, is it moving backwards?', 'No — its speed is still positive, so it is still moving forwards, just getting slower.'],
+  ['Exam traps', 'Why must you check the starting speed u before using ½ × b × h for distance?', 'If the object did not start from 0 m/s, the area beneath a sloping line is a rectangle PLUS a triangle (a trapezium), not just a single triangle!'],
+  ['Exam traps', 'In a = (v − u) / t, what common mistake gives the wrong sign for deceleration?', 'Putting u − v instead of v − u; final speed v must always come first so braking gives a negative acceleration.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Reading speed–time graph shapes', x: `On a speed–time graph, speed is plotted on the [[vertical|horizontal|diagonal|curved]] axis and time is plotted on the horizontal axis. A horizontal line above zero shows [[constant speed|an object at rest|rapid acceleration|sudden braking]], whereas a line flat along the time axis at 0 m/s shows the object is [[stationary|cruising|accelerating|reversing]]. A straight line sloping upwards represents constant [[acceleration|deceleration|friction|mass]], and a steeper slope means the speed is changing [[more rapidly|more slowly|not at all|backwards]].` },
+  { h: 'Calculating acceleration from gradient', x: `Acceleration is the change in speed per second and is measured in [[m/s²|m/s|metres|newtons]]. On a speed–time graph, acceleration equals the [[gradient|area|y-intercept|length]] of the line. The formula is a = ([[v − u|u − v|v + u|v × u]]) / t, where u is initial speed and v is final speed. If a runner speeds up from 2 m/s to 10 m/s in 4 s, the acceleration is [[2 m/s²|3 m/s²|8 m/s²|0.5 m/s²]]. A downward slope gives a [[negative|zero|infinite|positive]] acceleration, showing deceleration.` },
+  { h: 'Distance from area under the graph', x: `The total [[distance|acceleration|force|mass]] travelled during a journey is equal to the area under the speed–time graph. For a constant-speed section, the shape underneath is a [[rectangle|triangle|circle|rhombus]] with area equal to base × height. For uniform acceleration starting from rest, the shape is a [[triangle|rectangle|square|pentagon]] with area equal to [[½ × b × h|b × h|b ÷ h|2 × b × h]]. A car accelerating uniformly from 0 to 16 m/s in 5 s travels [[40 m|80 m|16 m|21 m]].` },
+  { h: 'Multi-stage journeys & average speed', x: `A journey with acceleration, steady cruising and braking forms a [[trapezium|parabola|semicircle|vertical line]] on a speed–time graph. To find the total distance, split the graph into simple shapes and [[add|subtract|multiply|divide]] their individual areas. During the horizontal cruise stage, the acceleration is [[0 m/s²|maximum|negative|equal to distance]]. To calculate the average speed for the whole trip, divide total distance by [[total time|top speed|braking time|acceleration]]. Because the vehicle spends time speeding up and slowing down, its average speed is always [[lower than|higher than|equal to|double]] its cruise speed.` },
+  { h: 'Avoiding common graph traps', x: `Students often confuse speed–time graphs with [[distance–time|bar|pie|scatter]] graphs. Remember that a horizontal line at 12 m/s on a speed–time graph means the object is still moving at [[12 m/s|0 m/s|12 m/s²|6 m/s]]. While a line slopes downwards above the time axis, the vehicle is slowing down but still moving [[forwards|backwards|sideways|instantly to rest]]. In the acceleration formula, final speed v always comes [[first|second|last|underneath]] so braking produces a negative answer. When speed rises from 5 m/s to 15 m/s, the area beneath the slope consists of a rectangle plus a [[triangle|second axis|gradient|circle]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can plot a clear, accurately scaled speed–time graph from motion data.', 'SCN 4-07a'],
+  ['I can identify stationary, constant speed, acceleration and deceleration on a speed–time graph.', 'SCN 4-07a'],
+  ['I can distinguish a horizontal line on a speed–time graph from one on a distance–time graph.', 'SCN 4-07a'],
+  ['I can compare gradients to tell which object has the greater acceleration or deceleration.', 'SCN 4-07a'],
+  ['I can calculate acceleration and negative deceleration from a graph using a = (v − u) / t in m/s².', 'SCN 4-07a'],
+  ['I can calculate distance travelled from triangular (½ × b × h) and rectangular (b × h) areas under a speed–time graph.', 'SCN 4-07a'],
+  ['I can split a multi-stage trapezium journey into stages to find total distance and average speed.', 'SCN 4-07a'],
+  ['I can apply speed–time graphs to real-world journeys such as trains, cyclists and cars.', 'SCN 4-07a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: glowing speed-time trapezium graph with moving tracer dot ---------- */
+(() => {
+  const g = $('#heroGraph'); if (!g) return;
+  const pts = [[46, 224], [136, 78], [268, 78], [344, 224]];
+  let grid = '';
+  for (let y = 78; y <= 224; y += 36.5) grid += `<line x1="46" y1="${y}" x2="352" y2="${y}" stroke="#ffffff" stroke-opacity=".14" stroke-width="1"/>`;
+  for (let x = 46; x <= 346; x += 50) grid += `<line x1="${x}" y1="44" x2="${x}" y2="224" stroke="#ffffff" stroke-opacity=".14" stroke-width="1"/>`;
+
+  const posAt = u => {
+    if (u < 0.32) { const f = u / 0.32; return [46 + 90 * f, 224 - 146 * f]; }
+    if (u < 0.72) { const f = (u - 0.32) / 0.40; return [136 + 132 * f, 78]; }
+    const f = (u - 0.72) / 0.28; return [268 + 76 * f, 78 + 146 * f];
+  };
+
+  g.innerHTML = `<defs>
+      <linearGradient id="hgFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#a5d8ff" stop-opacity=".42"/>
+        <stop offset="100%" stop-color="#1971c2" stop-opacity=".04"/>
+      </linearGradient>
+      <filter id="hgGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="3.5" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <rect x="18" y="20" width="348" height="236" rx="18" fill="#061428" fill-opacity=".34" stroke="#ffffff" stroke-opacity=".22"/>
+    ${grid}
+    <polygon points="46,224 136,78 268,78 344,224" fill="url(#hgFill)"/>
+    <line x1="136" y1="78" x2="136" y2="224" stroke="#a5d8ff" stroke-opacity=".45" stroke-dasharray="4 4"/>
+    <line x1="268" y1="78" x2="268" y2="224" stroke="#a5d8ff" stroke-opacity=".45" stroke-dasharray="4 4"/>
+    <line x1="46" y1="42" x2="46" y2="224" stroke="#e7f5ff" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="46" y1="224" x2="352" y2="224" stroke="#e7f5ff" stroke-width="2.2" stroke-linecap="round"/>
+    <polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" filter="url(#hgGlow)"/>
+    <text x="54" y="54" fill="#d0ebff" font-size="11" font-weight="700">Speed (m/s)</text>
+    <text x="348" y="242" text-anchor="end" fill="#d0ebff" font-size="11" font-weight="700">Time (s)</text>
+    <text x="202" y="162" text-anchor="middle" fill="#e7f5ff" fill-opacity=".85" font-size="11.5" font-weight="700">Area = distance</text>
+    <line id="hgDrop" x1="136" y1="78" x2="136" y2="224" stroke="#74c0fc" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/>
+    <circle id="hgRing" cx="136" cy="78" r="13" fill="#74c0fc" opacity=".32"/>
+    <circle id="hgDot" cx="136" cy="78" r="6" fill="#ffffff" stroke="#1864ab" stroke-width="2.5"/>`;
+
+  const setDot = u => {
+    const [x, y] = posAt(u);
+    const dot = $('#hgDot'), ring = $('#hgRing'), drop = $('#hgDrop');
+    if (!dot) return;
+    dot.setAttribute('cx', x.toFixed(1)); dot.setAttribute('cy', y.toFixed(1));
+    ring.setAttribute('cx', x.toFixed(1)); ring.setAttribute('cy', y.toFixed(1));
+    ring.setAttribute('r', (11 + 3 * Math.sin(u * Math.PI * 12)).toFixed(1));
+    drop.setAttribute('x1', x.toFixed(1)); drop.setAttribute('y1', y.toFixed(1));
+    drop.setAttribute('x2', x.toFixed(1));
+  };
+  setDot(0.46);
+  if (reduceMotion.matches) return;
+  let elapsed = 0;
+  visibleLoop($('.hero'), dt => { elapsed = (elapsed + dt / 6500) % 1; setDot(elapsed); });
+})();
+
+/* ---------- 1. Reading speed-time graph shapes ---------- */
+(() => {
+  const isDark = () => {
+    const t = document.documentElement.dataset.theme;
+    return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  };
+  const MOTIONS = [
+    {
+      e: '🛑', n: 'Stationary', title: 'At rest (stationary)',
+      col: '#6c757d', colD: '#adb5bd',
+      shape: 'Flat horizontal line lying directly along the time axis (speed = 0 m/s).',
+      doing: 'Not moving at all — speed stays at 0 m/s and distance does not increase.',
+      grad: 'Zero (a = 0 m/s²).',
+      ex: 'A car waiting at red traffic lights or a sprinter poised on the starting blocks.',
+      v: () => 0, maxD: 1, d: () => 0
+    },
+    {
+      e: '🚗', n: 'Constant speed', title: 'Constant (steady) speed',
+      col: '#2b8a3e', colD: '#69db7c',
+      shape: 'Flat horizontal line above the time axis (speed stays at 12 m/s).',
+      doing: 'Moving steadily forwards without speeding up or slowing down.',
+      grad: 'Zero (a = 0 m/s²) because speed does not change.',
+      ex: 'A car driving on a motorway with cruise control set at a steady speed.',
+      v: () => 12, maxD: 120, d: t => 12 * t
+    },
+    {
+      e: '🚴', n: 'Steady accel.', title: 'Steady (constant) acceleration',
+      col: '#1971c2', colD: '#74c0fc',
+      shape: 'Straight line sloping steadily upwards from 0 to 15 m/s.',
+      doing: 'Speeding up smoothly — speed rises by +1.5 m/s every single second.',
+      grad: 'Constant & positive (a = +1.5 m/s²).',
+      ex: 'A cyclist pedalling away smoothly from a junction.',
+      v: t => 1.5 * t, maxD: 75, d: t => 0.75 * t * t
+    },
+    {
+      e: '🏎️', n: 'Rapid accel.', title: 'Rapid (greater) acceleration',
+      col: '#6741d9', colD: '#b197fc',
+      shape: 'Much steeper straight line sloping upwards from 0 to 24 m/s.',
+      doing: 'Speeding up rapidly — speed jumps by +2.4 m/s every second.',
+      grad: 'Steeper & positive (a = +2.4 m/s²). Steeper line = greater acceleration.',
+      ex: 'A sports car or electric train pulling away sharply at full power.',
+      v: t => 2.4 * t, maxD: 120, d: t => 1.2 * t * t
+    },
+    {
+      e: '🚦', n: 'Braking', title: 'Braking (constant deceleration)',
+      col: '#c92a2a', colD: '#ff8787',
+      shape: 'Straight line sloping downwards from 20 m/s back to 0 m/s.',
+      doing: 'Slowing down steadily while still moving forwards until it comes to a halt.',
+      grad: 'Constant & negative (a = −2.0 m/s²).',
+      ex: 'A bus braking smoothly as it approaches a bus stop.',
+      v: t => Math.max(0, 20 - 2 * t), maxD: 100, d: t => 20 * t - t * t
+    }
+  ];
+
+  let cur = 2, tAnim = 5;
+  $('#shCards').innerHTML = MOTIONS.map((m, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${m.e}</span>${m.n}</button>`).join('');
+
+  const X = t => 54 + (t / 10) * 336;
+  const Y = v => 176 - (v / 25) * 144;
+
+  const updateAnim = () => {
+    const m = MOTIONS[cur], sp = m.v(tAnim);
+    const px = X(tAnim), py = Y(sp);
+    const dot = $('#shDot'), line = $('#shTLine'), needle = $('#shNeedle'), spTxt = $('#shSpTxt'), car = $('#shCar');
+    if (!dot) return;
+    dot.setAttribute('cx', px.toFixed(1)); dot.setAttribute('cy', py.toFixed(1));
+    line.setAttribute('x1', px.toFixed(1)); line.setAttribute('x2', px.toFixed(1)); line.setAttribute('y1', py.toFixed(1));
+    // Speedometer arc: angle from -120° (0 m/s) to +120° (25 m/s)
+    const deg = -110 + (sp / 25) * 220;
+    needle.setAttribute('transform', `rotate(${deg.toFixed(1)} 72 252)`);
+    spTxt.textContent = sp.toFixed(1) + ' m/s';
+    // Track position from x = 156 to 386
+    const frac = m.maxD > 0 ? clamp(m.d(tAnim) / m.maxD, 0, 1) : 0;
+    car.setAttribute('transform', `translate(${(156 + frac * 222).toFixed(1)} 248)`);
+  };
+
+  const draw = () => {
+    $$('#shCards .src-card').forEach(b => b.classList.toggle('on', +b.dataset.i === cur));
+    const m = MOTIONS[cur], mc = isDark() ? m.colD : m.col;
+    const p0 = [X(0), Y(m.v(0))], p1 = [X(10), Y(m.v(10))];
+    let h = `<rect width="420" height="290" fill="${CL['surface-2']}"/>`;
+    // Plot grid
+    [0, 5, 10, 15, 20, 25].forEach(v => {
+      const y = Y(v);
+      h += `<line x1="54" y1="${y}" x2="390" y2="${y}" stroke="${CL.line}" stroke-width="1"/>`;
+      h += `<text x="46" y="${y + 4}" text-anchor="end" font-size="10.5" fill="${CL['ink-2']}">${v}</text>`;
+    });
+    [0, 2, 4, 6, 8, 10].forEach(t => {
+      const x = X(t);
+      h += `<line x1="${x}" y1="32" x2="${x}" y2="176" stroke="${CL.line}" stroke-width="1"/>`;
+      h += `<text x="${x}" y="191" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">${t}s</text>`;
+    });
+    // Axes
+    h += `<line x1="54" y1="26" x2="54" y2="176" stroke="${CL.ink}" stroke-width="2"/>`;
+    h += `<line x1="54" y1="176" x2="394" y2="176" stroke="${CL.ink}" stroke-width="2"/>`;
+    h += `<text x="16" y="106" text-anchor="middle" transform="rotate(-90 16 106)" font-size="11" font-weight="700" fill="${CL.ink}">Speed (m/s)</text>`;
+    h += `<text x="222" y="205" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Time (s)</text>`;
+    // Subtle area fill
+    h += `<polygon points="${p0[0]},176 ${p0[0]},${p0[1]} ${p1[0]},${p1[1]} ${p1[0]},176" fill="${mc}" opacity=".16"/>`;
+    // Motion line
+    h += `<line x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="${mc}" stroke-width="4.5" stroke-linecap="round"/>`;
+    // Animated cursor drop line & dot
+    h += `<line id="shTLine" x1="${X(5)}" y1="${Y(m.v(5))}" x2="${X(5)}" y2="176" stroke="${mc}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    h += `<circle id="shDot" cx="${X(5)}" cy="${Y(m.v(5))}" r="6.5" fill="${mc}" stroke="#fff" stroke-width="2.5"/>`;
+
+    // Bottom synchronised panel: Speedometer + Road track
+    h += `<rect x="14" y="216" width="392" height="64" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    // Speedometer dial
+    h += `<path d="M46,262 A28,28 0 1,1 98,262" fill="none" stroke="${CL.line}" stroke-width="6" stroke-linecap="round"/>`;
+    h += `<path d="M46,262 A28,28 0 0,1 72,224" fill="none" stroke="${CL.good}" stroke-width="6" stroke-linecap="round" opacity=".55"/>`;
+    h += `<path d="M72,224 A28,28 0 0,1 98,262" fill="none" stroke="${mc}" stroke-width="6" stroke-linecap="round" opacity=".65"/>`;
+    h += `<g id="shNeedle"><line x1="72" y1="252" x2="72" y2="230" stroke="${mc}" stroke-width="3" stroke-linecap="round"/></g>`;
+    h += `<circle cx="72" cy="252" r="4" fill="${CL.ink}"/>`;
+    h += `<text id="shSpTxt" x="72" y="274" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.ink}">0.0 m/s</text>`;
+    // Track indicator
+    h += `<text x="146" y="232" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Live track indicator</text>`;
+    h += `<rect x="144" y="254" width="248" height="12" rx="6" fill="${CL['surface-2']}" stroke="${CL.line}"/>`;
+    h += `<line x1="152" y1="260" x2="384" y2="260" stroke="${CL.line}" stroke-width="1.5" stroke-dasharray="8 8"/>`;
+    h += `<g id="shCar"><rect x="-12" y="-10" width="24" height="13" rx="4" fill="${mc}"/><circle cx="-6" cy="4" r="3.5" fill="${CL.ink}"/><circle cx="6" cy="4" r="3.5" fill="${CL.ink}"/></g>`;
+
+    $('#shSvg').innerHTML = h;
+    $('#shInfo').innerHTML = `<h3>${m.e} ${m.title}</h3>
+      <dl class="kv">
+        <dt>Line shape</dt><dd>${m.shape}</dd>
+        <dt>Motion</dt><dd>${m.doing}</dd>
+        <dt>Gradient (a)</dt><dd>${m.grad}</dd>
+        <dt>Example</dt><dd>${m.ex}</dd>
+      </dl>`;
+    updateAnim();
+  };
+
+  $('#shCards').addEventListener('click', e => {
+    const b = e.target.closest('.src-card'); if (!b) return;
+    cur = +b.dataset.i; tAnim = reduceMotion.matches ? 5 : 0; draw();
+  });
+  onTheme(draw);
+
+  if (!reduceMotion.matches) {
+    visibleLoop($('#shapes'), dt => {
+      tAnim = (tAnim + dt / 500) % 10;
+      updateAnim();
+    });
+  }
+})();
+
+/* ---------- 2. Acceleration from gradient ---------- */
+(() => {
+  const slU = $('#grU'), slV = $('#grV'), slT = $('#grT'), svg = $('#grSvg');
+  const X = t => 54 + (t / 20) * 332;
+  const Y = v => 214 - (v / 30) * 182;
+
+  const draw = () => {
+    const u = +slU.value, v = +slV.value, t = +slT.value;
+    const dv = v - u, a = dv / t;
+    $('#grUV').textContent = u + ' m/s';
+    $('#grVV').textContent = v + ' m/s';
+    $('#grTV').textContent = t + ' s';
+
+    const col = dv > 0 ? CL.accent : dv < 0 ? CL.bad : CL.good;
+    const x0 = X(0), y0 = Y(u), x1 = X(t), y1 = Y(v);
+
+    let h = `<rect width="420" height="265" fill="${CL['surface-2']}"/>`;
+    // Grid
+    [0, 5, 10, 15, 20, 25, 30].forEach(s => {
+      const y = Y(s);
+      h += `<line x1="54" y1="${y}" x2="386" y2="${y}" stroke="${CL.line}" stroke-width="1"/>`;
+      h += `<text x="46" y="${y + 4}" text-anchor="end" font-size="10.5" fill="${CL['ink-2']}">${s}</text>`;
+    });
+    [0, 4, 8, 12, 16, 20].forEach(s => {
+      const x = X(s);
+      h += `<line x1="${x}" y1="32" x2="${x}" y2="214" stroke="${CL.line}" stroke-width="1"/>`;
+      h += `<text x="${x}" y="230" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">${s}</text>`;
+    });
+    // Axes
+    h += `<line x1="54" y1="24" x2="54" y2="214" stroke="${CL.ink}" stroke-width="2"/>`;
+    h += `<line x1="54" y1="214" x2="394" y2="214" stroke="${CL.ink}" stroke-width="2"/>`;
+    h += `<text x="16" y="122" text-anchor="middle" transform="rotate(-90 16 122)" font-size="11" font-weight="700" fill="${CL.ink}">Speed (m/s)</text>`;
+    h += `<text x="220" y="250" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Time (s)</text>`;
+
+    // Gradient triangle (rise & run)
+    if (dv !== 0) {
+      h += `<polygon points="${x0},${y0} ${x1},${y0} ${x1},${y1}" fill="${col}" opacity=".13"/>`;
+      h += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="${CL.warn}" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+      h += `<line x1="${x1}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${col}" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+      // Tiny right-angle box at corner (x1, y0)
+      const sy = dv > 0 ? -9 : 9;
+      h += `<path d="M${x1 - 9},${y0} L${x1 - 9},${y0 + sy} L${x1},${y0 + sy}" fill="none" stroke="${CL['ink-2']}" stroke-width="1.3"/>`;
+      // Run label
+      const runY = u <= 4 ? y0 - 8 : y0 + 15;
+      h += `<text x="${(x0 + x1) / 2}" y="${runY}" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.warn}">Run t = ${t} s</text>`;
+      // Rise label
+      const riseLeft = t >= 14;
+      const riseX = riseLeft ? x1 - 8 : x1 + 8;
+      const riseAnchor = riseLeft ? 'end' : 'start';
+      const sign = dv > 0 ? '+' : '−';
+      h += `<text x="${riseX}" y="${(y0 + y1) / 2 + 4}" text-anchor="${riseAnchor}" font-size="11" font-weight="800" fill="${col}">Δv = ${sign}${Math.abs(dv)} m/s</text>`;
+    } else {
+      h += `<text x="${(x0 + x1) / 2}" y="${y0 <= 50 ? y0 + 18 : y0 - 10}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${col}">Δv = 0 m/s (flat line)</text>`;
+    }
+
+    // Main plotted segment & endpoints
+    h += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${col}" stroke-width="4.2" stroke-linecap="round"/>`;
+    h += `<circle cx="${x0}" cy="${y0}" r="5.5" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+    h += `<circle cx="${x1}" cy="${y1}" r="5.5" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+    h += `<text x="${x0 + 8}" y="${y0 - 9 < 24 ? y0 + 16 : y0 - 9}" font-size="10.5" font-weight="700" fill="${CL.ink}">u = ${u}</text>`;
+    h += `<text x="${x1 - 4}" y="${y1 - 9 < 24 ? y1 + 17 : y1 - 9}" text-anchor="end" font-size="10.5" font-weight="700" fill="${CL.ink}">v = ${v}</text>`;
+
+    svg.innerHTML = h;
+
+    const badge = dv > 0 ? ['Accelerating', 'n'] : dv < 0 ? ['Decelerating (braking)', 'b'] : u === 0 ? ['At rest (stationary)', 'w'] : ['Constant speed', 'g'];
+    const aStr = (a > 0 ? '+' : a < 0 ? '−' : '') + fmt(Math.abs(a));
+    const dvStr = (dv > 0 ? '+' : dv < 0 ? '−' : '') + Math.abs(dv);
+    const meaning = dv > 0
+      ? `Speed increases by <b>${fmt(a)} m/s</b> every second.`
+      : dv < 0
+      ? `Speed decreases by <b>${fmt(Math.abs(a))} m/s</b> every second (a deceleration of ${fmt(Math.abs(a))} m/s²).`
+      : u === 0
+      ? 'The object stays at <b>0 m/s</b> — it is stationary, so acceleration is 0 m/s².'
+      : `The object keeps moving at a steady <b>${u} m/s</b>, so its acceleration is 0 m/s².`;
+
+    $('#grInfo').innerHTML = `<h3><span class="badge ${badge[1]}">${badge[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n" style="color:${col}">${aStr} m/s²</div><div class="l">Acceleration a</div></div>
+        <div class="stat"><div class="n">${dvStr} m/s</div><div class="l">Rise Δv = v − u</div></div>
+        <div class="stat"><div class="n">${t} s</div><div class="l">Run t</div></div>
+      </div>
+      <div class="eq-box">a = (v − u) / t<br>a = (${v} − ${u}) / ${t} = ${dvStr} / ${t} = <b>${aStr} m/s²</b></div>
+      <p class="small" style="margin:0">${meaning}</p>`;
+  };
+
+  [slU, slV, slT].forEach(s => s.addEventListener('input', draw));
+  onTheme(draw);
+
+  quiz($('#grQuiz'), [
+    qz('On a speed–time graph, what does a horizontal line at 15 m/s show?', 'Constant speed of 15 m/s', ['The object is stationary', 'Constant acceleration of 15 m/s²'], 'A horizontal line above zero means speed is not changing — the object keeps moving steadily at 15 m/s.'),
+    qz('A sprinter accelerates uniformly from 0 m/s to 12 m/s in 4 s. What is their acceleration?', '3 m/s²', ['48 m/s²', '0.33 m/s²'], 'a = (v − u) / t = (12 − 0) / 4 = 3 m/s².'),
+    qz('A bus slows down from 18 m/s to 6 m/s in 4 s. What is its acceleration?', '−3 m/s²', ['+3 m/s²', '−6 m/s²'], 'a = (v − u) / t = (6 − 18) / 4 = −12 / 4 = −3 m/s². The minus sign shows deceleration.'),
+    qz('Line A slopes upwards more steeply than Line B on the same speed–time graph. What does this tell you?', 'Object A has a greater acceleration than Object B', ['Object A is slowing down faster', 'Object A is moving at constant speed'], 'Gradient = acceleration, so a steeper upward slope means a larger acceleration.')
+  ]);
+})();
+
+/* ---------- 3. Distance from area under the graph ---------- */
+(() => {
+  const STAGES = [
+    {
+      label: 'Area 1 (triangle)',
+      title: 'Stage 1: Acceleration (0 to 10 s)',
+      shape: 'Right-angled triangle',
+      col: '#1971c2',
+      eq: 'Area 1 = ½ × base × height<br>Area 1 = ½ × 10 s × 20 m/s<br>Area 1 = <b>100 m</b>',
+      note: 'The train starts from rest (0 m/s) and speeds up uniformly to 20 m/s in 10 s. The shaded triangle underneath gives a distance of <b>100 m</b>.'
+    },
+    {
+      label: 'Area 2 (rectangle)',
+      title: 'Stage 2: Constant speed (10 to 25 s)',
+      shape: 'Rectangle',
+      col: '#2b8a3e',
+      eq: 'Base = 25 − 10 = 15 s<br>Area 2 = base × height<br>Area 2 = 15 s × 20 m/s = <b>300 m</b>',
+      note: 'Careful with the base! Stage 2 runs from 10 s to 25 s, so the time interval is <b>15 s</b> (not 25 s). At a steady 20 m/s, it covers <b>300 m</b>.'
+    },
+    {
+      label: 'Area 3 (triangle)',
+      title: 'Stage 3: Braking (25 to 30 s)',
+      shape: 'Right-angled triangle',
+      col: '#c92a2a',
+      eq: 'Base = 30 − 25 = 5 s<br>Area 3 = ½ × base × height<br>Area 3 = ½ × 5 s × 20 m/s = <b>50 m</b>',
+      note: 'The train brakes steadily from 20 m/s back to rest in 5 s. Even while braking, it still travels <b>50 m</b> forwards before stopping.'
+    },
+    {
+      label: 'Total distance',
+      title: 'Total journey distance (0 to 30 s)',
+      shape: 'Triangle + Rectangle + Triangle',
+      col: '#1971c2',
+      eq: 'Total distance = Area 1 + Area 2 + Area 3<br>Total distance = 100 m + 300 m + 50 m<br>Total distance = <b>450 m</b>',
+      note: 'Adding all three shaded areas gives the complete distance travelled: <b>450 m</b> in 30 s (an average speed of 450 ÷ 30 = <b>15 m/s</b>).'
+    }
+  ];
+
+  let cur = 3;
+  const X = t => 52 + (t / 30) * 336;
+  const Y = v => 210 - (v / 25) * 168;
+
+  const draw = () => {
+    const x0 = X(0), x1 = X(10), x2 = X(25), x3 = X(30), y0 = Y(0), yTop = Y(20);
+    const show = k => cur === 3 || cur === k;
+    let h = `<rect width="420" height="260" fill="${CL['surface-2']}"/>`;
+
+    // Gridlines
+    [0, 5, 10, 15, 20, 25].forEach(v => {
+      const y = Y(v);
+      h += `<line x1="52" y1="${y}" x2="388" y2="${y}" stroke="${CL.line}" stroke-width="1"/>`;
+      h += `<text x="44" y="${y + 4}" text-anchor="end" font-size="10.5" fill="${CL['ink-2']}">${v}</text>`;
+    });
+    [0, 5, 10, 15, 20, 25, 30].forEach(t => {
+      const x = X(t);
+      h += `<line x1="${x}" y1="42" x2="${x}" y2="210" stroke="${CL.line}" stroke-width="1"/>`;
+      h += `<text x="${x}" y="226" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">${t}</text>`;
+    });
+
+    // Shaded shapes
+    h += `<polygon points="${x0},${y0} ${x1},${yTop} ${x1},${y0}" fill="#228be6" opacity="${show(0) ? .36 : .07}"/>`;
+    h += `<rect x="${x1}" y="${yTop}" width="${x2 - x1}" height="${y0 - yTop}" fill="#2f9e44" opacity="${show(1) ? .34 : .07}"/>`;
+    h += `<polygon points="${x2},${yTop} ${x3},${y0} ${x2},${y0}" fill="#e03131" opacity="${show(2) ? .36 : .07}"/>`;
+
+    // Vertical split lines
+    h += `<line x1="${x1}" y1="${yTop}" x2="${x1}" y2="${y0}" stroke="${CL['ink-2']}" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+    h += `<line x1="${x2}" y1="${yTop}" x2="${x2}" y2="${y0}" stroke="${CL['ink-2']}" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+
+    // Area text labels inside shapes
+    if (show(0)) h += `<text x="${x0 + (x1 - x0) * .63}" y="${y0 - 30}" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">A1</text><text x="${x0 + (x1 - x0) * .63}" y="${y0 - 15}" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">100 m</text>`;
+    if (show(1)) h += `<text x="${(x1 + x2) / 2}" y="${(yTop + y0) / 2 - 4}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">Area 2</text><text x="${(x1 + x2) / 2}" y="${(yTop + y0) / 2 + 13}" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.ink}">300 m</text>`;
+    if (show(2)) h += `<text x="${x2 + (x3 - x2) * .37}" y="${y0 - 30}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">A3</text><text x="${x2 + (x3 - x2) * .37}" y="${y0 - 15}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">50 m</text>`;
+
+    // Dimension callouts for single stage focus
+    if (cur === 0) {
+      h += `<text x="${(x0 + x1) / 2}" y="${y0 + 28}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.accent}">b = 10 s</text>`;
+      h += `<text x="${x1 + 6}" y="${(yTop + y0) / 2}" font-size="10.5" font-weight="800" fill="${CL.accent}">h = 20</text>`;
+    } else if (cur === 1) {
+      h += `<text x="${(x1 + x2) / 2}" y="${y0 + 28}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.good}">b = 25 − 10 = 15 s</text>`;
+      h += `<text x="${x1 - 6}" y="${(yTop + y0) / 2}" text-anchor="end" font-size="10.5" font-weight="800" fill="${CL.good}">h = 20</text>`;
+    } else if (cur === 2) {
+      h += `<text x="${(x2 + x3) / 2}" y="${y0 + 28}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.bad}">b = 5 s</text>`;
+      h += `<text x="${x2 - 6}" y="${(yTop + y0) / 2}" text-anchor="end" font-size="10.5" font-weight="800" fill="${CL.bad}">h = 20</text>`;
+    } else {
+      h += `<text x="220" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Time (s)</text>`;
+    }
+
+    // Axes & top trace
+    h += `<line x1="52" y1="30" x2="52" y2="210" stroke="${CL.ink}" stroke-width="2"/>`;
+    h += `<line x1="52" y1="210" x2="394" y2="210" stroke="${CL.ink}" stroke-width="2"/>`;
+    h += `<polyline points="${x0},${y0} ${x1},${yTop} ${x2},${yTop} ${x3},${y0}" fill="none" stroke="${CL.accent}" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+    h += `<text x="16" y="124" text-anchor="middle" transform="rotate(-90 16 124)" font-size="11" font-weight="700" fill="${CL.ink}">Speed (m/s)</text>`;
+
+    $('#arSvg').innerHTML = h;
+    const st = STAGES[cur];
+    $('#arInfo').innerHTML = `<h3>${st.title}</h3>
+      <span class="badge ${cur === 0 ? 'n' : cur === 1 ? 'g' : cur === 2 ? 'b' : 'n'}">${st.shape}</span>
+      <div class="eq-box">${st.eq}</div>
+      <p class="small" style="margin:0">${st.note}</p>`;
+  };
+
+  segOpts('#arSeg', STAGES.map(s => s.label), 3, i => { cur = i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 4. Journey builder & live calculator ---------- */
+(() => {
+  const slV = $('#jbV'), slT1 = $('#jbT1'), slT2 = $('#jbT2'), slT3 = $('#jbT3'), svg = $('#jbSvg');
+
+  const draw = () => {
+    const v = +slV.value, t1 = +slT1.value, t2 = +slT2.value, t3 = +slT3.value;
+    const tTot = t1 + t2 + t3;
+    const d1 = 0.5 * t1 * v, d2 = t2 * v, d3 = 0.5 * t3 * v, dTot = d1 + d2 + d3;
+    const a1 = v / t1, a3 = -v / t3, vAvg = dTot / tTot;
+
+    $('#jbVV').textContent = v + ' m/s';
+    $('#jbT1V').textContent = t1 + ' s';
+    $('#jbT2V').textContent = t2 + ' s';
+    $('#jbT3V').textContent = t3 + ' s';
+
+    const maxT = Math.max(20, Math.ceil(tTot / 5) * 5);
+    const stepT = maxT <= 25 ? 5 : 10;
+    const X = t => 52 + (t / maxT) * 336;
+    const Y = s => 214 - (s / 30) * 178;
+
+    const x0 = X(0), x1 = X(t1), x2 = X(t1 + t2), x3 = X(tTot), y0 = Y(0), yTop = Y(v), yAvg = Y(vAvg);
+
+    let h = `<rect width="420" height="265" fill="${CL['surface-2']}"/>`;
+    [0, 10, 20, 30].forEach(s => {
+      const y = Y(s);
+      h += `<line x1="52" y1="${y}" x2="388" y2="${y}" stroke="${CL.line}" stroke-width="1"/>`;
+      h += `<text x="44" y="${y + 4}" text-anchor="end" font-size="10.5" fill="${CL['ink-2']}">${s}</text>`;
+    });
+    for (let t = 0; t <= maxT; t += stepT) {
+      const x = X(t);
+      h += `<line x1="${x}" y1="36" x2="${x}" y2="214" stroke="${CL.line}" stroke-width="1"/>`;
+      h += `<text x="${x}" y="230" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">${t}</text>`;
+    }
+
+    // Shaded stages
+    h += `<polygon points="${x0},${y0} ${x1},${yTop} ${x1},${y0}" fill="#228be6" opacity=".28"/>`;
+    if (t2 > 0) h += `<rect x="${x1}" y="${yTop}" width="${x2 - x1}" height="${y0 - yTop}" fill="#2f9e44" opacity=".26"/>`;
+    h += `<polygon points="${x2},${yTop} ${x3},${y0} ${x2},${y0}" fill="#e03131" opacity=".28"/>`;
+
+    // Stage dividers
+    h += `<line x1="${x1}" y1="${yTop}" x2="${x1}" y2="${y0}" stroke="${CL['ink-2']}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+    if (t2 > 0) h += `<line x1="${x2}" y1="${yTop}" x2="${x2}" y2="${y0}" stroke="${CL['ink-2']}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+
+    // Average speed dashed reference line
+    h += `<line x1="${x0}" y1="${yAvg}" x2="${x3}" y2="${yAvg}" stroke="${CL.warn}" stroke-width="2" stroke-dasharray="6 4"/>`;
+    h += `<text x="${Math.min(384, x3 + 4)}" y="${yAvg - 5}" text-anchor="${x3 > 315 ? 'end' : 'start'}" font-size="10" font-weight="800" fill="${CL.warn}">avg ${fmt(vAvg)} m/s</text>`;
+
+    // Axes & main profile
+    h += `<line x1="52" y1="28" x2="52" y2="214" stroke="${CL.ink}" stroke-width="2"/>`;
+    h += `<line x1="52" y1="214" x2="394" y2="214" stroke="${CL.ink}" stroke-width="2"/>`;
+    h += `<polyline points="${x0},${y0} ${x1},${yTop} ${x2},${yTop} ${x3},${y0}" fill="none" stroke="${CL.accent}" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+    h += `<circle cx="${x1}" cy="${yTop}" r="4.5" fill="${CL.accent}" stroke="#fff" stroke-width="1.8"/>`;
+    if (t2 > 0) h += `<circle cx="${x2}" cy="${yTop}" r="4.5" fill="${CL.accent}" stroke="#fff" stroke-width="1.8"/>`;
+    h += `<text x="16" y="124" text-anchor="middle" transform="rotate(-90 16 124)" font-size="11" font-weight="700" fill="${CL.ink}">Speed (m/s)</text>`;
+    h += `<text x="220" y="250" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Time (s) — total ${tTot} s</text>`;
+
+    svg.innerHTML = h;
+
+    $('#jbInfo').innerHTML = `<h3>Live journey results</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${fmt(dTot)} m</div><div class="l">Total distance</div></div>
+        <div class="stat"><div class="n">${fmt(vAvg)} m/s</div><div class="l">Average speed</div></div>
+        <div class="stat"><div class="n">+${fmt(a1)} m/s²</div><div class="l">Acceleration (stage 1)</div></div>
+        <div class="stat"><div class="n" style="color:var(--bad)">−${fmt(Math.abs(a3))} m/s²</div><div class="l">Deceleration (stage 3)</div></div>
+      </div>
+      <div class="eq-box">Stage 1 (△): ½ × ${t1} × ${v} = <b>${fmt(d1)} m</b><br>Stage 2 (▭): ${t2} × ${v} = <b>${fmt(d2)} m</b><br>Stage 3 (△): ½ × ${t3} × ${v} = <b>${fmt(d3)} m</b><br>Total = <b>${fmt(dTot)} m</b> in ${tTot} s → avg = <b>${fmt(vAvg)} m/s</b></div>`;
+  };
+
+  [slV, slT1, slT2, slT3].forEach(s => s.addEventListener('input', draw));
+  onTheme(draw);
+
+  quiz($('#jbQuiz'), [
+    qz('How do you find the total distance travelled from a speed–time graph?', 'Calculate the area underneath the graph', ['Calculate the gradient of the line', 'Read the highest number on the speed axis'], 'Area under a speed–time graph = distance travelled (in metres).'),
+    qz('A cyclist accelerates uniformly from rest to 10 m/s in 6 s. What distance do they travel?', '30 m', ['60 m', '16 m'], 'The area is a triangle: ½ × base × height = ½ × 6 × 10 = 30 m.'),
+    qz('A tram travels at a constant 15 m/s between t = 10 s and t = 30 s. How far does it travel in that stage?', '300 m', ['450 m', '150 m'], 'The time interval is 30 − 10 = 20 s. Rectangle area = 20 × 15 = 300 m.'),
+    qz('A train covers 500 m in 25 s during a three-stage journey. What is its average speed?', '20 m/s', ['12,500 m/s', '0.05 m/s'], 'Average speed = total distance ÷ total time = 500 ÷ 25 = 20 m/s.')
+  ]);
+})();
+
+/* ---------- 5. Graph-shape matcher & calculation practice ---------- */
+(() => {
+  sorter($('#shSort'), [
+    { id: 'const', label: 'Horizontal line above 0' },
+    { id: 'up', label: 'Sloping upward' },
+    { id: 'down', label: 'Sloping downward' },
+    { id: 'rest', label: 'Flat on the time axis' }
+  ], [
+    { t: 'Train cruising steadily at 25 m/s', b: 'const' },
+    { t: 'Cyclist pedalling at a steady 8 m/s', b: 'const' },
+    { t: 'Sprinter accelerating out of the blocks', b: 'up' },
+    { t: 'Car speeding up from 10 m/s to 22 m/s', b: 'up' },
+    { t: 'Bus braking smoothly for a red light', b: 'down' },
+    { t: 'Skier slowing from 15 m/s to a halt', b: 'down' },
+    { t: 'Car parked motionless at traffic lights', b: 'rest' },
+    { t: 'Runner waiting still on the start line', b: 'rest' }
+  ]);
+
+  quiz($('#prQuiz'), [
+    qz('A ferry accelerates from 4 m/s to 14 m/s in 5 s. What is its acceleration?', '2 m/s²', ['2.8 m/s²', '50 m/s²'], 'a = (v − u) / t = (14 − 4) / 5 = 10 / 5 = 2 m/s².'),
+    qz('A car travelling at 24 m/s brakes uniformly to a complete stop in 6 s. What is its acceleration?', '−4 m/s²', ['+4 m/s²', '−144 m/s²'], 'Final speed v = 0 m/s, so a = (0 − 24) / 6 = −4 m/s².'),
+    qz('A rocket sled speeds up uniformly from 0 m/s to 30 m/s in 8 s. How far does it travel?', '120 m', ['240 m', '3.75 m'], 'Area of triangle = ½ × 8 × 30 = 120 m.'),
+    qz('A runner accelerates from 0 to 8 m/s in 4 s, then holds 8 m/s for 10 s. What is the total distance?', '96 m', ['112 m', '80 m'], 'Triangle = ½ × 4 × 8 = 16 m; Rectangle = 10 × 8 = 80 m; Total = 16 + 80 = 96 m.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

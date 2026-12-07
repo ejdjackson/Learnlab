@@ -1,0 +1,1366 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbon Cycle and Atmospheric Balance Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#1971c2; --accent-soft:#e7f5ff; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#66d9e8; --accent-soft:#0d2d36; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#66d9e8; --accent-soft:#0d2d36; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ebfbee 0%,#96f2d7 18%,#20c997 44%,#1971c2 74%,#0b1f3a 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em;text-shadow:0 2px 14px rgba(11,31,58,.28)}
+.hero .sub{font-size:1.08rem;opacity:.95;max-width:650px;text-shadow:0 1px 10px rgba(11,31,58,.25)}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.9;text-shadow:0 1px 8px rgba(11,31,58,.25)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(11,31,58,.24);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-65px;bottom:-60px;width:380px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(11,31,58,.28);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.38rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.25rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Forest-Ocean Teal accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink);transition:border-color .15s,background .15s}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card .sub-t{display:block;font-size:.76rem;font-weight:600;color:var(--ink-2);margin-top:2px}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.eq{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;font-size:.92rem;text-align:center;margin:.55em 0}
+
+:root[data-theme="dark"] .btn.primary{color:#0b1f3a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0b1f3a}}
+@media (max-width:440px){
+  .card{padding:14px}
+  .src-cards{grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+  .fc{height:270px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Planet Earth: processes of the planet · Biology &amp; Chemistry · Fourth Level</div>
+    <h1>Carbon Cycle &amp; Atmospheric Balance</h1>
+    <p class="sub">Trace how carbon moves continuously between Earth’s air, living things, Scottish peatlands, oceans and rocks. Simulate how natural flows keep atmospheric CO₂ steady, test how fossil fuels and deforestation tip the balance, and see how carbon sinks help restore stability.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-05b</span>
+      <span class="chip"><b>5</b> carbon stores</span>
+      <span class="chip"><b>425+ ppm</b> CO₂ today</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroCarbon"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#stores">1 · Carbon stores</a>
+    <a href="#cycle">2 · The carbon cycle</a>
+    <a href="#balance">3 · Atmospheric balance</a>
+    <a href="#greenhouse">4 · Greenhouse &amp; oceans</a>
+    <a href="#actions">5 · Restoring balance</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 CARBON STORES -->
+<section class="topic" id="stores">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Earth’s carbon stores</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-05b</span><span class="tag">Fourth Level</span><span class="tag">Builds on SCN 3-05b</span></div>
+  <p class="lead">Earth has a fixed amount of carbon — it is neither created nor destroyed, just moved between five major <b>carbon stores</b> (reservoirs). Carbon sits in the <b>atmosphere</b> as CO₂ gas, in <b>plants and animals</b> as organic molecules, in <b>soils and peatlands</b>, dissolved in the <b>oceans</b>, and locked away in <b>fossil fuels and rocks</b>. Click each store to compare its size and how quickly carbon moves through it.</p>
+
+  <div class="card">
+    <h3>Compare Earth’s five carbon stores</h3>
+    <div class="src-cards" id="stCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="stSvg" viewBox="0 0 420 255" role="img" aria-label="Comparative bar chart of Earth's five carbon stores"></svg>
+      <div class="info" id="stInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Scotland’s superpower — The Flow Country:</b> Carbon dioxide makes up only about <b>0.04%</b> of dry air (~425 parts per million), so even small shifts from other stores make a big difference. Across Caithness and Sutherland, Scotland’s <b>Flow Country</b> blanket bog locks away roughly <b>400 million tonnes of carbon</b> — more than all the woodlands in the entire UK combined.</div>
+  </div>
+</section>
+
+<!-- 2 THE CARBON CYCLE -->
+<section class="topic" id="cycle">
+  <div class="sec-head"><span class="sec-num">02</span><h2>The carbon cycle</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-05b</span><span class="tag">Biology &amp; Chemistry</span><span class="tag">Fast &amp; slow loops</span></div>
+  <p class="lead">Carbon moves constantly between stores through seven key processes. <b>Photosynthesis</b> and <b>ocean dissolving</b> pull CO₂ out of the air. <b>Aerobic respiration</b>, <b>decomposition</b> and <b>combustion</b> put CO₂ back into the air. <b>Feeding</b> transfers carbon along food chains, while <b>fossilisation</b> slowly locks carbon underground for millions of years.</p>
+
+  <div class="card">
+    <p class="small muted" style="margin-bottom:8px">Click any process button — or click a labelled arrow inside the diagram — to trace how carbon moves:</p>
+    <div class="seg" id="cyBtns" role="group" aria-label="Carbon cycle processes" style="margin-bottom:14px"></div>
+    <div class="grid2">
+      <svg class="scene" id="cySvg" viewBox="0 0 440 300" role="img" aria-label="Interactive carbon cycle diagram"></svg>
+      <div class="info" id="cyInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Sort the carbon cycle processes</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="cySort"></div>
+  </div>
+</section>
+
+<!-- 3 ATMOSPHERIC BALANCE -->
+<section class="topic" id="balance">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Atmospheric balance simulator</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-05b</span><span class="tag">Dynamic equilibrium</span><span class="tag">GtC/yr model</span></div>
+  <p class="lead">For thousands of years before the Industrial Revolution, natural CO₂ release (respiration, decay and ocean outgassing) was closely matched by natural uptake (photosynthesis and ocean dissolving). Atmospheric CO₂ stayed steady near <b>280 ppm</b>. Burning fossil fuels, clearing forests and draining peatlands add extra CO₂ faster than natural sinks can absorb it, pushing levels past <b>425 ppm</b>.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <span class="small muted">Jump to a scenario or adjust the sliders:</span>
+      <div class="seg" id="balPreset" role="group" aria-label="Atmospheric balance presets"></div>
+    </div>
+    <div class="grid2 even">
+      <div>
+        <div class="slider">
+          <div class="sl-head"><span>Fossil fuel burning (coal, oil, gas)</span><b id="balFosV"></b></div>
+          <input type="range" id="balFos" min="0" max="15" step="0.5" value="10">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Deforestation &amp; peatland drainage</span><b id="balDefV"></b></div>
+          <input type="range" id="balDef" min="0" max="4" step="0.5" value="1.5">
+        </div>
+      </div>
+      <div>
+        <div class="slider">
+          <div class="sl-head"><span>Reforestation &amp; peatland restoration</span><b id="balRefV"></b></div>
+          <input type="range" id="balRef" min="0" max="5" step="0.5" value="0.5">
+        </div>
+        <p class="small muted" style="margin-top:12px">Units: <b>GtC/yr</b> (gigatonnes of carbon per year; 1 GtC = 1 billion tonnes of carbon ≈ 3.67 Gt CO₂). Natural land &amp; ocean sinks absorb roughly half of excess emissions, while the rest builds up in the air.</p>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="balSvg" viewBox="0 0 420 265" role="img" aria-label="Atmospheric carbon balance flow diagram and ppm trend"></svg>
+      <div class="info" id="balInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: stores, cycle &amp; atmospheric balance</h3>
+    <div id="balQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 ENHANCED GREENHOUSE EFFECT & OCEAN ACIDIFICATION -->
+<section class="topic" id="greenhouse">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Enhanced greenhouse effect &amp; ocean acidification</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-05b</span><span class="tag">Radiation</span><span class="tag">CO₂ + H₂O → carbonic acid</span></div>
+  <p class="lead">Rising atmospheric CO₂ has two major physical and chemical consequences. First, greenhouse gases (<b>CO₂</b>, <b>methane CH₄</b> and <b>water vapour</b>) absorb outgoing <b>infrared heat radiation</b> and re-radiate it back towards Earth, warming the planet. Second, roughly a quarter of extra CO₂ dissolves into seawater, forming <b>carbonic acid</b> and lowering ocean pH.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div class="seg" id="ghMode" role="group" aria-label="Greenhouse effect scenarios"></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Atmospheric CO₂ concentration</span><b id="ghPpmV"></b></div>
+      <input type="range" id="ghPpm" min="0" max="700" step="25" value="425">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="ghSvg" viewBox="0 0 420 270" role="img" aria-label="Diagram of incoming solar radiation, trapped infrared heat and ocean acidification"></svg>
+      <div class="info" id="ghInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — natural vs enhanced greenhouse effect:</b> The <b>natural greenhouse effect</b> is vital for life — without it, Earth’s average surface temperature would plunge to around <b>−18 °C</b> instead of a liveable <b>~15 °C</b>. The problem is the <b>enhanced greenhouse effect</b>, where extra human-made CO₂ and methane trap <i>too much</i> infrared heat. Also do not confuse this with the <i>ozone hole</i>, which is a separate issue involving UV radiation.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: greenhouse effect &amp; ocean acidification</h3>
+    <div id="ghQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 RESTORING BALANCE & SCOTLAND'S CARBON SINKS -->
+<section class="topic" id="actions">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Restoring balance &amp; Scotland’s carbon sinks</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-05b</span><span class="tag">Net zero</span><span class="tag">Scottish peatlands</span></div>
+  <p class="lead">Bringing atmospheric CO₂ back into balance requires two things working together: <b>cutting emissions at the source</b> (replacing fossil fuels with clean electricity and better efficiency) and <b>protecting or expanding carbon sinks</b> that absorb CO₂. Reaching <b>net zero</b> means any remaining emissions are fully balanced by carbon removed from the air.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <span class="small muted">Toggle actions on or off to see how they cut emissions and build Scotland’s &amp; global carbon sinks:</span>
+      <div class="row">
+        <button class="btn" id="acAll" type="button">Enable all</button>
+        <button class="btn" id="acNone" type="button">Clear all</button>
+      </div>
+    </div>
+    <div class="src-cards" id="acCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="acSvg" viewBox="0 0 420 250" role="img" aria-label="Cumulative CO₂ reductions and carbon sink removals towards net zero"></svg>
+      <div class="info" id="acInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: carbon sinks &amp; net zero</h3>
+    <div id="acQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-05b. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-05b: <i>Through exploring the carbon cycle, I can describe the processes involved in maintaining the balance of gases in the air, considering causes and implications of changes in the balance.</i> · Benchmarks: carbon stores and carbon cycle processes (photosynthesis, aerobic respiration, feeding, decomposition, combustion, ocean exchange, fossilisation); natural equilibrium vs human disruption (fossil fuels, deforestation, peatland drainage); enhanced greenhouse effect and ocean acidification; carbon sinks and restoring balance.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); NatureScot (Peatland ACTION &amp; The Flow Country); Met Office climate and atmospheric CO₂ guidance. Flow figures and simulator trends are simplified to illustrate carbon budget principles.</p>
+    <p>S2 / S3 Science · Planet Earth · Biology &amp; Chemistry · Fourth Level · Related pages: <a href="SCN 3-05b - Planet Earth - Climate Change and the Carbon Cycle Lab.html" class="otherlink" data-file="SCN 3-05b - Planet Earth - Climate Change and the Carbon Cycle Lab.html">Climate Change and the Carbon Cycle (Third Level)</a> · <a href="SCN 4-02b - Planet Earth - Aerobic Respiration Lab.html" class="otherlink" data-file="SCN 4-02b - Planet Earth - Aerobic Respiration Lab.html">Aerobic Respiration (Fourth Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "carb4", "name": "S2/S3 Carbon Cycle and Atmospheric Balance Lab", "file": "carb4-progress.json", "topic": "the carbon cycle and atmospheric balance", "emoji": "🌍", "links": {}};
+
+const FLASHCARDS = [
+  ['Carbon stores', 'What percentage of Earth’s dry atmosphere is carbon dioxide?', 'Only about 0.04% (around 425 parts per million), yet small increases strongly affect global temperature.'],
+  ['Carbon stores', 'Name Earth’s five major carbon stores.', 'The atmosphere, living things (biosphere), soils & peatlands, the oceans, and fossil fuels & sedimentary rocks (such as limestone).'],
+  ['Carbon stores', 'Why is Scotland’s Flow Country internationally important for the carbon cycle?', 'Its deep blanket peat bogs store about 400 million tonnes of carbon — more than all the forests in the UK combined.'],
+  ['Carbon stores', 'Which carbon store holds the largest total amount of carbon on Earth?', 'Sedimentary rocks (especially limestone) and fossil fuels, holding tens of millions of gigatonnes locked away over millions of years.'],
+  ['Carbon stores', 'How do the oceans store such a large amount of carbon?', 'CO₂ dissolves in surface seawater to form carbonic acid and hydrogencarbonate ions, and deep currents carry carbon down for centuries.'],
+  ['Carbon cycle', 'Which biological process removes CO₂ from the air? Give its word equation.', 'Photosynthesis: carbon dioxide + water → glucose + oxygen (using light energy and chlorophyll).'],
+  ['Carbon cycle', 'Which biological process releases CO₂ from living cells? Give its word equation.', 'Aerobic respiration: glucose + oxygen → carbon dioxide + water (+ energy).'],
+  ['Carbon cycle', 'How does feeding move carbon through an ecosystem?', 'Animals eat plants or other animals, passing carbon-containing compounds (carbohydrates, fats and proteins) along food chains.'],
+  ['Carbon cycle', 'What role do decomposers play in the carbon cycle?', 'Bacteria and fungi break down dead organisms and waste, carrying out aerobic respiration that returns CO₂ to the air and nutrients to soil.'],
+  ['Carbon cycle', 'What is combustion, and how does it affect atmospheric CO₂?', 'Burning a fuel in oxygen (e.g. coal, oil, gas or wood), which rapidly releases stored carbon into the atmosphere as CO₂.'],
+  ['Carbon cycle', 'How does fossilisation lock carbon away from the atmosphere?', 'Dead plants and marine plankton are buried under mud or water without oxygen, stopping decay; heat and pressure slowly form coal, oil, gas or limestone.'],
+  ['Atmospheric balance', 'How did natural processes keep atmospheric CO₂ balanced before the Industrial Revolution?', 'Natural CO₂ release (respiration, decay, ocean outgassing) was closely matched by natural uptake (photosynthesis and ocean dissolving).'],
+  ['Atmospheric balance', 'How has atmospheric CO₂ changed since pre-industrial times (1750)?', 'It has risen from about 280 ppm in 1750 to over 425 ppm today — an increase of more than 50%.'],
+  ['Atmospheric balance', 'Why does burning fossil fuels upset atmospheric balance so sharply?', 'It releases carbon that was locked underground for millions of years far faster than plants and oceans can absorb it.'],
+  ['Atmospheric balance', 'Give two ways deforestation increases atmospheric CO₂.', '1) Burning or rotting cleared trees releases stored carbon; 2) fewer trees remain to absorb CO₂ by photosynthesis.'],
+  ['Atmospheric balance', 'Why does draining a peat bog release large amounts of CO₂?', 'Waterlogged peat lacks oxygen so decay is tiny; draining lets air (oxygen) in, allowing microbes to decompose the peat and respire CO₂.'],
+  ['Greenhouse & oceans', 'What is the difference between the natural and enhanced greenhouse effects?', 'The natural effect keeps Earth liveable at ~15 °C (instead of −18 °C); the enhanced effect is extra warming caused by human greenhouse gas emissions.'],
+  ['Greenhouse & oceans', 'How do greenhouse gases warm Earth’s atmosphere?', 'Short-wave sunlight passes through and warms Earth’s surface; greenhouse gases absorb the outgoing long-wave infrared heat and re-radiate some back down.'],
+  ['Greenhouse & oceans', 'Name three important greenhouse gases in Earth’s atmosphere.', 'Carbon dioxide (CO₂), methane (CH₄) and water vapour (H₂O) (also nitrous oxide, N₂O).'],
+  ['Greenhouse & oceans', 'What causes ocean acidification? Give the word equation.', 'Extra CO₂ dissolving in seawater reacts with water: carbon dioxide + water → carbonic acid (CO₂ + H₂O → H₂CO₃), lowering pH.'],
+  ['Greenhouse & oceans', 'Why does lower ocean pH harm organisms such as mussels, pteropods and corals?', 'More acidic water reduces available carbonate ions, making it harder for marine organisms to build and maintain calcium carbonate shells and skeletons.'],
+  ['Restoring balance', 'What is a carbon sink? Give two Scottish examples.', 'A natural reservoir that absorbs more CO₂ than it releases, e.g. growing native Scottish woodlands and healthy rewetted peatlands (Flow Country).'],
+  ['Restoring balance', 'What does “net zero” mean?', 'Cutting greenhouse gas emissions as close to zero as possible and balancing any remaining emissions with an equal amount removed from the air.'],
+  ['Restoring balance', 'How does rewetting a drained peatland help restore atmospheric balance?', 'Blocking drainage ditches raises the water table, shutting out oxygen so peat stops decaying and new sphagnum moss locks away fresh carbon.'],
+  ['Restoring balance', 'What is carbon capture and storage (CCS)?', 'Capturing CO₂ from industrial chimneys or power plants and pumping it deep underground for permanent storage (e.g. depleted North Sea gas fields).'],
+  ['Restoring balance', 'Why can tree planting alone not solve climate change?', 'Fossil fuel emissions are too huge for forests alone to absorb, and young trees take decades to grow — we must cut emissions first AND protect sinks.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Earth’s carbon stores', x: `Carbon dioxide makes up only about [[0.04%|4%|21%|78%]] of Earth’s dry atmosphere, yet small changes strongly affect global climate. The largest rapid-exchange store of carbon on Earth’s surface is the [[oceans|atmosphere|woodlands|rivers]], which hold over forty times more carbon than the air. In Scotland, waterlogged bogs such as the [[Flow Country|Cairngorms|Pentlands|Trossachs]] lock away hundreds of millions of tonnes of carbon in deep [[peat|granite|chalk|sand]]. Over millions of years, buried marine organisms and plants form [[fossil fuels|ozone|oxygen|nitrogen]] and limestone rock.` },
+  { h: 'The carbon cycle', x: `Green plants and phytoplankton remove carbon dioxide from the air during [[photosynthesis|respiration|combustion|evaporation]] to make glucose. Living organisms release carbon dioxide back into the atmosphere through [[aerobic respiration|fossilisation|sedimentation|condensation]]. Carbon compounds move from producers to consumers through [[feeding|combustion|dissolving|weathering]]. When plants and animals die, microbes break down their remains by [[decomposition|photosynthesis|distillation|evaporation]], releasing more carbon dioxide. Burning coal, oil or natural gas rapidly returns locked-up carbon to the air via [[combustion|pollination|transpiration|filtration]].` },
+  { h: 'Atmospheric balance', x: `Before the Industrial Revolution, atmospheric carbon dioxide stayed steady at around [[280 ppm|120 ppm|650 ppm|1,000 ppm]] because natural uptake matched natural release. Today, human activities have pushed levels above [[425 ppm|250 ppm|310 ppm|800 ppm]]. Cutting down large areas of forest, known as [[deforestation|reforestation|fossilisation|acidification]], both releases stored carbon and removes trees that would absorb carbon dioxide. Draining wet peatlands lets [[oxygen|nitrogen|argon|helium]] enter the soil so microbes decay the peat rapidly. When emissions exceed uptake by natural sinks, atmospheric carbon dioxide [[increases|drops to zero|freezes|stays constant]].` },
+  { h: 'Enhanced greenhouse effect & oceans', x: `Earth’s natural greenhouse effect keeps the average surface temperature around [[15 °C|−18 °C|45 °C|0 °C]] instead of freezing solid. Short-wave solar radiation warms the ground, which then emits long-wave [[infrared|ultraviolet|gamma|X-ray]] heat radiation back towards space. Extra carbon dioxide and [[methane|oxygen|nitrogen|argon]] trap more of this heat, causing the enhanced greenhouse effect. Roughly a quarter of human CO₂ emissions dissolve in seawater, reacting with water to form [[carbonic acid|hydrochloric acid|nitric acid|sodium hydroxide]]. This lowers ocean [[pH|salinity|depth|tides]] and makes it harder for shellfish and corals to build calcium carbonate shells.` },
+  { h: 'Restoring balance & carbon sinks', x: `A natural reservoir that absorbs more carbon dioxide than it releases is called a carbon [[sink|source|fuel|acid]]. Blocking drainage ditches to rewet Scottish peatlands slows [[microbial decay|photosynthesis|solar radiation|wind speed]] and lets new sphagnum moss trap carbon. Expanding native Scottish [[woodlands|car parks|peat mines|coal seams]] locks carbon into growing trunks, roots and soil. Reaching [[net zero|zero oxygen|double emissions|an ice age]] means balancing any remaining emissions with an equal amount removed from the atmosphere. Capturing industrial CO₂ and storing it deep beneath the North Sea is called [[carbon capture and storage|ocean acidification|deforestation|aerobic respiration]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can name Earth’s main carbon stores and explain why soils, oceans and Scottish peatlands matter.', 'SCN 4-05b'],
+  ['I can describe how photosynthesis, aerobic respiration, feeding and decomposition cycle carbon through living things.', 'SCN 4-05b'],
+  ['I can explain how combustion, ocean exchange and fossilisation move carbon between rock, water and air.', 'SCN 4-05b'],
+  ['I can explain how natural processes kept atmospheric CO₂ balanced before large-scale human emissions.', 'SCN 4-05b'],
+  ['I can explain how burning fossil fuels, deforestation and draining peatlands disrupt atmospheric CO₂ balance.', 'SCN 4-05b'],
+  ['I can distinguish the natural greenhouse effect from the enhanced greenhouse effect.', 'SCN 4-05b'],
+  ['I can explain how extra atmospheric CO₂ causes ocean acidification (CO₂ + H₂O → carbonic acid) and affects marine life.', 'SCN 4-05b'],
+  ['I can evaluate ways to restore balance, including emission cuts, peatland restoration, native woodlands and carbon capture.', 'SCN 4-05b']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: Earth globe with orbiting CO₂ arrows & leaf ---------- */
+(() => {
+  const g = $('#heroCarbon'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000, ang = s * 0.55, bob = Math.sin(s * 1.4) * 4;
+    const cx = 245, cy = 220, r = 92;
+    let h = `<circle cx="${cx}" cy="${cy}" r="${r + 22}" fill="#66d9e8" opacity=".16"/>`;
+    h += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1971c2" stroke="#96f2d7" stroke-width="3"/>`;
+    // Stylised continents
+    h += `<path d="M185,172 Q212,152 246,162 Q265,175 248,200 Q228,215 204,205 Q182,198 185,172 Z" fill="#20c997" opacity=".92"/>`;
+    h += `<path d="M252,218 Q282,206 308,225 Q315,254 288,275 Q262,272 250,248 Z" fill="#38d9a9" opacity=".88"/>`;
+    h += `<path d="M192,240 Q212,232 224,252 Q218,276 196,268 Z" fill="#2b8a3e" opacity=".82"/>`;
+    // Orbiting CO₂ ring
+    h += `<ellipse cx="${cx}" cy="${cy}" rx="126" ry="52" transform="rotate(-22 ${cx} ${cy})" fill="none" stroke="#ebfbee" stroke-width="2.5" stroke-dasharray="10 8" opacity=".75"/>`;
+    // Orbiting CO₂ molecules (2 opposite dots)
+    for (let k = 0; k < 2; k++) {
+      const a = ang + k * Math.PI;
+      const ox = Math.cos(a) * 126, oy = Math.sin(a) * 52;
+      const rad = -22 * Math.PI / 180;
+      const px = cx + ox * Math.cos(rad) - oy * Math.sin(rad);
+      const py = cy + ox * Math.sin(rad) + oy * Math.cos(rad);
+      h += `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><rect x="-22" y="-11" width="44" height="22" rx="11" fill="${k ? '#0b1f3a' : '#ebfbee'}" stroke="#96f2d7" stroke-width="1.5"/><text x="0" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="${k ? '#66d9e8' : '#0b1f3a'}">CO₂</text></g>`;
+    }
+    // Floating leaf (photosynthesis symbol)
+    h += `<g transform="translate(148 ${(146 + bob).toFixed(1)}) rotate(-18)"><path d="M0,24 Q-16,4 4,-18 Q24,4 8,24 Z" fill="#63e6be" stroke="#0b1f3a" stroke-width="1.8"/><line x1="4" y1="26" x2="4" y2="-10" stroke="#0b1f3a" stroke-width="1.8"/></g>`;
+    // Curved cycle arrows top & bottom
+    h += `<path d="M180,115 A118,118 0 0,1 312,126" fill="none" stroke="#96f2d7" stroke-width="3" stroke-linecap="round"/>`;
+    h += `<polygon points="318,131 304,129 313,117" fill="#96f2d7"/>`;
+    h += `<path d="M310,322 A118,118 0 0,1 180,316" fill="none" stroke="#66d9e8" stroke-width="3" stroke-linecap="round"/>`;
+    h += `<polygon points="174,312 188,312 180,325" fill="#66d9e8"/>`;
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Earth's carbon stores ---------- */
+(() => {
+  const STORES = [
+    {
+      e: '💨', n: 'Atmosphere', size: '~880 GtC', val: 880, col: '#339af0',
+      form: 'Carbon dioxide (CO₂) and methane (CH₄) gases.',
+      time: 'Years to centuries (changes rapidly with human emissions).',
+      why: 'Even though air is one of the smallest stores (only ~0.04% CO₂), it directly controls Earth’s greenhouse warming.',
+      scot: 'Scottish weather stations and global observatories track CO₂ rising from 280 ppm (1750) to over 425 ppm today.'
+    },
+    {
+      e: '🌳', n: 'Biosphere', size: '~550 GtC', val: 550, col: '#2f9e44',
+      form: 'Organic carbon compounds (carbohydrates, proteins, fats) in plants, animals and microbes.',
+      time: 'Days to decades (fast biological cycle).',
+      why: 'Plants absorb ~120 GtC/yr via photosynthesis, locking carbon into wood, leaves and roots.',
+      scot: 'Caledonian Scots pine woods, kelp forests and heather moorland are living carbon stores.'
+    },
+    {
+      e: '🟤', n: 'Soils & peatlands', size: '~2,400 GtC', val: 2400, col: '#8d5524',
+      form: 'Humus, dead plant matter, peat and soil microorganisms.',
+      time: 'Decades to thousands of years (if kept wet and undisturbed).',
+      why: 'Soils hold nearly three times more carbon than the entire atmosphere. Waterlogged peat stops decay because oxygen is kept out.',
+      scot: 'Scotland’s Flow Country (Caithness & Sutherland) stores ~400 million tonnes of carbon — a UNESCO World Heritage peatland.'
+    },
+    {
+      e: '🌊', n: 'Oceans', size: '~38,000 GtC', val: 38000, col: '#1971c2',
+      form: 'Dissolved CO₂, carbonic acid, hydrogencarbonate ions and marine organisms.',
+      time: 'Surface water: years; deep ocean: centuries to millennia.',
+      why: 'Oceans absorb roughly 25% of human CO₂ emissions — slowing atmospheric warming, but causing ocean acidification.',
+      scot: 'Cold North Atlantic and North Sea waters dissolve more CO₂ than warm tropical seas.'
+    },
+    {
+      e: '🪨', n: 'Fossil fuels & rocks', size: '60,000,000+ GtC', val: 60000000, col: '#495057',
+      form: 'Limestone & chalk (CaCO₃) plus coal, crude oil and natural gas (~4,000 GtC accessible fossil fuels).',
+      time: 'Millions of years (slow geological cycle).',
+      why: 'Earth’s largest carbon vault by far. Normally locked safely underground until humans mine and burn fossil fuels.',
+      scot: 'Scotland’s Carboniferous coal seams and North Sea oil & gas formed from ancient swamps and marine plankton.'
+    }
+  ];
+  let cur = 0;
+  $('#stCards').innerHTML = STORES.map((s, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${s.e}</span>${s.n}<span class="sub-t">${s.size}</span></button>`).join('');
+
+  const draw = () => {
+    $$('#stCards .src-card').forEach(b => b.classList.toggle('on', +b.dataset.i === cur));
+    const d = STORES[cur];
+    // Log-scale comparative bar chart so Atmosphere (880) and Rocks (60M) are both clearly visible
+    const maxLog = Math.log10(100000000);
+    let h = `<rect width="420" height="255" fill="${CL['surface-2']}"/>`;
+    h += `<text x="16" y="24" font-size="12" font-weight="800" fill="${CL.ink}">Relative carbon store size (log scale · GtC)</text>`;
+    h += `<text x="404" y="24" text-anchor="end" font-size="10.5" fill="${CL['ink-2']}">Each grid step = ×10</text>`;
+    // Grid lines for 10^2, 10^3, 10^4, 10^5, 10^6, 10^7, 10^8
+    const bx = 128, bw = 270;
+    const sup = { 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷' };
+    [3, 4, 5, 6, 7].forEach(p => {
+      const gx = bx + ((p - 2) / (maxLog - 2)) * bw;
+      h += `<line x1="${gx.toFixed(1)}" y1="36" x2="${gx.toFixed(1)}" y2="220" stroke="${CL.line}" stroke-dasharray="3 3"/>`;
+      h += `<text x="${gx.toFixed(1)}" y="236" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">10${sup[p]}</text>`;
+    });
+    STORES.forEach((s, i) => {
+      const y = 44 + i * 35;
+      const frac = clamp((Math.log10(s.val) - 2) / (maxLog - 2), 0.08, 1);
+      const w = frac * bw;
+      const on = i === cur;
+      h += `<g class="stBar" data-i="${i}" style="cursor:pointer">`;
+      if (on) h += `<rect x="8" y="${y - 4}" width="404" height="31" rx="8" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="1.8"/>`;
+      h += `<text x="16" y="${y + 16}" font-size="11.5" font-weight="${on ? '800' : '600'}" fill="${on ? CL.accent : CL.ink}">${s.e} ${s.n}</text>`;
+      h += `<rect x="${bx}" y="${y + 3}" width="${w.toFixed(1)}" height="17" rx="6" fill="${s.col}" opacity="${on ? 1 : .58}"/>`;
+      h += `<text x="${Math.min(398, bx + w + 6).toFixed(1)}" y="${y + 16}" text-anchor="${bx + w > 320 ? 'end' : 'start'}" font-size="10.5" font-weight="700" fill="${bx + w > 320 ? '#fff' : CL.ink}">${s.size}</text>`;
+      h += `</g>`;
+    });
+    h += `<text x="210" y="250" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Click any bar or card above to inspect a carbon store</text>`;
+    $('#stSvg').innerHTML = h;
+    $('#stInfo').innerHTML = `<h3>${d.e} ${d.n} <span class="badge n">${d.size}</span></h3>
+      <dl class="kv">
+        <dt>Carbon form</dt><dd>${d.form}</dd>
+        <dt>Lock-up time</dt><dd>${d.time}</dd>
+        <dt>Why it matters</dt><dd>${d.why}</dd>
+        <dt>Scottish link</dt><dd>${d.scot}</dd>
+      </dl>`;
+  };
+  $('#stCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  $('#stSvg').addEventListener('click', e => { const g = e.target.closest('.stBar'); if (!g) return; cur = +g.dataset.i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 2. The carbon cycle ---------- */
+(() => {
+  const STAGES = [
+    {
+      id: 'photo', n: '☀️ Photosynthesis', short: 'Photosynthesis', dir: 'Air → Plants', badge: ['Removes CO₂ from air', 'g'],
+      eq: 'carbon dioxide + water → glucose + oxygen',
+      desc: 'Green plants, algae and ocean phytoplankton use sunlight to convert CO₂ from the air (or dissolved in water) into glucose, building stems, leaves and roots.',
+      rate: 'Fast natural uptake (~120 GtC/yr on land plus ~50 GtC/yr by marine phytoplankton).',
+      x1: 108, y1: 62, x2: 64, y2: 150, lx: 68, ly: 86, col: '#2b8a3e'
+    },
+    {
+      id: 'resp', n: '🫁 Aerobic respiration', short: 'Respiration', dir: 'Plants & animals → Air', badge: ['Adds CO₂ to air', 'w'],
+      eq: 'glucose + oxygen → carbon dioxide + water (+ energy)',
+      desc: 'All living cells — plants, animals and microbes — release energy from glucose continuously, day and night, returning CO₂ to the atmosphere.',
+      rate: 'Fast natural release (~60 GtC/yr from plants and animals).',
+      x1: 112, y1: 150, x2: 174, y2: 62, lx: 166, ly: 86, col: '#d97706'
+    },
+    {
+      id: 'feed', n: '🦌 Feeding', short: 'Feeding', dir: 'Plants → Animals', badge: ['Transfers carbon (not air)', 'n'],
+      eq: 'Plant biomass → Animal tissues (carbohydrates, fats, proteins)',
+      desc: 'Herbivores (like red deer) eat plants, and carnivores eat herbivores. Carbon compounds pass along food chains without entering the atmosphere.',
+      rate: 'Fast biological transfer within the biosphere.',
+      x1: 118, y1: 169, x2: 200, y2: 169, lx: 159, ly: 168, col: '#1864ab'
+    },
+    {
+      id: 'decomp', n: '🍄 Decomposition', short: 'Decomposition', dir: 'Dead matter → Soil & Air', badge: ['Adds CO₂ to air', 'w'],
+      eq: 'Dead organic matter + oxygen → CO₂ + water + soil minerals',
+      desc: 'Bacteria and fungi break down fallen leaves, dung and dead organisms. As decomposers carry out aerobic respiration, they return CO₂ to the air.',
+      rate: 'Fast in warm, airy soils (~59 GtC/yr); very slow in cold, waterlogged peat bogs.',
+      x1: 238, y1: 196, x2: 244, y2: 62, lx: 256, ly: 114, col: '#b45309'
+    },
+    {
+      id: 'comb', n: '🔥 Combustion', short: 'Combustion', dir: 'Fossil fuels → Air', badge: ['Adds CO₂ rapidly', 'b'],
+      eq: 'fuel (hydrocarbon / wood) + oxygen → carbon dioxide + water (+ heat)',
+      desc: 'Burning coal, oil, natural gas or cleared forests reacts carbon rapidly with oxygen, releasing huge amounts of CO₂ into the atmosphere.',
+      rate: 'Human-driven release (~10 GtC/yr) — thousands of times faster than fossilisation!',
+      x1: 82, y1: 254, x2: 138, y2: 62, lx: 70, ly: 214, col: '#c92a2a'
+    },
+    {
+      id: 'ocean', n: '🌊 Ocean exchange', short: 'Ocean exchange', dir: 'Air ⇌ Oceans', badge: ['Two-way exchange (net sink)', 'n'],
+      eq: 'CO₂ (gas) ⇌ CO₂ (dissolved) + H₂O ⇌ H₂CO₃ (carbonic acid)',
+      desc: 'CO₂ continually dissolves into surface seawater and diffuses back out. Cold seas absorb more CO₂; right now oceans absorb more than they release.',
+      rate: '~92 GtC/yr absorbed vs ~90 GtC/yr released (net sink of ~2–3 GtC/yr).',
+      x1: 332, y1: 62, x2: 368, y2: 146, lx: 368, ly: 96, col: '#1971c2'
+    },
+    {
+      id: 'foss', n: '⏳ Fossilisation', short: 'Fossilisation', dir: 'Dead organisms → Fuels & rock', badge: ['Slow lock-up (not air)', 'g'],
+      eq: 'Buried plankton / plants + heat + pressure (millions of yrs) → coal, oil, gas & limestone',
+      desc: 'When dead plants or marine plankton are buried without oxygen, decomposers cannot rot them fully. Over millions of years they form fossil fuels and limestone.',
+      rate: 'Extremely slow (<0.1 GtC/yr) — far too slow to replace fossil fuels humans burn.',
+      x1: 214, y1: 230, x2: 214, y2: 254, lx: 214, ly: 243, col: '#495057'
+    }
+  ];
+
+  let cur = 0;
+  const draw = () => {
+    const st = STAGES[cur];
+    let h = `<rect width="440" height="300" fill="${CL['surface-2']}"/>`;
+    // Sky / Atmosphere band
+    h += `<rect x="14" y="10" width="412" height="52" rx="12" fill="#339af0" opacity=".2" stroke="#339af0" stroke-width="1.5"/>`;
+    h += `<text x="220" y="33" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">💨 ATMOSPHERE (CO₂ gas · ~425 ppm)</text>`;
+    h += `<text x="220" y="50" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Dynamic balance of gases in the air</text>`;
+
+    // Land & Ocean blocks
+    h += `<rect x="14" y="144" width="276" height="94" rx="12" fill="#2f9e44" opacity=".12" stroke="${CL.line}"/>`;
+    h += `<rect x="298" y="144" width="128" height="94" rx="12" fill="#1971c2" opacity=".2" stroke="#1971c2"/>`;
+    h += `<text x="362" y="178" text-anchor="middle" font-size="24">🌊</text>`;
+    h += `<text x="362" y="200" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">Oceans</text>`;
+    h += `<text x="362" y="216" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Dissolved CO₂</text>`;
+    h += `<text x="362" y="229" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">&amp; marine shells</text>`;
+
+    // Plants, Animals, Soil boxes
+    h += `<rect x="24" y="152" width="92" height="34" rx="9" fill="${CL.surface}" stroke="#2f9e44" stroke-width="1.5"/>`;
+    h += `<text x="70" y="173" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">🌳 Plants</text>`;
+    h += `<rect x="202" y="152" width="80" height="34" rx="9" fill="${CL.surface}" stroke="#d97706" stroke-width="1.5"/>`;
+    h += `<text x="242" y="173" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">🦌 Animals</text>`;
+    h += `<rect x="146" y="198" width="136" height="32" rx="9" fill="${CL.surface}" stroke="#8d5524" stroke-width="1.5"/>`;
+    h += `<text x="214" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">🍄 Soil, Peat &amp; Decay</text>`;
+
+    // Deep rock / fossil fuels band
+    h += `<rect x="14" y="254" width="412" height="38" rx="10" fill="#495057" opacity=".2" stroke="${CL.line}"/>`;
+    h += `<text x="220" y="278" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">🪨 Fossil Fuels (Coal, Oil, Gas) &amp; Limestone Rock</text>`;
+
+    // Arrows for each stage
+    STAGES.forEach((p, i) => {
+      const on = i === cur;
+      const op = on ? 1 : 0.28;
+      const w = on ? 3.8 : 2;
+      h += `<g class="cyArr" data-i="${i}" style="cursor:pointer">`;
+      h += arrow(p.x1, p.y1, p.x2, p.y2, w, p.col, op, p.id === 'foss' ? '5 3' : '');
+      if (p.id === 'ocean') {
+        h += arrow(352, 146, 316, 62, w * 0.85, '#0ca678', op, '4 3');
+      }
+      const lbl = p.short;
+      const pillW = Math.max(58, lbl.length * 5.6 + 12);
+      const px = clamp(p.lx, pillW / 2 + 6, 434 - pillW / 2);
+      h += `<rect x="${(px - pillW / 2).toFixed(1)}" y="${p.ly - 10}" width="${pillW.toFixed(1)}" height="20" rx="10" fill="${on ? p.col : CL.surface}" stroke="${p.col}" stroke-width="${on ? 2 : 1.2}" opacity="${on ? 1 : .92}"/>`;
+      h += `<text x="${px.toFixed(1)}" y="${p.ly + 4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${on ? '#fff' : CL.ink}">${lbl}</text>`;
+      h += `</g>`;
+    });
+
+    $('#cySvg').innerHTML = h;
+    $('#cyInfo').innerHTML = `<h3>${st.n}</h3>
+      <div><span class="badge ${st.badge[1]}">${st.badge[0]}</span><span class="badge n">${st.dir}</span></div>
+      <div class="eq">${st.eq}</div>
+      <p style="margin:0 0 .55em">${st.desc}</p>
+      <p class="small muted" style="margin:0"><b>Speed / scale:</b> ${st.rate}</p>`;
+  };
+
+  const getBtn = segOpts('#cyBtns', STAGES.map(s => s.n), 0, i => { cur = i; draw(); });
+  $('#cySvg').addEventListener('click', e => {
+    const g = e.target.closest('.cyArr'); if (!g) return;
+    cur = +g.dataset.i;
+    $$('#cyBtns button').forEach((b, i) => b.classList.toggle('on', i === cur));
+    draw();
+  });
+  onTheme(draw);
+
+  sorter($('#cySort'), [
+    { id: 'add', label: '⬆️ Adds CO₂ to air' },
+    { id: 'rem', label: '⬇️ Removes CO₂ from air' },
+    { id: 'tr', label: '🔄 Transfers carbon (not entering air)' }
+  ], [
+    { t: 'Aerobic respiration in animals & plants', b: 'add' },
+    { t: 'Burning natural gas to heat a home', b: 'add' },
+    { t: 'Decomposition of dead leaves by soil bacteria', b: 'add' },
+    { t: 'Draining a peat bog so it dries and decays', b: 'add' },
+    { t: 'Photosynthesis in a Scots pine forest', b: 'rem' },
+    { t: 'CO₂ dissolving into cold North Atlantic seawater', b: 'rem' },
+    { t: 'Ocean phytoplankton growing in spring sunlight', b: 'rem' },
+    { t: 'A red deer grazing on heather shoots', b: 'tr' },
+    { t: 'Dead marine plankton turning into crude oil', b: 'tr' },
+    { t: 'Fallen moss compacting into waterlogged peat', b: 'tr' }
+  ]);
+})();
+
+/* ---------- 3. Atmospheric balance simulator ---------- */
+(() => {
+  const fos = $('#balFos'), def = $('#balDef'), ref = $('#balRef'), svg = $('#balSvg');
+  const PRESETS = [
+    { n: 'Pre-industrial (1750)', f: 0, d: 0, r: 0 },
+    { n: 'Today (~2025)', f: 10, d: 1.5, r: 0.5 },
+    { n: 'High emissions', f: 14, d: 3.5, r: 0 },
+    { n: 'Net-zero pathway', f: 2, d: 0.5, r: 2.5 }
+  ];
+
+  const draw = () => {
+    const F = +fos.value, D = +def.value, R = +ref.value;
+    $('#balFosV').textContent = F.toFixed(1) + ' GtC/yr';
+    $('#balDefV').textContent = D.toFixed(1) + ' GtC/yr';
+    $('#balRefV').textContent = R.toFixed(1) + ' GtC/yr';
+
+    const natUp = 209; // ~119 land resp/decay + 90 ocean outgassing
+    const natDownBase = 209; // balanced in 1750
+    const humanEmit = F + D;
+    // Natural land & ocean sinks absorb ~48% of excess human emissions (saturates slightly at high emissions)
+    const extraSink = humanEmit > 0 ? Math.min(humanEmit * 0.48, 6.2) : 0;
+    const netAir = +(humanEmit - extraSink - R).toFixed(1);
+    const totalUp = +(natUp + humanEmit).toFixed(1);
+    const totalDown = +(natDownBase + extraSink + R).toFixed(1);
+
+    // Estimate illustrative 2050 CO₂ ppm and Ocean pH from scenario
+    const isPreInd = F === 0 && D === 0 && R === 0;
+    const ppmNow = isPreInd ? 280 : 425;
+    // 1 GtC remaining in atmosphere ≈ 0.47 ppm/yr; project 25 years forward from today (or hold 280 in 1750)
+    const ppm2050 = isPreInd ? 280 : Math.round(clamp(425 + netAir * 0.47 * 25, 340, 620));
+    const oceanPh = (8.20 - ((ppm2050 - 280) / 145) * 0.13).toFixed(2);
+
+    let h = `<rect width="420" height="265" fill="${CL['surface-2']}"/>`;
+    // Atmosphere box top
+    const airCol = netAir > 1.5 ? '#c92a2a' : netAir > 0.2 ? '#d97706' : '#2b8a3e';
+    h += `<rect x="20" y="14" width="380" height="58" rx="12" fill="${airCol}" opacity=".16" stroke="${airCol}" stroke-width="2"/>`;
+    h += `<text x="210" y="36" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">Atmosphere · Net change: ${netAir > 0 ? '+' : ''}${netAir.toFixed(1)} GtC/yr</text>`;
+    h += `<text x="210" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="${airCol}">${isPreInd ? 'Pre-industrial equilibrium: 280 ppm CO₂' : `Today: 425 ppm → 25-year trend: ${ppm2050} ppm`}</text>`;
+
+    // Left: Flows UP (sources)
+    const upW = clamp(4 + (humanEmit / 18) * 14, 4, 18);
+    h += arrow(85, 166, 85, 78, 5, '#868e96', .65);
+    h += `<text x="85" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Natural release</text>`;
+    h += `<text x="85" y="196" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">209 GtC/yr</text>`;
+
+    if (humanEmit > 0) {
+      h += arrow(166, 166, 166, 78, upW * 0.55, '#c92a2a', .92);
+    }
+    h += `<text x="166" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c92a2a">Human emissions</text>`;
+    h += `<text x="166" y="196" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">+${humanEmit.toFixed(1)} GtC/yr</text>`;
+
+    // Right: Flows DOWN (sinks)
+    h += arrow(260, 78, 260, 166, 5.5, '#1971c2', .8);
+    h += `<text x="260" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1971c2">Natural sinks</text>`;
+    h += `<text x="260" y="196" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">−${(natDownBase + extraSink).toFixed(1)} GtC/yr</text>`;
+
+    if (R > 0) {
+      h += arrow(346, 78, 346, 166, clamp(3 + R * 1.4, 3, 10), '#2b8a3e', .92);
+    }
+    h += `<text x="346" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b8a3e">Restoration</text>`;
+    h += `<text x="346" y="196" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">−${R.toFixed(1)} GtC/yr</text>`;
+
+    // Bottom ppm gauge bar (280 to 600 ppm)
+    h += `<rect x="20" y="214" width="380" height="40" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    h += `<text x="30" y="230" font-size="10" font-weight="700" fill="${CL['ink-2']}">CO₂ scale: 280 ppm (1750)</text>`;
+    h += `<text x="390" y="230" text-anchor="end" font-size="10" font-weight="700" fill="${CL['ink-2']}">600 ppm</text>`;
+    h += `<rect x="30" y="236" width="360" height="10" rx="5" fill="${CL['surface-2']}"/>`;
+    const pos = clamp((ppm2050 - 280) / (600 - 280), 0, 1) * 360;
+    const posNow = ((425 - 280) / (600 - 280)) * 360;
+    h += `<rect x="30" y="236" width="${Math.max(8, pos).toFixed(1)}" height="10" rx="5" fill="${airCol}"/>`;
+    h += `<line x1="${(30 + posNow).toFixed(1)}" y1="233" x2="${(30 + posNow).toFixed(1)}" y2="249" stroke="${CL.ink}" stroke-width="2"/>`;
+    h += `<circle cx="${(30 + pos).toFixed(1)}" cy="241" r="5" fill="${airCol}" stroke="#fff" stroke-width="1.5"/>`;
+
+    svg.innerHTML = h;
+
+    const status = isPreInd ? ['Natural equilibrium', 'g'] : netAir <= 0 ? ['Stabilising / Net zero', 'g'] : netAir <= 3 ? ['Slowing accumulation', 'w'] : ['Rapid CO₂ build-up', 'b'];
+    $('#balInfo').innerHTML = `<h3><span class="badge ${status[1]}">${status[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${netAir > 0 ? '+' : ''}${netAir.toFixed(1)}</div><div class="l">Net GtC/yr to air</div></div>
+        <div class="stat"><div class="n">${ppm2050}</div><div class="l">${isPreInd ? '1750 CO₂ (ppm)' : '25-yr CO₂ (ppm)'}</div></div>
+        <div class="stat"><div class="n">pH ${oceanPh}</div><div class="l">Surface ocean pH</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .45em">Total release: <b>${totalUp} GtC/yr</b> vs total uptake: <b>${totalDown} GtC/yr</b>.</p>
+      <p class="small muted" style="margin:0">${isPreInd ? 'In 1750, natural sources and natural sinks matched closely, keeping atmospheric CO₂ near 280 ppm and ocean pH around 8.20.' : netAir <= 0 ? 'Emissions are low enough for natural sinks and restoration to balance or draw down atmospheric CO₂, halting further warming.' : 'Because more carbon enters the air than leaves it each year, CO₂ keeps climbing and seawater becomes more acidic. Try cutting fossil fuels and boosting restoration!'}</p>`;
+  };
+
+  segOpts('#balPreset', PRESETS.map(p => p.n), 1, i => {
+    const p = PRESETS[i];
+    fos.value = p.f; def.value = p.d; ref.value = p.r;
+    draw();
+  });
+  [fos, def, ref].forEach(el => el.addEventListener('input', () => {
+    $$('#balPreset button').forEach(b => b.classList.remove('on'));
+    draw();
+  }));
+  onTheme(draw);
+
+  quiz($('#balQuiz'), [
+    qz('Which pair of processes both REMOVE carbon dioxide from the atmosphere?', 'Photosynthesis and dissolving in oceans', ['Aerobic respiration and combustion', 'Decomposition and feeding'], 'Plants/phytoplankton fix CO₂ by photosynthesis, and surface oceans dissolve CO₂ directly.'),
+    qz('Why does draining a Scottish peat bog increase atmospheric CO₂?', 'Oxygen enters the dry peat, allowing microbes to decompose it and respire CO₂', ['Peat turns into limestone rock', 'Water absorbs sunlight and blocks photosynthesis'], 'Waterlogged peat is anaerobic (oxygen-free), so carbon stays safely locked away.'),
+    qz('Roughly how much has atmospheric CO₂ risen since pre-industrial times (1750)?', 'From about 280 ppm to over 425 ppm', ['From 40 ppm to 80 ppm', 'It has stayed fixed at 280 ppm'], 'Human fossil fuel use and land-use change have raised atmospheric CO₂ by over 50%.'),
+    qz('Why is fossilisation unable to cancel out today’s fossil fuel burning?', 'Fossilisation takes millions of years, whereas humans burn fuels in decades', ['Fossilisation only happens in space', 'Fossil fuels do not contain carbon'], 'The slow geological loop is thousands of times slower than human combustion.')
+  ]);
+})();
+
+/* ---------- 4. Enhanced greenhouse effect & ocean acidification ---------- */
+(() => {
+  const sl = $('#ghPpm'), svg = $('#ghSvg');
+  const MODES = [
+    { n: 'No greenhouse gases (0 ppm)', ppm: 0 },
+    { n: 'Natural balance (280 ppm)', ppm: 280 },
+    { n: 'Today (425 ppm)', ppm: 425 },
+    { n: 'High CO₂ (650 ppm)', ppm: 650 }
+  ];
+
+  const draw = () => {
+    const ppm = +sl.value;
+    $('#ghPpmV').textContent = ppm === 0 ? '0 ppm (no greenhouse gases)' : ppm + ' ppm CO₂';
+    const temp = ppm === 0 ? -18.0 : +(14.0 + Math.log2(Math.max(ppm, 140) / 280) * 3.0).toFixed(1);
+    const trapPct = ppm === 0 ? 0 : Math.round(clamp(56 + (ppm / 700) * 34, 48, 92));
+    const ph = ppm === 0 ? 8.32 : +(8.20 - Math.max(0, ppm - 280) * 0.0009).toFixed(2);
+    const phDelta = +(8.20 - ph).toFixed(2);
+    const acidityRise = ppm <= 280 ? 0 : Math.round((Math.pow(10, phDelta) - 1) * 100);
+
+    let h = `<rect width="420" height="270" fill="#0b1f3a"/>`;
+    // Space label
+    h += `<text x="14" y="20" font-size="10.5" font-weight="700" fill="#a5d8ff">SPACE</text>`;
+    // Sun
+    h += `<circle cx="52" cy="40" r="22" fill="#ffd43b"/><circle cx="52" cy="40" r="28" fill="#ffd43b" opacity=".25"/>`;
+
+    // Greenhouse gas layer (opacity scales with ppm)
+    const ghOp = ppm === 0 ? 0.04 : clamp(0.16 + (ppm / 700) * 0.52, 0.16, 0.68);
+    h += `<rect x="0" y="64" width="420" height="46" fill="#ff922b" opacity="${ghOp.toFixed(2)}"/>`;
+    h += `<line x1="0" y1="64" x2="420" y2="64" stroke="#ffd8a8" stroke-dasharray="6 4" opacity=".5"/>`;
+    h += `<line x1="0" y1="110" x2="420" y2="110" stroke="#ffd8a8" stroke-dasharray="6 4" opacity=".5"/>`;
+    h += `<text x="210" y="84" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">${ppm === 0 ? 'No greenhouse gas blanket' : `Greenhouse gas layer (CO₂: ${ppm} ppm, CH₄, H₂O)`}</text>`;
+    h += `<text x="210" y="100" text-anchor="middle" font-size="10" fill="#ffe8cc">${ppm === 0 ? 'All heat escapes straight to space' : `Traps & re-radiates ~${trapPct}% of outgoing infrared heat`}</text>`;
+
+    // Lower atmosphere
+    h += `<rect x="0" y="110" width="420" height="86" fill="${ppm === 0 ? '#74c0fc' : '#a5d8ff'}" opacity=".25"/>`;
+
+    // Incoming solar radiation (short-wave yellow arrows)
+    h += arrow(64, 62, 118, 192, 3.5, '#ffd43b', .95);
+    h += arrow(96, 54, 150, 192, 3, '#ffd43b', .85);
+    h += `<text x="58" y="148" font-size="10" font-weight="700" fill="#ffd43b">Short-wave</text>`;
+    h += `<text x="58" y="160" font-size="10" font-weight="700" fill="#ffd43b">sunlight in</text>`;
+
+    // Outgoing IR heat (red/orange arrows)
+    h += arrow(195, 192, 195, 22, ppm === 0 ? 4 : 2.6, '#ff6b6b', .9);
+    h += `<text x="203" y="42" font-size="10" font-weight="700" fill="#ffa8a8">IR escaping</text>`;
+
+    // Re-radiated IR back to Earth (scales with ppm)
+    if (ppm > 0) {
+      const nBack = ppm < 300 ? 1 : ppm < 500 ? 2 : 3;
+      for (let k = 0; k < nBack; k++) {
+        const bx = 232 + k * 24;
+        h += arrow(bx, 112, bx - 10, 190, 2.8 + k * 0.4, '#ff922b', .95);
+      }
+      h += `<text x="260" y="148" font-size="10" font-weight="700" fill="#ffc078">Infrared heat</text>`;
+      h += `<text x="260" y="160" font-size="10" font-weight="700" fill="#ffc078">trapped &amp; returned</text>`;
+    }
+
+    // Ground (left) + Ocean (right)
+    h += `<rect x="0" y="196" width="248" height="74" fill="${ppm === 0 ? '#dee2e6' : '#2f9e44'}"/>`;
+    h += `<text x="124" y="226" text-anchor="middle" font-size="13" font-weight="800" fill="${ppm === 0 ? '#212529' : '#fff'}">Earth’s surface: ${temp > 0 ? '+' : ''}${temp} °C</text>`;
+    h += `<text x="124" y="246" text-anchor="middle" font-size="10.5" fill="${ppm === 0 ? '#495057' : '#ebfbee'}">${ppm === 0 ? 'Frozen planet (−18 °C)' : ppm <= 300 ? 'Liveable natural balance (~14–15 °C)' : 'Enhanced warming → climate change'}</text>`;
+
+    // Ocean acidification panel (bottom right)
+    const oCol = ph < 7.98 ? '#1864ab' : '#1971c2';
+    h += `<rect x="248" y="196" width="172" height="74" fill="${oCol}"/>`;
+    if (ppm > 280) {
+      h += arrow(334, 152, 334, 196, 2.8, '#66d9e8', .95);
+      h += `<text x="342" y="178" font-size="9.5" font-weight="700" fill="#66d9e8">CO₂ dissolves</text>`;
+    }
+    h += `<text x="334" y="218" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">Ocean · pH ${ph.toFixed(2)}</text>`;
+    h += `<text x="334" y="236" text-anchor="middle" font-size="10" fill="#d0ebff">CO₂ + H₂O → H₂CO₃</text>`;
+    h += `<text x="334" y="254" text-anchor="middle" font-size="10" font-weight="700" fill="${ph < 8.05 ? '#ffe066' : '#96f2d7'}">${ppm <= 280 ? '🐚 Shells healthy' : `🐚 +${acidityRise}% more acidic`}</text>`;
+
+    svg.innerHTML = h;
+
+    const status = ppm === 0 ? ['No greenhouse effect', 'n'] : ppm <= 300 ? ['Natural greenhouse effect', 'g'] : ppm <= 450 ? ['Enhanced greenhouse effect', 'w'] : ['Severe warming & acidification', 'b'];
+    $('#ghInfo').innerHTML = `<h3><span class="badge ${status[1]}">${status[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${temp} °C</div><div class="l">Global mean temp</div></div>
+        <div class="stat"><div class="n">${trapPct}%</div><div class="l">IR heat trapped</div></div>
+        <div class="stat"><div class="n">pH ${ph.toFixed(2)}</div><div class="l">Ocean surface pH</div></div>
+      </div>
+      <div class="eq">CO₂ + H₂O → H₂CO₃ (carbonic acid)</div>
+      <p class="small" style="margin:0">${ppm === 0 ? 'Without greenhouse gases, infrared heat escapes straight to space and Earth’s oceans would freeze over (−18 °C).' : ppm <= 300 ? 'Natural levels of CO₂, water vapour and methane keep Earth around 14–15 °C — ideal for liquid water and life.' : `Extra CO₂ traps more outgoing infrared radiation, warming land and seas while shifting weather patterns. Meanwhile, dissolved CO₂ forms carbonic acid, making seawater about <b>${acidityRise}% more acidic</b> than in 1750 and weakening calcium carbonate shells of mussels, pteropods and corals.`}</p>`;
+  };
+
+  segOpts('#ghMode', MODES.map(m => m.n), 2, i => { sl.value = MODES[i].ppm; draw(); });
+  sl.addEventListener('input', () => {
+    $$('#ghMode button').forEach(b => b.classList.remove('on'));
+    draw();
+  });
+  onTheme(draw);
+
+  quiz($('#ghQuiz'), [
+    qz('Which type of radiation is absorbed and trapped by greenhouse gases in the atmosphere?', 'Outgoing long-wave infrared heat radiation from Earth', ['Incoming ultraviolet light only', 'Sound waves from the oceans'], 'Short-wave sunlight passes through easily; greenhouse gases trap outgoing infrared heat.'),
+    qz('What would Earth’s average temperature be without the natural greenhouse effect?', 'Around −18 °C (frozen)', ['Around +15 °C', 'Around +60 °C'], 'The natural greenhouse effect warms Earth by ~33 °C, making life possible.'),
+    qz('What acid forms when excess atmospheric CO₂ dissolves in seawater?', 'Carbonic acid (H₂CO₃)', ['Hydrochloric acid (HCl)', 'Sulphuric acid (H₂SO₄)'], 'CO₂ + H₂O → H₂CO₃ lowers ocean pH.'),
+    qz('How does ocean acidification harm marine organisms like mussels and corals?', 'It makes it harder to build and maintain calcium carbonate (CaCO₃) shells', ['It removes all salt from seawater', 'It freezes coastal seas'], 'Lower pH reduces carbonate ions needed for shells and coral skeletons.')
+  ]);
+})();
+
+/* ---------- 5. Restoring balance & Scotland's carbon sinks ---------- */
+(() => {
+  const ACTIONS = [
+    {
+      id: 'peat', e: '🌾', n: 'Peatland restoration', sub: 'Flow Country', cut: 1.4, type: 'sink',
+      why: 'Blocking drainage ditches rewets damaged Scottish bogs (Peatland ACTION). Wet sphagnum moss stops peat oxidising into CO₂ and slowly locks away new carbon.'
+    },
+    {
+      id: 'wood', e: '🌲', n: 'Native woodlands', sub: 'Scots pine & oak', cut: 1.6, type: 'sink',
+      why: 'Planting mixed native woodlands (right tree in the right place — never on deep peat!) absorbs CO₂ through photosynthesis and stores carbon in wood and soil.'
+    },
+    {
+      id: 'clean', e: '⚡', n: 'Clean electricity & heat', sub: 'Wind, hydro & EVs', cut: 5.5, type: 'cut',
+      why: 'Scotland’s offshore wind, hydro, heat pumps and electric transport replace coal, oil and gas — stopping fossil carbon from entering the air in the first place.'
+    },
+    {
+      id: 'ccs', e: '🏭', n: 'Carbon capture (CCS)', sub: 'North Sea storage', cut: 1.5, type: 'sink',
+      why: 'Captures CO₂ from hard-to-abate industries (like cement) and pumps it permanently into depleted North Sea gas reservoirs (such as the Acorn project at St Fergus).'
+    },
+    {
+      id: 'eff', e: '♻️', n: 'Efficiency & low waste', sub: 'Insulation & food', cut: 2.0, type: 'cut',
+      why: 'Insulating buildings cuts heating fuel demand, while reducing food waste cuts both CO₂ and potent methane (CH₄) emissions from landfill.'
+    }
+  ];
+
+  const active = new Set(['peat', 'clean']);
+  $('#acCards').innerHTML = ACTIONS.map(a => `<button type="button" class="src-card" data-id="${a.id}" aria-pressed="${active.has(a.id)}"><span class="em">${a.e}</span>${a.n}<span class="sub-t">${a.sub} · −${a.cut} GtC/yr</span></button>`).join('');
+
+  const draw = () => {
+    $$('#acCards .src-card').forEach(b => {
+      const on = active.has(b.dataset.id);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    const base = 11.5; // today's human emissions (GtC/yr)
+    let cutEmit = 0, sinkGain = 0;
+    ACTIONS.forEach(a => {
+      if (!active.has(a.id)) return;
+      if (a.type === 'cut') cutEmit += a.cut; else sinkGain += a.cut;
+    });
+    const totalSave = +(cutEmit + sinkGain).toFixed(1);
+    const remaining = +(base - totalSave).toFixed(1);
+    const pct = Math.min(100, Math.round((totalSave / base) * 100));
+
+    let h = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+    // Top Scottish landscape strip showing active solutions
+    h += `<rect x="14" y="12" width="392" height="70" rx="12" fill="#e7f5ff" opacity=".85"/>`;
+    h += `<path d="M14,66 Q110,42 210,60 T406,56 L406,82 L14,82 Z" fill="#20c997" opacity=".45"/>`;
+    h += `<rect x="290" y="60" width="116" height="22" rx="0" fill="#1971c2" opacity=".6"/>`;
+    const spots = [
+      { id: 'peat', x: 52, y: 54, lbl: '🌾 Wet bog' },
+      { id: 'wood', x: 128, y: 54, lbl: '🌲 Woods' },
+      { id: 'eff', x: 204, y: 54, lbl: '♻️ Homes' },
+      { id: 'clean', x: 280, y: 50, lbl: '⚡ Wind' },
+      { id: 'ccs', x: 356, y: 56, lbl: '🏭 CCS' }
+    ];
+    spots.forEach(sp => {
+      const on = active.has(sp.id);
+      h += `<g opacity="${on ? 1 : .24}"><rect x="${sp.x - 32}" y="${sp.y - 16}" width="64" height="24" rx="8" fill="${on ? '#fff' : '#dee2e6'}" stroke="${on ? '#1971c2' : '#adb5bd'}"/><text x="${sp.x}" y="${sp.y}" text-anchor="middle" font-size="10" font-weight="800" fill="#1f1c18">${sp.lbl}</text></g>`;
+    });
+
+    // Waterfall / progress bars
+    const bx = 24, bw = 372;
+    const sc = v => clamp((v / base) * bw, 0, bw);
+    h += `<text x="${bx}" y="104" font-size="11.5" font-weight="800" fill="${CL.ink}">Global-scale equivalent emissions budget (baseline 11.5 GtC/yr)</text>`;
+
+    // Baseline bar
+    h += `<rect x="${bx}" y="114" width="${bw}" height="24" rx="7" fill="#c92a2a" opacity=".25" stroke="#c92a2a"/>`;
+    h += `<text x="${bx + 8}" y="130" font-size="10.5" font-weight="700" fill="${CL.ink}">Today’s emissions: 11.5 GtC/yr</text>`;
+
+    // Stacked reductions bar
+    const wCut = sc(cutEmit), wSink = sc(sinkGain), wRem = sc(Math.max(0, remaining));
+    h += `<rect x="${bx}" y="152" width="${bw}" height="28" rx="7" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    if (wRem > 0) h += `<rect x="${bx}" y="152" width="${wRem.toFixed(1)}" height="28" rx="7" fill="#c92a2a" opacity=".82"/>`;
+    if (wCut > 0) h += `<rect x="${(bx + wRem).toFixed(1)}" y="152" width="${wCut.toFixed(1)}" height="28" fill="#1971c2" opacity=".88"/>`;
+    if (wSink > 0) h += `<rect x="${(bx + wRem + wCut).toFixed(1)}" y="152" width="${Math.min(wSink, bw - wRem - wCut).toFixed(1)}" height="28" rx="5" fill="#2b8a3e" opacity=".9"/>`;
+
+    h += `<text x="210" y="198" text-anchor="middle" font-size="11.5" font-weight="800" fill="${remaining <= 0 ? '#2b8a3e' : CL.ink}">${remaining <= 0 ? '🎉 Net Zero achieved! (Net ' + remaining.toFixed(1) + ' GtC/yr)' : `Remaining net emissions: ${remaining.toFixed(1)} GtC/yr (${pct}% reduced)`}</text>`;
+
+    // Legend
+    h += `<rect x="24" y="216" width="12" height="12" rx="3" fill="#c92a2a"/><text x="42" y="226" font-size="10.5" fill="${CL['ink-2']}">Remaining</text>`;
+    h += `<rect x="122" y="216" width="12" height="12" rx="3" fill="#1971c2"/><text x="140" y="226" font-size="10.5" fill="${CL['ink-2']}">Emission cuts (${cutEmit.toFixed(1)})</text>`;
+    h += `<rect x="268" y="216" width="12" height="12" rx="3" fill="#2b8a3e"/><text x="286" y="226" font-size="10.5" fill="${CL['ink-2']}">Sinks &amp; CCS (${sinkGain.toFixed(1)})</text>`;
+    $('#acSvg').innerHTML = h;
+
+    const chosen = ACTIONS.filter(a => active.has(a.id));
+    const badge = remaining <= 0 ? ['Net zero reached', 'g'] : pct >= 60 ? ['Strong progress', 'n'] : pct >= 25 ? ['Partial cuts', 'w'] : ['High emissions', 'b'];
+    $('#acInfo').innerHTML = `<h3><span class="badge ${badge[1]}">${badge[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">−${totalSave}</div><div class="l">GtC/yr saved</div></div>
+        <div class="stat"><div class="n">${pct}%</div><div class="l">Towards net zero</div></div>
+        <div class="stat"><div class="n">${chosen.length}/5</div><div class="l">Actions active</div></div>
+      </div>
+      ${chosen.length ? `<ul class="clean small">${chosen.map(a => `<li><b>${a.e} ${a.n}:</b> ${a.why}</li>`).join('')}</ul>` : '<p class="small muted" style="margin:0">No actions selected yet. Toggle the cards above to see why reaching net zero needs both <b>clean energy cuts</b> and <b>carbon sinks</b>.</p>'}`;
+  };
+
+  $('#acCards').addEventListener('click', e => {
+    const b = e.target.closest('.src-card'); if (!b) return;
+    const id = b.dataset.id;
+    active.has(id) ? active.delete(id) : active.add(id);
+    draw();
+  });
+  $('#acAll').onclick = () => { ACTIONS.forEach(a => active.add(a.id)); draw(); };
+  $('#acNone').onclick = () => { active.clear(); draw(); };
+  onTheme(draw);
+
+  quiz($('#acQuiz'), [
+    qz('What is a carbon sink?', 'A reservoir that absorbs more carbon from the air than it releases', ['Any power station that burns coal', 'A gas that traps infrared heat'], 'Growing forests, healthy peatlands and oceans act as carbon sinks.'),
+    qz('Why should new forestry plantations NOT be planted on deep, wet Scottish peatlands?', 'Draining peat to plant trees releases huge amounts of stored soil carbon', ['Trees cannot photosynthesise in Scotland', 'Peat contains no carbon'], 'Right tree in the right place: wet peat locks far more carbon per hectare than drained forestry.'),
+    qz('What does reaching “net zero” mean?', 'Cutting emissions deeply and balancing any small remainder with carbon removal', ['Removing all carbon dioxide from Earth’s atmosphere', 'Stopping plants from respiring'], 'Earth still needs natural CO₂ (~280–350 ppm) for photosynthesis and warmth; net zero stops extra build-up.'),
+    qz('Why is cutting fossil fuel use essential even if we restore peatlands and plant trees?', 'Natural sinks alone cannot absorb current fossil emissions fast enough', ['Trees release only fossil fuels', 'Clean electricity produces carbonic acid'], 'Emission cuts do the heavy lifting; sinks and CCS balance the remaining emissions.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environmental Sampling and Pollution Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#0c8599; --accent-soft:#e3fafc; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#66d9e8; --accent-soft:#0d2c33; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#66d9e8; --accent-soft:#0d2c33; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+:root[data-theme="dark"] .btn.primary{color:#06252c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#06252c}}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e3fafc 0%,#66d9e8 18%,#1098ad 45%,#0b7285 72%,#06252c 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,3.9rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-50px;bottom:-48px;width:360px;opacity:.92;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-125px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+.grid2>*{min-width:0}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.38rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Compact data table inside info panels */
+table.mini{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:10px}
+table.mini th,table.mini td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.mini th{color:var(--ink-2);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+table.mini tr:last-child td{border-bottom:0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.2rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.7rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.pol-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+.pol-btn{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);cursor:pointer;transition:background .15s,border-color .15s}
+.pol-btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.pol-btn .ic{font-size:1.35rem;line-height:1.1;flex:none}
+.pol-btn .tt{font-weight:700;font-size:.9rem;display:block}
+.pol-btn .ds{font-size:.79rem;color:var(--ink-2);display:block;margin-top:2px}
+.pol-btn[aria-pressed="true"] .tt{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Materials: chemical changes · Chemistry · Fourth Level</div>
+    <h1>Environmental Sampling &amp; Pollution</h1>
+    <p class="sub">Sample water, soil and air like a field chemist. Trace dissolved oxygen and nitrates down a Scottish river, compare instant chemical probes with living indicator species, analyse real pollutant data, and test how science and policy clean up our environment.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-18a</span>
+      <span class="chip"><b>Water · Soil · Air</b> sampling</span>
+      <span class="chip"><b>SEPA &amp; LEZ</b> Scottish data</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroEnv"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#transect">1 · River transect</a>
+    <a href="#methods">2 · Chemical vs biological</a>
+    <a href="#pollutants">3 · Pollutant data</a>
+    <a href="#remediation">4 · Cleanup &amp; policy</a>
+    <a href="#sorting">5 · Indicator sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 RIVER SAMPLING TRANSECT -->
+<section class="topic" id="transect">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Scottish river sampling transect</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-18a</span><span class="tag">Field sampling</span><span class="tag">Oxygen sag curve</span></div>
+  <p class="lead">To locate a pollution source, environmental scientists sample systematically along a <b>transect</b> — taking measurements upstream of a suspected outfall, right beside it, and at regular distances downstream. Move the sampling probe from <b>0 km</b> to <b>10 km</b> along a Scottish burn past a farm slurry and sewage outfall at <b>3 km</b> to watch dissolved oxygen, nitrates, pH and indicator invertebrates respond.</p>
+
+  <div class="card">
+    <div class="slider">
+      <div class="sl-head"><span>Sampling distance downstream</span><b id="trDistV"></b></div>
+      <input type="range" id="trDist" min="0" max="10" step="0.5" value="0">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="trSvg" viewBox="0 0 420 282" role="img" aria-label="Scottish river sampling transect and oxygen sag graph"></svg>
+      <div class="info" id="trInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Why is oxygen lowest 1–2 km downstream rather than at the pipe itself?</b> Organic waste and nitrates enter at 3 km, triggering a huge boom in aerobic bacteria and algae. It takes time and river flow for bacteria to multiply and respire — using up dissolved O₂ and creating the classic <b>oxygen sag curve</b> before dilution and splashing over stones re-oxygenate the water downstream.</div>
+  </div>
+</section>
+
+<!-- 2 CHEMICAL VS BIOLOGICAL INDICATORS -->
+<section class="topic" id="methods">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Chemical testing vs biological indicator species</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-18a</span><span class="tag">Water, soil &amp; air</span><span class="tag">Indicator species</span></div>
+  <p class="lead">Good environmental monitoring combines <b>chemical tests</b> (probes, strips and air monitors that measure exact concentrations) with <b>biological indicator species</b> — living organisms whose presence or absence reveals how clean a habitat has been over time. Select each method below to inspect what it measures and how scientists interpret the results.</p>
+
+  <div class="card">
+    <h3>Sampling toolkit: probes &amp; living indicators</h3>
+    <div class="src-cards" id="mtCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="mtSvg" viewBox="0 0 400 235" role="img" aria-label="Environmental sampling method diagram"></svg>
+      <div class="info" id="mtInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — instant snapshot vs long-term record:</b> A chemical probe only tells you the water or air quality at the <b>exact moment</b> you dip it in. If a tank leaked slurry yesterday and washed away overnight, a chemical test today might read “clean”. Biological indicator species (like stonefly nymphs or bushy lichens) reveal <b>long-term</b> quality, because sensitive species die off if pollution occurs even briefly.</div>
+  </div>
+</section>
+
+<!-- 3 POLLUTANT DATA ANALYSER -->
+<section class="topic" id="pollutants">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Pollutant case-study data analyser</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-18a</span><span class="tag">Data analysis</span><span class="tag">Acid rain · NO₂ · Eutrophication</span></div>
+  <p class="lead">Collecting numbers is only half the job — scientists must <b>analyse patterns</b>, compare readings against legal or safe limits, trace the chemical <b>cause</b>, explain ecological and health <b>effects</b>, and design targeted <b>remedies</b>. Explore four major pollutant case studies relevant to Scotland.</p>
+
+  <div class="card">
+    <div class="seg" id="plSel" role="group" aria-label="Choose pollutant case study" style="margin-bottom:14px"></div>
+    <div class="grid2">
+      <svg class="scene" id="plSvg" viewBox="0 0 420 250" role="img" aria-label="Pollutant monitoring data chart"></svg>
+      <div class="info" id="plInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: sampling &amp; pollutant data</h3>
+    <div id="plQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 CLEANUP & POLICY SIMULATOR -->
+<section class="topic" id="remediation">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Cleanup &amp; policy simulator</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-18a</span><span class="tag">SEPA monitoring</span><span class="tag">Scotland LEZ</span></div>
+  <p class="lead">Science does not just measure damage — it guides engineering solutions and environmental law. In Scotland, the <b>Scottish Environment Protection Agency (SEPA)</b> monitors rivers, lochs and industrial sites, while <b>Low Emission Zones (LEZs)</b> operate in Glasgow, Edinburgh, Aberdeen and Dundee. Toggle the four measures below to test how chemistry, ecology and policy work together.</p>
+
+  <div class="card">
+    <div class="pol-grid" id="rmControls" role="group" aria-label="Environmental remediation controls"></div>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn primary" id="rmAll" type="button">Activate all measures</button>
+      <button class="btn" id="rmNone" type="button">Turn all off (baseline)</button>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="rmSvg" viewBox="0 0 420 255" role="img" aria-label="Scottish catchment cleanup simulator"></svg>
+      <div class="info" id="rmInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: cleanup &amp; environmental protection</h3>
+    <div id="rmQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 POLLUTANT & INDICATOR SORTER -->
+<section class="topic" id="sorting">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Pollutant &amp; indicator sorter</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-18a</span><span class="tag">Classification</span><span class="tag">Review</span></div>
+  <p class="lead">Field biologists and chemists must recognise at a glance whether an observation signals a clean habitat, a polluted habitat, or a pollution cause / cleanup action. Sort all 9 clues into the right buckets, then test your reasoning.</p>
+
+  <div class="card">
+    <h3>Sort the field clues</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="envSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: interpreting environmental evidence</h3>
+    <div id="soQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-18a. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-18a: <i>I can monitor the environment by collecting and analysing samples. I can interpret the results to inform others about levels of pollution and express a considered opinion on how science can help to protect our environment.</i> · Benchmarks: planning and carrying out environmental sampling (water, soil, air); biological indicator species (invertebrates &amp; lichens); analysing pollutant data across sites; causes, effects and remediation of pollution · Links: SCN 3-18a (acids, alkalis &amp; pH), SCN 4-03a (nitrogen cycle &amp; fertilisers).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Scottish Environment Protection Agency (SEPA) water classification guidance; Air Quality in Scotland monitoring network and Low Emission Zone reporting. River transects and simulator values are illustrative models grounded in Scottish environmental science.</p>
+    <p>S2 / S3 Science · Materials: chemical changes · Chemistry · Fourth Level · Related pages: <a href="SCN 3-18a - Chemical Changes - Acids, Alkalis and pH Lab.html" class="otherlink" data-file="SCN 3-18a - Chemical Changes - Acids, Alkalis and pH Lab.html">Acids, Alkalis and pH Lab (SCN 3-18a)</a> · <a href="SCN 4-03a - Planet Earth - Nitrogen Cycle and Fertilisers Lab.html" class="otherlink" data-file="SCN 4-03a - Planet Earth - Nitrogen Cycle and Fertilisers Lab.html">Nitrogen Cycle and Fertilisers Lab (SCN 4-03a)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "pollut4", "name": "S2/S3 Environmental Sampling and Pollution Lab", "file": "pollut4-progress.json", "topic": "environmental sampling and pollution", "emoji": "🌊", "links": {}};
+
+const FLASHCARDS = [
+  ['River sampling', 'Why do scientists sample a river both upstream and downstream of an outfall pipe?', 'To compare polluted downstream water against a clean upstream baseline and pinpoint where the pollutant enters.'],
+  ['River sampling', 'What happens to dissolved oxygen (O₂) just downstream of a sewage or slurry discharge?', 'It drops sharply because aerobic bacteria multiply and respire as they break down organic waste, consuming dissolved oxygen.'],
+  ['River sampling', 'What is the oxygen sag curve?', 'The dip and gradual recovery of dissolved oxygen with distance downstream from an organic pollution discharge.'],
+  ['River sampling', 'How does dissolved oxygen eventually recover further downstream?', 'Clean tributaries dilute the waste and splashing over rocks mixes fresh oxygen from the air back into the water.'],
+  ['River sampling', 'What does high turbidity (cloudiness) in a river sample indicate?', 'Suspended silt, soil run-off, sewage solids or dense algal blooms that block light from reaching underwater plants.'],
+  ['Chemical vs biological', 'What is a biological indicator species?', 'A living organism whose presence, absence or abundance shows the level of pollution in water or air.'],
+  ['Chemical vs biological', 'Name two freshwater invertebrates that indicate very clean, high-oxygen water.', 'Stonefly nymphs and mayfly nymphs (also caddisfly larvae).'],
+  ['Chemical vs biological', 'Which invertebrate is typical of moderately polluted river water?', 'Freshwater shrimp (Gammarus) or water hoglouse.'],
+  ['Chemical vs biological', 'Which organisms survive in heavily polluted, very low-oxygen river mud?', 'Bloodworms (chironomid larvae) and sludgeworms (Tubifex) — bloodworms contain haemoglobin to bind scarce oxygen.'],
+  ['Chemical vs biological', 'How do lichens on tree bark act as biological indicators of air pollution?', 'Bushy lichens (e.g. Usnea) only grow in very clean air; leafy lichens tolerate moderate SO₂; only crusty lichens or bare bark remain where SO₂ is high.'],
+  ['Chemical vs biological', 'Why is using both chemical probes and biological indicator species better than chemical testing alone?', 'Chemical probes give an instant snapshot of exact concentrations, while indicator species reveal long-term pollution over weeks or months.'],
+  ['Pollutants & effects', 'Which two main gases cause acid rain, and where do they come from?', 'Sulfur dioxide (SO₂) from burning coal/oil and nitrogen oxides (NOₓ) from vehicle engines and power stations.'],
+  ['Pollutants & effects', 'Why is normal unpolluted rain slightly acidic (around pH 5.6)?', 'Carbon dioxide (CO₂) in the air naturally dissolves in rainwater to form weak carbonic acid; acid rain is below pH 5.0.'],
+  ['Pollutants & effects', 'Give two ecological effects of acid rain on Scottish lochs and forests.', 'It lowers loch pH and leaches toxic aluminium ions from soil (harming fish gills and eggs) and damages tree needles and soil nutrients.'],
+  ['Pollutants & effects', 'What are NO₂ and PM₂.₅ in urban air pollution?', 'Nitrogen dioxide (NO₂, an irritating gas from engines) and fine particulate matter smaller than 2.5 µm (PM₂.₅) that penetrates deep into lungs.'],
+  ['Pollutants & effects', 'Explain the steps of eutrophication after fertiliser run-off enters a loch.', 'Extra nitrates/phosphates cause an algal bloom → light is blocked → submerged plants die → decomposing bacteria respire and use up O₂ → fish suffocate.'],
+  ['Pollutants & effects', 'Why are heavy metals (like lead or mercury) and microplastics a long-term hazard in rivers?', 'They do not break down easily and can bioaccumulate inside aquatic organisms, reaching higher concentrations up the food chain.'],
+  ['Remediation & policy', 'How can an acidified loch or acidic soil be neutralised chemically?', 'By adding powdered limestone (calcium carbonate, CaCO₃) — called liming — which reacts with and neutralises the acid.'],
+  ['Remediation & policy', 'What is flue-gas scrubbing (desulphurisation) at a power station?', 'Passing waste exhaust gases through an alkaline slurry (such as calcium carbonate or calcium oxide) to neutralise and trap SO₂ before release.'],
+  ['Remediation & policy', 'How do Scotland’s Low Emission Zones (LEZs) protect urban air quality?', 'They restrict older, high-polluting petrol and diesel vehicles from city centres (Glasgow, Edinburgh, Aberdeen, Dundee), cutting NO₂ and PM₂.₅.'],
+  ['Remediation & policy', 'How do farm buffer strips reduce river pollution?', 'Strips of grass, shrubs and trees along riverbanks trap soil silt and absorb excess nitrate and phosphate fertilisers before run-off reaches water.'],
+  ['Remediation & policy', 'How do reed beds and tertiary sewage treatment clean wastewater?', 'Microbes around reed roots and extra filtration stages break down organic waste, absorb nitrates/phosphates and trap heavy metals.'],
+  ['Data & analysis', 'Who monitors river, loch and industrial pollution across Scotland?', 'SEPA — the Scottish Environment Protection Agency (alongside local councils and the Air Quality in Scotland network).'],
+  ['Data & analysis', 'Why should you repeat measurements (e.g. three pH readings per site) during environmental sampling?', 'Repeating measurements reduces random error, spots outliers and lets you calculate a more reliable mean.'],
+  ['Data & analysis', 'A stream has pH 7.0 today, high O₂, yet only sludgeworms are found. What is the best conclusion?', 'An intermittent or recent pollution incident occurred previously — sensitive species died out even though today’s chemical snapshot looks clean.'],
+  ['Data & analysis', 'What is Scotland’s annual legal limit for urban nitrogen dioxide (NO₂)?', '40 µg/m³ annual mean (while the stricter World Health Organization health guideline is 10 µg/m³).']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'River transect sampling', x: `To locate a discharge pipe, scientists collect samples at regular intervals along a river [[transect|quadrat|food web|circuit]]. Measuring water upstream of a suspected source gives a clean [[baseline|pollutant|sludge|bloom]] for comparison. When sewage or farm slurry enters a burn, aerobic [[bacteria|stoneflies|lichens|stones]] multiply and use up dissolved [[oxygen|nitrogen|limestone|argon]]. This creates an oxygen sag curve before dilution and splashing help the river [[recover|acidify|evaporate|freeze]] further downstream.` },
+  { h: 'Chemical tests vs indicator species', x: `A digital pH meter or nitrate test strip gives an exact [[instant snapshot|five-year average|lichen map|weather forecast]] of water chemistry at the moment of sampling. By contrast, biological [[indicator|invasive|extinct|fossil]] species reveal long-term habitat quality. Finding plenty of [[stonefly nymphs|bloodworms|sludgeworms|rat-tailed maggots]] shows a burn is clean and oxygen-rich, whereas finding only [[sludgeworms|mayfly nymphs|bushy lichens|trout]] points to heavy organic pollution. On tree bark, bushy [[lichens|mosses|ferns|algae]] grow only where air sulfur dioxide is very low.` },
+  { h: 'Acid rain & urban air pollution', x: `Burning fossil fuels releases [[sulfur dioxide|oxygen gas|pure nitrogen|helium]] and nitrogen oxides, which dissolve in rainwater to form [[acid rain|alkali rain|salt water|neutral dew]]. In granite Highland catchments, acid rain lowers loch pH and leaches toxic [[aluminium|sodium|calcium|gold]] ions from soil. In busy cities, older diesel engines emit nitrogen dioxide and fine particles called [[PM₂.₅|CaCO₃|H₂O|O₂]] that trigger asthma. Scotland’s four city [[Low Emission Zones|quarries|peat bogs|landfills]] restrict the most polluting vehicles to cut urban air pollution.` },
+  { h: 'Nutrients, heavy metals & microplastics', x: `Excess nitrate and phosphate fertilisers washed off fields trigger rapid [[algal blooms|glaciation|liming|scrubbing]] in rivers and lochs. This chain of events leading to oxygen depletion is called [[eutrophication|neutralisation|distillation|evaporation]]. Unlike organic sewage, [[heavy metals|sugars|oxygen bubbles|raindrops]] such as lead and mercury do not break down in the environment. They build up inside organisms and concentrate up the food chain through [[bioaccumulation|photosynthesis|filtration|aeration]]. Tiny synthetic fibres shed from clothing and tyres are known as [[microplastics|pioneer species|nitrates|alkalis]].` },
+  { h: 'Remediation & monitoring', x: `Acidified lochs and soils can be neutralised by adding powdered limestone, which is [[calcium carbonate|sulfuric acid|sodium chloride|methane]]. Power stations remove acidic SO₂ from exhaust chimneys using alkaline [[flue-gas scrubbing|kick-sampling|eutrophication|combustion]]. Planting vegetated [[buffer strips|tarmac roads|slurry pipes|slag heaps]] beside farms traps fertiliser run-off before it enters burns. Constructed [[reed beds|coal plants|car parks|exhaust pipes]] filter metals and nutrients naturally from wastewater. In Scotland, water quality and environmental compliance are monitored by [[SEPA|NASA|CERN|FIFA]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can plan and carry out environmental sampling using chemical probes and tests (water pH, dissolved oxygen, nitrates, turbidity, soil pH and air quality).', 'SCN 4-18a'],
+  ['I can use freshwater biological indicator species (stonefly/mayfly nymphs, shrimp, bloodworms and sludgeworms) to assess river water quality.', 'SCN 4-18a'],
+  ['I can use bark lichens (bushy, leafy and crusty types) to estimate long-term sulfur dioxide air pollution.', 'SCN 4-18a'],
+  ['I can explain why chemical tests give an instant snapshot whereas biological indicator species reveal long-term environmental quality.', 'SCN 4-18a'],
+  ['I can analyse river transect and air-quality data across sampling sites to identify pollution sources and recovery zones.', 'SCN 4-18a'],
+  ['I can explain the causes and effects of acid rain (SO₂/NOₓ), urban air pollution (NO₂/PM₂.₅), nutrient run-off and heavy metals/microplastics.', 'SCN 4-18a'],
+  ['I can explain how chemical and ecological methods (liming with CaCO₃, flue-gas scrubbing, reed beds and buffer strips) reduce pollution.', 'SCN 4-18a'],
+  ['I can evaluate how monitoring agencies (such as SEPA) and policies (such as Scotland’s Low Emission Zones) protect the environment.', 'SCN 4-18a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: river sensor probe, pH droplets & clean-water mayfly ---------- */
+(() => {
+  const g = $('#heroEnv'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000;
+    const wave1 = Math.sin(s * 1.6) * 5, wave2 = Math.cos(s * 1.3) * 4;
+    const bob = Math.sin(s * 1.4) * 3;
+    const dropY = (s * 22) % 44;
+    const mx = 164 + Math.cos(s * 1.3) * 28, my = 152 + Math.sin(s * 2.1) * 14;
+    const flap = Math.abs(Math.sin(s * 18));
+
+    let h = '';
+    // Rippling river bands
+    h += `<path d="M50,272 Q150,${256 + wave1} 250,${272 - wave1} T410,270 L410,390 L50,390 Z" fill="#0b7285" opacity=".55"/>`;
+    h += `<path d="M50,295 Q155,${282 - wave2} 260,${298 + wave2} T410,295 L410,390 L50,390 Z" fill="#15aabf" opacity=".42"/>`;
+    h += `<ellipse cx="268" cy="276" rx="${34 + wave1 * 1.4}" ry="8" fill="none" stroke="#c5f6fa" stroke-width="2" opacity=".55"/>`;
+    h += `<ellipse cx="268" cy="276" rx="${56 - wave2 * 1.2}" ry="13" fill="none" stroke="#99e9f2" stroke-width="1.5" opacity=".32"/>`;
+
+    // Floating sensor meter & cable dipping into river
+    h += `<g transform="translate(0,${bob.toFixed(1)})">`;
+    h += `<path d="M230,136 C255,136 268,154 268,182" fill="none" stroke="#e3fafc" stroke-width="4" stroke-linecap="round"/>`;
+    // Handheld meter body
+    h += `<rect x="166" y="76" width="66" height="96" rx="14" fill="#06252c" stroke="#99e9f2" stroke-width="2.5"/>`;
+    h += `<rect x="176" y="88" width="46" height="34" rx="6" fill="#c5f6fa"/>`;
+    h += `<text x="199" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#06252c">pH 7.1</text>`;
+    h += `<text x="199" y="116" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0b7285">O₂ 10.8</text>`;
+    h += `<circle cx="187" cy="140" r="6" fill="#20c997"/><circle cx="211" cy="140" r="6" fill="#66d9e8"/>`;
+    h += `<rect x="182" y="154" width="34" height="6" rx="3" fill="#15aabf"/>`;
+    // Stainless sensor probe submerged in water
+    h += `<rect x="259" y="182" width="18" height="92" rx="7" fill="#e9ecef" stroke="#06252c" stroke-width="2"/>`;
+    h += `<rect x="262" y="256" width="12" height="24" rx="5" fill="#20c997"/>`;
+    h += `<circle cx="268" cy="268" r="3" fill="#fff"/>`;
+    h += `</g>`;
+
+    // Rising O2 bubbles & falling pH droplet
+    h += `<circle cx="292" cy="${265 - (dropY * 0.7)}" r="4.5" fill="#c5f6fa" opacity="${(1 - dropY / 50).toFixed(2)}"/>`;
+    h += `<circle cx="246" cy="${274 - (dropY * 0.9)}" r="3.5" fill="#99e9f2" opacity="${(1 - dropY / 48).toFixed(2)}"/>`;
+    // pH indicator droplet near left of probe
+    h += `<path d="M126,${196 + bob} C126,${196 + bob} 142,${216 + bob} 142,${226 + bob} A16,16 0 1,1 110,${226 + bob} C110,${216 + bob} 126,${196 + bob} 126,${196 + bob} Z" fill="#63e6be" opacity=".9"/>`;
+    h += `<text x="126" y="${230 + bob}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#06252c">pH</text>`;
+
+    // Animated clean-water mayfly indicator hovering above
+    h += `<g transform="translate(${mx.toFixed(1)} ${my.toFixed(1)})">`;
+    h += `<ellipse cx="-3" cy="${-9 - flap * 4}" rx="12" ry="${5 + flap * 3}" transform="rotate(-18 -3 -9)" fill="#ffffffcc"/>`;
+    h += `<ellipse cx="6" cy="${-8 - flap * 3}" rx="9" ry="${4 + flap * 2}" transform="rotate(14 6 -8)" fill="#c5f6faaa"/>`;
+    h += `<ellipse cx="0" cy="0" rx="12" ry="3.5" fill="#ffe066"/>`;
+    h += `<path d="M-12,0 L-26,-5 M-12,0 L-28,0 M-12,0 L-26,5" stroke="#fff3bf" stroke-width="1.3" stroke-linecap="round"/>`;
+    h += `</g>`;
+
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Scottish River Sampling Transect ---------- */
+(() => {
+  const sl = $('#trDist'), svg = $('#trSvg');
+
+  const calcO2 = d => {
+    if (d < 3) return +(11.0 - 0.08 * d).toFixed(1);
+    const x = d - 3;
+    const dip = 9.3 * ((x + 0.18) / 1.45) * Math.exp(1 - (x + 0.18) / 1.45);
+    return +clamp(10.8 - dip, 1.4, 11.0).toFixed(1);
+  };
+  const calcNit = d => {
+    if (d < 3) return +(2.2 + 0.25 * d).toFixed(1);
+    const x = d - 3;
+    return +(3.0 + 41.0 * Math.exp(-0.42 * x)).toFixed(1);
+  };
+  const calcPh = (d, o2) => d < 3 ? 7.1 : +(7.1 - (10.8 - o2) * 0.075).toFixed(1);
+
+  const zoneFor = (d, o2) => {
+    if (d < 3) return { name: 'Clean upland zone (upstream baseline)', badge: 'g', sepa: 'High', sp: 'Stonefly & mayfly nymphs', spNote: 'High-oxygen specialists thrive under stony riffles.', desc: 'Clear, cold water flowing off hillside heather. Very low nitrates and plenty of dissolved oxygen give our clean control reading.' };
+    if (d === 3) return { name: 'Outfall mixing zone (discharge pipe)', badge: 'w', sepa: 'Moderate → Poor', sp: 'Freshwater shrimp & few mayflies', spNote: 'Sensitive nymphs are starting to disappear right below the pipe.', desc: 'Farm slurry and poorly treated sewage enter at 3.0 km. Nitrate spikes sharply to 44 mg/L and water turns cloudy (high turbidity).' };
+    if (o2 < 5.5) return { name: 'Heavy pollution zone (oxygen sag trough)', badge: 'b', sepa: 'Bad / Poor', sp: 'Bloodworms & sludgeworms (Tubifex)', spNote: 'Bloodworms use red haemoglobin to trap scarce O₂ in muddy sediment.', desc: 'Aerobic bacteria boom as they break down organic sewage, consuming dissolved O₂ and releasing CO₂ (slightly lowering pH). Fish and clean-water nymphs cannot survive here.' };
+    if (o2 < 9.0) return { name: 'Recovery zone (re-aeration & dilution)', badge: 'w', sepa: 'Moderate', sp: 'Freshwater shrimp & water hoglouse', spNote: 'Moderate-tolerance invertebrates return as oxygen climbs above 5.5 mg/L.', desc: 'Clean tributaries dilute nitrates and splashing over rocks mixes O₂ from air back into the burn. Bacteria numbers fall as waste is used up.' };
+    return { name: 'Recovered clean zone (downstream)', badge: 'g', sepa: 'Good', sp: 'Mayfly & stonefly nymphs returning', spNote: 'Clean-water indicators recolonise once dissolved O₂ stays above 9 mg/L.', desc: 'By 9–10 km downstream, dilution, plant uptake and natural aeration have restored high oxygen and low nitrates.' };
+  };
+
+  const draw = () => {
+    const d = +sl.value;
+    const o2 = calcO2(d), nit = calcNit(d), ph = calcPh(d, o2), z = zoneFor(d, o2);
+    $('#trDistV').textContent = d.toFixed(1) + ' km' + (d === 3 ? ' (outfall pipe!)' : d < 3 ? ' (upstream)' : ' (downstream)');
+
+    const X = km => 42 + km * 33.6;
+    const YO2 = v => 246 - (v / 12) * 102;
+    const YN = v => 246 - (v / 50) * 102;
+
+    let s = '';
+    // Top river cross-section band (0..108)
+    s += `<defs><linearGradient id="rivGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#228be6"/><stop offset="28%" stop-color="#1c7ed6"/>
+      <stop offset="32%" stop-color="#7c6f2d"/><stop offset="48%" stop-color="#6b5b24"/>
+      <stop offset="72%" stop-color="#2b8a8e"/><stop offset="100%" stop-color="#15aabf"/>
+    </linearGradient></defs>`;
+    s += `<rect width="420" height="108" fill="${CL['surface-2']}"/>`;
+    // Riverbanks
+    s += `<rect x="0" y="18" width="420" height="22" fill="#8ce99a" opacity=".45"/>`;
+    s += `<rect x="0" y="78" width="420" height="30" fill="#8ce99a" opacity=".35"/>`;
+    // River channel
+    s += `<rect x="0" y="38" width="420" height="42" fill="url(#rivGrad)" opacity=".92"/>`;
+    // Flow chevrons
+    [22, 76, 178, 264, 344].forEach(fx => {
+      s += `<path d="M${fx},55 l7,4 l-7,4" fill="none" stroke="#ffffffaa" stroke-width="1.6" stroke-linecap="round"/>`;
+    });
+    // Outfall pipe at 3 km
+    const ox = X(3);
+    s += `<text x="${ox}" y="11" text-anchor="middle" font-size="9.5" font-weight="800" fill="${CL.bad}">Outfall (3 km)</text>`;
+    s += `<rect x="${ox - 7}" y="15" width="14" height="25" rx="3" fill="#495057" stroke="#212529" stroke-width="1.2"/>`;
+    s += `<ellipse cx="${ox}" cy="41" rx="8" ry="4" fill="#a66f24"/>`;
+    // Indicator icons along river bed
+    s += `<text x="${X(1.2)}" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.good}">Stonefly</text>`;
+    s += `<text x="${X(4.6)}" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.bad}">Bloodworms</text>`;
+    s += `<text x="${X(7.5)}" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.warn}">Shrimp</text>`;
+    s += `<text x="${X(9.4)}" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.good}">Mayfly</text>`;
+    // Sampling probe at distance d
+    const px = X(d);
+    s += `<line x1="${px}" y1="16" x2="${px}" y2="74" stroke="#fff" stroke-width="3.5"/>`;
+    s += `<line x1="${px}" y1="16" x2="${px}" y2="74" stroke="${CL.accent}" stroke-width="2"/>`;
+    s += `<circle cx="${px}" cy="58" r="6" fill="${CL.accent}" stroke="#fff" stroke-width="2"/>`;
+    s += `<rect x="${clamp(px - 24, 4, 368)}" y="20" width="48" height="16" rx="8" fill="${CL.ink}"/>`;
+    s += `<text x="${clamp(px, 28, 392)}" y="31" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL.surface}">${d.toFixed(1)} km</text>`;
+
+    // Graph area (112..282)
+    s += `<rect x="0" y="112" width="420" height="170" fill="${CL['surface-2']}"/>`;
+    // Axes
+    s += `<line x1="42" y1="142" x2="42" y2="246" stroke="${CL['ink-2']}" stroke-width="1.2"/>`;
+    s += `<line x1="378" y1="142" x2="378" y2="246" stroke="${CL['ink-2']}" stroke-width="1.2"/>`;
+    s += `<line x1="42" y1="246" x2="378" y2="246" stroke="${CL['ink-2']}" stroke-width="1.2"/>`;
+    // Grid lines
+    [0, 4, 8, 12].forEach(v => {
+      const y = YO2(v);
+      s += `<line x1="42" y1="${y}" x2="378" y2="${y}" stroke="${CL.line}" stroke-dasharray="3 3"/>`;
+      s += `<text x="37" y="${y + 3}" text-anchor="end" font-size="9.5" fill="${CL.accent}">${v}</text>`;
+    });
+    [0, 25, 50].forEach(v => {
+      const y = YN(v);
+      s += `<text x="383" y="${y + 3}" text-anchor="start" font-size="9.5" fill="${CL.bad}">${v}</text>`;
+    });
+    // Outfall reference line
+    s += `<line x1="${ox}" y1="142" x2="${ox}" y2="246" stroke="${CL.bad}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7"/>`;
+
+    // Curves
+    let dO2 = '', dN = '';
+    for (let k = 0; k <= 100; k++) {
+      const km = k / 10;
+      dO2 += (k ? 'L' : 'M') + X(km).toFixed(1) + ',' + YO2(calcO2(km)).toFixed(1);
+      dN += (k ? 'L' : 'M') + X(km).toFixed(1) + ',' + YN(calcNit(km)).toFixed(1);
+    }
+    s += `<path d="${dO2}" fill="none" stroke="${CL.accent}" stroke-width="2.8"/>`;
+    s += `<path d="${dN}" fill="none" stroke="${CL.bad}" stroke-width="2.4" stroke-dasharray="6 3"/>`;
+
+    // Cursor & live points
+    s += `<line x1="${px}" y1="142" x2="${px}" y2="246" stroke="${CL.ink}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+    s += `<circle cx="${px}" cy="${YO2(o2)}" r="5.5" fill="${CL.accent}" stroke="#fff" stroke-width="2"/>`;
+    s += `<circle cx="${px}" cy="${YN(nit)}" r="5" fill="${CL.bad}" stroke="#fff" stroke-width="2"/>`;
+
+    // Legend & axis labels
+    s += `<text x="44" y="131" font-size="10.5" font-weight="700" fill="${CL.accent}">— Dissolved O₂ (mg/L)</text>`;
+    s += `<text x="206" y="131" font-size="10.5" font-weight="700" fill="${CL.bad}">-- Nitrates (mg/L)</text>`;
+    [0, 2, 4, 6, 8, 10].forEach(km => {
+      s += `<text x="${X(km)}" y="261" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">${km} km</text>`;
+    });
+    s += `<text x="210" y="275" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Distance along Scottish burn (outfall at 3 km)</text>`;
+    svg.innerHTML = s;
+
+    $('#trInfo').innerHTML = `<h3><span class="badge ${z.badge}">SEPA: ${z.sepa}</span>${z.name}</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${o2} <span class="small">mg/L</span></div><div class="l">Dissolved O₂</div></div>
+        <div class="stat"><div class="n">${nit} <span class="small">mg/L</span></div><div class="l">Nitrate level</div></div>
+        <div class="stat"><div class="n">pH ${ph}</div><div class="l">Water pH</div></div>
+      </div>
+      <dl class="kv" style="margin-top:6px">
+        <dt>Indicators</dt><dd><b>${z.sp}</b> — ${z.spNote}</dd>
+        <dt>What’s happening</dt><dd>${z.desc}</dd>
+      </dl>`;
+  };
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+})();
+
+/* ---------- 2. Chemical testing vs Biological indicator species ---------- */
+(() => {
+  const DATA = [
+    {
+      e: '🧪', n: 'pH meter', kind: 'Chemical probe (instant)', badge: 'n',
+      title: 'Water & soil pH meter',
+      what: 'Measures acidity or alkalinity on the pH scale (0–14) to 0.1 pH precision.',
+      detects: 'Acid rain in Highland lochs (pH < 5.5), acidic mine drainage, or alkaline industrial spills.',
+      pro: 'Fast, exact numerical reading; easy to repeat at many sites.',
+      limit: 'Snapshot only — needs regular calibration in buffer solutions.',
+      art: () => `<defs><linearGradient id="phSc" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#e03131"/><stop offset="30%" stop-color="#f59f00"/>
+          <stop offset="50%" stop-color="#2f9e44"/><stop offset="75%" stop-color="#1971c2"/>
+          <stop offset="100%" stop-color="#6741d9"/>
+        </linearGradient></defs>
+        <rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="30" y="34" width="340" height="26" rx="8" fill="url(#phSc)"/>
+        ${[1, 3, 5, 7, 9, 11, 13].map((p, i) => `<text x="${44 + i * 52}" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">pH ${p}</text>`).join('')}
+        <line x1="126" y1="84" x2="126" y2="112" stroke="${CL.bad}" stroke-width="2.5"/>
+        <text x="126" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.bad}">Acidified loch (4.8)</text>
+        <line x1="202" y1="84" x2="202" y2="112" stroke="${CL.good}" stroke-width="2.5"/>
+        <text x="202" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.good}">Healthy burn (7.1)</text>
+        <rect x="108" y="168" width="184" height="44" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>
+        <text x="200" y="187" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">Digital pH Electrode</text>
+        <text x="200" y="203" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Tests river water or soil-water slurry</text>`
+    },
+    {
+      e: '🫧', n: 'Dissolved O₂', kind: 'Chemical probe (instant)', badge: 'n',
+      title: 'Dissolved oxygen (DO) meter',
+      what: 'Measures oxygen gas dissolved in water (mg/L or % saturation).',
+      detects: 'Organic sewage or farm slurry pollution and eutrophication where decaying microbes strip oxygen from water.',
+      pro: 'Directly predicts whether fish (need > 6 mg/L) and nymphs can respire.',
+      limit: 'Varies with water temperature and time of day (photosynthesis raises O₂ at noon).',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="44" y="42" width="312" height="118" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>
+        <rect x="64" y="122" width="80" height="24" rx="6" fill="#e03131"/><text x="104" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">1.6 mg/L</text>
+        <rect x="160" y="92" width="80" height="54" rx="6" fill="#d97706"/><text x="200" y="124" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">6.2 mg/L</text>
+        <rect x="256" y="60" width="80" height="86" rx="6" fill="#0c8599"/><text x="296" y="108" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">10.8 mg/L</text>
+        <text x="104" y="176" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.bad}">Sewage zone</text>
+        <text x="200" y="176" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.warn}">Recovering</text>
+        <text x="296" y="176" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.good}">Clean burn</text>
+        <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Cold, fast-flowing water holds more dissolved O₂</text>`
+    },
+    {
+      e: '🧫', n: 'Nitrates & silt', kind: 'Chemical & physical (instant)', badge: 'n',
+      title: 'Nitrate test strips & turbidity disc',
+      what: 'Colourimetric strips measure nitrate/phosphate (mg/L); a Secchi disc or turbidity tube measures water clarity.',
+      detects: 'Fertiliser run-off from farmland, sewage effluent and soil erosion after heavy rain.',
+      pro: 'Cheap, portable kit suitable for school fieldwork and rapid farm checks.',
+      limit: 'Colour strips give approximate bands rather than lab-grade precision.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="52" y="34" width="110" height="148" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>
+        <text x="107" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">Nitrate strip</text>
+        <rect x="74" y="70" width="66" height="22" rx="4" fill="#fff0f6" stroke="${CL.line}"/><text x="107" y="85" text-anchor="middle" font-size="10" fill="#212529">2 mg/L (clean)</text>
+        <rect x="74" y="102" width="66" height="22" rx="4" fill="#faa2c1"/><text x="107" y="117" text-anchor="middle" font-size="10" fill="#212529">20 mg/L</text>
+        <rect x="74" y="134" width="66" height="22" rx="4" fill="#d6336c"/><text x="107" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">45+ mg/L</text>
+        <rect x="204" y="34" width="144" height="148" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>
+        <text x="276" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">Secchi disc (turbidity)</text>
+        <circle cx="276" cy="116" r="36" fill="#fff" stroke="${CL.ink}" stroke-width="2"/>
+        <path d="M276,116 L276,80 A36,36 0 0,1 312,116 Z" fill="#212529"/>
+        <path d="M276,116 L276,152 A36,36 0 0,1 240,116 Z" fill="#212529"/>
+        <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Darker pink = higher nitrate · shallower visibility = murkier water</text>`
+    },
+    {
+      e: '🌬️', n: 'Air NO₂ & PM₂.₅', kind: 'Chemical monitor (hourly/monthly)', badge: 'n',
+      title: 'Air quality stations & diffusion tubes',
+      what: 'Roadside cabinets and diffusion tubes measure nitrogen dioxide (NO₂), fine particles (PM₂.₅) and sulfur dioxide (SO₂).',
+      detects: 'Traffic exhaust fumes in city streets, wood-burning smoke and industrial emissions.',
+      pro: 'Gives legal compliance data (µg/m³) published live by Air Quality in Scotland.',
+      limit: 'Automatic stations are expensive, so councils supplement them with small lamppost diffusion tubes.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="40" y="52" width="128" height="122" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>
+        <rect x="92" y="26" width="14" height="26" fill="#868e96"/>
+        <circle cx="99" cy="24" r="7" fill="${CL.accent}"/>
+        <text x="104" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">Roadside Station</text>
+        <rect x="56" y="96" width="96" height="58" rx="6" fill="${CL['surface-2']}"/>
+        <text x="104" y="116" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">NO₂: 24 µg/m³</text>
+        <text x="104" y="134" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.good}">PM₂.₅: 7 µg/m³</text>
+        <text x="104" y="148" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">DAQI: 2 (Low)</text>
+        <rect x="202" y="52" width="158" height="122" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>
+        <text x="281" y="76" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">Particle size comparison</text>
+        <circle cx="242" cy="126" r="24" fill="#adb5bd" opacity=".5"/><text x="242" y="162" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">Hair (70 µm)</text>
+        <circle cx="298" cy="126" r="7" fill="#d97706"/><text x="298" y="162" text-anchor="middle" font-size="9.5" fill="${CL.warn}">PM₁₀</text>
+        <circle cx="334" cy="126" r="3" fill="#e03131"/><text x="334" y="162" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL.bad}">PM₂.₅</text>
+        <text x="200" y="208" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">PM₂.₅ particles are tiny enough to reach deep lung alveoli</text>`
+    },
+    {
+      e: '🦟', n: 'Water nymphs', kind: 'Biological indicator (long-term)', badge: 'g',
+      title: 'Freshwater invertebrates (kick-sampling)',
+      what: 'Kick stones gently upstream of a net for 3 minutes, then identify the invertebrates collected.',
+      detects: 'Long-term dissolved oxygen and organic water quality over weeks to months.',
+      pro: 'Reveals past pollution events that chemical probes miss; cheap and engaging.',
+      limit: 'Does not identify the exact chemical pollutant or its mg/L concentration.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="18" y="28" width="114" height="156" rx="12" fill="${CL.surface}" stroke="${CL.good}" stroke-width="2"/>
+        <text x="75" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.good}">Clean (High O₂)</text>
+        <text x="75" y="96" text-anchor="middle" font-size="30">🦟</text>
+        <text x="75" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Stonefly &amp;</text>
+        <text x="75" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Mayfly nymphs</text>
+        <text x="75" y="168" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">2 or 3 tails</text>
+
+        <rect x="143" y="28" width="114" height="156" rx="12" fill="${CL.surface}" stroke="${CL.warn}" stroke-width="2"/>
+        <text x="200" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.warn}">Moderate</text>
+        <text x="200" y="96" text-anchor="middle" font-size="30">🦐</text>
+        <text x="200" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Freshwater</text>
+        <text x="200" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">shrimp</text>
+        <text x="200" y="168" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">Medium O₂</text>
+
+        <rect x="268" y="28" width="114" height="156" rx="12" fill="${CL.surface}" stroke="${CL.bad}" stroke-width="2"/>
+        <text x="325" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.bad}">Heavily polluted</text>
+        <text x="325" y="96" text-anchor="middle" font-size="30">🪱</text>
+        <text x="325" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Bloodworms &amp;</text>
+        <text x="325" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Sludgeworms</text>
+        <text x="325" y="168" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">Very low O₂</text>
+        <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Kick-sampling tracks long-term river health</text>`
+    },
+    {
+      e: '🌿', n: 'Bark lichens', kind: 'Biological indicator (long-term)', badge: 'g',
+      title: 'Lichens on tree bark (air SO₂)',
+      what: 'Lichens are symbiotic fungi + algae that absorb rain and gases directly over their whole surface — with no roots or waxy cuticle.',
+      detects: 'Long-term sulfur dioxide (SO₂) and nitrogen air pollution across towns vs countryside.',
+      pro: 'Requires zero power or expensive kit; shows average air quality over years.',
+      limit: 'Affected by tree bark pH and dampness too, so sample the same tree species (e.g. oak or ash).',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="22" y="34" width="108" height="148" rx="12" fill="#6d4c41"/>
+        <path d="M58,86 Q74,64 92,88 Q76,102 64,120 Q84,112 96,128" fill="none" stroke="#96f2d7" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="76" cy="96" r="16" fill="#63e6be" opacity=".7"/>
+        <rect x="28" y="146" width="96" height="28" rx="6" fill="${CL.surface}"/>
+        <text x="76" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.good}">Bushy (Usnea)</text>
+        <text x="76" y="171" text-anchor="middle" font-size="9" fill="${CL['ink-2']}">Very clean air</text>
+
+        <rect x="146" y="34" width="108" height="148" rx="12" fill="#6d4c41"/>
+        <circle cx="192" cy="84" r="14" fill="#ffd43b" opacity=".88"/><circle cx="212" cy="100" r="12" fill="#fab005" opacity=".88"/>
+        <rect x="152" y="146" width="96" height="28" rx="6" fill="${CL.surface}"/>
+        <text x="200" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.warn}">Leafy (Xanthoria)</text>
+        <text x="200" y="171" text-anchor="middle" font-size="9" fill="${CL['ink-2']}">Moderate SO₂ / N</text>
+
+        <rect x="270" y="34" width="108" height="148" rx="12" fill="#6d4c41"/>
+        <ellipse cx="324" cy="94" rx="22" ry="11" fill="#ced4da" opacity=".75"/>
+        <rect x="276" y="146" width="96" height="28" rx="6" fill="${CL.surface}"/>
+        <text x="324" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.bad}">Crusty / bare</text>
+        <text x="324" y="171" text-anchor="middle" font-size="9" fill="${CL['ink-2']}">High SO₂ air</text>
+        <text x="200" y="212" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Clean Scottish Highlands have rich bushy lichens</text>`
+    }
+  ];
+  let cur = 0;
+  $('#mtCards').innerHTML = DATA.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const draw = () => {
+    $$('#mtCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = DATA[cur];
+    $('#mtSvg').innerHTML = d.art();
+    $('#mtInfo').innerHTML = `<h3><span class="badge ${d.badge}">${d.kind}</span>${d.e} ${d.title}</h3>
+      <dl class="kv">
+        <dt>Measures</dt><dd>${d.what}</dd>
+        <dt>Detects</dt><dd>${d.detects}</dd>
+        <dt>Strength</dt><dd>${d.pro}</dd>
+        <dt>Limitation</dt><dd>${d.limit}</dd>
+      </dl>`;
+  };
+  $('#mtCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 3. Pollutant case-study data analyser ---------- */
+(() => {
+  const CASES = [
+    {
+      n: '🌧️ Acid rain (SO₂ & NOₓ)',
+      title: 'Acid rain in Scottish upland lochs',
+      unit: 'pH', max: 8, ref: 5.6, refLbl: 'Normal rain (pH 5.6)',
+      bars: [
+        { l: '1980s acid rain', v: 4.1, c: '#e03131' },
+        { l: 'Galloway acid loch', v: 4.8, c: '#f08c00' },
+        { l: 'Clean rain', v: 5.6, c: '#1971c2' },
+        { l: 'Limed loch', v: 6.7, c: '#2f9e44' }
+      ],
+      cause: 'Burning coal and oil releases <b>sulfur dioxide (SO₂)</b>; vehicle engines emit <b>nitrogen oxides (NOₓ)</b>. These dissolve in cloud water to form sulfuric and nitric acids (rain pH &lt; 5.0).',
+      effect: 'Granite soils in Galloway and the Highlands cannot buffer acid well. Low pH leaches toxic <b>aluminium ions (Al³⁺)</b> into lochs, clogging fish gills, killing trout eggs and stripping nutrients from pine forests.',
+      remedy: '<b>Flue-gas scrubbing</b> (neutralising exhaust SO₂ with CaCO₃/CaO), switching from coal to renewables, catalytic converters on cars, and <b>liming</b> acidic lochs with powdered calcium carbonate (CaCO₃).'
+    },
+    {
+      n: '🚗 Urban NO₂ & PM₂.₅',
+      title: 'Scottish city roadside NO₂ (annual mean)',
+      unit: 'µg/m³', max: 60, ref: 40, refLbl: 'Scottish legal limit (40 µg/m³)',
+      bars: [
+        { l: 'Glasgow (pre-LEZ)', v: 52, c: '#e03131' },
+        { l: 'Edinburgh centre', v: 36, c: '#f08c00' },
+        { l: 'Glasgow (post-LEZ)', v: 29, c: '#0c8599' },
+        { l: 'Rural Highland', v: 6, c: '#2f9e44' }
+      ],
+      cause: 'High-temperature combustion in older diesel and petrol engines forms <b>NO₂</b>, while exhaust soot, brake wear and wood-burning stoves release fine <b>PM₂.₅</b> particles (&lt; 2.5 µm).',
+      effect: 'NO₂ inflames airways and worsens asthma in children; tiny PM₂.₅ particles pass deep into the lungs and bloodstream, raising heart and lung disease risk.',
+      remedy: 'Scotland’s <b>Low Emission Zones</b> (Glasgow, Edinburgh, Aberdeen, Dundee), electric buses and cars, active travel (walking/cycling) and smoke-control rules for domestic stoves.'
+    },
+    {
+      n: '🌾 Nitrates & sewage',
+      title: 'Dissolved O₂ across a farmed river catchment',
+      unit: 'mg/L', max: 12, ref: 6, refLbl: 'Fish stress threshold (6 mg/L)',
+      bars: [
+        { l: 'Headwaters', v: 11.0, c: '#2f9e44' },
+        { l: 'Farm run-off', v: 6.4, c: '#f08c00' },
+        { l: 'Below sewage', v: 2.1, c: '#e03131' },
+        { l: 'After reed bed', v: 9.6, c: '#0c8599' }
+      ],
+      cause: 'Heavy rain washes excess <b>nitrate and phosphate fertilisers</b> and animal slurry off fields; storm overflows can also release untreated organic sewage.',
+      effect: 'Extra nutrients cause <b>eutrophication</b>: algal blooms block sunlight, submerged plants die, and decomposing bacteria respire — draining dissolved oxygen so trout and nymphs suffocate.',
+      remedy: '<b>Buffer strips</b> of grass and trees beside burns, covered slurry stores, timing fertiliser to crop need, and <b>tertiary sewage treatment</b> with constructed reed beds.'
+    },
+    {
+      n: '🏭 Heavy metals & microplastics',
+      title: 'Relative pollutant concentration up a food chain',
+      unit: '× water', max: 100, ref: 20, refLbl: 'Toxicity concern level',
+      bars: [
+        { l: 'River water', v: 2, c: '#1971c2' },
+        { l: 'Mussels / insects', v: 18, c: '#f08c00' },
+        { l: 'River trout', v: 46, c: '#e8590c' },
+        { l: 'Otter / seabird', v: 92, c: '#e03131' }
+      ],
+      cause: 'Old mine drainage and industrial effluent release <b>heavy metals</b> (lead, mercury, cadmium); synthetic clothes, tyres and littered packaging shed tiny <b>microplastics</b>.',
+      effect: 'Because they are <b>non-biodegradable</b>, they accumulate inside organisms and multiply up each trophic level (<b>bioaccumulation / biomagnification</b>), damaging nerves, reproduction and digestion in top predators.',
+      remedy: '<b>Mine-water treatment lagoons</b> and reed beds that precipitate metals, washing-machine microfibre filters, plastic bans and strict SEPA industrial discharge permits.'
+    }
+  ];
+  let cur = 0;
+
+  const draw = () => {
+    const c = CASES[cur];
+    const x0 = 50, w = 344, y0 = 42, h = 152;
+    const Y = v => y0 + h - (v / c.max) * h;
+    let s = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+    s += `<text x="210" y="23" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">${c.title} (${c.unit})</text>`;
+    // Axes
+    s += `<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 + h}" stroke="${CL['ink-2']}" stroke-width="1.3"/>`;
+    s += `<line x1="${x0}" y1="${y0 + h}" x2="${x0 + w}" y2="${y0 + h}" stroke="${CL['ink-2']}" stroke-width="1.3"/>`;
+    // Grid ticks
+    [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+      const val = +(c.max * f).toFixed(1), y = Y(val);
+      s += `<line x1="${x0}" y1="${y}" x2="${x0 + w}" y2="${y}" stroke="${CL.line}" stroke-dasharray="3 3"/>`;
+      s += `<text x="${x0 - 6}" y="${y + 3.5}" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">${val}</text>`;
+    });
+    // Bars
+    const bw = 54, gap = (w - bw * c.bars.length) / (c.bars.length + 1);
+    c.bars.forEach((b, i) => {
+      const bx = x0 + gap + i * (bw + gap), by = Y(b.v), bh = y0 + h - by;
+      s += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="6" fill="${b.c}" opacity=".9"/>`;
+      s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">${b.v}</text>`;
+      const parts = b.l.split(' ');
+      const l1 = parts.slice(0, Math.ceil(parts.length / 2)).join(' '), l2 = parts.slice(Math.ceil(parts.length / 2)).join(' ');
+      s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${y0 + h + 15}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL.ink}">${l1}</text>`;
+      if (l2) s += `<text x="${(bx + bw / 2).toFixed(1)}" y="${y0 + h + 27}" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">${l2}</text>`;
+    });
+    // Reference line
+    const ry = Y(c.ref);
+    s += `<line x1="${x0}" y1="${ry.toFixed(1)}" x2="${x0 + w}" y2="${ry.toFixed(1)}" stroke="${CL.ink}" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+    s += `<rect x="${x0 + 6}" y="${(ry - 17).toFixed(1)}" width="${c.refLbl.length * 5.7 + 12}" height="15" rx="4" fill="${CL.surface}" opacity=".92"/>`;
+    s += `<text x="${x0 + 12}" y="${(ry - 6).toFixed(1)}" font-size="9.5" font-weight="700" fill="${CL.ink}">${c.refLbl}</text>`;
+    $('#plSvg').innerHTML = s;
+
+    $('#plInfo').innerHTML = `<h3>${c.n}</h3>
+      <dl class="kv">
+        <dt>Cause</dt><dd>${c.cause}</dd>
+        <dt>Effects</dt><dd>${c.effect}</dd>
+        <dt>Remedy</dt><dd>${c.remedy}</dd>
+      </dl>`;
+  };
+
+  segOpts('#plSel', CASES.map(c => c.n), 0, i => { cur = i; draw(); });
+  onTheme(draw);
+
+  quiz($('#plQuiz'), [
+    qz('Why is a river sampled upstream of a factory or farm outfall as well as downstream?', 'To provide a clean baseline so changes caused by the outfall can be identified', ['Because probes only work facing upstream', 'To make the water pH always equal 7'], 'Without an upstream control reading, you cannot prove the outfall caused the change.'),
+    qz('A burn has clean chemical readings today (pH 7.1, high O₂), yet kick-sampling finds only sludgeworms and zero mayflies. What does this suggest?', 'A pollution event happened recently enough to kill sensitive invertebrates', ['Sludgeworms only live in pure water', 'Mayflies can live without oxygen'], 'Biological indicators reflect long-term water quality, not just today’s snapshot.'),
+    qz('Which chemical is commonly added to neutralise an acidified Scottish loch?', 'Calcium carbonate (powdered limestone, CaCO₃)', ['Sulfuric acid (H₂SO₄)', 'Ammonium nitrate fertiliser'], 'Liming neutralises excess acid and stops toxic aluminium leaching.'),
+    qz('Why are heavy metals like mercury found in much higher concentrations in otters than in river water?', 'They are non-biodegradable and bioaccumulate up the food chain', ['Otters absorb mercury from rainwater directly', 'Heavy metals evaporate into fish scales'], 'Each predator eats many contaminated prey, concentrating the toxin.')
+  ]);
+})();
+
+/* ---------- 4. Cleanup & policy simulator ---------- */
+(() => {
+  const ACTS = [
+    { id: 'lez', ic: '🚗', t: 'Scottish Low Emission Zone', d: 'Bans high-polluting engines in Glasgow, Edinburgh, Aberdeen & Dundee', no2: -22, o2: 0.3, ph: 0.5 },
+    { id: 'buf', ic: '🌿', t: 'Farm buffer strips', d: 'Grass & trees along burns + covered slurry storage', no2: -2, o2: 2.9, ph: 0.2 },
+    { id: 'sew', ic: '💧', t: 'Tertiary sewage & reed beds', d: 'Removes organic waste, phosphates & heavy metals', no2: 0, o2: 3.4, ph: 0.1 },
+    { id: 'ren', ic: '⚡', t: 'Renewables & flue scrubbing', d: 'Cuts coal/oil SO₂ & NOₓ emissions across Scotland', no2: -12, o2: 0.6, ph: 1.5 }
+  ];
+  const on = new Set(['lez']);
+  const ctl = $('#rmControls');
+
+  const renderBtns = () => {
+    ctl.innerHTML = ACTS.map(a => `<button type="button" class="pol-btn" data-id="${a.id}" aria-pressed="${on.has(a.id)}"><span class="ic">${a.ic}</span><span><span class="tt">${a.t}</span><span class="ds">${a.d}</span></span></button>`).join('');
+  };
+
+  const draw = () => {
+    let no2 = 54, o2 = 3.4, ph = 4.7;
+    ACTS.forEach(a => { if (on.has(a.id)) { no2 += a.no2; o2 += a.o2; ph += a.ph; } });
+    no2 = Math.round(clamp(no2, 12, 60));
+    o2 = +clamp(o2, 1.5, 11.0).toFixed(1);
+    ph = +clamp(ph, 4.5, 7.2).toFixed(1);
+
+    const airScore = clamp((60 - no2) / 48 * 100, 0, 100);
+    const watScore = clamp((o2 - 2) / 8.8 * 100, 0, 100);
+    const phScore = clamp((ph - 4.5) / 2.5 * 100, 0, 100);
+    const total = Math.round(airScore * 0.35 + watScore * 0.4 + phScore * 0.25);
+
+    const status = total >= 82 ? ['High / Clean', 'g'] : total >= 55 ? ['Improving (Moderate)', 'w'] : ['Poor / Polluted', 'b'];
+    const bioWater = o2 >= 9.0 ? 'Stonefly & mayfly nymphs + salmon' : o2 >= 6.0 ? 'Freshwater shrimp & brown trout' : 'Bloodworms & sludgeworms only';
+    const bioAir = ph >= 6.3 && no2 <= 25 ? 'Bushy & leafy lichens thriving' : ph >= 5.5 ? 'Leafy lichens returning' : 'Crusty lichen / bare city bark';
+
+    // Draw interactive catchment SVG
+    const sky = no2 > 42 ? '#ced4da' : no2 > 28 ? '#d0ebff' : '#a5f3fc';
+    const riv = o2 < 5.5 ? '#6c7a32' : o2 < 8.5 ? '#2b8a8e' : '#15aabf';
+    let s = `<rect width="420" height="255" fill="${sky}"/>`;
+    // Smog veil when NO2 high
+    if (no2 > 34) s += `<rect x="0" y="0" width="420" height="125" fill="#868e96" opacity="${((no2 - 30) / 70).toFixed(2)}"/>`;
+    // Hills (left)
+    s += `<polygon points="0,165 78,62 175,165" fill="#40916c" opacity=".88"/>`;
+    s += `<polygon points="95,165 182,78 270,165" fill="#52b788" opacity=".82"/>`;
+    // Wind turbines when renewables active, else smoky chimney
+    if (on.has('ren')) {
+      [56, 96].forEach((tx, idx) => {
+        const ty = idx ? 72 : 84;
+        s += `<line x1="${tx}" y1="${ty + 34}" x2="${tx}" y2="${ty}" stroke="#fff" stroke-width="2.5"/>`;
+        s += `<path d="M${tx},${ty} l0,-14 M${tx},${ty} l12,7 M${tx},${ty} l-12,7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+      });
+    } else {
+      s += `<rect x="52" y="96" width="12" height="36" fill="#495057"/>`;
+      s += `<circle cx="62" cy="86" r="9" fill="#868e96" opacity=".7"/><circle cx="76" cy="76" r="12" fill="#868e96" opacity=".55"/>`;
+      s += `<text x="74" y="64" font-size="9.5" font-weight="800" fill="#495057">SO₂</text>`;
+    }
+    // Farmland (middle) & buffer strip
+    s += `<rect x="148" y="138" width="128" height="36" fill="#d8f3dc"/>`;
+    s += `<rect x="164" y="122" width="32" height="20" rx="3" fill="#b07647"/><polygon points="161,122 180,108 199,122" fill="#c92a2a"/>`;
+    if (on.has('buf')) {
+      s += `<rect x="148" y="162" width="128" height="12" rx="4" fill="#2b8a3e"/>`;
+      s += `<text x="212" y="171" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">buffer strip</text>`;
+    }
+    // City skyline (right)
+    s += `<rect x="276" y="138" width="144" height="36" fill="#adb5bd"/>`;
+    [290, 314, 344, 372].forEach((bx, i) => {
+      const bh = [44, 58, 38, 52][i];
+      s += `<rect x="${bx}" y="${142 - bh}" width="20" height="${bh}" rx="2" fill="#495057"/>`;
+    });
+    if (on.has('lez')) {
+      s += `<rect x="302" y="146" width="90" height="18" rx="9" fill="#2b8a3e" stroke="#fff" stroke-width="1.5"/>`;
+      s += `<text x="347" y="158" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">LEZ ACTIVE ✓</text>`;
+    } else {
+      s += `<text x="347" y="158" text-anchor="middle" font-size="10" font-weight="800" fill="#c92a2a">High traffic NO₂</text>`;
+    }
+    // River across bottom
+    s += `<rect x="0" y="174" width="420" height="54" fill="${riv}"/>`;
+    if (on.has('sew')) {
+      s += `<rect x="268" y="168" width="54" height="16" rx="6" fill="#2f9e44" stroke="#fff" stroke-width="1.2"/>`;
+      s += `<text x="295" y="179" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">reed bed</text>`;
+    }
+    s += `<text x="16" y="205" font-size="11.5" font-weight="800" fill="#fff">River O₂: ${o2} mg/L · Loch pH ${ph}</text>`;
+    if (o2 >= 8.5) s += `<text x="320" y="207" font-size="18">🐟 🦟</text>`;
+    else if (o2 >= 5.8) s += `<text x="336" y="207" font-size="18">🦐</text>`;
+    else s += `<text x="336" y="207" font-size="18">🪱</text>`;
+    // Status footer bar
+    s += `<rect x="0" y="228" width="420" height="27" fill="${CL.surface}" opacity=".94"/>`;
+    s += `<text x="210" y="245" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Environment score: ${total}/100 · City NO₂: ${no2} µg/m³ ${no2 <= 40 ? '(within UK/Scot limit)' : '(EXCEEDS 40 µg/m³ limit!)'}</text>`;
+    $('#rmSvg').innerHTML = s;
+
+    $('#rmInfo').innerHTML = `<h3><span class="badge ${status[1]}">${status[0]}</span>${on.size} of 4 controls active</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${no2} <span class="small">µg/m³</span></div><div class="l">Urban NO₂ (limit 40)</div></div>
+        <div class="stat"><div class="n">${o2} <span class="small">mg/L</span></div><div class="l">River dissolved O₂</div></div>
+        <div class="stat"><div class="n">pH ${ph}</div><div class="l">Upland loch pH</div></div>
+        <div class="stat"><div class="n">${total}/100</div><div class="l">Overall score</div></div>
+      </div>
+      <dl class="kv" style="margin-top:6px">
+        <dt>River life</dt><dd>${bioWater}</dd>
+        <dt>Bark lichens</dt><dd>${bioAir}</dd>
+        <dt>Key insight</dt><dd>${on.size === 4 ? 'Combining air, farm, sewage and energy solutions tackles every pollutant pathway — no single policy solves air and water pollution alone!' : 'Notice how each measure targets different pollutants: LEZs and renewables fix air NO₂ and acid rain, while buffer strips and reed beds restore river oxygen.'}</dd>
+      </dl>`;
+  };
+
+  ctl.addEventListener('click', e => {
+    const b = e.target.closest('.pol-btn'); if (!b) return;
+    const id = b.dataset.id;
+    on.has(id) ? on.delete(id) : on.add(id);
+    renderBtns(); draw();
+  });
+  $('#rmAll').onclick = () => { ACTS.forEach(a => on.add(a.id)); renderBtns(); draw(); };
+  $('#rmNone').onclick = () => { on.clear(); renderBtns(); draw(); };
+  renderBtns(); onTheme(draw);
+
+  quiz($('#rmQuiz'), [
+    qz('How do Scotland’s Low Emission Zones in Glasgow, Edinburgh, Aberdeen and Dundee improve public health?', 'By restricting older high-emission vehicles so urban NO₂ and PM₂.₅ fall', ['By adding lime to city pavements', 'By increasing traffic speed limits'], 'Cleaner vehicles cut lung-irritating nitrogen dioxide and fine particles.'),
+    qz('Why are vegetated buffer strips planted between ploughed fields and Scottish burns?', 'Plant roots and soil trap silt and absorb excess nitrate/phosphate run-off', ['They block fish from swimming upstream', 'They release sulfur dioxide into water'], 'Buffer strips stop fertilisers reaching streams and causing eutrophication.'),
+    qz('What happens inside a power-station flue-gas scrubber?', 'An alkaline calcium compound neutralises acidic SO₂ gas before it leaves the chimney', ['Water is boiled to make more NOₓ', 'Plastic is shredded into microplastics'], 'Acid-base neutralisation prevents SO₂ from forming acid rain downwind.'),
+    qz('Why does cleaning up a whole Scottish catchment usually require several different measures?', 'Different pollutants come from separate sources (traffic, farms, sewage and energy)', ['One filter can stop all air and river pollution at once', 'SEPA only monitors one river each year'], 'Air policies do not stop farm slurry, and reed beds do not remove city traffic NO₂.')
+  ]);
+})();
+
+/* ---------- 5. Pollutant & indicator sorter + quiz ---------- */
+(() => {
+  sorter($('#envSort'), [
+    { id: 'clean', label: '🌿 Clean-water / clean-air indicator' },
+    { id: 'poll', label: '⚠️ Polluted-habitat indicator' },
+    { id: 'rem', label: '🛠️ Pollution cause / remediation' }
+  ], [
+    { t: 'Stonefly nymph in a rocky Highland burn', b: 'clean' },
+    { t: 'Mayfly nymph in well-oxygenated water', b: 'clean' },
+    { t: 'Bushy lichen (Usnea) on tree bark', b: 'clean' },
+    { t: 'Bloodworms in low-oxygen river mud', b: 'poll' },
+    { t: 'Sludgeworms (Tubifex) below a discharge pipe', b: 'poll' },
+    { t: 'Only crusty grey lichen on city bark', b: 'poll' },
+    { t: 'Liming an acidic loch with powdered CaCO₃', b: 'rem' },
+    { t: 'Low Emission Zone cutting urban NO₂', b: 'rem' },
+    { t: 'Fertiliser run-off triggering an algal bloom', b: 'rem' }
+  ]);
+
+  quiz($('#soQuiz'), [
+    qz('Which pair of organisms both indicate a very clean environment?', 'Stonefly nymphs in a burn and bushy lichens on tree bark', ['Bloodworms in mud and crusty lichens on bark', 'Sludgeworms and algal blooms'], 'Both stoneflies and bushy lichens are highly sensitive to pollution.'),
+    qz('When planning a fair bark-lichen survey across a town and nearby glen, which variable should you keep constant?', 'The tree species and height on the trunk you inspect', ['The amount of sulfur dioxide in the air', 'The weather in a different country'], 'Different tree barks have different natural pH, so sampling the same tree species keeps it fair.'),
+    qz('Why can bloodworms survive where trout and mayfly nymphs die?', 'They contain haemoglobin that binds oxygen even at very low O₂ concentrations', ['They carry out photosynthesis underwater', 'They do not need oxygen at all'], 'Their red colour comes from haemoglobin, helping them cope with polluted mud.'),
+    qz('Which Scottish public body monitors river quality and enforces industrial pollution permits?', 'SEPA (Scottish Environment Protection Agency)', ['NASA', 'Historic Environment Scotland'], 'SEPA classifies Scottish rivers and regulates discharges to protect water and air.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

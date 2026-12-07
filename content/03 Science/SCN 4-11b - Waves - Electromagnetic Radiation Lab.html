@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electromagnetic Radiation Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#4263eb; --accent-soft:#edf2ff; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#91a7ff; --accent-soft:#19214d; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#91a7ff; --accent-soft:#19214d; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#edf2ff 0%,#74c0fc 16%,#5c7cfa 42%,#3b5bdb 70%,#14194a 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-35px;bottom:-45px;width:410px;opacity:.88;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.35rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.2rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Spectrum indigo-blue Fourth Level accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.86rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.7rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.formula{font-weight:800;font-size:1.15rem;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:inline-flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;margin-bottom:8px}
+
+:root[data-theme="dark"] .btn.primary{color:#14194a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#14194a}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Forces, electricity and waves: vibrations and waves · Physics · Fourth Level</div>
+    <h1>Electromagnetic Radiation</h1>
+    <p class="sub">Step up to Fourth Level waves. Compare the shared speed and transverse nature of all electromagnetic waves with how their wavelength, frequency and energy change across the seven bands — then explore real-world uses, detectors, ionising hazards and their impact on society.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-11b</span>
+      <span class="chip"><b>3 × 10⁸ m/s</b> speed in a vacuum</span>
+      <span class="chip"><b>7</b> spectrum bands</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 420 260" aria-hidden="true"><g id="heroSpec"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#spectrum">1 · The EM spectrum</a>
+    <a href="#wave-eq">2 · Shared properties &amp; v = f × λ</a>
+    <a href="#uses">3 · Uses, sources &amp; detectors</a>
+    <a href="#hazards">4 · Hazards &amp; shielding</a>
+    <a href="#sorter-sec">5 · Spectrum sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 THE ELECTROMAGNETIC SPECTRUM -->
+<section class="topic" id="spectrum">
+  <div class="sec-head"><span class="sec-num">01</span><h2>The electromagnetic spectrum</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-11b</span><span class="tag">Fourth Level</span><span class="tag">Builds on SCN 3-11b</span></div>
+  <p class="lead">Visible light is only a tiny slice of one continuous family called the <b>electromagnetic (EM) spectrum</b>. All EM waves are <b>transverse waves</b> made of oscillating electric and magnetic fields, they all <b>transfer energy</b>, and in a vacuum they all travel at the exact same speed: <b>3 × 10⁸ m/s</b> (300,000,000 m/s). What separates the seven bands — from <b>Radio</b> to <b>Gamma rays</b> — is their <b>wavelength</b>, <b>frequency</b> and <b>energy</b>.</p>
+
+  <div class="card">
+    <h3>Explore all seven bands</h3>
+    <div class="seg" id="spBands" role="group" aria-label="Choose an electromagnetic spectrum band" style="margin-bottom:14px"></div>
+    <div class="grid2">
+      <svg class="scene" id="spSvg" viewBox="0 0 420 260" role="img" aria-label="Animated transverse electromagnetic wave diagram"></svg>
+      <div class="info" id="spInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Order to memorise (low → high frequency):</b> <b>R</b>adio · <b>M</b>icrowaves · <b>I</b>nfrared · <b>V</b>isible · <b>U</b>ltraviolet · <b>X</b>-rays · <b>G</b>amma rays. Moving left to right, <b>wavelength gets shorter</b> while <b>frequency and energy increase</b> — yet the vacuum speed stays locked at <b>3 × 10⁸ m/s</b>.</div>
+  </div>
+</section>
+
+<!-- 2 SHARED PROPERTIES VS DIFFERENCES (v = f x lambda) -->
+<section class="topic" id="wave-eq">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Shared properties vs differences (v = f × λ)</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-11b</span><span class="tag">Wave equation</span><span class="tag">Constant vacuum speed</span></div>
+  <p class="lead">Because every electromagnetic wave travels at the same vacuum speed <b>c = 3 × 10⁸ m/s</b>, frequency (<b>f</b>, waves per second in hertz, Hz) and wavelength (<b>λ</b>, crest-to-crest distance in metres, m) are locked in an inverse relationship by <b>v = f × λ</b> (or <b>λ = c ÷ f</b>). Double the frequency and the wavelength is cut in half; halve the frequency and the wavelength doubles.</p>
+
+  <div class="card">
+    <div class="grid2 even">
+      <div class="slider">
+        <div class="sl-head"><span>Spectrum frequency (log₁₀ scale)</span><b id="eqExpV"></b></div>
+        <input type="range" id="eqExp" min="5" max="20" step="0.25" value="8">
+      </div>
+      <div>
+        <div class="sl-head"><span>Test doubling or halving frequency</span><b id="eqMulV">1× base</b></div>
+        <div class="seg" id="eqMul" role="group" aria-label="Frequency multiplier"></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="eqSvg" viewBox="0 0 420 250" role="img" aria-label="Wave equation comparison showing constant speed as frequency and wavelength change"></svg>
+      <div class="info" id="eqInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — EM waves vs sound waves:</b> Do not confuse electromagnetic waves with sound! <b>EM waves</b> are <b>transverse</b>, need <b>no medium</b> (they travel through the vacuum of space from the Sun and distant stars) and travel at <b>3 × 10⁸ m/s</b> in a vacuum. <b>Sound waves</b> are <b>longitudinal</b> vibrations of particles that <b>require a medium</b> (solid, liquid or gas) and travel nearly a million times slower in air (~340 m/s).</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: shared properties &amp; v = f × λ</h3>
+    <div id="eqQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 USES, SOURCES & DETECTORS -->
+<section class="topic" id="uses">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Uses, sources &amp; detectors</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-11b</span><span class="tag">Applications</span><span class="tag">Society &amp; quality of life</span></div>
+  <p class="lead">Different parts of the electromagnetic spectrum interact differently with matter — some bend around hills, some pass through clouds, some heat water, and some pass through soft flesh while being stopped by bone. By building specialised <b>sources</b> and <b>detectors</b> for radiation beyond visible light, scientists and engineers have transformed medicine, communication, safety and astronomy.</p>
+
+  <div class="card">
+    <h3>Choose a band to inspect its uses, source, detector &amp; impact</h3>
+    <div class="src-cards" id="usCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="usSvg" viewBox="0 0 420 245" role="img" aria-label="Real-world application and detector diagram for the selected EM band"></svg>
+      <div class="info" id="usInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 HAZARDS, IONISING RADIATION & SHIELDING -->
+<section class="topic" id="hazards">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Hazards, ionising radiation &amp; shielding</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-11b</span><span class="tag">Ionising radiation</span><span class="tag">NHS safety</span></div>
+  <p class="lead">Low-frequency waves (radio, microwaves, infrared and visible light) are <b>non-ionising</b> — their main hazard at high intensity is <b>heating</b> tissue. High-frequency waves — <b>ultraviolet, X-rays and gamma rays</b> — carry enough energy to knock electrons off atoms. This makes them <b>ionising radiation</b>, capable of damaging <b>DNA</b> inside living cells and triggering mutations or cancer unless properly controlled and shielded.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div>
+        <div class="small muted" style="margin-bottom:4px">1. Choose radiation type</div>
+        <div class="seg" id="hzRad" role="group" aria-label="Choose radiation band"></div>
+      </div>
+      <div>
+        <div class="small muted" style="margin-bottom:4px">2. Place a barrier / shield</div>
+        <div class="seg" id="hzShd" role="group" aria-label="Choose shielding material"></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="hzSvg" viewBox="0 0 420 250" role="img" aria-label="Radiation shielding experiment diagram"></svg>
+      <div class="info" id="hzInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Hospital safety — time, distance &amp; shielding:</b> Medical X-rays and gamma radiotherapy save lives, but exposure must stay as low as reasonably achievable. NHS radiographers step behind <b>lead-lined screens</b> (shielding), wear <b>radiation dosimeter badges</b> to monitor total dose, keep exposure <b>time</b> short, and maximise <b>distance</b> from the source.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: hazards, DNA damage &amp; shielding</h3>
+    <div id="hzQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 EM SPECTRUM SORTER -->
+<section class="topic" id="sorter-sec">
+  <div class="sec-head"><span class="sec-num">05</span><h2>EM spectrum sorter &amp; synthesis check</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-11b</span><span class="tag">Classification</span><span class="tag">Review</span></div>
+  <p class="lead">Put your knowledge together: sort ten real uses, detectors, hazards and wave properties into the right part of the electromagnetic spectrum, then tackle the four-question recap check.</p>
+
+  <div class="card">
+    <h3>Sort the EM uses, hazards &amp; properties</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="emSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: electromagnetic radiation recap</h3>
+    <div id="emQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-11b. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-11b: <i>By carrying out a comparison of the properties of parts of the electromagnetic spectrum beyond the visible, I can explain the use of radiation and discuss how this has impacted upon society and our quality of life.</i> · Benchmarks: shared properties (speed in a vacuum, transverse waves, energy transfer) and differences (wavelength, frequency, energy); practical uses, detectors, hazards (ionising vs non-ionising radiation) and impact on society · Links: SCN 3-11b (Third Level electromagnetic spectrum), SCN 4-06a (telescopes and observing the universe), SCN 4-11a (sound signals and wave traces).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Institute of Physics (IoP) waves and electromagnetic spectrum resources; NHS guidance on medical imaging, UV protection and radiation safety.</p>
+    <p>S2 / S3 Science · Forces, electricity and waves · Physics · Fourth Level · Related pages: <a href="SCN 3-11b - Light - The Electromagnetic Spectrum Lab.html" class="otherlink" data-file="SCN 3-11b - Light - The Electromagnetic Spectrum Lab.html">The Electromagnetic Spectrum (Third Level)</a> · <a href="SCN 4-06a - Planet Earth - Telescopes and Observing the Universe Lab.html" class="otherlink" data-file="SCN 4-06a - Planet Earth - Telescopes and Observing the Universe Lab.html">Telescopes and Observing the Universe</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "emrad4", "name": "S2/S3 Electromagnetic Radiation Lab", "file": "emrad4-progress.json", "topic": "electromagnetic radiation", "emoji": "🌈", "links": {}};
+
+const FLASHCARDS = [
+  ['The EM spectrum', 'List the seven bands of the electromagnetic spectrum from longest to shortest wavelength.', 'Radio waves, microwaves, infrared, visible light, ultraviolet, X-rays, gamma rays.'],
+  ['The EM spectrum', 'Which band of the EM spectrum has the highest frequency and greatest energy?', 'Gamma rays (with the shortest wavelength).'],
+  ['The EM spectrum', 'Which band of the EM spectrum has the longest wavelength and lowest frequency?', 'Radio waves.'],
+  ['The EM spectrum', 'Which tiny part of the EM spectrum can human eyes detect directly?', 'Visible light (wavelengths roughly 400 nm violet to 700 nm red).'],
+  ['The EM spectrum', 'As you move from radio waves to gamma rays, how do wavelength, frequency and energy change?', 'Wavelength decreases, while frequency and energy both increase.'],
+  ['The EM spectrum', 'What is the electromagnetic spectrum?', 'One continuous family of transverse waves that differ in wavelength and frequency, all travelling at 3 × 10⁸ m/s in a vacuum.'],
+  ['Properties & v = f × λ', 'State three properties shared by ALL electromagnetic waves.', 'They are all transverse waves, transfer energy, and travel at 3 × 10⁸ m/s (300,000,000 m/s) in a vacuum.'],
+  ['Properties & v = f × λ', 'What is the speed of all electromagnetic waves in a vacuum?', '3 × 10⁸ m/s (300,000,000 metres per second).'],
+  ['Properties & v = f × λ', 'State the wave equation linking speed, frequency and wavelength.', 'v = f × λ (speed = frequency × wavelength), so for EM waves in a vacuum, λ = c ÷ f.'],
+  ['Properties & v = f × λ', 'If the frequency of an EM wave doubles in a vacuum, what happens to its wavelength and speed?', 'Its wavelength halves, while its speed stays fixed at 3 × 10⁸ m/s.'],
+  ['Properties & v = f × λ', 'Give two key differences between electromagnetic waves and sound waves.', 'EM waves are transverse and need no medium (can cross space); sound waves are longitudinal, require a medium, and travel much slower (~340 m/s in air).'],
+  ['Properties & v = f × λ', 'A radio station broadcasts at 100 MHz (1 × 10⁸ Hz). What is its wavelength in air/vacuum?', 'λ = v ÷ f = (3 × 10⁸) ÷ (1 × 10⁸) = 3 metres.'],
+  ['Uses & detectors', 'Give two everyday uses and a detector for radio waves.', 'Uses: FM/DAB radio, TV broadcasting, Wi-Fi and Bluetooth. Detector: metal aerial (antenna) connected to a receiver.'],
+  ['Uses & detectors', 'Why are microwaves used for satellite TV and mobile networks?', 'They pass easily through Earth’s atmosphere and ionosphere to reach orbiting satellites, and carry high data rates.'],
+  ['Uses & detectors', 'Give two practical uses and a detector for infrared radiation.', 'Uses: thermal imaging cameras (mountain rescue, heat-loss surveys), TV remotes and heaters. Detectors: IR photodiodes, thermal cameras or blackened thermometers.'],
+  ['Uses & detectors', 'How is visible light used in modern broadband communications?', 'Pulses of visible (and near-infrared) light travel along glass optical fibres by total internal reflection, carrying huge amounts of data.'],
+  ['Uses & detectors', 'Give two uses of ultraviolet (UV) radiation and how it can be detected.', 'Uses: security markings on Scottish banknotes, sterilising water/equipment, fluorescent lamps. Detectors: fluorescent ink/dyes or UV photodiodes.'],
+  ['Uses & detectors', 'How do X-rays create medical images of broken bones?', 'X-rays pass easily through soft tissue (flesh) but are absorbed by dense bone, casting a shadow onto a digital detector or film.'],
+  ['Hazards & shielding', 'What is ionising radiation, and which three EM bands are ionising?', 'High-energy radiation that can knock electrons off atoms to form ions: ultraviolet (UV), X-rays and gamma rays.'],
+  ['Hazards & shielding', 'Why is ionising radiation dangerous to living cells?', 'It can break chemical bonds and damage DNA, causing cell death or genetic mutations that may lead to cancer.'],
+  ['Hazards & shielding', 'What are the main hazards of excessive UV exposure, and how do you reduce risk?', 'Hazards: sunburn, premature skin ageing, eye cataracts and skin cancer. Precautions: high-SPF sunscreen, UV-blocking sunglasses, shade and clothing.'],
+  ['Hazards & shielding', 'Why do NHS radiographers stand behind lead-lined screens and wear dosimeter badges?', 'Dense lead absorbs X-rays to shield staff who work with them daily; dosimeter badges track cumulative radiation dose to keep it safely below limits.'],
+  ['Hazards & shielding', 'What material is needed to shield strong gamma rays compared with diagnostic X-rays?', 'Diagnostic X-rays are stopped by a thin lead apron or lead glass; intense gamma rays require thick lead or thick concrete walls.'],
+  ['Society & impact', 'How do gamma rays help treat and diagnose serious illnesses in hospitals?', 'Targeted gamma radiotherapy destroys cancer tumours; tiny doses of gamma-emitting tracers are tracked by a gamma camera to check organ function.'],
+  ['Society & impact', 'How have infrared thermal cameras improved safety and energy efficiency in Scotland?', 'Mountain rescue teams locate missing people in the dark/mist, and surveyors spot poor home insulation to cut heating bills and carbon emissions.'],
+  ['Society & impact', 'Why must hospitals balance the benefits and risks of X-rays and CT scans?', 'A quick scan gives vital diagnostic information that saves lives, while keeping the dose tiny ensures the benefit far outweighs the very small radiation risk.'],
+  ['Society & impact', 'How have radio waves and microwaves reshaped modern society?', 'They enable global wireless communication, emergency broadcasts, GPS navigation, weather satellites and instant mobile internet access.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'The electromagnetic spectrum', x: `The electromagnetic spectrum is a continuous family of [[transverse|longitudinal|sound|mechanical]] waves arranged by wavelength and frequency. The band with the longest wavelength and lowest frequency is [[radio waves|gamma rays|X-rays|ultraviolet]], while the highest-frequency, highest-energy band is [[gamma rays|microwaves|infrared|visible light]]. Human eyes can directly detect only [[visible light|infrared|ultraviolet|microwaves]]. Moving from radio waves towards gamma rays, wavelength gets [[shorter|longer|slower|heavier]] as frequency rises.` },
+  { h: 'Shared properties & v = f × λ', x: `In a vacuum, every electromagnetic wave travels at the exact same speed of [[3 × 10⁸ m/s|340 m/s|3 × 10⁴ m/s|300 m/s]]. All EM waves transfer [[energy|matter|air particles|mass]] without needing a physical [[medium|aerial|mirror|battery]], which is why sunlight reaches Earth across space. According to the wave equation v = f × λ, if the frequency of an EM wave doubles in a vacuum, its wavelength is [[halved|doubled|unchanged|quadrupled]]. Unlike EM waves, sound waves are [[longitudinal|transverse|ionising|vacuum]] vibrations.` },
+  { h: 'Uses & detectors', x: `Satellite TV and mobile networks rely on [[microwaves|gamma rays|X-rays|ultraviolet]] because they pass through Earth’s atmosphere. Mountain rescue teams locate people in the dark using [[infrared|radio|X-ray|gamma]] thermal cameras. Security features on Scottish banknotes glow under [[ultraviolet|microwave|infrared|radio]] lamps. Hospitals inspect fractures because [[X-rays|radio waves|microwaves|infrared]] pass through soft tissue but are absorbed by dense bone. Radio broadcasts are detected by a metal [[aerial|Geiger tube|thermometer|prism]].` },
+  { h: 'Hazards, ionising radiation & shielding', x: `Low-frequency waves such as microwaves and infrared are [[non-ionising|ionising|radioactive|nuclear]], and their main hazard at high intensity is surface heating. High-frequency UV, X-rays and gamma rays are [[ionising|mechanical|sound|longitudinal]] radiation because they can knock electrons off atoms and damage [[DNA|bones|glass|aerials]] in living cells. To block diagnostic X-rays, hospital staff step behind [[lead|paper|cardboard|plastic]] screens, while intense gamma sources require thick lead or [[concrete|sunscreen|fabric|wood]].` },
+  { h: 'Impact on society & quality of life', x: `Radiation beyond visible light has transformed healthcare: targeted [[gamma rays|radio waves|microwaves|visible light]] are used in radiotherapy to destroy cancer cells and to sterilise surgical tools. High-speed broadband sends light pulses along glass [[optical fibres|copper aerials|lead aprons|concrete pipes]]. Checking homes with thermal cameras reduces wasted [[heat|gravity|sound|radioactivity]] and cuts energy bills. Radiographers wear [[dosimeter|thermometer|barometer|compass]] badges to track exposure, balancing life-saving benefits against radiation [[risk|speed|wavelength|frequency]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can list the seven bands of the electromagnetic spectrum in order of wavelength, frequency and energy.', 'SCN 4-11b'],
+  ['I can state the shared properties of all electromagnetic waves, including their vacuum speed of 3 × 10⁸ m/s.', 'SCN 4-11b'],
+  ['I can explain how EM waves differ from sound waves (transverse vs longitudinal; no medium needed).', 'SCN 4-11b'],
+  ['I can use v = f × λ to explain why increasing frequency reduces wavelength when wave speed is constant.', 'SCN 4-11b'],
+  ['I can give practical uses, sources and detectors for each band of the electromagnetic spectrum.', 'SCN 4-11b'],
+  ['I can distinguish non-ionising from ionising radiation (UV, X-rays, gamma) and explain why ionising waves can damage DNA.', 'SCN 4-11b'],
+  ['I can choose appropriate shielding and safety precautions for UV, X-rays and gamma rays.', 'SCN 4-11b'],
+  ['I can discuss how electromagnetic radiation beyond visible light has impacted society and our quality of life.', 'SCN 4-11b']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: continuous EM spectrum wave (long radio -> tight gamma) ---------- */
+(() => {
+  const g = $('#heroSpec'); if (!g) return;
+  const draw = t => {
+    const ph = (t / 1000) * 3.4;
+    let pts = '', pts2 = '';
+    const N = 180;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const x = 18 + u * 384;
+      // Smoothly increasing spatial frequency from radio (left) to gamma (right)
+      const angle = 3.2 * (Math.pow(1.0 + u * 3.3, 2.55) - 1) - ph;
+      const amp = 46 - u * 10;
+      const y = 132 + Math.sin(angle) * amp;
+      const y2 = 132 + Math.cos(angle) * (amp * 0.48);
+      pts += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
+      pts2 += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y2.toFixed(1);
+    }
+    g.innerHTML = `<defs>
+      <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#ff8787"/>
+        <stop offset="22%" stop-color="#ffd43b"/>
+        <stop offset="44%" stop-color="#69db7c"/>
+        <stop offset="62%" stop-color="#74c0fc"/>
+        <stop offset="80%" stop-color="#b197fc"/>
+        <stop offset="100%" stop-color="#f8f9fa"/>
+      </linearGradient>
+    </defs>
+    <line x1="18" y1="132" x2="402" y2="132" stroke="#ffffff" stroke-opacity=".28" stroke-dasharray="5 5" stroke-width="1.5"/>
+    <path d="${pts2}" fill="none" stroke="#dbe4ff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+    <path d="${pts}" fill="none" stroke="url(#heroGrad)" stroke-width="4.5" stroke-linecap="round"/>
+    <text x="24" y="204" font-size="11" font-weight="700" fill="#dbe4ff" opacity=".88">Long λ · Radio</text>
+    <text x="396" y="204" text-anchor="end" font-size="11" font-weight="700" fill="#ffffff" opacity=".92">Short λ · Gamma</text>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Electromagnetic spectrum 7-band interactive wave ---------- */
+(() => {
+  const BANDS = [
+    {
+      n: 'Radio', col: '#e03131', cycles: 1.5,
+      wl: '1 m – 100 km+', scale: 'Car to mountain / football pitch',
+      freq: '< 3 × 10⁸ Hz', energy: 'Lowest', ion: false,
+      note: 'Longest wavelengths in the EM spectrum. Easily diffract (bend) around hills and buildings, ideal for long-range broadcasting.'
+    },
+    {
+      n: 'Microwaves', col: '#f76707', cycles: 2.6,
+      wl: '1 mm – 30 cm', scale: 'Pinhead to football',
+      freq: '10⁹ – 3 × 10¹¹ Hz', energy: 'Very low', ion: false,
+      note: 'Pass straight through Earth’s atmosphere to reach satellites, and are absorbed by water molecules to heat food.'
+    },
+    {
+      n: 'Infrared', col: '#e67700', cycles: 4.2,
+      wl: '700 nm – 1 mm', scale: 'Cell width to needle point',
+      freq: '3 × 10¹¹ – 4 × 10¹⁴ Hz', energy: 'Low', ion: false,
+      note: 'Emitted by every warm object — hotter surfaces emit more infrared, making thermal imaging possible in total darkness.'
+    },
+    {
+      n: 'Visible', col: '#2b8a3e', cycles: 6.5,
+      wl: '400 nm – 700 nm', scale: 'Size of a bacterium',
+      freq: '4.3 × 10¹⁴ – 7.5 × 10¹⁴ Hz', energy: 'Medium', ion: false,
+      note: 'The narrow rainbow band (red → violet) detected by human eyes, cameras and plant chlorophyll.'
+    },
+    {
+      n: 'Ultraviolet', col: '#7950f2', cycles: 9.5,
+      wl: '10 nm – 400 nm', scale: 'Size of a virus',
+      freq: '7.5 × 10¹⁴ – 3 × 10¹⁶ Hz', energy: 'High', ion: true,
+      note: 'Higher frequency than violet light. Makes fluorescent ink glow and kills microbes, but high-energy UV can ionise skin DNA.'
+    },
+    {
+      n: 'X-rays', col: '#3b5bdb', cycles: 14,
+      wl: '0.01 nm – 10 nm', scale: 'Size of an atom',
+      freq: '3 × 10¹⁶ – 3 × 10¹⁹ Hz', energy: 'Very high', ion: true,
+      note: 'Short-wavelength ionising radiation that passes through soft tissue while being absorbed by dense bone and metal.'
+    },
+    {
+      n: 'Gamma rays', col: '#ae3ec9', cycles: 20,
+      wl: '< 0.01 nm', scale: 'Smaller than an atomic nucleus',
+      freq: '> 3 × 10¹⁹ Hz', energy: 'Highest', ion: true,
+      note: 'Emitted by radioactive atomic nuclei. Shortest wavelength, highest frequency, greatest energy and deepest penetration.'
+    }
+  ];
+
+  let cur = 0, phase = 0;
+  const svg = $('#spSvg');
+
+  const updateInfo = () => {
+    const b = BANDS[cur];
+    $('#spInfo').innerHTML = `<h3>${b.n} <span class="badge ${b.ion ? 'b' : 'g'}">${b.ion ? 'Ionising' : 'Non-ionising'}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n" style="font-size:1.05rem">${b.wl}</div><div class="l">Typical wavelength (λ)</div></div>
+        <div class="stat"><div class="n" style="font-size:1.05rem">${b.freq}</div><div class="l">Typical frequency (f)</div></div>
+        <div class="stat"><div class="n" style="font-size:1.05rem">${b.energy}</div><div class="l">Relative energy</div></div>
+        <div class="stat"><div class="n" style="font-size:1.05rem">3 × 10⁸ m/s</div><div class="l">Vacuum speed (all EM!)</div></div>
+      </div>
+      <dl class="kv">
+        <dt>Wave size</dt><dd>${b.scale}</dd>
+        <dt>Key idea</dt><dd>${b.note}</dd>
+      </dl>`;
+  };
+
+  const drawWave = () => {
+    const b = BANDS[cur];
+    const wW = 360, x0 = 30, y0 = 152, amp = 42;
+    let pts = '';
+    const N = 220;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const x = x0 + u * wW;
+      const y = y0 - Math.sin(u * b.cycles * Math.PI * 2 - phase) * amp;
+      pts += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
+    }
+
+    // Spectrum bar across top
+    const segW = 360 / 7;
+    let bar = '';
+    BANDS.forEach((bd, i) => {
+      const bx = x0 + i * segW;
+      const isVis = i === 3;
+      const fill = isVis ? 'url(#visGrad)' : bd.col;
+      bar += `<rect x="${bx.toFixed(1)}" y="${i === cur ? 20 : 24}" width="${(segW - 2).toFixed(1)}" height="${i === cur ? 24 : 16}" rx="4" fill="${fill}" opacity="${i === cur ? 1 : .42}" ${i === cur ? `stroke="${CL.ink}" stroke-width="2"` : ''}/>`;
+    });
+
+    // Wavelength bracket (crest-to-crest)
+    const lamPx = wW / b.cycles;
+    const c1 = x0 + lamPx * 0.25, c2 = c1 + lamPx;
+    const showLam = lamPx >= 24 && c2 <= x0 + wW;
+
+    let h = `<defs>
+      <linearGradient id="visGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#e03131"/><stop offset="25%" stop-color="#fcc419"/><stop offset="50%" stop-color="#2f9e44"/><stop offset="75%" stop-color="#1c7ed6"/><stop offset="100%" stop-color="#7950f2"/>
+      </linearGradient>
+    </defs>`;
+    h += `<rect width="420" height="260" fill="${CL['surface-2']}"/>`;
+    h += `<text x="30" y="14" font-size="10" font-weight="700" fill="${CL['ink-2']}">Long λ · Low f</text>`;
+    h += `<text x="390" y="14" text-anchor="end" font-size="10" font-weight="700" fill="${CL['ink-2']}">Short λ · High f &amp; E</text>`;
+    h += bar;
+    h += `<text x="210" y="60" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.accent}">Active band: ${b.n} · Vacuum speed c = 3 × 10⁸ m/s</text>`;
+
+    // Axis & transverse oscillation indicator
+    h += `<line x1="${x0}" y1="${y0}" x2="${x0 + wW}" y2="${y0}" stroke="${CL.line}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    // Transverse vertical arrows showing oscillation perpendicular to travel
+    h += arrow(18, y0 - 24, 18, y0 + 26, 2, CL['ink-2'], .8);
+    h += arrow(18, y0 + 24, 18, y0 - 26, 2, CL['ink-2'], .8);
+    h += `<path d="${pts}" fill="none" stroke="${cur === 3 ? 'url(#visGrad)' : b.col}" stroke-width="3.2" stroke-linecap="round"/>`;
+
+    // Travel direction arrow at bottom
+    h += arrow(130, 224, 290, 224, 2.5, CL.accent, .9);
+    h += `<text x="210" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Direction of energy transfer (speed = 3 × 10⁸ m/s)</text>`;
+
+    if (showLam) {
+      h += `<line x1="${c1.toFixed(1)}" y1="86" x2="${c1.toFixed(1)}" y2="108" stroke="${CL.ink}" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+      h += `<line x1="${c2.toFixed(1)}" y1="86" x2="${c2.toFixed(1)}" y2="108" stroke="${CL.ink}" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+      h += `<line x1="${c1.toFixed(1)}" y1="92" x2="${c2.toFixed(1)}" y2="92" stroke="${CL.ink}" stroke-width="1.8"/>`;
+      h += `<text x="${((c1 + c2) / 2).toFixed(1)}" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">λ</text>`;
+    } else {
+      h += `<text x="210" y="92" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Very short λ (crests packed tightly together)</text>`;
+    }
+
+    svg.innerHTML = h;
+  };
+
+  segOpts('#spBands', BANDS.map(b => b.n), 0, i => { cur = i; updateInfo(); drawWave(); });
+  updateInfo();
+  onTheme(drawWave);
+  if (!reduceMotion.matches) {
+    visibleLoop(svg, dt => { phase += dt * 0.0045; drawWave(); });
+  }
+})();
+
+/* ---------- 2. Shared properties & v = f x lambda explorer ---------- */
+(() => {
+  const C = 3e8;
+  const sl = $('#eqExp'), svg = $('#eqSvg');
+  const MULS = [
+    { l: '½× frequency', m: 0.5 },
+    { l: '1× base', m: 1 },
+    { l: '2× frequency', m: 2 },
+    { l: '4× frequency', m: 4 }
+  ];
+  let mulIdx = 1;
+
+  const sci = val => {
+    const e = Math.floor(Math.log10(val));
+    const m = val / Math.pow(10, e);
+    const sup = String(e).replace(/-/g, '−').replace(/[0-9]/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]);
+    return `${m.toFixed(2)} × 10${sup}`;
+  };
+
+  const fmtLambda = lam => {
+    if (lam >= 1000) return `${(lam / 1000).toFixed(2)} km`;
+    if (lam >= 1) return `${lam.toFixed(2)} m`;
+    if (lam >= 1e-2) return `${(lam * 100).toFixed(2)} cm`;
+    if (lam >= 1e-3) return `${(lam * 1000).toFixed(2)} mm`;
+    if (lam >= 1e-6) return `${(lam * 1e6).toFixed(2)} µm`;
+    if (lam >= 1e-9) return `${(lam * 1e9).toFixed(2)} nm`;
+    return `${(lam * 1e12).toFixed(2)} pm`;
+  };
+
+  const fmtFreq = f => {
+    if (f >= 1e18) return `${(f / 1e18).toFixed(2)} EHz`;
+    if (f >= 1e15) return `${(f / 1e15).toFixed(2)} PHz`;
+    if (f >= 1e12) return `${(f / 1e12).toFixed(2)} THz`;
+    if (f >= 1e9) return `${(f / 1e9).toFixed(2)} GHz`;
+    if (f >= 1e6) return `${(f / 1e6).toFixed(2)} MHz`;
+    return `${(f / 1e3).toFixed(1)} kHz`;
+  };
+
+  const bandOf = f => {
+    if (f < 1e9) return { n: 'Radio waves', col: '#e03131', ion: false };
+    if (f < 3e11) return { n: 'Microwaves', col: '#f76707', ion: false };
+    if (f < 4.3e14) return { n: 'Infrared', col: '#e67700', ion: false };
+    if (f <= 7.5e14) return { n: 'Visible light', col: '#2b8a3e', ion: false };
+    if (f < 3e16) return { n: 'Ultraviolet', col: '#7950f2', ion: true };
+    if (f < 3e19) return { n: 'X-rays', col: '#3b5bdb', ion: true };
+    return { n: 'Gamma rays', col: '#ae3ec9', ion: true };
+  };
+
+  const draw = () => {
+    const exp = +sl.value;
+    const baseF = Math.pow(10, exp);
+    const mul = MULS[mulIdx].m;
+    const f = baseF * mul;
+    const lam = C / f;
+    const b = bandOf(f);
+
+    $('#eqExpV').textContent = `10^${exp} Hz (${bandOf(baseF).n})`;
+    $('#eqMulV').textContent = MULS[mulIdx].l;
+
+    // SVG: top half shows base wave vs multiplied wave; bottom half shows fixed speed & inverse trade-off bar
+    const drawSine = (yMid, cyc, col, dash = '') => {
+      let d = '';
+      for (let i = 0; i <= 160; i++) {
+        const u = i / 160, x = 28 + u * 364;
+        const y = yMid - Math.sin(u * cyc * Math.PI * 2) * 20;
+        d += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" ${dash ? `stroke-dasharray="${dash}"` : ''} stroke-linecap="round"/>`;
+    };
+
+    const baseCyc = 3;
+    const curCyc = baseCyc * mul;
+    const fPct = clamp(((Math.log10(f) - 4.5) / 16) * 100, 4, 96);
+    const lPct = 100 - fPct;
+
+    let h = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+    h += `<text x="28" y="22" font-size="11" font-weight="700" fill="${CL['ink-2']}">Base wave (1× f = ${sci(baseF)} Hz, λ = ${fmtLambda(C / baseF)})</text>`;
+    h += `<line x1="28" y1="52" x2="392" y2="52" stroke="${CL.line}" stroke-dasharray="3 3"/>`;
+    h += drawSine(52, baseCyc, CL['ink-2'], '5 3');
+
+    h += `<text x="28" y="96" font-size="11.5" font-weight="800" fill="${b.col}">Current wave (${MULS[mulIdx].l} → ${b.n})</text>`;
+    h += `<line x1="28" y1="126" x2="392" y2="126" stroke="${CL.line}" stroke-dasharray="3 3"/>`;
+    h += drawSine(126, curCyc, b.col);
+
+    // Trade-off bars
+    h += `<rect x="20" y="162" width="380" height="74" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    h += `<text x="34" y="182" font-size="10.5" font-weight="700" fill="${CL.ink}">Frequency (f)</text>`;
+    h += `<rect x="128" y="172" width="254" height="12" rx="6" fill="${CL['surface-2']}"/>`;
+    h += `<rect x="128" y="172" width="${(2.54 * fPct).toFixed(1)}" height="12" rx="6" fill="${b.col}"/>`;
+
+    h += `<text x="34" y="204" font-size="10.5" font-weight="700" fill="${CL.ink}">Wavelength (λ)</text>`;
+    h += `<rect x="128" y="194" width="254" height="12" rx="6" fill="${CL['surface-2']}"/>`;
+    h += `<rect x="128" y="194" width="${(2.54 * lPct).toFixed(1)}" height="12" rx="6" fill="${CL.accent}"/>`;
+
+    h += `<text x="210" y="226" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.good}">f × λ = ${sci(f * lam)} m/s  (vacuum speed ALWAYS fixed!)</text>`;
+    svg.innerHTML = h;
+
+    const ratioTxt = mul === 1
+      ? 'Try clicking <b>2× frequency</b> or <b>½× frequency</b> to see wavelength respond while speed stays locked.'
+      : mul === 2
+        ? 'Frequency <b>doubled (×2)</b>, so wavelength was <b>halved (÷2)</b> — keeping <b>v = f × λ = 3.00 × 10⁸ m/s</b> unchanged!'
+        : mul === 4
+          ? 'Frequency rose <b>×4</b>, so wavelength shrank to <b>¼</b> — speed is still <b>3.00 × 10⁸ m/s</b>!'
+          : 'Frequency was <b>halved (÷2)</b>, so wavelength <b>doubled (×2)</b> — speed is still <b>3.00 × 10⁸ m/s</b>!';
+
+    $('#eqInfo').innerHTML = `<div class="formula">λ = c ÷ f = (3 × 10⁸) ÷ f</div>
+      <h3>${b.n} <span class="badge ${b.ion ? 'b' : 'g'}">${b.ion ? 'Ionising' : 'Non-ionising'}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n" style="font-size:1.05rem">${sci(f)} Hz</div><div class="l">Frequency (${fmtFreq(f)})</div></div>
+        <div class="stat"><div class="n" style="font-size:1.05rem">${fmtLambda(lam)}</div><div class="l">Wavelength (${sci(lam)} m)</div></div>
+        <div class="stat"><div class="n" style="font-size:1.05rem">3.00 × 10⁸ m/s</div><div class="l">Vacuum speed (c)</div></div>
+      </div>
+      <p class="small" style="margin:0">${ratioTxt}</p>`;
+  };
+
+  segOpts('#eqMul', MULS.map(x => x.l), 1, i => { mulIdx = i; draw(); });
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#eqQuiz'), [
+    qz('Which property is IDENTICAL for radio waves, visible light and gamma rays in a vacuum?', 'Their speed (3 × 10⁸ m/s)', ['Their wavelength', 'Their frequency'], 'All electromagnetic waves travel at 3 × 10⁸ m/s in a vacuum.'),
+    qz('If an EM wave’s frequency is doubled while travelling in a vacuum, what happens to its wavelength?', 'It is halved', ['It is doubled', 'It stays the same'], 'Since v = f × λ and v is constant, doubling f cuts λ in half.'),
+    qz('Why can light from the Sun reach Earth, while explosions on the Sun cannot be heard here?', 'EM waves need no medium; sound needs particles to vibrate', ['Sound travels faster than light', 'Radio waves block sound in space'], 'EM waves cross the vacuum of space, whereas longitudinal sound waves require matter.'),
+    qz('An FM radio wave has frequency 1 × 10⁸ Hz (100 MHz). Using λ = c ÷ f, what is its wavelength?', '3 m', ['300 m', '0.03 m'], 'λ = (3 × 10⁸) ÷ (1 × 10⁸) = 3 metres.')
+  ]);
+})();
+
+/* ---------- 3. Uses, sources & detectors explorer ---------- */
+(() => {
+  const USES = [
+    {
+      e: '📻', n: 'Radio', title: 'Radio waves — broadcasting & wireless data',
+      src: 'Oscillating electrons in transmitter aerials (radio masts, Wi-Fi routers).',
+      uses: 'FM & DAB radio, digital TV, Wi-Fi, Bluetooth, emergency services radio and radio astronomy.',
+      det: 'Metal receiving aerial (antenna) — the wave induces a tiny alternating current matched by a tuner.',
+      impact: 'Connects remote Scottish islands and cities instantly for news, weather warnings and wireless internet.',
+      art: () => `<rect width="420" height="245" fill="${CL['surface-2']}"/>
+        <rect x="44" y="138" width="12" height="72" fill="${CL['ink-2']}"/>
+        <polygon points="50,76 34,138 66,138" fill="none" stroke="${CL.accent}" stroke-width="3"/>
+        <circle cx="50" cy="76" r="6" fill="#e03131"/>
+        <path d="M76,74 Q120,40 164,74 T252,74 T340,74" fill="none" stroke="#e03131" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M90,112 Q134,88 178,112 T266,112 T338,112" fill="none" stroke="#e03131" stroke-width="2" stroke-dasharray="6 4" opacity=".7"/>
+        <polygon points="150,210 212,135 274,210" fill="${CL.line}" opacity=".75"/>
+        <rect x="336" y="148" width="54" height="62" rx="8" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2"/>
+        <line x1="363" y1="148" x2="363" y2="108" stroke="${CL.ink}" stroke-width="3"/>
+        <circle cx="363" cy="108" r="4" fill="${CL.accent}"/>
+        <text x="50" y="228" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Transmitter</text>
+        <text x="212" y="228" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Long λ bends over hills</text>
+        <text x="363" y="228" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Aerial</text>`
+    },
+    {
+      e: '📡', n: 'Microwaves', title: 'Microwaves — satellites, mobiles & cooking',
+      src: 'Magnetrons (ovens) and high-frequency electronic transmitters (masts & satellites).',
+      uses: 'Satellite TV & GPS navigation, 4G/5G mobile phone links, aviation radar and microwave ovens.',
+      det: 'Satellite dish focusing waves onto a microwave diode/receiver aerial.',
+      impact: 'Powers global navigation, live weather forecasting and fast mobile communication across the UK.',
+      art: () => `<rect width="420" height="245" fill="${CL['surface-2']}"/>
+        <path d="M0,180 Q210,145 420,180 L420,245 L0,245 Z" fill="#1864ab" opacity=".2"/>
+        <path d="M0,126 Q210,98 420,126" fill="none" stroke="${CL.blue}" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="210" y="104" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.blue}">Atmosphere (microwaves pass straight through)</text>
+        <rect x="190" y="34" width="40" height="22" rx="4" fill="${CL.accent}"/>
+        <rect x="148" y="38" width="38" height="14" rx="2" fill="#339af0"/>
+        <rect x="234" y="38" width="38" height="14" rx="2" fill="#339af0"/>
+        <text x="210" y="26" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Orbiting satellite</text>
+        ${arrow(198, 60, 108, 174, 2.5, '#f76707', .9, '5 3')}
+        ${arrow(312, 174, 222, 60, 2.5, '#f76707', .9, '5 3')}
+        <text x="96" y="198" text-anchor="middle" font-size="24">📡</text>
+        <text x="96" y="220" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Satellite dish</text>
+        <text x="322" y="198" text-anchor="middle" font-size="24">📱</text>
+        <text x="322" y="220" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Mobile network</text>`
+    },
+    {
+      e: '🌡️', n: 'Infrared', title: 'Infrared — thermal imaging & remote control',
+      src: 'All warm objects (Sun, fires, human bodies, radiators) and IR LEDs in remotes.',
+      uses: 'Scottish mountain rescue thermal cameras, home heat-loss surveys, TV remote controls, electric grills and optical fibres.',
+      det: 'Thermal imaging camera, IR photodiode, blackened thermometer or human skin (felt as warmth).',
+      impact: 'Helps rescue teams find lost walkers in pitch darkness and cuts household energy waste by revealing poor insulation.',
+      art: () => `<rect width="420" height="245" fill="${CL['surface-2']}"/>
+        <rect x="36" y="106" width="132" height="94" rx="6" fill="#2b1d6e"/>
+        <polygon points="24,108 102,44 180,108" fill="#d6336c"/>
+        <rect x="56" y="128" width="34" height="32" rx="3" fill="#ffd43b"/>
+        <rect x="114" y="128" width="34" height="32" rx="3" fill="#f76707"/>
+        <rect x="88" y="164" width="28" height="36" rx="2" fill="#7b2cbf"/>
+        <text x="102" y="222" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Thermal survey (bright = heat leak)</text>
+        ${arrow(188, 124, 276, 124, 3, '#f76707', .95, '5 3')}
+        <text x="232" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e67700">IR waves</text>
+        <rect x="284" y="92" width="96" height="68" rx="10" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2"/>
+        <circle cx="318" cy="126" r="18" fill="#14194a" stroke="#74c0fc" stroke-width="3"/>
+        <text x="332" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Thermal camera</text>
+        <text x="332" y="198" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">IR sensor detects heat</text>`
+    },
+    {
+      e: '🌈', n: 'Visible', title: 'Visible light — vision, fibres & endoscopes',
+      src: 'The Sun, LEDs, lasers and glowing hot filaments.',
+      uses: 'Human sight, photography, high-speed fibre-optic broadband, medical endoscopes and plant photosynthesis.',
+      det: 'Retina in the human eye, digital camera sensors (CCD/CMOS) and photodiodes.',
+      impact: 'Fibre-optic cables carry billions of light pulses per second under oceans and streets, powering modern broadband.',
+      art: () => `<rect width="420" height="245" fill="${CL['surface-2']}"/>
+        <rect x="30" y="94" width="360" height="58" rx="29" fill="#d0ebff" stroke="${CL.accent}" stroke-width="3"/>
+        <polyline points="42,123 102,102 162,144 222,102 282,144 342,102 380,123" fill="none" stroke="#e03131" stroke-width="3.5" stroke-linejoin="round"/>
+        <polyline points="42,123 116,144 190,102 264,144 338,102 380,123" fill="none" stroke="#2f9e44" stroke-width="2.5" stroke-linejoin="round" opacity=".85"/>
+        <text x="210" y="56" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">Glass optical fibre (total internal reflection)</text>
+        <text x="210" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">Light pulses bounce cleanly along thin glass strands</text>
+        <text x="210" y="204" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Detected by high-speed photodiodes for broadband &amp; endoscopes</text>`
+    },
+    {
+      e: '☀️', n: 'Ultraviolet', title: 'Ultraviolet — security ink & sterilisation',
+      src: 'The Sun, UV-LED lamps, mercury vapour lamps and sunbeds.',
+      uses: 'Checking hidden fluorescent markings on Scottish banknotes, sterilising hospital equipment and drinking water, and energy-efficient lighting.',
+      det: 'Fluorescent dyes/ink (absorb UV and re-emit visible light) and UV photodiodes.',
+      impact: 'Kills harmful bacteria and viruses in drinking water without adding chemicals, and prevents banknote fraud.',
+      art: () => `<rect width="420" height="245" fill="${CL['surface-2']}"/>
+        <rect x="140" y="24" width="140" height="26" rx="8" fill="#5f3dc4"/>
+        <text x="210" y="41" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">UV Lamp</text>
+        <polygon points="154,50 266,50 326,142 94,142" fill="#9775fa" opacity=".24"/>
+        <rect x="92" y="138" width="236" height="66" rx="8" fill="#1a1b4b" stroke="#7950f2" stroke-width="2"/>
+        <text x="165" y="177" text-anchor="middle" font-size="22" font-weight="800" fill="#69db7c">£20</text>
+        <rect x="224" y="156" width="76" height="30" rx="5" fill="none" stroke="#ffd43b" stroke-width="2.5" stroke-dasharray="4 2"/>
+        <text x="262" y="175" text-anchor="middle" font-size="11" font-weight="800" fill="#ffd43b">GENUINE</text>
+        <text x="210" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Fluorescent ink absorbs UV and glows with visible light</text>`
+    },
+    {
+      e: '🦴', n: 'X-rays', title: 'X-rays — medical imaging & airport security',
+      src: 'X-ray tubes where fast electrons hit a dense metal target (tungsten).',
+      uses: 'NHS bone & dental X-rays, 3D CT scanners, airport luggage screening and checking welds in aircraft wings.',
+      det: 'Digital X-ray detector panels (electronic flat-panel sensors) or photographic film.',
+      impact: 'Allows doctors to diagnose fractures, lung infections and dental decay in seconds without exploratory surgery.',
+      art: () => `<rect width="420" height="245" fill="${CL['surface-2']}"/>
+        <rect x="30" y="96" width="64" height="50" rx="8" fill="#3b5bdb"/>
+        <text x="62" y="125" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">X-ray</text>
+        ${arrow(98, 108, 294, 108, 2.2, '#74c0fc', .9)}
+        ${arrow(98, 122, 198, 122, 2.5, '#74c0fc', .9)}
+        ${arrow(98, 136, 294, 136, 2.2, '#74c0fc', .9)}
+        <rect x="176" y="76" width="68" height="92" rx="18" fill="#ffc9c9" opacity=".65" stroke="#fa5252"/>
+        <rect x="200" y="88" width="20" height="68" rx="9" fill="#f8f9fa" stroke="#adb5bd" stroke-width="2"/>
+        <text x="210" y="186" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Dense bone stops X-rays</text>
+        <rect x="302" y="66" width="84" height="112" rx="8" fill="#1a1c2c" stroke="${CL.accent}" stroke-width="2"/>
+        <rect x="336" y="84" width="16" height="76" rx="7" fill="#e9ecef"/>
+        <text x="344" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Detector image</text>
+        <text x="210" y="224" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Soft flesh transmits X-rays (dark); bone absorbs them (white)</text>`
+    },
+    {
+      e: '☢️', n: 'Gamma rays', title: 'Gamma rays — radiotherapy, tracers & sterilising',
+      src: 'Unstable radioactive atomic nuclei (radioisotopes) and extreme cosmic events.',
+      uses: 'Targeted cancer radiotherapy, radioactive medical tracers (organ scans), sterilising sealed surgical kits and inspecting steel pipelines.',
+      det: 'Geiger-Müller (GM) tube & counter, or hospital gamma cameras.',
+      impact: 'Destroys deep cancer tumours without open surgery and sterilises single-use medical syringes safely inside sealed packets.',
+      art: () => `<rect width="420" height="245" fill="${CL['surface-2']}"/>
+        <circle cx="210" cy="122" r="64" fill="${CL.surface}" stroke="${CL.line}" stroke-width="2"/>
+        <circle cx="210" cy="122" r="15" fill="#e03131"/>
+        <text x="210" y="154" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.ink}">Tumour target</text>
+        ${arrow(58, 56, 194, 114, 2.5, '#ae3ec9', .9, '4 2')}
+        ${arrow(58, 122, 192, 122, 2.5, '#ae3ec9', .9, '4 2')}
+        ${arrow(58, 188, 194, 130, 2.5, '#ae3ec9', .9, '4 2')}
+        <text x="48" y="42" text-anchor="middle" font-size="10" font-weight="700" fill="#ae3ec9">Beam 1</text>
+        <text x="48" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="#ae3ec9">Beam 3</text>
+        <rect x="310" y="92" width="84" height="60" rx="8" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2"/>
+        <text x="352" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">GM tube /</text>
+        <text x="352" y="134" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">γ-camera</text>
+        <text x="210" y="222" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Multiple low-dose beams cross at the tumour — sparing healthy tissue</text>`
+    }
+  ];
+
+  let cur = 0;
+  $('#usCards').innerHTML = USES.map((u, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${u.e}</span>${u.n}</button>`).join('');
+  const draw = () => {
+    $$('#usCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const u = USES[cur];
+    $('#usSvg').innerHTML = u.art();
+    $('#usInfo').innerHTML = `<h3>${u.e} ${u.title}</h3>
+      <dl class="kv">
+        <dt>Source</dt><dd>${u.src}</dd>
+        <dt>UK / real uses</dt><dd>${u.uses}</dd>
+        <dt>Detector</dt><dd>${u.det}</dd>
+        <dt>Impact</dt><dd>${u.impact}</dd>
+      </dl>`;
+  };
+  $('#usCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 4. Hazards, ionising radiation & shielding tester ---------- */
+(() => {
+  const RADS = [
+    {
+      id: 'ir', n: 'Infrared (IR)', col: '#f76707', cyc: 4, ion: false,
+      hazard: 'Non-ionising. High-intensity IR heats surface tissues and can cause skin burns or eye damage (e.g. near furnaces).',
+      precaution: 'Keep distance from hot elements, use reflective heat shields and wear heat-resistant gloves.'
+    },
+    {
+      id: 'uv', n: 'Ultraviolet (UV)', col: '#7950f2', cyc: 8, ion: true,
+      hazard: 'Ionising at higher frequencies. Damages DNA in skin cells, causing sunburn, premature ageing, eye cataracts and skin cancer.',
+      precaution: 'Apply high-SPF broad-spectrum sunscreen, wear UV-blocking sunglasses, cover up and seek shade around midday.'
+    },
+    {
+      id: 'xr', n: 'X-rays', col: '#3b5bdb', cyc: 13, ion: true,
+      hazard: 'Penetrating ionising radiation. Knocks electrons off atoms deep in the body, risking DNA mutation and cancer if overexposed.',
+      precaution: 'Lead aprons for patients where needed, lead-lined screens for NHS radiographers, short exposure times and dosimeter badges.'
+    },
+    {
+      id: 'gm', n: 'Gamma rays', col: '#ae3ec9', cyc: 18, ion: true,
+      hazard: 'Most penetrating ionising EM radiation. Passes through flesh and bone, causing severe DNA damage and radiation sickness at high doses.',
+      precaution: 'Thick lead containers, thick concrete bunker walls, remote-handling tongs, minimal time and maximum distance.'
+    }
+  ];
+
+  const SHDS = [
+    { id: 'paper', n: 'Paper', col: '#f8f9fa', stroke: '#adb5bd', w: 10 },
+    { id: 'skin', n: 'Sunscreen / Skin', col: '#ffd8a8', stroke: '#e67700', w: 18 },
+    { id: 'alu', n: 'Aluminium', col: '#ced4da', stroke: '#495057', w: 22 },
+    { id: 'lead', n: 'Lead apron', col: '#5c677d', stroke: '#212529', w: 28 },
+    { id: 'conc', n: 'Thick concrete', col: '#868e96', stroke: '#343a40', w: 46 }
+  ];
+
+  // Outcome matrix: trans = 0 (blocked), 0.35 (partially reduced), 1 (passes through)
+  const MAT = {
+    ir: {
+      paper: { t: 0.25, lbl: 'Mostly absorbed (warms paper)', why: 'Paper absorbs most infrared radiation and warms up; very little passes directly through.' },
+      skin: { t: 0.1, lbl: 'Absorbed at skin surface', why: 'Skin absorbs IR as heat — sunscreen blocks UV, NOT infrared heat! Intense IR can still burn skin.' },
+      alu: { t: 0, lbl: 'Reflected / blocked', why: 'Shiny aluminium reflects infrared radiation very effectively (used in mountain rescue foil blankets).' },
+      lead: { t: 0, lbl: 'Completely blocked', why: 'Solid dense metal absorbs and blocks infrared completely.' },
+      conc: { t: 0, lbl: 'Completely blocked', why: 'Thick concrete blocks all infrared radiation.' }
+    },
+    uv: {
+      paper: { t: 0, lbl: 'Blocked by opaque sheet', why: 'Ordinary opaque paper and tightly woven clothing block UV rays from reaching the skin.' },
+      skin: { t: 0, lbl: 'Blocked by SPF sunscreen', why: 'High-SPF sunscreen absorbs or reflects UV before it can reach living skin cells and damage their DNA.' },
+      alu: { t: 0, lbl: 'Completely blocked', why: 'Metal foil blocks 100% of ultraviolet radiation.' },
+      lead: { t: 0, lbl: 'Completely blocked', why: 'Lead stops UV completely (though everyday clothing or sunscreen is all you need!).' },
+      conc: { t: 0, lbl: 'Completely blocked', why: 'Concrete blocks 100% of UV radiation.' }
+    },
+    xr: {
+      paper: { t: 1, lbl: 'Passes straight through!', why: 'High-frequency X-rays pass effortlessly through paper with virtually no reduction.' },
+      skin: { t: 1, lbl: 'Passes right through skin!', why: 'Sunscreen offers ZERO protection against X-rays — X-rays penetrate straight through skin and soft tissue.' },
+      alu: { t: 0.7, lbl: 'Mostly passes through', why: 'Thin aluminium only weakens low-energy X-rays slightly; most medical X-rays penetrate straight through.' },
+      lead: { t: 0, lbl: 'Blocked by dense lead ✓', why: 'Lead has very dense, heavy atoms that strongly absorb diagnostic X-rays — protecting NHS staff and patients.' },
+      conc: { t: 0, lbl: 'Completely blocked ✓', why: 'Thick concrete walls also absorb medical X-rays safely.' }
+    },
+    gm: {
+      paper: { t: 1, lbl: 'Passes straight through!', why: 'Paper does nothing to stop high-energy gamma rays.' },
+      skin: { t: 1, lbl: 'Passes right through body!', why: 'Gamma rays pass straight through sunscreen, skin and even bone — ionising DNA deep inside organs.' },
+      alu: { t: 1, lbl: 'Passes straight through!', why: 'Unlike beta particles, electromagnetic gamma rays easily penetrate thin aluminium sheets.' },
+      lead: { t: 0.4, lbl: 'Weakened, but some gets through', why: 'A thin X-ray lead apron reduces gamma intensity somewhat, but strong gamma sources need several centimetres of solid lead.' },
+      conc: { t: 0, lbl: 'Strongly absorbed / blocked ✓', why: 'Thick concrete walls (or thick lead blocks) are needed to shield hospital radiotherapy rooms and nuclear reactors.' }
+    }
+  };
+
+  let rIdx = 2, sIdx = 3; // Default: X-rays + Lead apron
+  const svg = $('#hzSvg');
+
+  const draw = () => {
+    const r = RADS[rIdx], s = SHDS[sIdx], m = MAT[r.id][s.id];
+    const shX = 205 - s.w / 2;
+
+    const wavePath = (x1, x2, amp, cyc) => {
+      let d = '';
+      const N = 120;
+      for (let i = 0; i <= N; i++) {
+        const u = i / N, x = x1 + u * (x2 - x1);
+        const y = 122 - Math.sin(u * cyc * Math.PI * 2) * amp;
+        d += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      return d;
+    };
+
+    const statusCol = m.t === 0 ? CL.good : m.t < 0.5 ? CL.warn : CL.bad;
+    let h = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+
+    // Source box
+    h += `<rect x="18" y="88" width="66" height="68" rx="10" fill="${r.col}"/>`;
+    h += `<text x="51" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${r.n.split(' ')[0]}</text>`;
+    h += `<text x="51" y="135" text-anchor="middle" font-size="9.5" fill="#ffffffdd">${r.ion ? 'Ionising' : 'Non-ionising'}</text>`;
+
+    // Incoming beam
+    h += `<path d="${wavePath(88, shX - 2, 18, Math.max(3, Math.round(r.cyc * 0.55)))}" fill="none" stroke="${r.col}" stroke-width="3" stroke-linecap="round"/>`;
+
+    // Shield block
+    h += `<rect x="${shX}" y="46" width="${s.w}" height="152" rx="5" fill="${s.col}" stroke="${s.stroke}" stroke-width="2"/>`;
+    h += `<text x="205" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">${s.n}</text>`;
+
+    // Transmitted beam (if any)
+    if (m.t > 0) {
+      h += `<path d="${wavePath(shX + s.w + 2, 326, Math.max(5, 18 * m.t), Math.max(3, Math.round(r.cyc * 0.55)))}" fill="none" stroke="${r.col}" stroke-width="${m.t > 0.5 ? 3 : 2}" opacity="${m.t > 0.5 ? .95 : .55}" stroke-dasharray="${m.t < 0.5 ? '4 3' : ''}" stroke-linecap="round"/>`;
+    } else {
+      h += `<text x="268" y="126" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.good}">STOPPED ✓</text>`;
+    }
+
+    // Target cell / DNA on right
+    const dnaDanger = r.ion && m.t >= 0.4;
+    h += `<circle cx="364" cy="122" r="34" fill="${dnaDanger ? '#ffe3e3' : CL.surface}" stroke="${dnaDanger ? '#e03131' : CL.good}" stroke-width="2.5"/>`;
+    h += `<text x="364" y="117" text-anchor="middle" font-size="22">${dnaDanger ? '🧬⚠️' : '🧬'}</text>`;
+    h += `<text x="364" y="139" text-anchor="middle" font-size="9.5" font-weight="800" fill="${dnaDanger ? '#c92a2a' : CL.ink}">${dnaDanger ? 'DNA at risk' : m.t > 0 ? 'Safe / warm' : 'Cell protected'}</text>`;
+
+    // Status banner
+    h += `<rect x="20" y="210" width="380" height="28" rx="8" fill="${CL.surface}" stroke="${statusCol}" stroke-width="1.5"/>`;
+    h += `<text x="210" y="229" text-anchor="middle" font-size="11.5" font-weight="800" fill="${statusCol}">${r.n} + ${s.n}: ${m.lbl}</text>`;
+    svg.innerHTML = h;
+
+    const bCls = m.t === 0 ? 'g' : m.t < 0.5 ? 'w' : 'b';
+    $('#hzInfo').innerHTML = `<h3>${r.n} <span class="badge ${r.ion ? 'b' : 'g'}">${r.ion ? 'Ionising radiation' : 'Non-ionising'}</span><span class="badge ${bCls}">${m.lbl}</span></h3>
+      <dl class="kv">
+        <dt>Shield test</dt><dd>${m.why}</dd>
+        <dt>Biological hazard</dt><dd>${r.hazard}</dd>
+        <dt>Safety precautions</dt><dd>${r.precaution}</dd>
+      </dl>`;
+  };
+
+  segOpts('#hzRad', RADS.map(x => x.n), rIdx, i => { rIdx = i; draw(); });
+  segOpts('#hzShd', SHDS.map(x => x.n), sIdx, i => { sIdx = i; draw(); });
+  onTheme(draw);
+
+  quiz($('#hzQuiz'), [
+    qz('Which three bands of the electromagnetic spectrum are ionising radiation?', 'Ultraviolet, X-rays and gamma rays', ['Radio, microwaves and infrared', 'Infrared, visible and ultraviolet'], 'Only UV, X-rays and gamma rays have high enough frequency/energy to knock electrons off atoms.'),
+    qz('Why is ionising radiation more hazardous to human cells than non-ionising radiation?', 'It can ionise atoms and damage DNA, leading to mutations or cancer', ['It travels faster than the speed of light', 'It makes bones dissolve immediately'], 'Breaking chemical bonds in DNA can cause cells to die or divide uncontrollably.'),
+    qz('Why does SPF sunscreen NOT protect you during a hospital X-ray?', 'X-rays have far higher energy and penetrate straight through sunscreen and skin', ['Sunscreen attracts X-rays', 'X-rays are sound waves'], 'Only dense materials such as lead absorb medical X-rays.'),
+    qz('What shielding is required around a strong hospital gamma radiotherapy room?', 'Thick concrete walls or thick lead shielding', ['A sheet of cardboard', 'Thin aluminium foil'], 'Gamma rays are the most penetrating EM waves and need thick, dense barriers.')
+  ]);
+})();
+
+/* ---------- 5. EM spectrum sorter & recap check ---------- */
+(() => {
+  sorter($('#emSort'), [
+    { id: 'rm', label: '📻 Radio & Microwaves' },
+    { id: 'iv', label: '🔥 Infrared & Visible' },
+    { id: 'uxg', label: '☢️ Ionising: UV, X-ray & Gamma' }
+  ], [
+    { t: 'FM/DAB broadcasting & Wi-Fi routers', b: 'rm' },
+    { t: 'Satellite TV & GPS navigation links', b: 'rm' },
+    { t: 'Longest wavelengths & lowest frequencies', b: 'rm' },
+    { t: 'Detected by a metal aerial or satellite dish', b: 'rm' },
+    { t: 'Mountain rescue thermal imaging cameras', b: 'iv' },
+    { t: 'High-speed fibre-optic broadband pulses', b: 'iv' },
+    { t: 'Main hazard at high intensity is surface heating', b: 'iv' },
+    { t: 'Security ink on Scottish banknotes & water sterilising', b: 'uxg' },
+    { t: 'Hospital bone scans & cancer radiotherapy', b: 'uxg' },
+    { t: 'High enough energy to knock electrons off atoms & damage DNA', b: 'uxg' }
+  ]);
+
+  quiz($('#emQuiz'), [
+    qz('Which list puts EM bands in order from LOWEST frequency to HIGHEST frequency?', 'Radio → Infrared → Visible → Ultraviolet → Gamma', ['Gamma → X-rays → Visible → Radio', 'Microwaves → Radio → Visible → X-rays'], 'Remember: Radio, Microwaves, Infrared, Visible, Ultraviolet, X-rays, Gamma.'),
+    qz('Which detector is used to measure gamma radiation in a laboratory or hospital?', 'Geiger-Müller (GM) tube or gamma camera', ['Metal radio aerial', 'Blackened thermometer'], 'GM tubes and gamma cameras detect high-energy ionising gamma photons.'),
+    qz('How do thermal imaging surveys of Scottish homes benefit society?', 'They reveal heat leaks so insulation can be improved, saving money and cutting emissions', ['They destroy bacteria in walls', 'They boost Wi-Fi range'], 'Spotting missing insulation reduces fuel poverty and fossil-fuel use.'),
+    qz('Why are microwaves — rather than long radio waves — chosen for satellite TV?', 'Microwaves pass straight through the atmosphere to orbiting satellites', ['Microwaves travel faster than radio waves in space', 'Microwaves are ionising radiation'], 'Both travel at 3 × 10⁸ m/s, but microwaves penetrate the ionosphere cleanly.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

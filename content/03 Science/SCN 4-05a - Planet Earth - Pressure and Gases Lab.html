@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pressure and Gases Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ff8a4c; --accent-soft:#3d2414; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e3fafc 0%,#66d9e8 18%,#15aabf 45%,#0b7285 72%,#062a31 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-65px;bottom:-60px;width:380px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.35rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2);margin-top:2px}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.2rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Cyan-cobalt atmospheric Fourth Level accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.65rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.formula{display:inline-block;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;margin:4px 0 8px}
+
+:root{--accent:#0b7285;--accent-soft:#e3fafc}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#66d9e8;--accent-soft:#0c2d35}}
+:root[data-theme="dark"]{--accent:#66d9e8;--accent-soft:#0c2d35}
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Planet Earth: processes of the planet · Physics · Fourth Level</div>
+    <h1>Pressure &amp; Gases</h1>
+    <p class="sub">Calculate surface pressure with <b>P = F / A</b>, see how fast-moving gas particles create pressure through wall collisions, test Boyle’s law and the Kelvin temperature scale down to absolute zero (−273 °C), and compare pressure from the summit of Ben Nevis to a deep scuba dive.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-05a</span>
+      <span class="chip"><b>P = F / A</b> Pa = N/m²</span>
+      <span class="chip"><b>−273 °C</b> = 0 K</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroGas"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#pressure">1 · Pressure (P = F / A)</a>
+    <a href="#kinetic">2 · Kinetic particle model</a>
+    <a href="#boyle">3 · Pressure &amp; volume</a>
+    <a href="#kelvin">4 · Temperature &amp; Kelvin</a>
+    <a href="#atmosphere">5 · Altitude &amp; diving</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 PRESSURE ON SURFACES -->
+<section class="topic" id="pressure">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Pressure on surfaces (P = F / A)</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-05a</span><span class="tag">Fourth Level</span><span class="tag">Pascals (N/m²)</span></div>
+  <p class="lead"><b>Pressure</b> measures how concentrated a force is over a surface area. You calculate it with <b>P = F / A</b>, where force <b>F</b> is in newtons (N) and area <b>A</b> is in square metres (m²). The unit of pressure is the <b>pascal (Pa)</b>, where <b>1 Pa = 1 N/m²</b> (and <b>1 kPa = 1,000 Pa</b>). Spreading a force over a large area lowers pressure; focusing it onto a tiny tip produces huge pressure.</p>
+
+  <div class="card">
+    <h3>Everyday pressure calculator</h3>
+    <p class="small muted" style="margin-bottom:10px">Pick a real-world preset, or adjust <b>Force</b> and <b>Area</b> to see how pressure and sink depth change.</p>
+    <div class="src-cards" id="prPresets"></div>
+    <div class="grid2 even" style="margin-top:12px">
+      <div class="slider">
+        <div class="sl-head"><span>Downward force (F)</span><b id="prFV"></b></div>
+        <input type="range" id="prF" min="0" max="15" step="1" value="6">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Contact surface area (A)</span><b id="prAV"></b></div>
+        <input type="range" id="prA" min="0" max="14" step="1" value="11">
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="prSvg" viewBox="0 0 420 245" role="img" aria-label="Surface pressure footprint and sink depth diagram"></svg>
+      <div class="info" id="prInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Unit tip:</b> Because 1 m = 100 cm, <b>1 m² = 10,000 cm²</b> (and 1,000,000 mm²). Always convert contact area into <b>m²</b> before using <code>P = F / A</code> to get pascals (Pa).</div>
+  </div>
+</section>
+
+<!-- 2 KINETIC MODEL -->
+<section class="topic" id="kinetic">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Gas pressure &amp; the kinetic particle model</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-05a</span><span class="tag">Kinetic theory</span><span class="tag">Wall collisions</span></div>
+  <p class="lead">According to the <b>kinetic particle model</b>, a gas consists of huge numbers of tiny particles far apart, moving rapidly and randomly in straight lines until they collide. When particles bounce off the walls of a container, each impact exerts a tiny outward force. Millions of collisions every second across the wall area produce steady <b>gas pressure</b>.</p>
+
+  <div class="card">
+    <h3>Inside a gas container</h3>
+    <div class="grid2 even">
+      <div class="slider">
+        <div class="sl-head"><span>Number of gas particles</span><b id="kmNV"></b></div>
+        <input type="range" id="kmN" min="6" max="36" step="3" value="18">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Particle speed (temperature)</span><b id="kmSV"></b></div>
+        <input type="range" id="kmS" min="1" max="5" step="1" value="3">
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="kmSvg" viewBox="0 0 420 250" role="img" aria-label="Animated gas particles colliding with container walls"></svg>
+      <div class="info" id="kmInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — particles themselves do NOT expand!</b> When a gas is heated, the particles do <i>not</i> swell or get bigger. They move faster, hit the container walls harder and more often, and (if the walls can stretch) push further apart.</div>
+  </div>
+</section>
+
+<!-- 3 BOYLE'S LAW -->
+<section class="topic" id="boyle">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Pressure &amp; volume (Boyle’s law)</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-05a</span><span class="tag">Boyle’s law</span><span class="tag">P₁V₁ = P₂V₂</span><span class="tag">Constant T</span></div>
+  <p class="lead">Trap a fixed mass of gas inside a sealed syringe at <b>constant temperature</b> and push the plunger in. The particles still move at the same average speed, but they are packed into a smaller space — so they strike the walls <b>more frequently</b>. Halving the volume doubles the pressure: pressure is <b>inversely proportional</b> to volume, and <b>P × V = constant</b> (<b>P₁V₁ = P₂V₂</b>).</p>
+
+  <div class="card">
+    <h3>Sealed syringe &amp; P–V curve simulator</h3>
+    <div class="slider">
+      <div class="sl-head"><span>Trapped gas volume (V) at constant 20 °C</span><b id="blVV"></b></div>
+      <input type="range" id="blV" min="20" max="100" step="5" value="50">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="blSvg" viewBox="0 0 420 275" role="img" aria-label="Sealed syringe piston and Boyle's law pressure-volume curve"></svg>
+      <div class="info" id="blInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: surface pressure, kinetic model &amp; Boyle’s law</h3>
+    <div id="blQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 TEMPERATURE & KELVIN -->
+<section class="topic" id="kelvin">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Temperature, Kelvin &amp; gas laws</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-05a</span><span class="tag">K = °C + 273</span><span class="tag">Absolute zero (−273 °C)</span></div>
+  <p class="lead">Temperature measures the average <b>kinetic energy</b> of particles. As you cool a gas, its particles slow down until — at <b>−273 °C</b> — they have minimum energy and theoretically exert zero pressure. That lowest possible temperature is <b>absolute zero (0 K)</b> on the <b>Kelvin scale</b>, where <b>K = °C + 273</b>. For a fixed mass of gas, pressure (at constant volume) and volume (at constant pressure) are both directly proportional to <b>Kelvin</b> temperature.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="ktMode" role="group" aria-label="Container mode"></div>
+      <div class="seg" id="ktJump" role="group" aria-label="Key temperatures"></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Gas temperature (°C and Kelvin)</span><b id="ktTV"></b></div>
+      <input type="range" id="ktT" min="-273" max="200" step="1" value="27">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="ktSvg" viewBox="0 0 420 275" role="img" aria-label="Gas container and Kelvin temperature graph to absolute zero"></svg>
+      <div class="info" id="ktInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — doubling °C does NOT double pressure!</b> Raising a rigid gas cylinder from 20 °C (293 K) to 40 °C (313 K) increases its Kelvin temperature by only 7%, so pressure rises by just 7%. To double the pressure, you must double the <b>Kelvin</b> temperature (293 K → 586 K, which is 313 °C).</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: temperature, Kelvin &amp; gas laws</h3>
+    <div id="ktQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 ATMOSPHERIC PRESSURE, ALTITUDE & DIVING -->
+<section class="topic" id="atmosphere">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Atmospheric pressure, altitude &amp; diving</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-05a</span><span class="tag">Earth’s atmosphere</span><span class="tag">Scuba diving</span></div>
+  <p class="lead">Earth’s atmosphere is a deep layer of air pulled down by gravity. At <b>sea level</b>, the weight of air above us creates about <b>101 kPa</b> (1 atmosphere) of pressure. Climb a Scottish mountain like <b>Ben Nevis</b> and there is less air above you, so pressure falls and trapped air bags puff up. Dive underwater and the weight of dense water adds roughly <b>100 kPa every 10 m</b>, compressing air spaces rapidly.</p>
+
+  <div class="card">
+    <h3>From airliner altitude to deep scuba diving</h3>
+    <div class="src-cards" id="atCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="atSvg" viewBox="0 0 420 265" role="img" aria-label="Altitude and ocean depth pressure explorer"></svg>
+      <div class="info" id="atInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Sort the everyday pressure &amp; gas scenarios</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching physics principle, then press <b>Check</b>.</p>
+    <div id="atSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: atmospheric pressure &amp; diving</h3>
+    <div id="atQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-05a. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-05a: <i>I have developed my understanding of the kinetic model of a gas. I can describe the qualitative relationships between pressure, volume and temperature of gases.</i> · Benchmarks: calculate pressure using P = F / A (Pa = N/m²); explain gas pressure using the kinetic particle model; investigate and describe relationships between pressure, volume and temperature for a fixed mass of gas, including the Kelvin scale and absolute zero.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Institute of Physics (IoP) Spark teaching resources on pressure and the kinetic theory of gases. Ideal-gas curves and particle simulations are simplified to illustrate physical laws clearly.</p>
+    <p>S2 / S3 Science · Planet Earth · Physics · Fourth Level · Related pages: <a href="SCN 3-05a - Planet Earth - Particles, States and Pressure Lab.html" class="otherlink" data-file="SCN 3-05a - Planet Earth - Particles, States and Pressure Lab.html">Particles, States and Pressure (Third Level)</a> · <a href="SCN 4-05b - Planet Earth - Carbon Cycle and Atmospheric Balance Lab.html" class="otherlink" data-file="SCN 4-05b - Planet Earth - Carbon Cycle and Atmospheric Balance Lab.html">Carbon Cycle and Atmospheric Balance</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "press4", "name": "S2/S3 Pressure and Gases Lab", "file": "press4-progress.json", "topic": "pressure and gases", "emoji": "🎈", "links": {}};
+
+const FLASHCARDS = [
+  ['Pressure (P = F / A)', 'State the formula linking pressure, force and area.', 'P = F / A (Pressure = Force ÷ Area).'],
+  ['Pressure (P = F / A)', 'What is the SI unit of pressure, and what does 1 Pa equal?', 'The pascal (Pa). 1 Pa = 1 newton per square metre (1 N/m²).'],
+  ['Pressure (P = F / A)', 'How do snowshoes stop a walker sinking into soft snow?', 'They spread the walker’s weight (force) over a much larger area, greatly reducing the pressure on the snow.'],
+  ['Pressure (P = F / A)', 'Why can a sharp knife or drawing pin pierce surfaces easily with a small force?', 'Its tiny contact area concentrates the force, creating a very high pressure (P = F / A).'],
+  ['Pressure (P = F / A)', 'A 600 N person stands on an area of 0.03 m². What pressure do they exert?', 'P = F / A = 600 ÷ 0.03 = 20,000 Pa (20 kPa).'],
+
+  ['Kinetic model', 'How do gas particles create pressure inside a container?', 'Fast-moving gas particles collide randomly with the inside walls of the container, exerting a force over the wall area.'],
+  ['Kinetic model', 'How are particles arranged and moving in a gas?', 'They are very far apart and move rapidly and randomly in straight lines until they collide.'],
+  ['Kinetic model', 'Why does pumping more air into a bicycle tyre increase its pressure?', 'More air particles in the same volume cause more frequent collisions with the tyre walls every second.'],
+  ['Kinetic model', 'Do gas particles themselves expand when heated?', 'No! Individual particles stay the same size; they move faster and hit walls harder and more often.'],
+  ['Kinetic model', 'State two ways to increase the pressure of a fixed volume of gas.', 'Increase the temperature (faster particles) or pump in more gas particles (more frequent collisions).'],
+
+  ['Boyle’s law', 'State Boyle’s law for a fixed mass of gas at constant temperature.', 'Pressure is inversely proportional to volume: P₁V₁ = P₂V₂ (or P × V = constant).'],
+  ['Boyle’s law', 'If you halve the volume of a trapped gas at constant temperature, what happens to its pressure?', 'The pressure doubles.'],
+  ['Boyle’s law', 'Explain Boyle’s law using the kinetic particle model.', 'In a smaller volume, the same number of particles have less space to travel, so they collide with the container walls more frequently.'],
+  ['Boyle’s law', 'A syringe holds 40 cm³ of air at 100 kPa. It is compressed to 20 cm³ at constant temperature. Find the new pressure.', 'P₂ = P₁V₁ / V₂ = (100 × 40) / 20 = 200 kPa.'],
+  ['Boyle’s law', 'What shape is a graph of Pressure against Volume at constant temperature?', 'A smooth downward curve (a hyperbola) that gets steeper as volume gets smaller.'],
+
+  ['Temperature & Kelvin', 'How do you convert a temperature from degrees Celsius (°C) to Kelvin (K)?', 'Add 273: K = °C + 273.'],
+  ['Temperature & Kelvin', 'What is absolute zero, and what is its value in °C and K?', 'The lowest possible temperature, where particles have minimum kinetic energy and gas pressure drops to zero: −273 °C = 0 K.'],
+  ['Temperature & Kelvin', 'Convert 27 °C and 100 °C into Kelvin.', '27 °C = 300 K; 100 °C = 373 K.'],
+  ['Temperature & Kelvin', 'Why does heating a gas in a rigid cylinder increase its pressure?', 'Particles gain kinetic energy and move faster, colliding with the walls harder and more frequently.'],
+  ['Temperature & Kelvin', 'What happens to a sealed flexible balloon when heated at constant outside pressure?', 'Its volume expands because faster particles push the stretchy walls outward until internal pressure matches outside air pressure.'],
+  ['Temperature & Kelvin', 'Why does heating a rigid cylinder from 20 °C to 40 °C NOT double its pressure?', 'Pressure is proportional to Kelvin temperature, not °C. 20 °C is 293 K and 40 °C is 313 K — only about a 7% increase.'],
+
+  ['Altitude & diving', 'Roughly what is standard atmospheric pressure at sea level?', 'About 101 kPa (around 100,000 Pa, or 1 atmosphere).'],
+  ['Altitude & diving', 'Why does atmospheric pressure decrease as you climb Ben Nevis?', 'There is less air above you, so the weight of the air column pushing down is smaller and air particles are further apart.'],
+  ['Altitude & diving', 'Why does a sealed packet of crisps puff up on a mountain summit or aeroplane?', 'Outside air pressure drops while the trapped air inside still pushes out with sea-level pressure, expanding the bag.'],
+  ['Altitude & diving', 'How much does water pressure increase for every 10 m a scuba diver descends?', 'By about 100 kPa (roughly 1 extra atmosphere per 10 m of depth).'],
+  ['Altitude & diving', 'Why must a scuba diver breathe out steadily instead of holding their breath when ascending?', 'As water pressure falls, air trapped in the lungs expands (Boyle’s law) and could burst delicate lung tissue if held in.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Pressure on surfaces', x: `Pressure is the force acting per unit area, calculated using [[P = F / A|P = F × A|P = A / F|P = F + A]]. The SI unit of pressure is the [[pascal (Pa)|newton (N)|joule (J)|kelvin (K)]], where 1 Pa equals 1 [[N/m²|N·m|kg/m²|J/s]]. Wearing snowshoes spreads your weight over a larger area so the pressure on the snow is [[lower|higher|unchanged|infinite]]. By contrast, a drawing pin has a tiny tip area so a small thumb force produces a very [[high|low|zero|negative]] pressure.` },
+  { h: 'Gas pressure & the kinetic model', x: `In the kinetic model, gas particles are far apart and move rapidly and [[randomly|in neat rows|only downwards|in fixed circles]]. Gas pressure is caused by particles [[colliding with|sticking to|melting into|evaporating from]] the walls of the container. Pumping more air into a football increases pressure because collisions with the wall become more [[frequent|rare|gentle|impossible]]. Heating a gas makes its particles move [[faster|slower|heavier|larger]]. Remember that when heated, the gas particles themselves do not [[expand|move|collide|rebound]].` },
+  { h: 'Pressure & volume (Boyle’s law)', x: `When a fixed mass of gas is compressed at constant temperature, its pressure [[increases|decreases|stays constant|drops to zero]]. This inverse relationship is called [[Boyle’s law|Ohm’s law|Hooke’s law|Newton’s first law]], written mathematically as [[P₁V₁ = P₂V₂|P₁ / V₁ = P₂ / V₂|P₁ + V₁ = P₂ + V₂|F = m × a]]. Compressing a gas into half its original volume [[doubles|halves|quarters|does not change]] its pressure. In a smaller space, particles travel shorter distances between walls and hit them more [[often|slowly|softly|rarely]].` },
+  { h: 'Temperature, Kelvin & absolute zero', x: `Temperature is a measure of the average [[kinetic energy|mass|diameter|number]] of the particles. To convert degrees Celsius to Kelvin, you add [[273|100|32|373]]. The lowest possible temperature, where particle motion reaches a minimum and ideal gas pressure drops to zero, is [[absolute zero|room temperature|boiling point|standard pressure]] at −273 °C (0 K). Heating a gas inside a rigid steel cylinder increases its [[pressure|mass|particle size|volume]]. In a flexible balloon at constant pressure, heating causes the gas [[volume|mass|density|freezing point]] to increase.` },
+  { h: 'Atmospheric pressure, altitude & diving', x: `At sea level, the weight of the air above us produces an atmospheric pressure of about [[101 kPa|10 kPa|1 Pa|1,000 kPa]]. As you climb Ben Nevis, atmospheric pressure [[decreases|increases|doubles|stays the same]] because there is less air overhead. A sealed crisp packet taken up a mountain puffs up because the pressure inside is [[greater than|less than|equal to|unrelated to]] the outside air pressure. Underwater, dense water adds roughly 100 kPa for every [[10 m|1 m|100 m|1,000 m]] of depth. As a scuba diver’s air bubbles rise towards the surface, decreasing water pressure makes each bubble [[expand|shrink|freeze|sink]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can calculate pressure, force or contact area using P = F / A with correct units (Pa, N, m²).', 'SCN 4-05a'],
+  ['I can explain everyday examples of high and low surface pressure by referring to force and area.', 'SCN 4-05a'],
+  ['I can explain gas pressure using the kinetic particle model (fast-moving particles colliding with container walls).', 'SCN 4-05a'],
+  ['I can describe and explain the inverse relationship between pressure and volume at constant temperature (Boyle’s law, P₁V₁ = P₂V₂).', 'SCN 4-05a'],
+  ['I can convert temperatures between degrees Celsius and Kelvin (K = °C + 273) and explain what absolute zero (−273 °C) means.', 'SCN 4-05a'],
+  ['I can explain how temperature affects the pressure of a fixed volume of gas using particle speed and collision rate.', 'SCN 4-05a'],
+  ['I can explain how temperature affects the volume of a gas at constant pressure (e.g. a flexible balloon).', 'SCN 4-05a'],
+  ['I can explain everyday atmospheric and underwater pressure effects such as altitude, crisp packets and scuba diving.', 'SCN 4-05a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: bouncing gas particles in a pressurised cylinder ---------- */
+(() => {
+  const g = $('#heroGas'); if (!g) return;
+  const pts = [
+    { x: 195, y: 200, vx: 62, vy: -48, r: 7 },
+    { x: 255, y: 245, vx: -54, vy: 58, r: 6 },
+    { x: 225, y: 290, vx: 70, vy: 42, r: 8 },
+    { x: 285, y: 190, vx: -68, vy: -38, r: 6.5 },
+    { x: 210, y: 260, vx: 48, vy: -64, r: 7 },
+    { x: 270, y: 280, vx: -46, vy: -56, r: 6 },
+    { x: 240, y: 215, vx: 58, vy: 52, r: 7.5 },
+    { x: 185, y: 275, vx: 66, vy: -42, r: 6 },
+    { x: 295, y: 235, vx: -58, vy: 44, r: 7 }
+  ];
+  const bx1 = 166, bx2 = 314, by1 = 152, by2 = 326;
+  const draw = dt => {
+    if (dt > 0) {
+      const s = dt / 1000;
+      pts.forEach(p => {
+        p.x += p.vx * s; p.y += p.vy * s;
+        if (p.x - p.r < bx1) { p.x = bx1 + p.r; p.vx = Math.abs(p.vx); }
+        if (p.x + p.r > bx2) { p.x = bx2 - p.r; p.vx = -Math.abs(p.vx); }
+        if (p.y - p.r < by1) { p.y = by1 + p.r; p.vy = Math.abs(p.vy); }
+        if (p.y + p.r > by2) { p.y = by2 - p.r; p.vy = -Math.abs(p.vy); }
+      });
+    }
+    let h = `<ellipse cx="240" cy="348" rx="95" ry="16" fill="#062a31" opacity=".42"/>`;
+    // Pressurised glass/steel cylinder
+    h += `<rect x="156" y="138" width="168" height="202" rx="22" fill="rgba(6,42,49,.45)" stroke="#99e9f2" stroke-width="5"/>`;
+    h += `<rect x="164" y="146" width="152" height="186" rx="16" fill="rgba(102,217,232,.14)"/>`;
+    // Top cap & gauge stem
+    h += `<rect x="198" y="114" width="84" height="26" rx="6" fill="#0c8599" stroke="#c5f6fa" stroke-width="3"/>`;
+    h += `<rect x="233" y="88" width="14" height="28" fill="#c5f6fa"/>`;
+    // Pressure dial
+    h += `<circle cx="240" cy="64" r="30" fill="#062a31" stroke="#c5f6fa" stroke-width="4"/>`;
+    h += `<path d="M220,74 A22,22 0 1,1 260,74" fill="none" stroke="#66d9e8" stroke-width="3.5" stroke-linecap="round"/>`;
+    const ang = -0.3 + Math.sin((pts[0].x + pts[1].y) * 0.03) * 0.25;
+    h += `<line x1="240" y1="64" x2="${(240 + Math.cos(ang - 1.1) * 19).toFixed(1)}" y2="${(64 + Math.sin(ang - 1.1) * 19).toFixed(1)}" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"/>`;
+    h += `<circle cx="240" cy="64" r="4" fill="#fff"/>`;
+    // Particles & trails
+    pts.forEach((p, idx) => {
+      const tx = p.x - p.vx * 0.14, ty = p.y - p.vy * 0.14;
+      h += `<line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="#c5f6fa" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>`;
+      h += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r}" fill="${idx % 3 === 0 ? '#ffd43b' : '#e3fafc'}" opacity=".95"/>`;
+    });
+    g.innerHTML = `<g transform="translate(8,8)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  visibleLoop($('.hero'), dt => draw(dt));
+})();
+
+/* ---------- 1. Pressure on surfaces (P = F / A) ---------- */
+(() => {
+  const FORCES = [10, 20, 50, 100, 200, 400, 600, 800, 1000, 2000, 4000, 6000, 8000, 10000, 12000, 16000];
+  const AREAS = [
+    { v: 0.000001, lbl: '0.000001 m² (1 mm²)' },
+    { v: 0.00001, lbl: '0.00001 m² (10 mm²)' },
+    { v: 0.0001, lbl: '0.0001 m² (1 cm²)' },
+    { v: 0.0005, lbl: '0.0005 m² (5 cm²)' },
+    { v: 0.001, lbl: '0.001 m² (10 cm²)' },
+    { v: 0.005, lbl: '0.005 m² (50 cm²)' },
+    { v: 0.01, lbl: '0.01 m² (100 cm²)' },
+    { v: 0.02, lbl: '0.02 m² (200 cm²)' },
+    { v: 0.05, lbl: '0.05 m² (500 cm²)' },
+    { v: 0.10, lbl: '0.10 m² (1,000 cm²)' },
+    { v: 0.20, lbl: '0.20 m² (2,000 cm²)' },
+    { v: 0.25, lbl: '0.25 m² (2,500 cm²)' },
+    { v: 0.40, lbl: '0.40 m² (4,000 cm²)' },
+    { v: 0.60, lbl: '0.60 m² (6,000 cm²)' },
+    { v: 1.00, lbl: '1.00 m² (10,000 cm²)' }
+  ];
+  const PRESETS = [
+    { e: '❄️', n: 'Snowshoes', fIdx: 6, aIdx: 11, surf: 'snow', why: 'A 600 N hiker’s weight is spread across 0.25 m² of snowshoes — giving a low pressure of 2.4 kPa so they walk right across deep snow.' },
+    { e: '🥾', n: 'Walking boot', fIdx: 6, aIdx: 7, surf: 'snow', why: 'The exact same 600 N person standing on one boot sole (0.02 m²) creates 30 kPa — over 12× higher pressure, sinking straight into soft snow or peat.' },
+    { e: '👠', n: 'Stiletto heel', fIdx: 6, aIdx: 2, surf: 'mud', why: 'Putting 600 N onto a tiny 1 cm² heel tip generates 6,000 kPa (6 MPa) — enough to sink deeply into grass, mud or soft wooden floors.' },
+    { e: '📌', n: 'Drawing pin', fIdx: 1, aIdx: 0, surf: 'cork', why: 'A gentle 20 N thumb push focused onto a 1 mm² pin point produces 20 MPa! Meanwhile the flat head is ~100× wider, keeping pressure safe on your thumb.' },
+    { e: '🚜', n: 'Tractor tyre', fIdx: 14, aIdx: 13, surf: 'mud', why: 'Each tyre carries a huge 12,000 N load, but extra-wide treads (0.60 m²) keep pressure down to 20 kPa — less than a person in a single walking boot!' }
+  ];
+
+  const slF = $('#prF'), slA = $('#prA'), svg = $('#prSvg');
+  let activePre = 0;
+
+  $('#prPresets').innerHTML = PRESETS.map((p, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${p.e}</span>${p.n}</button>`).join('');
+
+  const fmtP = p => {
+    if (p >= 1e6) return (p / 1e6).toFixed(p >= 1e7 ? 1 : 2).replace(/\.0+$/, '') + ' MPa';
+    if (p >= 1000) return (p / 1000).toFixed(p >= 1e4 ? 1 : 2).replace(/\.0+$/, '') + ' kPa';
+    return Math.round(p) + ' Pa';
+  };
+
+  const draw = () => {
+    const fi = +slF.value, ai = +slA.value;
+    const F = FORCES[fi], A = AREAS[ai].v, P = F / A;
+    $('#prFV').textContent = F.toLocaleString('en-GB') + ' N';
+    $('#prAV').textContent = AREAS[ai].lbl;
+
+    activePre = PRESETS.findIndex(p => p.fIdx === fi && p.aIdx === ai);
+    $$('#prPresets .src-card').forEach(b => b.classList.toggle('on', +b.dataset.i === activePre));
+
+    const pre = activePre >= 0 ? PRESETS[activePre] : null;
+    const surf = pre ? pre.surf : (P > 5e5 ? 'cork' : P > 2e4 ? 'mud' : 'snow');
+    const sky = surf === 'snow' ? '#e7f5ff' : surf === 'mud' ? '#f3f0ea' : '#fff4e6';
+    const gnd = surf === 'snow' ? '#ffffff' : surf === 'mud' ? '#a68a64' : '#d4a373';
+    const gndLine = surf === 'snow' ? '#a5d8ff' : surf === 'mud' ? '#7f5539' : '#9c6644';
+
+    // Visual contact pad width maps cleanly to area index (10px to 190px)
+    const padW = Math.round(10 + (ai / 14) * 180);
+    // Sink depth maps logarithmically to pressure (4px to 76px)
+    const logP = Math.log10(Math.max(100, P));
+    const sink = Math.round(clamp((logP - 2.6) * 15, 4, 76));
+    const baseY = 136;
+    const padY = baseY + sink - 16;
+
+    let h = `<rect width="420" height="245" fill="${sky}"/>`;
+    // Ground with indented depression matching padW and sink
+    const lx = 210 - padW / 2, rx = 210 + padW / 2;
+    h += `<path d="M0,${baseY} L${lx - 8},${baseY} Q${lx},${baseY} ${lx},${baseY + sink} L${rx},${baseY + sink} Q${rx},${baseY} ${rx + 8},${baseY} L420,${baseY} L420,245 L0,245 Z" fill="${gnd}" stroke="${gndLine}" stroke-width="2.5"/>`;
+
+    // Downward force arrows (1 to 5 arrows proportional to force)
+    const nArr = clamp(Math.round(1 + fi / 3.8), 1, 5);
+    for (let k = 0; k < nArr; k++) {
+      const ax = nArr === 1 ? 210 : 210 - Math.min(padW * 0.42, 68) + (k / (nArr - 1)) * Math.min(padW * 0.84, 136);
+      h += arrow(ax, 28, ax, padY - 12, 3, '#0b7285', 0.92);
+    }
+    h += `<text x="210" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#0b7285">Force F = ${F.toLocaleString('en-GB')} N</text>`;
+
+    // Object/contact pad
+    h += `<rect x="${lx}" y="${padY}" width="${padW}" height="16" rx="4" fill="#0b7285" stroke="#062a31" stroke-width="1.5"/>`;
+    if (padW < 28) {
+      // Pin or stiletto shaft above narrow tip
+      h += `<rect x="204" y="${padY - 38}" width="12" height="38" rx="3" fill="#495057"/>`;
+      h += `<rect x="184" y="${padY - 46}" width="52" height="10" rx="4" fill="#0c8599"/>`;
+    } else {
+      h += `<rect x="190" y="${padY - 32}" width="40" height="32" rx="6" fill="#15aabf" opacity=".85"/>`;
+    }
+    h += `<text x="210" y="${Math.min(234, baseY + sink + 20)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#212529">${P < 12000 ? 'Low pressure — barely sinks' : P < 150000 ? 'Moderate pressure — sinks in' : 'Very high pressure — pierces / sinks deeply!'}</text>`;
+    h += `<text x="14" y="236" font-size="10.5" font-weight="700" fill="#495057">Surface: ${surf === 'snow' ? 'soft snow' : surf === 'mud' ? 'wet mud' : 'cork board'}</text>`;
+    svg.innerHTML = h;
+
+    const badge = P < 12000 ? ['Low pressure', 'g'] : P < 150000 ? ['Medium pressure', 'w'] : ['Very high pressure', 'b'];
+    const pExact = P >= 1000 ? Math.round(P).toLocaleString('en-GB') + ' Pa' : P.toFixed(1) + ' Pa';
+    $('#prInfo').innerHTML = `<h3>${pre ? pre.e + ' ' + pre.n : 'Custom setup'} <span class="badge ${badge[1]}">${badge[0]}</span></h3>
+      <div class="formula">P = F / A = ${F.toLocaleString('en-GB')} ÷ ${A} = ${fmtP(P)}</div>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${fmtP(P)}</div><div class="l">${pExact}</div></div>
+        <div class="stat"><div class="n">${F.toLocaleString('en-GB')} N</div><div class="l">Force (F)</div></div>
+        <div class="stat"><div class="n">${A < 0.001 ? (A * 1e6).toFixed(0) + ' mm²' : A < 0.1 ? (A * 1e4).toFixed(0) + ' cm²' : A.toFixed(2) + ' m²'}</div><div class="l">Area (A)</div></div>
+      </div>
+      <p class="small" style="margin:0">${pre ? pre.why : (P < 12000 ? 'Spreading the force across a wide contact area keeps the pressure low — ideal for walking on snow or driving across soft soil.' : P < 150000 ? 'A moderate force over a medium area creates noticeable pressure, similar to a normal shoe sole on soft ground.' : 'Focusing force onto a tiny area multiplies pressure dramatically — the same principle used by blades, needles, nails and studs.')}</p>`;
+  };
+
+  $('#prPresets').addEventListener('click', e => {
+    const b = e.target.closest('.src-card'); if (!b) return;
+    const p = PRESETS[+b.dataset.i]; slF.value = p.fIdx; slA.value = p.aIdx; draw();
+  });
+  slF.addEventListener('input', draw);
+  slA.addEventListener('input', draw);
+  onTheme(draw);
+})();
+
+/* ---------- 2. Gas pressure & the kinetic particle model ---------- */
+(() => {
+  const slN = $('#kmN'), slS = $('#kmS'), svg = $('#kmSvg');
+  const SPEED_LBL = ['Very cold (slow)', 'Cool', 'Room temperature', 'Warm', 'Very hot (fast)'];
+  const SPEED_VAL = [45, 78, 115, 160, 215];
+  const bx1 = 22, bx2 = 278, by1 = 28, by2 = 222;
+  let pts = [], flashes = [];
+
+  const syncParticles = () => {
+    const target = +slN.value;
+    while (pts.length < target) {
+      const ang = (pts.length * 2.39996) % (Math.PI * 2);
+      pts.push({
+        x: bx1 + 20 + ((pts.length * 53) % (bx2 - bx1 - 40)),
+        y: by1 + 20 + ((pts.length * 37) % (by2 - by1 - 40)),
+        ux: Math.cos(ang), uy: Math.sin(ang)
+      });
+    }
+    if (pts.length > target) pts.length = target;
+  };
+
+  const updateInfo = () => {
+    const n = +slN.value, si = +slS.value - 1;
+    $('#kmNV').textContent = n + ' particles';
+    $('#kmSV').textContent = SPEED_LBL[si];
+    // Relative gas pressure scales with N * speed^2 (ideal gas KE ∝ T)
+    const speedFactor = [0.45, 0.72, 1.0, 1.32, 1.68][si];
+    const pKpa = Math.round((n / 18) * speedFactor * speedFactor * 100);
+    const rate = Math.round((n / 18) * speedFactor * 42);
+    const impact = si <= 1 ? 'Gentle' : si === 2 ? 'Moderate' : si === 3 ? 'Hard' : 'Very hard';
+    const lvl = pKpa < 70 ? ['Low pressure', 'n'] : pKpa <= 170 ? ['Normal pressure', 'g'] : ['High pressure', 'b'];
+
+    $('#kmInfo').innerHTML = `<h3>Gas pressure <span class="badge ${lvl[1]}">${lvl[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${pKpa} kPa</div><div class="l">Container pressure</div></div>
+        <div class="stat"><div class="n">${rate} /s</div><div class="l">Relative wall hits</div></div>
+        <div class="stat"><div class="n">${impact}</div><div class="l">Force per collision</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em"><b>Why?</b> ${n} fast-moving particles bounce randomly around the container. ${n > 21 ? 'More particles pack the space, causing far more wall collisions each second.' : n < 12 ? 'Fewer particles mean fewer wall collisions each second.' : 'A medium number of particles collide steadily with all four walls.'} ${si >= 3 ? 'Higher speed makes particles hit the walls <b>harder</b> and <b>more frequently</b>.' : si <= 1 ? 'Slower particles strike the walls more gently and less often.' : 'At room temperature, impacts occur briskly and evenly on every wall.'}</p>
+      <p class="small muted" style="margin:0">Orange flashes mark individual particle impacts pushing outward on the walls.</p>`;
+  };
+
+  const renderSvg = dt => {
+    const si = +slS.value - 1, spd = SPEED_VAL[si], r = 5.5;
+    if (dt > 0) {
+      const s = dt / 1000;
+      flashes = flashes.map(f => ({ ...f, a: f.a - s * 3.2 })).filter(f => f.a > 0);
+      pts.forEach(p => {
+        p.x += p.ux * spd * s; p.y += p.uy * spd * s;
+        if (p.x - r < bx1) { p.x = bx1 + r; p.ux = Math.abs(p.ux); flashes.push({ x: bx1, y: p.y, a: 1 }); }
+        if (p.x + r > bx2) { p.x = bx2 - r; p.ux = -Math.abs(p.ux); flashes.push({ x: bx2, y: p.y, a: 1 }); }
+        if (p.y - r < by1) { p.y = by1 + r; p.uy = Math.abs(p.uy); flashes.push({ x: p.x, y: by1, a: 1 }); }
+        if (p.y + r > by2) { p.y = by2 - r; p.uy = -Math.abs(p.uy); flashes.push({ x: p.x, y: by2, a: 1 }); }
+      });
+    }
+    const n = +slN.value;
+    const sf = [0.45, 0.72, 1.0, 1.32, 1.68][si];
+    const pKpa = Math.round((n / 18) * sf * sf * 100);
+    const dialFrac = clamp(pKpa / 400, 0, 1);
+    const dialAng = (-2.35 + dialFrac * 4.7);
+    const pCol = si <= 1 ? '#339af0' : si === 2 ? '#15aabf' : si === 3 ? '#f76707' : '#e03131';
+
+    let h = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+    // Container box
+    h += `<rect x="${bx1}" y="${by1}" width="${bx2 - bx1}" height="${by2 - by1}" rx="10" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="3.5"/>`;
+    // Connector pipe to pressure gauge
+    h += `<rect x="${bx2}" y="116" width="32" height="18" fill="${CL.line}" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+    // Pressure gauge
+    const gx = 352, gy = 125;
+    h += `<circle cx="${gx}" cy="${gy}" r="48" fill="${CL.surface}" stroke="${CL['ink-2']}" stroke-width="3"/>`;
+    h += `<path d="M${gx - 31},${gy + 25} A40,40 0 1,1 ${gx + 31},${gy + 25}" fill="none" stroke="${CL.line}" stroke-width="6" stroke-linecap="round"/>`;
+    h += `<line x1="${gx}" y1="${gy}" x2="${(gx + Math.cos(dialAng) * 33).toFixed(1)}" y2="${(gy + Math.sin(dialAng) * 33).toFixed(1)}" stroke="${pCol}" stroke-width="3.5" stroke-linecap="round"/>`;
+    h += `<circle cx="${gx}" cy="${gy}" r="5" fill="${CL.ink}"/>`;
+    h += `<text x="${gx}" y="${gy + 22}" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">${pKpa} kPa</text>`;
+    h += `<text x="${gx}" y="${gy + 66}" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Pressure gauge</text>`;
+
+    // Wall impact flashes
+    flashes.forEach(f => {
+      h += `<circle cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" r="${(6 + (1 - f.a) * 10).toFixed(1)}" fill="none" stroke="#f76707" stroke-width="2.5" opacity="${f.a.toFixed(2)}"/>`;
+    });
+    // Particles with velocity tails
+    pts.forEach(p => {
+      const tail = 5 + si * 3.5;
+      h += `<line x1="${(p.x - p.ux * tail).toFixed(1)}" y1="${(p.y - p.uy * tail).toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${pCol}" stroke-width="2" stroke-linecap="round" opacity=".5"/>`;
+      h += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${pCol}"/>`;
+    });
+    h += `<text x="150" y="241" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Same particle size at all temperatures — only speed &amp; count change</text>`;
+    svg.innerHTML = h;
+  };
+
+  const onChange = () => { syncParticles(); updateInfo(); renderSvg(0); };
+  slN.addEventListener('input', onChange);
+  slS.addEventListener('input', onChange);
+  syncParticles();
+  onTheme(() => { updateInfo(); renderSvg(0); });
+  if (!reduceMotion.matches) visibleLoop(svg, dt => renderSvg(dt));
+})();
+
+/* ---------- 3. Pressure & volume (Boyle's law) ---------- */
+(() => {
+  const slV = $('#blV'), svg = $('#blSvg');
+  const CONST = 5000; // 50 cm³ * 100 kPa = 5000 kPa·cm³
+  const N = 16;
+  const pts = Array.from({ length: N }, (_, i) => {
+    const a = (i * 2.39996) % (Math.PI * 2);
+    return { fx: (i * 0.29 + 0.13) % 0.84 + 0.08, fy: (i * 0.41 + 0.17) % 0.8 + 0.1, vx: Math.cos(a) * 95, vy: Math.sin(a) * 95 };
+  });
+
+  const updateInfo = () => {
+    const V = +slV.value, P = CONST / V;
+    $('#blVV').textContent = V + ' cm³';
+    const ratio = (50 / V);
+    $('#blInfo').innerHTML = `<h3>Boyle’s law: P₁V₁ = P₂V₂</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${V} cm³</div><div class="l">Volume (V)</div></div>
+        <div class="stat"><div class="n">${Math.round(P)} kPa</div><div class="l">Pressure (P)</div></div>
+        <div class="stat"><div class="n">${CONST.toLocaleString('en-GB')}</div><div class="l">P × V (kPa·cm³)</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .55em">Compared with the starting state (<b>50 cm³</b> at <b>100 kPa</b>), the gas is at <b>${ratio.toFixed(2)}×</b> the starting pressure (${V < 50 ? 'more crowded particles → more frequent wall collisions' : V > 50 ? 'more space → particles travel further between wall collisions' : 'starting volume & pressure'}).</p>
+      <p class="small muted" style="margin:0">Temperature stays fixed at 20 °C, so average particle speed never changes — only <b>collision frequency</b> changes.</p>`;
+  };
+
+  const renderSvg = dt => {
+    const V = +slV.value, P = CONST / V;
+    // Cylinder cavity: x from 30 to 30 + chamberW, y from 26 to 104
+    const maxW = 240, chamberW = (V / 100) * maxW;
+    const x1 = 30, x2 = x1 + chamberW, y1 = 26, y2 = 104, r = 4.2;
+
+    if (dt > 0) {
+      const s = dt / 1000;
+      pts.forEach(p => {
+        let px = x1 + p.fx * (x2 - x1), py = y1 + p.fy * (y2 - y1);
+        px += p.vx * s; py += p.vy * s;
+        if (px - r < x1) { px = x1 + r; p.vx = Math.abs(p.vx); }
+        if (px + r > x2) { px = x2 - r; p.vx = -Math.abs(p.vx); }
+        if (py - r < y1) { py = y1 + r; p.vy = Math.abs(p.vy); }
+        if (py + r > y2) { py = y2 - r; p.vy = -Math.abs(p.vy); }
+        p.fx = clamp((px - x1) / Math.max(10, x2 - x1), 0.05, 0.95);
+        p.fy = clamp((py - y1) / (y2 - y1), 0.08, 0.92);
+      });
+    }
+
+    let h = `<rect width="420" height="275" fill="${CL['surface-2']}"/>`;
+    // Syringe barrel
+    h += `<rect x="${x1}" y="${y1}" width="${maxW}" height="${y2 - y1}" rx="6" fill="${CL.surface}" stroke="${CL['ink-2']}" stroke-width="2.5"/>`;
+    // Sealed cap on left
+    h += `<rect x="18" y="54" width="12" height="22" rx="3" fill="${CL.accent}"/>`;
+    // Trapped gas tint
+    h += `<rect x="${x1 + 2}" y="${y1 + 2}" width="${Math.max(4, chamberW - 4)}" height="${y2 - y1 - 4}" fill="${CL.accent}" opacity="${(0.08 + (P / 280) * 0.25).toFixed(2)}"/>`;
+    // Particles inside cavity
+    pts.forEach(p => {
+      const px = x1 + r + p.fx * Math.max(4, chamberW - 2 * r);
+      const py = y1 + r + p.fy * (y2 - y1 - 2 * r);
+      h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" fill="${CL.accent}"/>`;
+    });
+    // Piston head & handle
+    h += `<rect x="${x2}" y="${y1 + 2}" width="16" height="${y2 - y1 - 4}" rx="3" fill="#495057"/>`;
+    h += `<rect x="${x2 + 16}" y="58" width="${Math.max(24, 315 - x2)}" height="14" rx="4" fill="#868e96"/>`;
+    h += `<rect x="${Math.max(x2 + 40, 331)}" y="44" width="12" height="42" rx="4" fill="#495057"/>`;
+    // Pressure readout badge top right
+    h += `<rect x="348" y="28" width="62" height="54" rx="10" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2"/>`;
+    h += `<text x="379" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.accent}">${Math.round(P)}</text>`;
+    h += `<text x="379" y="69" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">kPa</text>`;
+
+    // Bottom P-V curve graph
+    const gx0 = 54, gx1 = 394, gy0 = 132, gy1 = 248;
+    const X = v => gx0 + ((v - 15) / 90) * (gx1 - gx0);
+    const Y = p => gy1 - (p / 270) * (gy1 - gy0);
+    h += `<line x1="${gx0}" y1="${gy0}" x2="${gx0}" y2="${gy1}" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+    h += `<line x1="${gx0}" y1="${gy1}" x2="${gx1}" y2="${gy1}" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+    // Curve path
+    let d = '';
+    for (let v = 20; v <= 100; v += 2) d += (v === 20 ? 'M' : 'L') + X(v).toFixed(1) + ',' + Y(CONST / v).toFixed(1);
+    h += `<path d="${d}" fill="none" stroke="${CL.accent}" stroke-width="3"/>`;
+    // Crosshairs & current point
+    const cx = X(V), cy = Y(P);
+    h += `<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${gy1}" stroke="${CL['ink-2']}" stroke-dasharray="4 3"/>`;
+    h += `<line x1="${gx0}" y1="${cy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="${CL['ink-2']}" stroke-dasharray="4 3"/>`;
+    h += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6.5" fill="${CL.accent}" stroke="${CL.surface}" stroke-width="2.5"/>`;
+    h += `<text x="${Math.min(cx + 10, 295)}" y="${Math.max(cy - 8, 145)}" font-size="11" font-weight="800" fill="${CL.ink}">(${V} cm³, ${Math.round(P)} kPa)</text>`;
+    [20, 40, 60, 80, 100].forEach(v => h += `<text x="${X(v).toFixed(1)}" y="264" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${v}</text>`);
+    [50, 150, 250].forEach(p => h += `<text x="${gx0 - 6}" y="${(Y(p) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="${CL['ink-2']}">${p}</text>`);
+    h += `<text x="224" y="273" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Volume (cm³)</text>`;
+    h += `<text x="16" y="192" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}" transform="rotate(-90 16 192)">Pressure (kPa)</text>`;
+    svg.innerHTML = h;
+  };
+
+  slV.addEventListener('input', () => { updateInfo(); renderSvg(0); });
+  onTheme(() => { updateInfo(); renderSvg(0); });
+  if (!reduceMotion.matches) visibleLoop(svg, dt => renderSvg(dt));
+
+  quiz($('#blQuiz'), [
+    qz('A crate weighs 400 N and rests on a flat base of area 0.5 m². What pressure does it exert?', '800 Pa', ['200 Pa', '0.00125 Pa'], 'P = F / A = 400 ÷ 0.5 = 800 Pa.'),
+    qz('What causes gas pressure inside a sealed football?', 'Fast-moving air particles colliding with the inside walls', ['Air particles expanding to fill the ball', 'Gravity pulling all air particles to the bottom'], 'Every wall impact exerts an outward force; millions per second create steady pressure.'),
+    qz('A sealed syringe contains 60 cm³ of air at 100 kPa. The plunger is pushed in to 20 cm³ at constant temperature. What is the new pressure?', '300 kPa', ['33 kPa', '140 kPa'], 'Using Boyle’s law (P₁V₁ = P₂V₂): volume is divided by 3, so pressure multiplies by 3 (100 × 3 = 300 kPa).'),
+    qz('At constant temperature, why does compressing a gas increase its pressure?', 'The same particles have less space, so they hit the walls more often', ['Each particle speeds up and becomes heavier', 'New gas particles are created inside the syringe'], 'Particle speed depends on temperature (unchanged), so pressure rises due to higher collision frequency.')
+  ]);
+})();
+
+/* ---------- 4. Temperature, Kelvin & gas laws ---------- */
+(() => {
+  const slT = $('#ktT'), svg = $('#ktSvg');
+  let mode = 0; // 0 = Rigid cylinder (P vs T), 1 = Flexible balloon (V vs T)
+  const JUMPS = [
+    { lbl: '0 K (−273 °C)', c: -273 },
+    { lbl: '273 K (0 °C)', c: 0 },
+    { lbl: '300 K (27 °C)', c: 27 },
+    { lbl: '373 K (100 °C)', c: 100 },
+    { lbl: '473 K (200 °C)', c: 200 }
+  ];
+  const pts = Array.from({ length: 14 }, (_, i) => {
+    const a = (i * 2.39996) % (Math.PI * 2);
+    return { x: (i * 0.27 + 0.14) % 0.72 + 0.14, y: (i * 0.37 + 0.19) % 0.72 + 0.14, ux: Math.cos(a), uy: Math.sin(a) };
+  });
+
+  const updateInfo = () => {
+    const C = +slT.value, K = C + 273;
+    $('#ktTV').textContent = `${C} °C  =  ${K} K`;
+    $$('#ktJump button').forEach((b, i) => b.classList.toggle('on', JUMPS[i].c === C));
+    // At 300 K (27 °C): Rigid P = 100 kPa, Flexible V = 3.0 L
+    const P = (K / 300) * 100;
+    const V = (K / 300) * 3.0;
+    const isZero = K === 0;
+    if (mode === 0) {
+      $('#ktInfo').innerHTML = `<h3>Rigid cylinder (constant volume)</h3>
+        <div class="stat-grid">
+          <div class="stat"><div class="n">${C} °C</div><div class="l">Celsius</div></div>
+          <div class="stat"><div class="n">${K} K</div><div class="l">Kelvin (K = °C + 273)</div></div>
+          <div class="stat"><div class="n">${P.toFixed(0)} kPa</div><div class="l">Gas pressure (P)</div></div>
+        </div>
+        <p class="small" style="margin:0 0 .5em">${isZero ? '<b>Absolute zero (0 K = −273 °C):</b> Particle kinetic energy reaches its theoretical minimum. Particles stop colliding with the walls, so ideal gas pressure drops to <b>0 kPa</b>.' : K > 300 ? 'Heating increases the particles’ kinetic energy. They move faster and strike the fixed steel walls <b>harder and more frequently</b>, raising the pressure.' : 'Cooling slows the gas particles down, so they hit the rigid walls more gently and less often, lowering pressure.'}</p>
+        <p class="small muted" style="margin:0">Notice the graph is a straight line pointing directly to <b>−273 °C (0 K)</b>: <b>P / T = constant</b> (with T in Kelvin).</p>`;
+    } else {
+      $('#ktInfo').innerHTML = `<h3>Flexible balloon (constant pressure)</h3>
+        <div class="stat-grid">
+          <div class="stat"><div class="n">${C} °C</div><div class="l">Celsius</div></div>
+          <div class="stat"><div class="n">${K} K</div><div class="l">Kelvin (K = °C + 273)</div></div>
+          <div class="stat"><div class="n">${V.toFixed(2)} L</div><div class="l">Gas volume (V)</div></div>
+        </div>
+        <p class="small" style="margin:0 0 .5em">${isZero ? '<b>Absolute zero (0 K = −273 °C):</b> Ideal gas volume extrapolates to zero (real gases condense into liquids and solids before reaching 0 K).' : K > 300 ? 'Faster particles hit the stretchy balloon walls harder, pushing the skin outward until the gas expands enough for internal pressure to balance outside air (100 kPa) again.' : 'Slower particles push less strongly from inside, so outside air pressure squeezes the flexible balloon into a smaller volume.'}</p>
+        <p class="small muted" style="margin:0">At constant pressure, volume is directly proportional to Kelvin temperature: <b>V / T = constant</b> (Charles’s law).</p>`;
+    }
+  };
+
+  const renderSvg = dt => {
+    const C = +slT.value, K = C + 273;
+    const P = (K / 300) * 100, V = (K / 300) * 3.0;
+    const spd = Math.sqrt(K / 300) * 0.95; // normalized box speed
+    if (dt > 0 && K > 0) {
+      const s = dt / 1000;
+      pts.forEach(p => {
+        p.x += p.ux * spd * s; p.y += p.uy * spd * s;
+        if (p.x < 0.1) { p.x = 0.1; p.ux = Math.abs(p.ux); }
+        if (p.x > 0.9) { p.x = 0.9; p.ux = -Math.abs(p.ux); }
+        if (p.y < 0.1) { p.y = 0.1; p.uy = Math.abs(p.uy); }
+        if (p.y > 0.9) { p.y = 0.9; p.uy = -Math.abs(p.uy); }
+      });
+    }
+
+    const col = C < -100 ? '#339af0' : C < 10 ? '#15aabf' : C < 80 ? '#0b7285' : '#e03131';
+    let h = `<rect width="420" height="275" fill="${CL['surface-2']}"/>`;
+
+    // Top container area (y: 12..118)
+    if (mode === 0) {
+      // Rigid steel cylinder
+      const cx = 100, cy = 20, cw = 180, ch = 88;
+      h += `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="12" fill="${CL.surface}" stroke="${CL['ink-2']}" stroke-width="4"/>`;
+      pts.forEach(p => {
+        h += `<circle cx="${(cx + p.x * cw).toFixed(1)}" cy="${(cy + p.y * ch).toFixed(1)}" r="4.5" fill="${col}"/>`;
+      });
+      h += `<rect x="304" y="34" width="90" height="58" rx="10" fill="${CL.surface}" stroke="${col}" stroke-width="2"/>`;
+      h += `<text x="349" y="59" text-anchor="middle" font-size="15" font-weight="800" fill="${col}">${P.toFixed(0)} kPa</text>`;
+      h += `<text x="349" y="77" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Fixed volume</text>`;
+      h += `<text x="48" y="68" text-anchor="middle" font-size="22">${C > 60 ? '🔥' : C < -40 ? '❄️' : '🌡️'}</text>`;
+    } else {
+      // Flexible balloon
+      const rx = 14 + (K / 473) * 56, ry = 12 + (K / 473) * 38;
+      const bx = 200, by = 64;
+      h += `<ellipse cx="${bx}" cy="${by}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${col}" opacity=".22" stroke="${col}" stroke-width="3"/>`;
+      h += `<polygon points="${bx - 6},${(by + ry).toFixed(1)} ${bx + 6},${(by + ry).toFixed(1)} ${bx},${(by + ry + 9).toFixed(1)}" fill="${col}"/>`;
+      pts.forEach(p => {
+        const px = bx + (p.x - 0.5) * rx * 1.45, py = by + (p.y - 0.5) * ry * 1.45;
+        h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.8" fill="${col}"/>`;
+      });
+      h += `<rect x="304" y="34" width="94" height="58" rx="10" fill="${CL.surface}" stroke="${col}" stroke-width="2"/>`;
+      h += `<text x="351" y="59" text-anchor="middle" font-size="15" font-weight="800" fill="${col}">${V.toFixed(2)} L</text>`;
+      h += `<text x="351" y="77" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">P = 100 kPa</text>`;
+      h += `<text x="48" y="68" text-anchor="middle" font-size="22">${C > 60 ? '🔥' : C < -40 ? '❄️' : '🎈'}</text>`;
+    }
+
+    // Bottom straight-line graph back to absolute zero (-273 °C)
+    const gx0 = 56, gx1 = 396, gy0 = 132, gy1 = 244;
+    const X = c => gx0 + ((c + 273) / 473) * (gx1 - gx0);
+    const Y = k => gy1 - (k / 473) * (gy1 - gy0);
+    // Axes (0 °C vertical dashed line + x-axis)
+    h += `<line x1="${gx0}" y1="${gy1}" x2="${gx1}" y2="${gy1}" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+    h += `<line x1="${X(0).toFixed(1)}" y1="${gy0}" x2="${X(0).toFixed(1)}" y2="${gy1}" stroke="${CL.line}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    h += `<line x1="${gx0}" y1="${gy0}" x2="${gx0}" y2="${gy1}" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+    // Extrapolated dashed segment (-273 to -100 °C) and solid measured segment (-100 to 200 °C)
+    h += `<line x1="${X(-273).toFixed(1)}" y1="${Y(0).toFixed(1)}" x2="${X(-100).toFixed(1)}" y2="${Y(173).toFixed(1)}" stroke="${CL.accent}" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+    h += `<line x1="${X(-100).toFixed(1)}" y1="${Y(173).toFixed(1)}" x2="${X(200).toFixed(1)}" y2="${Y(473).toFixed(1)}" stroke="${CL.accent}" stroke-width="3"/>`;
+    // Absolute zero highlight
+    h += `<circle cx="${X(-273).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4.5" fill="#e03131"/>`;
+    h += `<text x="${X(-273) + 6}" y="${gy1 - 7}" font-size="9.5" font-weight="800" fill="#e03131">Absolute zero (0 K)</text>`;
+    // Live point
+    const px = X(C), py = Y(K);
+    h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6.5" fill="${col}" stroke="${CL.surface}" stroke-width="2.5"/>`;
+    h += `<text x="${Math.min(px + 9, 285)}" y="${Math.max(py - 8, 145)}" font-size="10.5" font-weight="800" fill="${CL.ink}">${C} °C (${K} K)</text>`;
+    // Axis ticks
+    [-273, -100, 0, 100, 200].forEach(c => h += `<text x="${X(c).toFixed(1)}" y="259" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">${c}°C</text>`);
+    h += `<text x="226" y="272" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Temperature (°C)</text>`;
+    h += `<text x="18" y="190" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}" transform="rotate(-90 18 190)">${mode === 0 ? 'Pressure (kPa)' : 'Volume (L)'}</text>`;
+    svg.innerHTML = h;
+  };
+
+  segOpts('#ktMode', ['Rigid cylinder (P vs T)', 'Flexible balloon (V vs T)'], 0, m => { mode = m; updateInfo(); renderSvg(0); });
+  $('#ktJump').innerHTML = JUMPS.map((j, i) => `<button type="button" data-i="${i}">${j.lbl}</button>`).join('');
+  $('#ktJump').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    slT.value = JUMPS[+b.dataset.i].c;
+    updateInfo(); renderSvg(0);
+  });
+  slT.addEventListener('input', () => { updateInfo(); renderSvg(0); });
+  onTheme(() => { updateInfo(); renderSvg(0); });
+  if (!reduceMotion.matches) visibleLoop(svg, dt => renderSvg(dt));
+
+  quiz($('#ktQuiz'), [
+    qz('What is 27 °C on the Kelvin temperature scale?', '300 K', ['246 K', '273 K'], 'K = °C + 273 = 27 + 273 = 300 K.'),
+    qz('What happens to gas particles at absolute zero (−273 °C / 0 K)?', 'They have minimum kinetic energy and stop exerting pressure', ['They swell up to fill the room', 'They turn into pure sunlight'], 'Absolute zero is the theoretical lowest possible temperature where particle motion stops.'),
+    qz('Why is it dangerous to throw an empty aerosol can onto a bonfire?', 'Trapped gas heats up in a fixed volume, making pressure rise until the can bursts', ['The metal absorbs cold air from outside', 'The gas particles shrink until the can collapses'], 'Higher temperature means faster particles hitting the rigid walls harder and more often.'),
+    qz('A rigid gas tank is heated from 20 °C to 40 °C. What happens to the gas pressure?', 'It rises slightly (by about 7%), because 293 K rises to 313 K', ['It exactly doubles because 40 is twice 20', 'It stays identical because the volume is fixed'], 'Gas pressure is directly proportional to Kelvin temperature, not degrees Celsius!')
+  ]);
+})();
+
+/* ---------- 5. Atmospheric pressure, altitude & diving ---------- */
+(() => {
+  const LEVELS = [
+    {
+      e: '✈️', n: 'Airliner', alt: '10,000 m up', p: 26, yPos: 32, kind: 'air',
+      title: 'Cruising airliner (10,000 m altitude)',
+      desc: 'Almost three-quarters of Earth’s atmosphere lies below the plane. Outside air pressure is only ~26 kPa — far too thin to breathe, so aircraft cabins are sealed and pressurised to about 80 kPa.'
+    },
+    {
+      e: '🏔️', n: 'Ben Nevis', alt: '1,345 m up', p: 86, yPos: 86, kind: 'air',
+      title: 'Summit of Ben Nevis (1,345 m)',
+      desc: 'Less air lies above Scotland’s highest peak, so atmospheric pressure drops to ~86 kPa. A sealed crisp packet packed at sea level (101 kPa) puffs up noticeably, and water boils at ~95.5 °C instead of 100 °C.'
+    },
+    {
+      e: '🌊', n: 'Sea level', alt: '0 m', p: 101, yPos: 136, kind: 'sea',
+      title: 'Scottish coast (sea level)',
+      desc: 'The full column of Earth’s atmosphere presses down with ~101 kPa (about 101,000 N on every square metre!). We do not feel crushed because fluids and air inside our bodies push back with equal pressure.'
+    },
+    {
+      e: '🤿', n: '10 m dive', alt: '10 m deep', p: 201, yPos: 184, kind: 'water',
+      title: 'Shallow scuba dive (10 m underwater)',
+      desc: 'Water is roughly 800× denser than air, so diving just 10 m adds another ~100 kPa (total ~201 kPa, or 2 atmospheres). By Boyle’s law, a trapped air bubble shrinks to half its sea-level volume.'
+    },
+    {
+      e: '⚓', n: '30 m dive', alt: '30 m deep', p: 401, yPos: 232, kind: 'water',
+      title: 'Deep scuba dive (30 m underwater)',
+      desc: 'Three extra atmospheres of water weight bring total pressure to ~401 kPa (4 atm), squeezing air spaces to one quarter of their surface volume. Divers must exhale steadily while ascending so expanding lung air escapes safely.'
+    }
+  ];
+  let cur = 1; // Start on Ben Nevis
+  const svg = $('#atSvg');
+  $('#atCards').innerHTML = LEVELS.map((l, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${l.e}</span>${l.n}</button>`).join('');
+
+  const draw = () => {
+    $$('#atCards .src-card').forEach(b => b.classList.toggle('on', +b.dataset.i === cur));
+    const L = LEVELS[cur], atm = L.p / 101, relVol = 101 / L.p;
+
+    let h = `<rect width="420" height="136" fill="#d0ebff"/>`;
+    // Upper atmosphere darker sky band
+    h += `<rect width="420" height="58" fill="#1971c2" opacity=".32"/>`;
+    // Ben Nevis mountain
+    h += `<polygon points="10,136 105,66 198,136" fill="#5c6b73"/><polygon points="82,83 105,66 126,82 112,86 100,80" fill="#fff"/>`;
+    // Ocean below sea level
+    h += `<rect x="0" y="136" width="236" height="129" fill="#15aabf" opacity=".45"/>`;
+    h += `<rect x="0" y="185" width="236" height="80" fill="#0b7285" opacity=".55"/>`;
+    h += `<line x1="0" y1="136" x2="236" y2="136" stroke="#0b7285" stroke-width="2"/>`;
+    // Level markers on left scene
+    LEVELS.forEach((lv, i) => {
+      const on = i === cur;
+      const bw = lv.alt.length * 6.2 + 12;
+      h += `<g data-lvl="${i}" style="cursor:pointer"><circle cx="104" cy="${lv.yPos}" r="${on ? 15 : 11}" fill="${on ? '#0b7285' : '#ffffffd9'}" stroke="${on ? '#ffd43b' : '#0b7285'}" stroke-width="${on ? 3 : 1.5}"/><text x="104" y="${lv.yPos + 5}" text-anchor="middle" font-size="${on ? 16 : 13}">${lv.e}</text><rect x="124" y="${lv.yPos - 9}" width="${bw.toFixed(0)}" height="18" rx="9" fill="${on ? '#0b7285' : 'rgba(255,255,255,.82)'}"/><text x="${(124 + bw / 2).toFixed(1)}" y="${lv.yPos + 3.5}" text-anchor="middle" font-size="10.2" font-weight="${on ? 800 : 700}" fill="${on ? '#fff' : '#1f1c18'}">${lv.alt}</text></g>`;
+    });
+
+    // Right-hand zoomed Boyle's law bubble/bag panel
+    h += `<rect x="238" y="0" width="182" height="265" fill="${CL.surface}"/>`;
+    h += `<line x1="238" y1="0" x2="238" y2="265" stroke="${CL.line}" stroke-width="2"/>`;
+    h += `<text x="329" y="24" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Trapped air sample</text>`;
+    h += `<text x="329" y="40" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">(100 cm³ at sea level)</text>`;
+
+    // Reference sea-level dashed circle (radius 34)
+    const cx = 329, cy = 122, baseR = 34;
+    const rad = clamp(baseR * Math.cbrt(relVol), 14, 54);
+    h += `<circle cx="${cx}" cy="${cy}" r="${baseR}" fill="none" stroke="${CL['ink-2']}" stroke-dasharray="4 3" opacity=".6"/>`;
+    h += `<circle cx="${cx}" cy="${cy}" r="${rad.toFixed(1)}" fill="${CL.accent}" opacity=".28" stroke="${CL.accent}" stroke-width="3"/>`;
+    h += `<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">${Math.round(relVol * 100)} cm³</text>`;
+
+    // Surrounding pressure arrows pointing inward
+    const arrCount = Math.round(clamp(atm * 2, 2, 8));
+    for (let k = 0; k < arrCount; k++) {
+      const a = (k / arrCount) * Math.PI * 2;
+      const r1 = Math.max(rad + 22, 58), r2 = rad + 6;
+      h += arrow(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, cx + Math.cos(a) * r2, cy + Math.sin(a) * r2, 2, L.p > 120 ? '#e03131' : '#0b7285', 0.85);
+    }
+    h += `<text x="${cx}" y="208" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">${L.p} kPa (${atm.toFixed(2)} atm)</text>`;
+    h += `<text x="${cx}" y="226" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">${L.p < 95 ? 'Low outside P → air expands' : L.p > 120 ? 'High water P → air compresses' : 'Standard sea-level balance'}</text>`;
+    h += `<text x="${cx}" y="248" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Dashed ring = sea-level size</text>`;
+    svg.innerHTML = h;
+
+    $('#atInfo').innerHTML = `<h3>${L.e} ${L.title}</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${L.p} kPa</div><div class="l">Outside pressure</div></div>
+        <div class="stat"><div class="n">${atm.toFixed(2)} atm</div><div class="l">vs sea level</div></div>
+        <div class="stat"><div class="n">${Math.round(relVol * 100)} cm³</div><div class="l">100 cm³ bag becomes</div></div>
+      </div>
+      <p class="small" style="margin:0">${L.desc}</p>`;
+  };
+
+  $('#atCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  svg.addEventListener('click', e => { const g = e.target.closest('[data-lvl]'); if (!g) return; cur = +g.dataset.lvl; draw(); });
+  onTheme(draw);
+
+  sorter($('#atSort'), [
+    { id: 'hi', label: '📌 High surface pressure (small A)' },
+    { id: 'lo', label: '❄️ Low surface pressure (large A)' },
+    { id: 'pv', label: '💉 Boyle’s law (P & V)' },
+    { id: 'pt', label: '🌡️ Temperature & gas (T & P / V)' }
+  ], [
+    { t: 'Sharp knife blade slicing vegetables easily', b: 'hi' },
+    { t: 'Drawing pin point pushing into a cork board', b: 'hi' },
+    { t: 'Snowshoes stopping a hiker sinking in deep snow', b: 'lo' },
+    { t: 'Wide caterpillar tracks on a heavy digger in mud', b: 'lo' },
+    { t: 'Scuba diver’s air bubbles expanding as they rise', b: 'pv' },
+    { t: 'Pushing a sealed syringe plunger in raises air pressure', b: 'pv' },
+    { t: 'Car tyres rising in pressure after a fast motorway drive', b: 'pt' },
+    { t: 'Aerosol can warning: keep away from flames and heat', b: 'pt' }
+  ]);
+
+  quiz($('#atQuiz'), [
+    qz('Why does a sealed packet of crisps puff up when carried to the top of Ben Nevis?', 'Outside atmospheric pressure is lower, so the trapped air inside pushes the bag outward', ['More air enters through the plastic', 'Cold mountain air makes the crisp particles swell'], 'At ~86 kPa outside vs ~101 kPa inside, the net outward force expands the packet.'),
+    qz('About how much total pressure acts on a scuba diver 20 m below the sea surface?', '300 kPa (100 kPa air + 200 kPa water)', ['20 kPa', '100 kPa'], 'Sea level is ~100 kPa, plus ~100 kPa for each 10 m of water depth (100 + 200 = 300 kPa).'),
+    qz('Why must a scuba diver exhale steadily instead of holding their breath while rising to the surface?', 'Decreasing water pressure makes trapped lung air expand (Boyle’s law)', ['Water gets warmer and freezes their lungs', 'Atmospheric pressure increases as you rise'], 'Expanding air inside closed lungs can cause serious injury if not breathed out.'),
+    qz('Why do tractors use very wide tyres on muddy Scottish fields?', 'Large contact area spreads the tractor’s weight, lowering pressure on the soil', ['Wide tyres reduce the tractor’s mass', 'Wide tyres increase pressure so they cut into the mud'], 'P = F / A: increasing area A reduces pressure P for the same weight F.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

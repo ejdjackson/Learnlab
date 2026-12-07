@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cell Division and Stem Cells Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#ae3ec9; --accent-soft:#f8f0fc; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#e599f7; --accent-soft:#2f1638; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#e599f7; --accent-soft:#2f1638; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#f8f0fc 0%,#eebefa 18%,#be4bdb 45%,#862e9c 72%,#2b0836 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-65px;bottom:-60px;width:380px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.35rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.25rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Cellular violet-rose Fourth Level accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink);transition:border-color .15s,background .15s}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+
+:root[data-theme="dark"] .btn.primary{color:#2b0836}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#2b0836}}
+@media (max-width:480px){
+  .card{padding:16px}
+  .kv{grid-template-columns:1fr;gap:2px}
+  .kv dt{margin-top:6px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Biological Systems: body systems and cells · Biology · Fourth Level</div>
+    <h1>Cell Division &amp; Stem Cells</h1>
+    <p class="sub">Step inside the dividing cell. Follow mitosis stage by stage to see how bodies grow and heal while keeping all 46 chromosomes identical; compare controlled repair with uncontrolled tumour growth; explore embryonic, tissue and plant stem cells; and examine real medical treatments already saving lives.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-13a</span>
+      <span class="chip"><b>46</b> human chromosomes</span>
+      <span class="chip"><b>6</b> stages of mitosis</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroCell"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#mitosis">1 · Mitosis step-by-step</a>
+    <a href="#growth">2 · Growth &amp; tumours</a>
+    <a href="#stemcells">3 · Stem cells</a>
+    <a href="#therapy">4 · Therapeutic uses</a>
+    <a href="#practice">5 · Sort &amp; check</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 MITOSIS -->
+<section class="topic" id="mitosis">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Mitosis step-by-step</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-13a</span><span class="tag">Fourth Level</span><span class="tag">Builds on SCN 3-13a</span></div>
+  <p class="lead">Every multicellular organism begins as a single fertilised egg and grows into trillions of cells through <b>mitosis</b> — the controlled division of a body cell into <b>two genetically identical daughter cells</b>. Mitosis is essential for <b>growth</b> (making more cells as you get bigger) and <b>repair</b> (replacing damaged or worn-out cells such as skin, gut lining and blood cells). Crucially, mitosis keeps the full <b>diploid</b> chromosome complement — <b>46 chromosomes</b> (23 pairs) in humans — unchanged in every new cell.</p>
+
+  <div class="card">
+    <h3>Step through the 6 stages of mitosis</h3>
+    <div class="seg" id="mitBtns" role="group" aria-label="Choose mitosis stage" style="margin-bottom:10px"></div>
+    <div class="slider">
+      <div class="sl-head"><span>Mitosis stage</span><b id="mitStepV"></b></div>
+      <input type="range" id="mitStep" min="1" max="6" step="1" value="1">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="mitSvg" viewBox="0 0 420 265" role="img" aria-label="Interactive diagram of the six stages of mitosis"></svg>
+      <div class="info" id="mitInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — common exam trap:</b> Mitosis keeps the chromosome number <b>constant</b> (<b>46 → 46</b> in humans), <b>NOT halved</b>! Because every chromosome copies itself before the cell splits, each daughter cell receives the exact same full diploid set of genetic instructions so it can carry out its job properly.</div>
+  </div>
+</section>
+
+<!-- 2 EXPONENTIAL GROWTH & TUMOURS -->
+<section class="topic" id="growth">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Exponential growth &amp; controlled vs uncontrolled division</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-13a</span><span class="tag">Growth &amp; repair</span><span class="tag">Tumours</span></div>
+  <p class="lead">Each round of mitosis doubles the number of cells: 1 → 2 → 4 → 8 → 16, following the formula <b>2ⁿ</b> (where <i>n</i> is the number of divisions). In healthy tissue, chemical checkpoints switch mitosis <b>on</b> to heal a cut or replace worn cells, then switch it <b>off</b> once the gap is filled. If mutations damage those stop signals, cells divide <b>uncontrollably</b> and pile up into an abnormal mass called a <b>tumour</b>.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div class="seg" id="grMode" role="group" aria-label="Division control mode"></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Number of divisions (n)</span><b id="grDivV"></b></div>
+      <input type="range" id="grDiv" min="0" max="10" step="1" value="3">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="grSvg" viewBox="0 0 420 265" role="img" aria-label="Tissue cross-section and exponential cell growth chart"></svg>
+      <div class="info" id="grInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Benign vs malignant tumours:</b> A <b>benign</b> tumour stays in one place and does not invade nearby tissues. A <b>malignant</b> tumour (<b>cancer</b>) invades surrounding tissue and cells can break off into the blood to form secondary tumours elsewhere in the body.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: mitosis &amp; cell growth</h3>
+    <div id="grQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 STEM CELLS & DIFFERENTIATION -->
+<section class="topic" id="stemcells">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Stem cells &amp; differentiation</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-13a</span><span class="tag">Differentiation</span><span class="tag">Animals &amp; plants</span></div>
+  <p class="lead">Most cells in your body are <b>specialised</b> — like nerve cells, red blood cells or muscle cells — shaped for one job and unable to turn into a different type. <b>Stem cells</b> are <b>unspecialised</b> cells with two vital abilities: they can <b>self-renew</b> (divide by mitosis to make more stem cells) and <b>differentiate</b> (develop into specialised cells). Compare the three main sources of stem cells in animals and plants below.</p>
+
+  <div class="card">
+    <h3>Compare stem cell sources</h3>
+    <div class="src-cards" id="scCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="scSvg" viewBox="0 0 420 250" role="img" aria-label="Branching stem cell self-renewal and differentiation diagram"></svg>
+      <div class="info" id="scInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>How differentiation works:</b> Even though a skin cell and a nerve cell contain the exact same 46 chromosomes from mitosis, differentiation switches <b>on</b> only the genes needed for that cell’s job and switches others <b>off</b>.</div>
+  </div>
+</section>
+
+<!-- 4 THERAPEUTIC USES -->
+<section class="topic" id="therapy">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Therapeutic uses of stem cells</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-13a</span><span class="tag">Medical treatments</span><span class="tag">SCN 4-13c ethics link</span></div>
+  <p class="lead">A <b>therapeutic</b> use means using cells to treat, repair or cure disease and injury. Because stem cells can divide to replace damaged tissue, doctors already use tissue stem cells routinely in hospitals — for example in <b>bone marrow transplants</b>, <b>lab-grown skin grafts</b> and <b>corneal eye repair</b>. Scientists are also researching stem cell therapies for spinal cord injuries and Type 1 diabetes, while carefully managing clinical challenges such as <b>immune rejection</b> and infection.</p>
+
+  <div class="card">
+    <h3>Explore medical treatments &amp; active research</h3>
+    <div class="src-cards" id="thCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="thSvg" viewBox="0 0 420 245" role="img" aria-label="Step-by-step clinical diagram of stem cell therapy"></svg>
+      <div class="info" id="thInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Clinical &amp; ethical challenges:</b> Donor stem cells may be attacked by the patient’s immune system (<b>immune rejection</b>), so patients often need immunosuppressant drugs that raise infection risk. Using <b>embryonic stem cells</b> also raises ethical questions because creating a stem cell line destroys a 5-day-old embryo — a debate explored further in <b>SCN 4-13c</b>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: stem cells &amp; therapies</h3>
+    <div id="thQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 SORTER & PRACTICE -->
+<section class="topic" id="practice">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Cell division &amp; stem cell sorter</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-13a</span><span class="tag">Active recall</span></div>
+  <p class="lead">Put everything together. First sort the nine key statements into <b>Mitosis</b>, <b>Embryonic stem cells</b> or <b>Tissue stem cells</b>, then test your understanding with the four-question quick check.</p>
+
+  <div class="card">
+    <h3>Sort the statements</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="csSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: whole-topic review</h3>
+    <div id="csQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These statements match the Education Scotland Fourth Level science benchmarks for SCN 4-13a. Tick each one when you can explain it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-13a: <i>By researching cell division, I can explain its role in growth and repair and can discuss how some cells can be used therapeutically.</i> · Benchmarks: cell division (mitosis) for growth and repair; maintaining the full diploid chromosome complement; stem cells and differentiation; at least one therapeutic use of stem cells; uncontrolled cell division (tumours) · Links: SCN 3-13a (plant, animal and specialised cells), SCN 4-13c (ethics of controversial procedures).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); NHS stem cell &amp; bone marrow transplant guidance; EuroStemCell (University of Edinburgh Centre for Regenerative Medicine). Diagrams show 4 chromosomes in place of 46 for clarity.</p>
+    <p>S2 / S3 Science · Biological Systems · Biology · Fourth Level · Related pages: <a href="SCN 3-13a - Biological Systems - Plant, Animal and Specialised Cells Lab.html" class="otherlink" data-file="SCN 3-13a - Biological Systems - Plant, Animal and Specialised Cells Lab.html">Plant, Animal and Specialised Cells (Third Level)</a> · <a href="SCN 4-13c - Biological Systems - Ethics of Controversial Procedures Lab.html" class="otherlink" data-file="SCN 4-13c - Biological Systems - Ethics of Controversial Procedures Lab.html">Ethics of Controversial Procedures (Fourth Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "stem4", "name": "S2/S3 Cell Division and Stem Cells Lab", "file": "stem4-progress.json", "topic": "cell division and stem cells", "emoji": "🧫", "links": {}};
+
+const FLASHCARDS = [
+  ['Mitosis', 'What is mitosis?', 'The division of one body cell into two genetically identical diploid daughter cells.'],
+  ['Mitosis', 'Give the two main purposes of mitosis in multicellular organisms.', 'Growth (increasing the number of cells) and repair (replacing damaged or worn-out cells).'],
+  ['Mitosis', 'How many chromosomes does a normal human body cell have before and after mitosis?', '46 chromosomes (23 pairs) before mitosis and 46 chromosomes in each daughter cell after mitosis.'],
+  ['Mitosis', 'What does diploid (2n) mean?', 'A cell containing two matching sets of chromosomes (the full complement — 46 in humans).'],
+  ['Mitosis', 'What happens to chromosomes before a cell splits in mitosis?', 'Each chromosome replicates its DNA to form two identical chromatids, lines up at the equator, and is pulled apart by spindle fibres to opposite poles.'],
+  ['Mitosis', 'Why must daughter cells produced by mitosis be genetically identical?', 'So every new cell has the full set of genes needed to function properly in that tissue.'],
+  ['Growth & tumours', 'How many cells are produced from 1 cell after n rounds of mitosis?', '2ⁿ cells (e.g. after 3 divisions: 2³ = 8 cells; after 10 divisions: 2¹⁰ = 1,024 cells).'],
+  ['Growth & tumours', 'Why does normal wound repair stop once a cut has healed?', 'Chemical checkpoints and contact signals switch mitosis off once healthy cells fill the gap.'],
+  ['Growth & tumours', 'What causes a tumour to form?', 'Uncontrolled cell division when genetic mutations damage the signals that normally stop mitosis.'],
+  ['Growth & tumours', 'What is the difference between a benign tumour and a malignant tumour?', 'A benign tumour stays in one place; a malignant tumour (cancer) invades nearby tissues and can spread through the blood.'],
+  ['Growth & tumours', 'Name two body tissues that constantly use mitosis to replace worn-out cells.', 'Skin (epidermis), the lining of the digestive tract (gut), and bone marrow making blood cells.'],
+  ['Stem cells', 'What is a stem cell?', 'An unspecialised cell that can self-renew (make more stem cells) and differentiate into specialised cells.'],
+  ['Stem cells', 'What is differentiation?', 'The process by which an unspecialised stem cell switches on specific genes to become a specialised cell with a particular structure and function.'],
+  ['Stem cells', 'What is self-renewal in stem cells?', 'Dividing by mitosis to produce more unspecialised stem cells, keeping the stem cell supply topped up.'],
+  ['Stem cells', 'Where are embryonic stem cells found, and what can they become?', 'In very early embryos (~5 days old); they are pluripotent and can differentiate into almost any body cell type.'],
+  ['Stem cells', 'Where are tissue (adult) stem cells found, and what is their limit?', 'In places such as bone marrow, skin and gut lining; they are multipotent, so they can only form a limited range of related cell types.'],
+  ['Stem cells', 'What are plant meristems?', 'Regions of unspecialised stem cells in plant root tips and shoot tips that can form any plant cell type throughout the plant’s life.'],
+  ['Therapeutic uses', 'What does “therapeutic use of stem cells” mean?', 'Using stem cells in medicine to treat disease or repair damaged tissues and organs.'],
+  ['Therapeutic uses', 'How does a bone marrow transplant treat leukaemia?', 'Faulty blood-forming cells are destroyed (e.g. by chemotherapy), and healthy bone marrow stem cells are transplanted to make new healthy blood cells.'],
+  ['Therapeutic uses', 'How are stem cells used to treat severe skin burns?', 'A small sample of the patient’s own skin stem cells is grown into thin sheets in a lab and grafted onto the burn.'],
+  ['Therapeutic uses', 'Why do lab-grown skin grafts from a patient’s own cells avoid immune rejection?', 'Because the cells are genetically identical to the patient, so their immune system recognises them as “self”.'],
+  ['Therapeutic uses', 'How can stem cells restore sight after corneal damage?', 'Limbal stem cells from a healthy eye are cultured in the lab and transplanted to rebuild a clear cornea.'],
+  ['Challenges & plants', 'Name two medical conditions currently being researched for future stem cell therapies.', 'Spinal cord injuries (replacing nerve cells) and Type 1 diabetes (replacing insulin-making pancreas cells).'],
+  ['Challenges & plants', 'What is immune rejection in stem cell therapy, and how is it managed?', 'The patient’s immune system attacks donor cells as foreign; doctors match tissue types closely and may give immunosuppressant drugs.'],
+  ['Challenges & plants', 'Give one safety risk and one ethical concern of embryonic stem cell therapies.', 'Safety risk: cells could divide uncontrollably (tumours) or transmit infection. Ethical concern: collecting embryonic stem cells destroys an early embryo.'],
+  ['Challenges & plants', 'Why is it easier to grow a whole new plant from a cutting than to regrow a mammal limb?', 'Plant meristem cells keep the ability to differentiate into any plant cell type (roots, stems, leaves) throughout life, whereas adult mammal tissue stem cells are limited.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Mitosis & chromosome number', x: `Multicellular organisms grow and repair damaged tissues by a type of cell division called [[mitosis|osmosis|photosynthesis|digestion]]. Before dividing, a normal human body cell is [[diploid|haploid|specialised|mutated]] and contains [[46|23|92|12]] chromosomes arranged in 23 pairs. Because every chromosome is copied accurately, the two daughter cells produced are genetically [[identical|halved|random|sterile]]. Keeping the chromosome complement [[constant|halved|doubled|zero]] ensures every new cell has the complete instructions it needs.` },
+  { h: 'Stages of mitosis', x: `At the start of mitosis, each chromosome replicates its DNA to form two identical sister [[chromatids|vacuoles|ribosomes|meristems]]. Next, the nuclear membrane breaks down and the chromosomes line up along the [[equator|membrane|cell wall|cytoplasm]] of the cell. Tiny protein threads called [[spindle fibres|root hairs|platelets|cilia]] shorten and pull the copies to opposite [[poles|organs|tissues|grafts]]. Finally, two new nuclei form and the [[cytoplasm|skeleton|cornea|chloroplast]] divides to leave two separate cells.` },
+  { h: 'Exponential growth & tumours', x: `Each round of mitosis doubles the cell count, so after 5 divisions a single cell has produced [[32|10|16|64]] cells (2⁵). After 10 divisions, unchecked doubling reaches [[1,024|100|512|2,048]] cells. In healthy wound repair, chemical checkpoints [[stop|accelerate|halve|destroy]] mitosis once the cut is sealed. When mutations break those stop signals, [[uncontrolled|photosynthetic|beneficial|embryonic]] cell division forms an abnormal lump called a [[tumour|meristem|graft|chromosome]].` },
+  { h: 'Stem cells & differentiation', x: `Stem cells are [[unspecialised|dead|fully rigid|haploid]] cells that can divide to make more stem cells — called [[self-renewal|respiration|rejection|clotting]] — or develop into specialised cells by [[differentiation|evaporation|fertilisation|diffusion]]. Stem cells from a 5-day-old embryo are [[pluripotent|multipotent|extinct|inert]] and can form almost any body cell. In plants, lifelong stem cells are found in root and shoot tips called [[meristems|marrows|corneas|tumours]].` },
+  { h: 'Therapeutic uses & challenges', x: `Using cells to treat illness or repair damaged tissue is a [[therapeutic|digestive|abiotic|benign]] use. Patients with blood cancers such as [[leukaemia|asthma|rickets|scurvy]] can be treated with a bone marrow transplant containing tissue stem cells. Severe burns can be repaired using lab-grown [[skin grafts|xylem tubes|nerve roots|red cells]] cultured from the patient’s own cells, avoiding [[immune rejection|DNA replication|mitosis|self-renewal]]. Using embryonic stem cells also raises [[ethical|gravitational|magnetic|thermal]] questions explored in SCN 4-13c.` }
+];
+
+const PAGE_CHECK = [
+  ['I can explain why multicellular organisms need cell division (mitosis) for growth and repair.', 'SCN 4-13a'],
+  ['I can describe the main stages of mitosis in order, from DNA replication to two daughter cells.', 'SCN 4-13a'],
+  ['I can explain why mitosis maintains the full diploid chromosome complement (46 in humans) so daughter cells are genetically identical.', 'SCN 4-13a'],
+  ['I can calculate cell numbers after repeated divisions (2ⁿ) and explain how uncontrolled cell division forms a tumour.', 'SCN 4-13a'],
+  ['I can define a stem cell and explain the difference between self-renewal and differentiation.', 'SCN 4-13a'],
+  ['I can compare embryonic stem cells, adult/tissue stem cells and plant meristems.', 'SCN 4-13a'],
+  ['I can describe at least one therapeutic use of stem cells (such as bone marrow transplants, skin grafts or corneal repair).', 'SCN 4-13a'],
+  ['I can discuss benefits and challenges of stem cell therapies, including immune rejection and ethical considerations.', 'SCN 4-13a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: dividing cell with chromosomes & branching stem cell paths ---------- */
+(() => {
+  const g = $('#heroCell'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000, pulse = Math.sin(s * 1.3), drift = pulse * 6;
+    let h = `<ellipse cx="255" cy="330" rx="120" ry="18" fill="#2b0836" opacity=".38"/>`;
+    // Branching stem cell differentiation paths radiating upper-right
+    h += `<path d="M275,188 Q300,132 336,102" stroke="#f8f0fc" stroke-width="2.2" stroke-dasharray="5 4" fill="none" opacity=".7"/>`;
+    h += `<path d="M286,216 Q326,188 352,170" stroke="#f8f0fc" stroke-width="2.2" stroke-dasharray="5 4" fill="none" opacity=".7"/>`;
+    h += `<path d="M284,248 Q326,258 350,276" stroke="#f8f0fc" stroke-width="2.2" stroke-dasharray="5 4" fill="none" opacity=".7"/>`;
+    // Tiny specialised cells at branch tips (neuron, RBC, plant cell)
+    h += `<g transform="translate(340,98)" opacity=".9"><circle cx="0" cy="0" r="14" fill="#eebefa" stroke="#fff" stroke-width="1.8"/><path d="M-12,-8 L-20,-14 M12,-8 L20,-14 M12,8 L20,14 M-10,10 L-16,18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="0" cy="0" r="5" fill="#862e9c"/></g>`;
+    h += `<g transform="translate(356,168)" opacity=".92"><ellipse cx="0" cy="0" rx="16" ry="11" fill="#ff8787" stroke="#fff" stroke-width="1.8"/><ellipse cx="0" cy="0" rx="8" ry="4.5" fill="#c92a2a" opacity=".55"/></g>`;
+    h += `<g transform="translate(352,278)" opacity=".9"><rect x="-15" y="-12" width="30" height="24" rx="5" fill="#63e6be" stroke="#fff" stroke-width="1.8"/><rect x="-8" y="-6" width="16" height="12" rx="3" fill="#0ca678" opacity=".55"/></g>`;
+    // Dividing cell membrane (two pinching lobes)
+    const sep = 46 + drift * 0.55;
+    h += `<path d="M${225 - sep},162 C${172 - sep},162 ${168 - sep},298 ${225 - sep},298 C${250 - sep * 0.3},298 212,256 225,256 C238,256 ${200 + sep * 0.3},298 ${225 + sep},298 C${282 + sep},298 ${278 + sep},162 ${225 + sep},162 C${200 + sep * 0.3},162 238,204 225,204 C212,204 ${250 - sep * 0.3},162 ${225 - sep},162 Z" fill="rgba(248,240,252,.22)" stroke="#f8f0fc" stroke-width="3"/>`;
+    // Spindle fibres
+    for (let k = -1; k <= 1; k++) {
+      const y = 230 + k * 24;
+      h += `<line x1="${184 - drift * 0.4}" y1="230" x2="${206 - drift * 0.6}" y2="${y}" stroke="#eebefa" stroke-width="1.5" opacity=".75"/>`;
+      h += `<line x1="${266 + drift * 0.4}" y1="230" x2="${244 + drift * 0.6}" y2="${y}" stroke="#eebefa" stroke-width="1.5" opacity=".75"/>`;
+    }
+    // Separating chromatids (left & right poles)
+    const lx = 205 - drift * 0.6, rx = 245 + drift * 0.6;
+    const cols = ['#ffd43b', '#ff8787', '#63e6be'];
+    [-1, 0, 1].forEach((k, idx) => {
+      const y = 230 + k * 24;
+      h += `<path d="M${lx + 8},${y - 9} L${lx},${y} L${lx + 8},${y + 9}" stroke="${cols[idx]}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+      h += `<path d="M${rx - 8},${y - 9} L${rx},${y} L${rx - 8},${y + 9}" stroke="${cols[idx]}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+    });
+    // Pole centrosomes
+    h += `<circle cx="${182 - drift * 0.4}" cy="230" r="5" fill="#fff"/>`;
+    h += `<circle cx="${268 + drift * 0.4}" cy="230" r="5" fill="#fff"/>`;
+    g.innerHTML = `<g transform="translate(0,-12)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Mitosis 6-stage interactive stepper ---------- */
+(() => {
+  const STAGES = [
+    {
+      short: '1 · Parent cell',
+      title: 'Stage 1: Single diploid parent cell (2n)',
+      cells: '1', chrom: '46 (2n)', id: 'Parent cell',
+      desc: 'A single healthy body cell sits inside its tissue ready to grow and divide. Its <b>nucleus</b> holds the full <b>diploid</b> set of chromosomes — <b>46 chromosomes</b> (23 pairs) in humans. Our diagram shows 4 colour-coded chromosomes so you can track every copy easily.',
+      point: 'The cell grows bigger and makes extra organelles (like mitochondria) before copying its DNA.'
+    },
+    {
+      short: '2 · DNA copies',
+      title: 'Stage 2: DNA replication (chromosomes copy)',
+      cells: '1', chrom: '46 doubled', id: 'Exact copies',
+      desc: 'Every single chromosome makes an exact copy of its DNA. Each chromosome now looks like an <b>X-shape</b> made of two identical <b>sister chromatids</b> joined together in the middle (the centromere).',
+      point: 'Still counted as 46 chromosomes in humans — each now carrying two identical strands ready to share.'
+    },
+    {
+      short: '3 · Line up',
+      title: 'Stage 3: Chromosomes line up at the equator',
+      cells: '1', chrom: '46 at equator', id: 'Aligned',
+      desc: 'The nuclear membrane breaks down so chromosomes can move freely. Protein threads called <b>spindle fibres</b> attach to each chromosome and line them up neatly along the <b>equator</b> (middle) of the cell.',
+      point: 'Careful lining up guarantees each new cell will receive exactly one copy of every chromosome.'
+    },
+    {
+      short: '4 · Pull apart',
+      title: 'Stage 4: Sister chromatids pulled to opposite poles',
+      cells: '1 dividing', chrom: '46 per pole', id: 'Identical sets',
+      desc: 'The spindle fibres shorten and pull the identical <b>sister chromatids</b> apart towards opposite <b>poles</b> (ends) of the cell. Once separated, each chromatid is now a full chromosome again.',
+      point: 'Notice how both the left and right ends receive the exact same set of 4 colours (all 46 in humans)!'
+    },
+    {
+      short: '5 · Two nuclei',
+      title: 'Stage 5: Two new nuclei form & cytoplasm pinches',
+      cells: '1 → 2', chrom: '46 per nucleus', id: '100% identical',
+      desc: 'Two new <b>nuclear membranes</b> form around the separated sets of chromosomes at each pole. At the same time, the cell membrane and <b>cytoplasm</b> begin to pinch inwards across the middle.',
+      point: 'The cell now contains two genetically identical nuclei ready to separate completely.'
+    },
+    {
+      short: '6 · 2 identical cells',
+      title: 'Stage 6: Two genetically identical daughter cells (2n)',
+      cells: '2', chrom: '46 each (2n)', id: '100% identical',
+      desc: 'The cytoplasm finishes splitting (cytokinesis), producing <b>two completely separate diploid daughter cells</b>. Each has the exact same <b>46 chromosomes</b> as the original parent cell.',
+      point: 'Each daughter cell can now grow, perform its role in the body, or divide again by mitosis.'
+    }
+  ];
+
+  const sl = $('#mitStep'), svg = $('#mitSvg'), btnsEl = $('#mitBtns');
+  btnsEl.innerHTML = STAGES.map((st, i) => `<button type="button" data-s="${i + 1}">${st.short}</button>`).join('');
+
+  // Chromosome colours: 2 long + 2 short
+  const CH = [
+    { c: '#ae3ec9', len: 18 },
+    { c: '#0ca678', len: 18 },
+    { c: '#1971c2', len: 13 },
+    { c: '#e64980', len: 13 }
+  ];
+
+  const drawX = (x, y, c, L) => `<line x1="${x - 6}" y1="${y - L * 0.6}" x2="${x + 6}" y2="${y + L * 0.6}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><line x1="${x + 6}" y1="${y - L * 0.6}" x2="${x - 6}" y2="${y + L * 0.6}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="2.8" fill="#fff" stroke="${c}" stroke-width="1.5"/>`;
+  const drawSingle = (x, y, c, L, ang = 0) => `<line x1="${x}" y1="${y - L * 0.6}" x2="${x}" y2="${y + L * 0.6}" stroke="${c}" stroke-width="4" stroke-linecap="round" transform="rotate(${ang} ${x} ${y})"/>`;
+  const drawV = (x, y, c, L, dir) => `<path d="M${x + dir * 8},${y - L * 0.55} L${x},${y} L${x + dir * 8},${y + L * 0.55}" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+
+  const draw = () => {
+    const stNum = +sl.value, st = STAGES[stNum - 1];
+    $('#mitStepV').textContent = `Stage ${stNum} of 6`;
+    $$('#mitBtns button').forEach(b => b.classList.toggle('on', +b.dataset.s === stNum));
+
+    let h = `<rect width="420" height="265" fill="${CL['surface-2']}"/>`;
+    const cellFill = CL.surface, cellStroke = CL.accent;
+
+    if (stNum === 1) {
+      h += `<circle cx="210" cy="122" r="88" fill="${cellFill}" stroke="${cellStroke}" stroke-width="3"/>`;
+      h += `<circle cx="210" cy="122" r="46" fill="${CL.accent}" fill-opacity=".12" stroke="${cellStroke}" stroke-width="2" stroke-dasharray="5 3"/>`;
+      const pts = [[192, 108, -18], [228, 108, 15], [195, 138, 22], [226, 138, -20]];
+      CH.forEach((ch, i) => { h += drawSingle(pts[i][0], pts[i][1], ch.c, ch.len, pts[i][2]); });
+      h += `<text x="328" y="62" font-size="11" font-weight="700" fill="${CL['ink-2']}">Cell membrane</text>`;
+      h += `<line x1="286" y1="74" x2="322" y2="62" stroke="${CL['ink-2']}" stroke-width="1.2"/>`;
+      h += `<text x="328" y="124" font-size="11" font-weight="700" fill="${CL.accent}">Nucleus (2n)</text>`;
+      h += `<line x1="258" y1="122" x2="322" y2="122" stroke="${CL.accent}" stroke-width="1.2"/>`;
+    } else if (stNum === 2) {
+      h += `<circle cx="210" cy="122" r="90" fill="${cellFill}" stroke="${cellStroke}" stroke-width="3"/>`;
+      h += `<circle cx="210" cy="122" r="52" fill="${CL.accent}" fill-opacity=".14" stroke="${cellStroke}" stroke-width="2" stroke-dasharray="5 3"/>`;
+      const pts = [[188, 104], [232, 104], [190, 140], [230, 140]];
+      CH.forEach((ch, i) => { h += drawX(pts[i][0], pts[i][1], ch.c, ch.len); });
+      h += `<text x="315" y="102" font-size="11" font-weight="700" fill="${CL.accent}">2 identical</text>`;
+      h += `<text x="315" y="116" font-size="11" font-weight="700" fill="${CL.accent}">chromatids</text>`;
+      h += `<line x1="244" y1="104" x2="310" y2="106" stroke="${CL.accent}" stroke-width="1.2"/>`;
+    } else if (stNum === 3) {
+      h += `<ellipse cx="210" cy="122" rx="112" ry="86" fill="${cellFill}" stroke="${cellStroke}" stroke-width="3"/>`;
+      h += `<line x1="210" y1="30" x2="210" y2="214" stroke="${CL['ink-2']}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+      h += `<text x="210" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Equator</text>`;
+      const ys = [68, 104, 140, 174];
+      ys.forEach(y => {
+        h += `<line x1="118" y1="122" x2="210" y2="${y}" stroke="${CL['ink-2']}" stroke-width="1.4" opacity=".55"/>`;
+        h += `<line x1="302" y1="122" x2="210" y2="${y}" stroke="${CL['ink-2']}" stroke-width="1.4" opacity=".55"/>`;
+      });
+      CH.forEach((ch, i) => { h += drawX(210, ys[i], ch.c, ch.len); });
+      h += `<circle cx="118" cy="122" r="5" fill="${CL.accent}"/><circle cx="302" cy="122" r="5" fill="${CL.accent}"/>`;
+      h += `<text x="64" y="126" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Pole</text>`;
+      h += `<text x="358" y="126" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Pole</text>`;
+      h += `<text x="352" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.blue}">Spindle fibres</text>`;
+      h += `<line x1="274" y1="90" x2="318" y2="68" stroke="${CL.blue}" stroke-width="1.2"/>`;
+    } else if (stNum === 4) {
+      h += `<ellipse cx="210" cy="122" rx="126" ry="82" fill="${cellFill}" stroke="${cellStroke}" stroke-width="3"/>`;
+      const ys = [72, 106, 140, 170];
+      ys.forEach((y, i) => {
+        h += `<line x1="106" y1="122" x2="152" y2="${y}" stroke="${CL['ink-2']}" stroke-width="1.4" opacity=".6"/>`;
+        h += `<line x1="314" y1="122" x2="268" y2="${y}" stroke="${CL['ink-2']}" stroke-width="1.4" opacity=".6"/>`;
+        h += drawV(152, y, CH[i].c, CH[i].len, 1);
+        h += drawV(268, y, CH[i].c, CH[i].len, -1);
+      });
+      h += `<circle cx="106" cy="122" r="5" fill="${CL.accent}"/><circle cx="314" cy="122" r="5" fill="${CL.accent}"/>`;
+      h += arrow(196, 122, 168, 122, 2.2, CL.accent);
+      h += arrow(224, 122, 252, 122, 2.2, CL.accent);
+      h += `<text x="210" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">Spindle fibres pull chromatids apart</text>`;
+    } else if (stNum === 5) {
+      // Pinching peanut shape
+      h += `<path d="M132,46 C72,46 66,198 132,198 C176,198 194,148 210,148 C226,148 244,198 288,198 C354,198 348,46 288,46 C244,46 226,96 210,96 C194,96 176,46 132,46 Z" fill="${cellFill}" stroke="${cellStroke}" stroke-width="3"/>`;
+      h += `<circle cx="136" cy="122" r="42" fill="${CL.accent}" fill-opacity=".12" stroke="${cellStroke}" stroke-width="2" stroke-dasharray="5 3"/>`;
+      h += `<circle cx="284" cy="122" r="42" fill="${CL.accent}" fill-opacity=".12" stroke="${cellStroke}" stroke-width="2" stroke-dasharray="5 3"/>`;
+      const offs = [[-14, -14, -15], [14, -14, 15], [-12, 14, 20], [14, 14, -18]];
+      CH.forEach((ch, i) => {
+        h += drawSingle(136 + offs[i][0], 122 + offs[i][1], ch.c, ch.len, offs[i][2]);
+        h += drawSingle(284 + offs[i][0], 122 + offs[i][1], ch.c, ch.len, offs[i][2]);
+      });
+      h += arrow(210, 44, 210, 86, 2, CL.blue);
+      h += arrow(210, 200, 210, 158, 2, CL.blue);
+      h += `<text x="210" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.blue}">Cytoplasm pinches inwards</text>`;
+    } else {
+      // Two separate identical daughter cells
+      [118, 302].forEach(cx => {
+        h += `<circle cx="${cx}" cy="122" r="76" fill="${cellFill}" stroke="${cellStroke}" stroke-width="3"/>`;
+        h += `<circle cx="${cx}" cy="122" r="40" fill="${CL.accent}" fill-opacity=".13" stroke="${cellStroke}" stroke-width="2" stroke-dasharray="5 3"/>`;
+        const offs = [[-14, -14, -15], [14, -14, 15], [-12, 14, 20], [14, 14, -18]];
+        CH.forEach((ch, i) => { h += drawSingle(cx + offs[i][0], 122 + offs[i][1], ch.c, ch.len, offs[i][2]); });
+      });
+      h += `<text x="118" y="213" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.good}">Daughter cell 1 (46)</text>`;
+      h += `<text x="302" y="213" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.good}">Daughter cell 2 (46)</text>`;
+      h += `<text x="210" y="126" text-anchor="middle" font-size="18" font-weight="800" fill="${CL.good}">=</text>`;
+    }
+
+    h += `<rect x="0" y="232" width="420" height="33" fill="${CL.surface}" opacity=".92"/>`;
+    h += `<text x="210" y="253" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Model shows 4 chromosomes · Human body cells maintain 46 chromosomes (2n)</text>`;
+    svg.innerHTML = h;
+
+    $('#mitInfo').innerHTML = `<h3>${st.title}</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${st.cells}</div><div class="l">Cell count</div></div>
+        <div class="stat"><div class="n">${st.chrom}</div><div class="l">Human chromosomes</div></div>
+        <div class="stat"><div class="n">${st.id}</div><div class="l">Genetic match</div></div>
+      </div>
+      <p style="margin:0 0 .55em">${st.desc}</p>
+      <p class="small muted" style="margin:0">${st.point}</p>`;
+  };
+
+  btnsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sl.value = b.dataset.s; draw(); });
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+})();
+
+/* ---------- 2. Exponential growth & controlled vs uncontrolled division ---------- */
+(() => {
+  const sl = $('#grDiv'), svg = $('#grSvg');
+  let mode = 0; // 0 = normal wound repair, 1 = uncontrolled tumour
+
+  const draw = () => {
+    const n = +sl.value;
+    const raw = Math.pow(2, n);
+    $('#grDivV').textContent = `${n} division${n === 1 ? '' : 's'} (2^${n} = ${raw.toLocaleString('en-GB')})`;
+
+    const healedCap = 32; // Wound closes neatly at n = 5 (32 repair cells)
+    const activeCells = mode === 0 ? Math.min(raw, healedCap) : raw;
+    const isHealed = mode === 0 && n >= 5;
+
+    // Top half (0..124): tissue cross-section
+    let h = `<rect width="420" height="124" fill="${CL['surface-2']}"/>`;
+    // Basement membrane
+    h += `<rect x="0" y="106" width="420" height="18" fill="${CL.line}" opacity=".55"/>`;
+
+    if (mode === 0) {
+      // Healthy tissue either side of a wound gap (x=150..270)
+      for (let x = 18; x < 146; x += 26) {
+        h += `<rect x="${x}" y="68" width="22" height="38" rx="6" fill="#eebefa" stroke="#ae3ec9" stroke-width="1.5"/>`;
+        h += `<circle cx="${x + 11}" cy="87" r="4.5" fill="#862e9c"/>`;
+      }
+      for (let x = 276; x < 404; x += 26) {
+        h += `<rect x="${x}" y="68" width="22" height="38" rx="6" fill="#eebefa" stroke="#ae3ec9" stroke-width="1.5"/>`;
+        h += `<circle cx="${x + 11}" cy="87" r="4.5" fill="#862e9c"/>`;
+      }
+      // Repair cells filling the gap cleanly across 5 slots (n = 0..5)
+      const slots = Math.min(5, n);
+      for (let i = 0; i < slots; i++) {
+        const x = 148 + i * 25;
+        h += `<rect x="${x}" y="68" width="22" height="38" rx="6" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="1.8"/>`;
+        h += `<circle cx="${x + 11}" cy="87" r="4.5" fill="#2b8a3e"/>`;
+      }
+      if (n === 0) {
+        h += `<text x="210" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.bad}">Cut in skin — gap needs repair</text>`;
+      } else if (!isHealed) {
+        h += `<text x="210" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.accent}">Mitosis active — new cells filling the wound (${activeCells} cells)</text>`;
+      } else {
+        h += `<rect x="115" y="18" width="190" height="24" rx="12" fill="${CL.good}"/>`;
+        h += `<text x="210" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">✓ Healed — stop signals ON</text>`;
+      }
+    } else {
+      // Uncontrolled division (tumour)
+      for (let x = 18; x < 146; x += 26) {
+        h += `<rect x="${x}" y="68" width="22" height="38" rx="6" fill="#eebefa" stroke="#ae3ec9" stroke-width="1.4" opacity=".75"/>`;
+        h += `<circle cx="${x + 11}" cy="87" r="4" fill="#862e9c" opacity=".75"/>`;
+      }
+      for (let x = 276; x < 404; x += 26) {
+        h += `<rect x="${x}" y="68" width="22" height="38" rx="6" fill="#eebefa" stroke="#ae3ec9" stroke-width="1.4" opacity=".75"/>`;
+        h += `<circle cx="${x + 11}" cy="87" r="4" fill="#862e9c" opacity=".75"/>`;
+      }
+      // Draw crowding irregular tumour cells proportional to n
+      const blobs = Math.min(48, Math.max(1, Math.round(Math.pow(1.45, n))));
+      for (let i = 0; i < blobs; i++) {
+        const ang = i * 2.39996;
+        const rad = Math.sqrt(i) * (6.2 + n * 0.45);
+        const cx = 210 + Math.cos(ang) * rad * 1.45;
+        const cy = 92 - Math.abs(Math.sin(ang)) * rad * 0.85 + (i % 4 === 0 && n >= 7 ? 14 : 0);
+        const r = 8.5 + (i % 3);
+        h += `<circle cx="${cx.toFixed(1)}" cy="${clamp(cy, 24, 114).toFixed(1)}" r="${r}" fill="${i % 2 ? '#c92a2a' : '#862e9c'}" stroke="#fff" stroke-width="1" opacity=".92"/>`;
+      }
+      h += `<rect x="92" y="8" width="236" height="22" rx="11" fill="${CL.bad}"/>`;
+      h += `<text x="210" y="23" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${n === 0 ? '1 mutated cell — stop signals damaged' : `Uncontrolled growth · ${raw.toLocaleString('en-GB')} cells piling up`}</text>`;
+    }
+
+    // Bottom half (124..265): Exponential growth graph (0..10 divisions)
+    h += `<rect x="0" y="124" width="420" height="141" fill="${CL.surface}"/>`;
+    h += `<line x1="52" y1="142" x2="52" y2="238" stroke="${CL['ink-2']}"/><line x1="52" y1="238" x2="396" y2="238" stroke="${CL['ink-2']}"/>`;
+    const X = d => 52 + d * 34;
+    const Y = v => 238 - (Math.min(v, 1024) / 1024) * 86;
+
+    // Curve 1: Uncontrolled 2^n
+    let pTum = '', pNorm = '';
+    for (let d = 0; d <= 10; d++) {
+      const v = Math.pow(2, d);
+      pTum += (d ? 'L' : 'M') + X(d).toFixed(1) + ',' + Y(v).toFixed(1);
+      pNorm += (d ? 'L' : 'M') + X(d).toFixed(1) + ',' + Y(Math.min(v, healedCap)).toFixed(1);
+    }
+    h += `<path d="${pTum}" fill="none" stroke="${CL.bad}" stroke-width="${mode === 1 ? 3 : 1.5}" opacity="${mode === 1 ? 1 : .4}"/>`;
+    h += `<path d="${pNorm}" fill="none" stroke="${CL.good}" stroke-width="${mode === 0 ? 3 : 1.5}" stroke-dasharray="${mode === 0 ? '' : '5 3'}" opacity="${mode === 0 ? 1 : .45}"/>`;
+    h += `<line x1="${X(n)}" y1="142" x2="${X(n)}" y2="238" stroke="${CL.ink}" stroke-dasharray="3 3" opacity=".6"/>`;
+    h += `<circle cx="${X(n)}" cy="${Y(activeCells)}" r="5.5" fill="${mode === 0 ? CL.good : CL.bad}" stroke="#fff" stroke-width="2"/>`;
+    h += `<text x="60" y="152" font-size="10.5" font-weight="700" fill="${CL.good}">— Normal repair (stops when healed)</text>`;
+    h += `<text x="60" y="166" font-size="10.5" font-weight="700" fill="${CL.bad}">— Uncontrolled 2ⁿ (tumour)</text>`;
+    [0, 2, 4, 6, 8, 10].forEach(d => h += `<text x="${X(d)}" y="253" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${d}</text>`);
+    h += `<text x="46" y="152" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">1024</text>`;
+    h += `<text x="46" y="238" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">0</text>`;
+    h += `<text x="224" y="263" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">Number of divisions (n)</text>`;
+    svg.innerHTML = h;
+
+    const badge = mode === 0 ? (isHealed ? ['Healed · Mitosis stopped', 'g'] : ['Controlled repair active', 'n']) : ['Uncontrolled division (tumour)', 'b'];
+    $('#grInfo').innerHTML = `<h3><span class="badge ${badge[1]}">${badge[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${n}</div><div class="l">Divisions (n)</div></div>
+        <div class="stat"><div class="n">${raw.toLocaleString('en-GB')}</div><div class="l">Uncapped 2ⁿ cells</div></div>
+        <div class="stat"><div class="n">${activeCells.toLocaleString('en-GB')}</div><div class="l">Tissue cells formed</div></div>
+      </div>
+      <p style="margin:0 0 .55em">${mode === 0
+        ? (isHealed
+          ? `Once <b>32</b> healthy repair cells seal the cut at division 5, neighbouring cells send stop signals (<b>contact inhibition</b>). Mitosis pauses so tissue stays flat and orderly — even if time continues.`
+          : `Healthy skin cells divide steadily by mitosis (<b>1 → 2 → 4 → 8 → 16 → 32</b>) to replace damaged cells and close the wound cleanly.`)
+        : `Mutations have broken the cell’s stop signals. Instead of pausing once the tissue is full, cells keep doubling exponentially — reaching <b>${raw.toLocaleString('en-GB')}</b> cells after ${n} divisions and piling into a <b>tumour</b>.`}</p>
+      <p class="small muted" style="margin:0">Try sliding <b>Number of divisions</b> up to 10 and toggling between both modes to see how huge exponential growth becomes without checkpoints.</p>`;
+  };
+
+  segOpts('#grMode', ['Normal wound repair', 'Uncontrolled division (tumour)'], 0, m => { mode = m; draw(); });
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#grQuiz'), [
+    qz('A single human skin cell divides by mitosis 4 times in a row. How many cells are there now, and how many chromosomes does each have?', '16 cells, each with 46 chromosomes', ['8 cells, each with 23 chromosomes', '16 cells, each with 23 chromosomes'], '2⁴ = 16 cells, and mitosis always keeps the diploid number constant at 46.'),
+    qz('During mitosis, why do chromosomes line up along the equator of the cell?', 'So spindle fibres can pull one exact copy of every chromosome to each pole', ['So half the chromosomes can be destroyed', 'To let the cell absorb more sunlight'], 'Equatorial alignment ensures both daughter cells inherit identical genetic information.'),
+    qz('What happens when genetic mutations destroy the chemical stop signals controlling mitosis?', 'Uncontrolled cell division occurs, forming a tumour', ['Chromosomes stop replicating forever', 'The cells automatically turn into plant meristems'], 'Cancer starts when mutated cells ignore stop signals and divide uncontrollably.'),
+    qz('After 10 rounds of unchecked doubling (2¹⁰), how many cells arise from one starting cell?', '1,024 cells', ['20 cells', '100 cells'], 'Doubling 10 times (2¹⁰) gives 1,024 cells — showing how rapidly exponential growth builds a mass.')
+  ]);
+})();
+
+/* ---------- 3. Stem cells & differentiation explorer ---------- */
+(() => {
+  const DATA = [
+    {
+      e: '🧬', n: 'Embryonic stem cells', title: 'Embryonic stem cells',
+      badge: ['Pluripotent', 'n'],
+      where: 'Very early embryos (blastocyst stage, around 5 days after fertilisation).',
+      potency: '<b>Pluripotent</b> — can differentiate into almost <i>any</i> type of specialised body cell (over 200 types).',
+      becomes: 'Nerve cells, heart muscle cells, insulin-making pancreatic cells, blood cells, liver cells and more.',
+      note: 'Huge medical potential, but harvesting embryonic stem cells destroys the early embryo, creating major ethical debate (SCN 4-13c).',
+      art: () => {
+        let s = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+        // Self-renewal loop
+        s += `<path d="M62,92 C44,44 122,44 104,92" fill="none" stroke="${CL.accent}" stroke-width="2.4"/>`;
+        s += `<polygon points="104,95 97,85 110,87" fill="${CL.accent}"/>`;
+        s += `<text x="83" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.accent}">Self-renewal (mitosis)</text>`;
+        // Stem cell
+        s += `<circle cx="83" cy="132" r="38" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="3"/>`;
+        s += `<circle cx="83" cy="132" r="16" fill="${CL.accent}" opacity=".35"/>`;
+        s += `<text x="83" y="186" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Embryonic</text>`;
+        s += `<text x="83" y="200" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">unspecialised</text>`;
+        // Branching differentiation arrows
+        const targets = [
+          { y: 44, col: '#1971c2', lbl: 'Nerve cell', icon: '⚡' },
+          { y: 100, col: '#c92a2a', lbl: 'Heart muscle', icon: '❤️' },
+          { y: 156, col: '#e03131', lbl: 'Red blood cell', icon: '🩸' },
+          { y: 212, col: '#2b8a3e', lbl: 'Pancreas cell', icon: '🧪' }
+        ];
+        targets.forEach(t => {
+          s += `<path d="M124,132 C178,132 192,${t.y} 248,${t.y}" fill="none" stroke="${t.col}" stroke-width="2.4"/>`;
+          s += `<polygon points="252,${t.y} 242,${t.y - 5} 242,${t.y + 5}" fill="${t.col}"/>`;
+          s += `<rect x="256" y="${t.y - 18}" width="146" height="36" rx="18" fill="${CL.surface}" stroke="${t.col}" stroke-width="2"/>`;
+          s += `<text x="278" y="${t.y + 5}" text-anchor="middle" font-size="16">${t.icon}</text>`;
+          s += `<text x="340" y="${t.y + 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">${t.lbl}</text>`;
+        });
+        s += `<text x="184" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="${CL['ink-2']}">differentiation</text>`;
+        return s;
+      }
+    },
+    {
+      e: '🦴', n: 'Tissue / adult stem cells', title: 'Tissue (adult) stem cells',
+      badge: ['Multipotent', 'g'],
+      where: 'Found throughout life in specific tissues: <b>bone marrow</b>, skin, gut lining, liver and umbilical cord blood.',
+      potency: '<b>Multipotent</b> — can only differentiate into a <i>limited range</i> of cell types belonging to that tissue.',
+      becomes: 'Bone marrow stem cells form red blood cells, white blood cells and platelets — but <i>cannot</i> normally form nerve or heart cells.',
+      note: 'Responsible for everyday growth and repair, and already used safely in established NHS treatments with far fewer ethical objections.',
+      art: () => {
+        let s = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+        s += `<path d="M62,92 C44,44 122,44 104,92" fill="none" stroke="${CL.accent}" stroke-width="2.4"/>`;
+        s += `<polygon points="104,95 97,85 110,87" fill="${CL.accent}"/>`;
+        s += `<text x="83" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.accent}">Self-renewal (mitosis)</text>`;
+        s += `<circle cx="83" cy="132" r="38" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="3"/>`;
+        s += `<circle cx="83" cy="132" r="16" fill="${CL.accent}" opacity=".35"/>`;
+        s += `<text x="83" y="186" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Bone marrow</text>`;
+        s += `<text x="83" y="200" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">tissue stem cell</text>`;
+        const targets = [
+          { y: 46, col: '#e03131', lbl: 'Red blood cell', icon: '🩸', ok: 1 },
+          { y: 102, col: '#1971c2', lbl: 'White blood cell', icon: '🛡️', ok: 1 },
+          { y: 158, col: '#d97706', lbl: 'Platelets', icon: '🩹', ok: 1 },
+          { y: 214, col: CL['ink-2'], lbl: 'Nerve / heart (✗)', icon: '🚫', ok: 0 }
+        ];
+        targets.forEach(t => {
+          s += `<path d="M124,132 C178,132 192,${t.y} 248,${t.y}" fill="none" stroke="${t.col}" stroke-width="${t.ok ? 2.4 : 1.5}" ${t.ok ? '' : 'stroke-dasharray="4 4" opacity=".5"'}/>`;
+          if (t.ok) s += `<polygon points="252,${t.y} 242,${t.y - 5} 242,${t.y + 5}" fill="${t.col}"/>`;
+          s += `<rect x="256" y="${t.y - 18}" width="148" height="36" rx="18" fill="${CL.surface}" stroke="${t.col}" stroke-width="${t.ok ? 2 : 1.3}" opacity="${t.ok ? 1 : .55}"/>`;
+          s += `<text x="278" y="${t.y + 5}" text-anchor="middle" font-size="15">${t.icon}</text>`;
+          s += `<text x="342" y="${t.y + 4}" text-anchor="middle" font-size="11.2" font-weight="700" fill="${t.ok ? CL.ink : CL['ink-2']}">${t.lbl}</text>`;
+        });
+        s += `<text x="184" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="${CL['ink-2']}">limited range</text>`;
+        return s;
+      }
+    },
+    {
+      e: '🌱', n: 'Plant meristems', title: 'Plant meristem cells',
+      badge: ['Lifelong flexibility', 'g'],
+      where: 'Growing regions at the tips of <b>roots</b> and <b>shoots</b> (meristems).',
+      potency: 'Can differentiate into <i>any</i> type of plant cell throughout the plant’s entire lifetime.',
+      becomes: 'Root hair cells (water uptake), palisade leaf cells (photosynthesis), xylem vessels (water transport) and phloem (sugar transport).',
+      note: 'Allows gardeners and scientists to clone rare or disease-resistant plants quickly from small stem cuttings.',
+      art: () => {
+        let s = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+        s += `<path d="M62,92 C44,44 122,44 104,92" fill="none" stroke="#2b8a3e" stroke-width="2.4"/>`;
+        s += `<polygon points="104,95 97,85 110,87" fill="#2b8a3e"/>`;
+        s += `<text x="83" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b8a3e">Self-renewal (mitosis)</text>`;
+        s += `<rect x="47" y="96" width="72" height="72" rx="14" fill="${CL.surface}" stroke="#2b8a3e" stroke-width="3"/>`;
+        s += `<circle cx="83" cy="132" r="15" fill="#2b8a3e" opacity=".35"/>`;
+        s += `<text x="83" y="186" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Meristem cell</text>`;
+        s += `<text x="83" y="200" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">root &amp; shoot tips</text>`;
+        const targets = [
+          { y: 44, col: '#2b8a3e', lbl: 'Palisade leaf cell', icon: '🍃' },
+          { y: 100, col: '#0ca678', lbl: 'Root hair cell', icon: '🌱' },
+          { y: 156, col: '#1971c2', lbl: 'Xylem vessel', icon: '💧' },
+          { y: 212, col: '#d97706', lbl: 'Phloem tube', icon: '🍯' }
+        ];
+        targets.forEach(t => {
+          s += `<path d="M122,132 C178,132 192,${t.y} 248,${t.y}" fill="none" stroke="${t.col}" stroke-width="2.4"/>`;
+          s += `<polygon points="252,${t.y} 242,${t.y - 5} 242,${t.y + 5}" fill="${t.col}"/>`;
+          s += `<rect x="256" y="${t.y - 18}" width="148" height="36" rx="18" fill="${CL.surface}" stroke="${t.col}" stroke-width="2"/>`;
+          s += `<text x="278" y="${t.y + 5}" text-anchor="middle" font-size="15">${t.icon}</text>`;
+          s += `<text x="342" y="${t.y + 4}" text-anchor="middle" font-size="11.2" font-weight="700" fill="${CL.ink}">${t.lbl}</text>`;
+        });
+        s += `<text x="184" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="${CL['ink-2']}">any plant cell</text>`;
+        return s;
+      }
+    }
+  ];
+
+  let cur = 0;
+  $('#scCards').innerHTML = DATA.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const draw = () => {
+    $$('#scCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = DATA[cur];
+    $('#scSvg').innerHTML = d.art();
+    $('#scInfo').innerHTML = `<h3>${d.e} ${d.title}</h3>
+      <span class="badge ${d.badge[1]}">${d.badge[0]}</span>
+      <dl class="kv">
+        <dt>Where found</dt><dd>${d.where}</dd>
+        <dt>Potency</dt><dd>${d.potency}</dd>
+        <dt>Forms</dt><dd>${d.becomes}</dd>
+        <dt>Key point</dt><dd>${d.note}</dd>
+      </dl>`;
+  };
+  $('#scCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 4. Therapeutic uses of stem cells ---------- */
+(() => {
+  const DATA = [
+    {
+      e: '🩸', n: 'Bone marrow transplant', title: 'Bone marrow transplant for leukaemia',
+      status: ['Established NHS treatment', 'g'],
+      cond: '<b>Leukaemia</b> and other blood cancers where bone marrow makes faulty white blood cells.',
+      source: 'Tissue (adult) stem cells from a matched donor’s bone marrow or umbilical cord blood.',
+      how: 'High-dose chemotherapy destroys the patient’s cancerous marrow cells. Healthy donor stem cells are infused into the bloodstream, travel to the bones, and divide to rebuild healthy blood.',
+      benefit: 'Can completely cure leukaemia and restore normal red blood cells, white blood cells and platelets.',
+      risk: '<b>Immune rejection</b> (graft-versus-host disease) requires strict tissue matching and immunosuppressant drugs, increasing <b>infection risk</b> during recovery.',
+      steps: [
+        ['1. Prepare', '🩸', 'Matched donor marrow stem cells collected'],
+        ['2. Treat', '💉', 'Chemo clears faulty cells; stem cells infused'],
+        ['3. Rebuild', '🛡️', 'Marrow makes healthy blood cells again']
+      ]
+    },
+    {
+      e: '🩹', n: 'Lab-grown skin grafts', title: 'Lab-grown skin grafts for severe burns',
+      status: ['Established hospital treatment', 'g'],
+      cond: 'Extensive third-degree <b>burns</b> where the body has lost too much skin to heal on its own.',
+      source: 'Tissue stem cells taken from a small patch of the <b>patient’s own</b> unburned skin.',
+      how: 'Skin stem cells are placed in a sterile lab dish with nutrients. Rapid mitosis grows large thin sheets of new epidermis, which surgeons graft onto the burned area.',
+      benefit: 'Covers large burn areas from a tiny biopsy — and because the cells are the patient’s own, there is <b>no immune rejection</b>!',
+      risk: 'Growing enough skin takes 2–3 weeks (leaving the patient vulnerable to <b>infection</b> meanwhile); new skin lacks sweat glands and hair follicles.',
+      steps: [
+        ['1. Biopsy', '🔎', 'Tiny patch of patient’s healthy skin taken'],
+        ['2. Culture', '🧫', 'Mitosis grows thin skin sheets in lab'],
+        ['3. Graft', '🩹', 'Sheets placed on burn; zero rejection']
+      ]
+    },
+    {
+      e: '👁️', n: 'Corneal eye repair', title: 'Corneal stem cell repair',
+      status: ['Established clinical therapy', 'g'],
+      cond: 'Severe <b>corneal damage</b> (e.g. from chemical burns) causing painful scarring and blindness.',
+      source: '<b>Limbal stem cells</b> taken from the edge of the patient’s healthy eye (or a donor).',
+      how: 'Doctors culture a tiny sample of limbal stem cells onto a thin biological membrane in the lab, then transplant the sheet onto the damaged eye surface.',
+      benefit: 'Regenerates a smooth, transparent outer cornea — restoring sight to people who were previously blind in that eye.',
+      risk: 'Requires specialised surgical facilities; if both eyes are damaged, donor cells must be used, reintroducing a risk of <b>immune rejection</b>.',
+      steps: [
+        ['1. Sample', '👁️', 'Tiny limbal stem cell sample taken'],
+        ['2. Grow', '🧫', 'Cells multiply on a clear thin membrane'],
+        ['3. Restore', '✨', 'Transplanted sheet clears cornea & sight']
+      ]
+    },
+    {
+      e: '🔬', n: 'Spinal & diabetes research', title: 'Research: spinal injury & Type 1 diabetes',
+      status: ['Active clinical trials & research', 'w'],
+      cond: '<b>Spinal cord injury</b> (paralysis from damaged nerve cells) and <b>Type 1 diabetes</b> (loss of insulin-making pancreas cells).',
+      source: '<b>Embryonic</b> or lab-reprogrammed pluripotent stem cells (induced pluripotent stem cells, iPSCs).',
+      how: 'Scientists use chemical signals to guide pluripotent stem cells to differentiate into replacement nerve cells or insulin-secreting pancreatic beta cells before testing them in trials.',
+      benefit: 'Could one day repair tissues the adult body cannot heal on its own — restoring movement or natural blood-glucose control.',
+      risk: 'Still under strict safety testing: risk of <b>immune rejection</b>, risk that leftover dividing stem cells form <b>tumours</b>, and ethical debate around embryonic sources.',
+      steps: [
+        ['1. Source', '🧬', 'Pluripotent stem cells grown in lab'],
+        ['2. Guide', '⚗️', 'Signals trigger nerve or beta-cell type'],
+        ['3. Trial', '🔬', 'Tested safely for function & no tumours']
+      ]
+    }
+  ];
+
+  let cur = 0;
+  $('#thCards').innerHTML = DATA.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+
+  const wrapSvgText = (txt, x, y, maxChars = 17) => {
+    const words = txt.split(' '), lines = [];
+    let line = '';
+    words.forEach(w => {
+      if ((line + ' ' + w).trim().length > maxChars) { lines.push(line.trim()); line = w; }
+      else line = (line + ' ' + w).trim();
+    });
+    if (line) lines.push(line);
+    return lines.map((l, i) => `<text x="${x}" y="${y + i * 14}" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">${l}</text>`).join('');
+  };
+
+  const draw = () => {
+    $$('#thCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = DATA[cur];
+    let s = `<rect width="420" height="245" fill="${CL['surface-2']}"/>`;
+    s += `<text x="210" y="28" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">${d.title}</text>`;
+    const xs = [72, 210, 348];
+    d.steps.forEach((st, i) => {
+      const cx = xs[i];
+      s += `<rect x="${cx - 56}" y="48" width="112" height="148" rx="14" fill="${CL.surface}" stroke="${i === 2 ? CL.good : CL.accent}" stroke-width="2"/>`;
+      s += `<text x="${cx}" y="72" text-anchor="middle" font-size="11.5" font-weight="800" fill="${i === 2 ? CL.good : CL.accent}">${st[0]}</text>`;
+      s += `<text x="${cx}" y="114" text-anchor="middle" font-size="30">${st[1]}</text>`;
+      s += wrapSvgText(st[2], cx, 144, 16);
+      if (i < 2) s += arrow(cx + 58, 122, xs[i + 1] - 58, 122, 2.5, CL.accent);
+    });
+    s += `<rect x="16" y="210" width="388" height="24" rx="8" fill="${d.status[1] === 'g' ? CL.good : CL.warn}" fill-opacity=".16"/>`;
+    s += `<text x="210" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="${d.status[1] === 'g' ? CL.good : CL.warn}">Clinical status: ${d.status[0]}</text>`;
+    $('#thSvg').innerHTML = s;
+
+    $('#thInfo').innerHTML = `<h3>${d.e} ${d.title}</h3>
+      <span class="badge ${d.status[1]}">${d.status[0]}</span>
+      <dl class="kv">
+        <dt>Condition</dt><dd>${d.cond}</dd>
+        <dt>Stem cells</dt><dd>${d.source}</dd>
+        <dt>How it works</dt><dd>${d.how}</dd>
+        <dt>Benefits</dt><dd>${d.benefit}</dd>
+        <dt>Challenges</dt><dd>${d.risk}</dd>
+      </dl>`;
+  };
+  $('#thCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+
+  quiz($('#thQuiz'), [
+    qz('Which statement correctly defines a stem cell?', 'An unspecialised cell that can self-renew and differentiate into specialised cells', ['A dead cell that forms hair and nails', 'A specialised red blood cell carrying oxygen'], 'Stem cells are unspecialised, divide by mitosis to renew themselves, and differentiate into specialised types.'),
+    qz('Why are embryonic stem cells described as pluripotent?', 'They can differentiate into almost any type of specialised body cell', ['They can only form red blood cells', 'They only exist in plant roots'], 'Tissue stem cells are multipotent (limited range), while embryonic stem cells are pluripotent.'),
+    qz('Why do lab-grown skin grafts made from a burns patient’s own stem cells avoid immune rejection?', 'The grafted cells are genetically identical to the patient’s body', ['Skin cells have no chromosomes', 'Burns permanently switch off the immune system'], 'Because the cells match the patient’s own DNA, the immune system recognises them as self.'),
+    qz('In a bone marrow transplant for leukaemia, what job do the transplanted stem cells do?', 'They divide and differentiate to rebuild healthy red blood cells, white blood cells and platelets', ['They directly turn into brain neurons', 'They produce chlorophyll in the skin'], 'Bone marrow contains multipotent tissue stem cells that continuously replenish all blood cell types.')
+  ]);
+})();
+
+/* ---------- 5. Sorter & whole-topic quick check ---------- */
+(() => {
+  sorter($('#csSort'), [
+    { id: 'mit', label: '🔄 Mitosis' },
+    { id: 'emb', label: '🧬 Embryonic stem cells' },
+    { id: 'tis', label: '🦴 Tissue (adult) stem cells' }
+  ], [
+    { t: 'Produces 2 genetically identical daughter cells', b: 'mit' },
+    { t: 'Keeps human chromosome number constant at 46', b: 'mit' },
+    { t: 'Chromatids pulled to opposite poles by spindle fibres', b: 'mit' },
+    { t: 'Found in very early embryos (~5 days old)', b: 'emb' },
+    { t: 'Pluripotent — can form almost any body cell type', b: 'emb' },
+    { t: 'Raises ethical debate because an embryo is destroyed', b: 'emb' },
+    { t: 'Found in bone marrow, skin and gut lining', b: 'tis' },
+    { t: 'Multipotent — limited to related cell types like blood', b: 'tis' },
+    { t: 'Already used routinely in NHS bone marrow transplants', b: 'tis' }
+  ]);
+
+  quiz($('#csQuiz'), [
+    qz('Where are stem cells found in flowering plants?', 'In meristems at the tips of roots and shoots', ['Only inside dead xylem tubes', 'In bone marrow'], 'Root and shoot meristems allow plants to keep growing and form any plant cell type throughout life.'),
+    qz('A dog body cell has 78 chromosomes. After mitosis, how many chromosomes will each daughter cell contain?', '78 chromosomes', ['39 chromosomes', '156 chromosomes'], 'Mitosis always maintains the full diploid chromosome complement — 78 before, 78 in each daughter cell.'),
+    qz('Which is a genuine clinical risk when transplanting donor stem cells into a patient?', 'Immune rejection and infection risk (plus tumour risk if cells divide uncontrollably)', ['The chromosomes disappear during mitosis', 'The patient turns photosynthetic'], 'Close tissue matching, sterile labs and strict safety trials are vital to reduce rejection, infection and tumour risks.'),
+    qz('What is the main difference between normal wound repair and a tumour?', 'Normal repair stops when the gap is filled, whereas tumour cells ignore stop signals and keep dividing', ['Normal repair halves chromosome numbers', 'Tumours only occur in plants'], 'Lost cell-cycle checkpoints cause uncontrolled mitosis, forming a tumour.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

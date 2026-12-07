@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resistance Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#d9480f; --accent-soft:#ffe8d9; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#ffd43b; --accent-soft:#3d2e08; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#ffd43b; --accent-soft:#3d2e08; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#fff9db 0%,#ffe066 18%,#f59f00 45%,#d9480f 74%,#381503 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em;text-shadow:0 2px 12px rgba(56,21,3,.35)}
+.hero .sub{font-size:1.08rem;opacity:.96;max-width:640px;text-shadow:0 1px 8px rgba(56,21,3,.28)}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.92;text-shadow:0 1px 6px rgba(56,21,3,.28)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;max-width:720px}
+.chip{background:rgba(56,21,3,.26);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:8px;bottom:-12px;width:345px;opacity:.92;pointer-events:none}
+@media (max-width:960px){.hero-art{width:280px;right:-24px;opacity:.55}}
+@media (max-width:760px){.hero-art{opacity:.2;right:-95px;bottom:-22px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(56,21,3,.32);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.38rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Mini data table */
+.mini-tbl{width:100%;border-collapse:collapse;font-size:.86rem;margin:8px 0;font-variant-numeric:tabular-nums}
+.mini-tbl th,.mini-tbl td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}
+.mini-tbl th:first-child,.mini-tbl td:first-child{text-align:left}
+.mini-tbl tr.hi{background:var(--accent-soft);font-weight:700}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.22rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Electric amber-gold dark button contrast */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.formula-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:12px}
+.formula-box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+.formula-box .eq{font-size:1.15rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.formula-box .sub{font-size:.82rem;color:var(--ink-2)}
+
+:root[data-theme="dark"] .btn.primary{color:#2b1102}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#2b1102}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Forces, electricity and waves: electricity · Physics · Fourth Level</div>
+    <h1>Resistance &amp; Ohm’s Law</h1>
+    <p class="sub">Investigate how voltage, current and resistance control every electrical circuit. Measure resistance with an ammeter and voltmeter, compare fixed resistors and filament lamps on V–I graphs, zoom inside a metal wire, and calculate total resistance in series and parallel circuits.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-09a</span>
+      <span class="chip"><b>R = V ÷ I</b> ohms (Ω)</span>
+      <span class="chip"><b>4</b> wire factors</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroCircuit"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#ohms">1 · Ohm’s law</a>
+    <a href="#vi-graph">2 · V–I graphs</a>
+    <a href="#wire">3 · Wire resistance</a>
+    <a href="#circuits">4 · Series &amp; parallel</a>
+    <a href="#uses">5 · Uses &amp; practice</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 OHM'S LAW -->
+<section class="topic" id="ohms">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Ohm’s law: voltage, current &amp; resistance</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-09a</span><span class="tag">Fourth Level</span><span class="tag">Builds on SCN 3-09a</span></div>
+  <p class="lead"><b>Electrical resistance (R)</b> is a measure of how hard it is for electric current to flow through a component, measured in <b>ohms (Ω)</b>. A bigger <b>voltage (V)</b> pushes more <b>current (I)</b> through a circuit, while a bigger resistance holds the current back. For a fixed resistor at constant temperature, current is directly proportional to voltage — known as <b>Ohm’s law</b>.</p>
+
+  <div class="card">
+    <h3>Interactive circuit lab</h3>
+    <div class="grid2 even">
+      <div class="slider">
+        <div class="sl-head"><span>Supply voltage (V)</span><b id="ohmVV"></b></div>
+        <input type="range" id="ohmV" min="1" max="12" step="1" value="6">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Resistance (R)</span><b id="ohmRV"></b></div>
+        <input type="range" id="ohmR" min="2" max="60" step="2" value="12">
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="ohmSvg" viewBox="0 0 420 275" role="img" aria-label="Interactive Ohm's law circuit with ammeter in series and voltmeter in parallel"></svg>
+      <div class="info" id="ohmInfo"></div>
+    </div>
+    <div class="formula-strip">
+      <div class="formula-box"><div class="eq">R = V ÷ I</div><div class="sub">Find resistance (Ω = V ÷ A)</div></div>
+      <div class="formula-box"><div class="eq">V = I × R</div><div class="sub">Find voltage (V = A × Ω)</div></div>
+      <div class="formula-box"><div class="eq">I = V ÷ R</div><div class="sub">Find current (A = V ÷ Ω)</div></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — meter placement!</b> Always connect an <b>ammeter in series</b> so the current flows straight through it, and connect a <b>voltmeter in parallel</b> across the component to measure the voltage drop across it. Swapping them stops the circuit working properly (and a real ammeter in parallel can short-circuit the supply!).</div>
+  </div>
+</section>
+
+<!-- 2 V-I GRAPHS -->
+<section class="topic" id="vi-graph">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Fixed resistor vs filament lamp (V–I graph)</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-09a</span><span class="tag">Ohmic vs non-ohmic</span><span class="tag">Graph skills</span></div>
+  <p class="lead">To measure resistance experimentally, you adjust the supply voltage step by step and record the ammeter and voltmeter readings each time. Plotting <b>voltage (V)</b> on the vertical axis against <b>current (I)</b> on the horizontal axis gives a graph whose <b>gradient equals R = V ÷ I</b>. A <b>fixed (ohmic) resistor</b> gives a straight line through the origin because its resistance stays constant. A <b>filament lamp</b> curves upwards because the thin metal wire gets hot and its resistance rises.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="viComp" role="group" aria-label="Choose a component"></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Supply voltage (V) — sweep to plot readings</span><b id="viVV"></b></div>
+      <input type="range" id="viV" min="0" max="12" step="1" value="6">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="viSvg" viewBox="0 0 420 275" role="img" aria-label="Voltage versus current graph for fixed resistors and a filament lamp"></svg>
+      <div class="info" id="viInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Reading the slope:</b> On a V (vertical) vs I (horizontal) graph, a <b>steeper line means higher resistance</b>. Notice the 20 Ω line is twice as steep as the 10 Ω line, and the filament lamp gets steeper as it heats up!</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: Ohm’s law &amp; V–I graphs</h3>
+    <div id="viQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 WIRE RESISTANCE -->
+<section class="topic" id="wire">
+  <div class="sec-head"><span class="sec-num">03</span><h2>What affects wire resistance?</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-09a</span><span class="tag">Particle model</span><span class="tag">Materials</span></div>
+  <p class="lead">Inside a metal wire, free <b>electrons</b> drift past a lattice of fixed positive metal <b>ions</b>. Whenever electrons collide with ions, energy is transferred as heat and the flow is slowed down. Four factors control a wire’s resistance: <b>length</b> (longer = more collisions), <b>thickness</b> (thicker = wider path), <b>material</b> (copper lets electrons pass easily; nichrome resists strongly) and <b>temperature</b> (hotter ions vibrate faster, causing more collisions).</p>
+
+  <div class="card">
+    <div class="grid2 even">
+      <div class="slider">
+        <div class="sl-head"><span>Wire length (L)</span><b id="wLenV"></b></div>
+        <input type="range" id="wLen" min="10" max="100" step="10" value="50">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Wire diameter (thickness)</span><b id="wDiaV"></b></div>
+        <input type="range" id="wDia" min="1" max="5" step="1" value="2">
+      </div>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:10px;margin-bottom:12px">
+      <div class="seg" id="wMat" role="group" aria-label="Wire material"></div>
+      <div class="seg" id="wTmp" role="group" aria-label="Wire temperature"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="wireSvg" viewBox="0 0 420 265" role="img" aria-label="Wire dimensions and microscopic electron-ion lattice collisions"></svg>
+      <div class="info" id="wireInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 SERIES VS PARALLEL -->
+<section class="topic" id="circuits">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Series vs parallel resistors</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-09a</span><span class="tag">Combining resistors</span><span class="tag">MNU 4-03a maths link</span></div>
+  <p class="lead">How you wire resistors together completely changes the total resistance. In <b>series</b>, current has to push through every resistor one after another, so resistances simply add up (<b>R<sub>T</sub> = R<sub>1</sub> + R<sub>2</sub></b>). In <b>parallel</b>, adding another branch opens an extra pathway for current, so total resistance <b>decreases</b> and is always <b>less than the smallest branch resistor</b> (<b>1/R<sub>T</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub></b>).</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="cMode" role="group" aria-label="Circuit type"></div>
+      <span class="small muted">Fixed supply: <b>12 V</b></span>
+    </div>
+    <div class="grid2 even">
+      <div class="slider">
+        <div class="sl-head"><span>Resistor R₁</span><b id="cR1V"></b></div>
+        <input type="range" id="cR1" min="5" max="60" step="5" value="10">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Resistor R₂</span><b id="cR2V"></b></div>
+        <input type="range" id="cR2" min="5" max="60" step="5" value="20">
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="cirSvg" viewBox="0 0 420 275" role="img" aria-label="Series or parallel resistor circuit diagram"></svg>
+      <div class="info" id="cirInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — the parallel trap!</b> Many pupils forget to flip the fraction at the end of <b>1/R<sub>T</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub></b>. Always check your answer: in parallel, <b>R<sub>T</sub> MUST be smaller than the smallest individual resistor</b>!</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: wire factors &amp; combining resistors</h3>
+    <div id="cirQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 EVERYDAY USES, SORTER & CALCULATION CHECK -->
+<section class="topic" id="uses">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Everyday uses &amp; circuit practice</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-09a</span><span class="tag">Practical applications</span><span class="tag">SCN 4-09b electronics link</span></div>
+  <p class="lead">Resistance is not a nuisance — engineers choose exact resistance values to protect delicate electronics, adjust brightness and volume, heat water, and keep mains appliances safe from electrical fires.</p>
+
+  <div class="card">
+    <h3>Practical uses of resistors</h3>
+    <div class="src-cards" id="useCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="useSvg" viewBox="0 0 400 225" role="img" aria-label="Practical resistor application diagram"></svg>
+      <div class="info" id="useInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Sort the circuit changes</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="resSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: Ohm’s law calculations</h3>
+    <div id="calcQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-09a. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-09a: <i>Through investigation, I understand the relationship between current, voltage and resistance. I can apply this knowledge to solve practical problems.</i> · Benchmarks: measure current (ammeter in series) and voltage (voltmeter in parallel); determine resistance using R = V / I in ohms (Ω); rearrange V = I × R and I = V / R; interpret V–I graphs for fixed resistors and filament lamps; factors affecting wire resistance; series (R<sub>T</sub> = R<sub>1</sub> + R<sub>2</sub>) and parallel (1/R<sub>T</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub>) resistor combinations; practical uses of resistors.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Institute of Physics (IoP) Spark teaching resources on electrical circuits and Ohm’s law. Interactive simulations use standard UK/SQA circuit conventions.</p>
+    <p>S2 / S3 Science · Forces, electricity and waves · Physics · Fourth Level · Related pages: <a href="SCN 3-09a - Electricity - Series and Parallel Circuits Lab.html" class="otherlink" data-file="SCN 3-09a - Electricity - Series and Parallel Circuits Lab.html">Series and Parallel Circuits (Third Level)</a> · <a href="SCN 4-09b - Electricity - Electronic Input and Output Devices Lab.html" class="otherlink" data-file="SCN 4-09b - Electricity - Electronic Input and Output Devices Lab.html">Electronic Input and Output Devices (Fourth Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "res4", "name": "S2/S3 Resistance Lab", "file": "res4-progress.json", "topic": "electrical resistance and Ohm's law", "emoji": "🔌", "links": {}};
+
+const FLASHCARDS = [
+  ['Ohm’s law', 'What is electrical resistance and what is its unit?', 'Opposition to the flow of electric current in a component, measured in ohms (Ω).'],
+  ['Ohm’s law', 'State the equation linking voltage (V), current (I) and resistance (R).', 'R = V ÷ I (or rearranged: V = I × R and I = V ÷ R).'],
+  ['Ohm’s law', 'How must an ammeter be connected to measure current through a resistor?', 'In series with the resistor, so the full current flows through the meter.'],
+  ['Ohm’s law', 'How must a voltmeter be connected to measure voltage across a resistor?', 'In parallel across the two ends of the resistor.'],
+  ['Ohm’s law', 'What happens to current if you double the voltage across a fixed resistor at constant temperature?', 'The current doubles — current is directly proportional to voltage (Ohm’s law).'],
+  ['Ohm’s law', 'What happens to current if you double the resistance while keeping voltage the same?', 'The current halves (I = V ÷ R).'],
+  ['V–I graphs', 'What does the V–I graph of a fixed (ohmic) resistor look like?', 'A straight line passing through the origin (0, 0), showing constant resistance.'],
+  ['V–I graphs', 'On a graph of V (vertical) against I (horizontal), what does the gradient represent?', 'The resistance (R = V ÷ I). A steeper line means a larger resistance.'],
+  ['V–I graphs', 'Why is a fixed resistor called an ohmic conductor?', 'Because at constant temperature its resistance stays constant, so V ÷ I gives the same value at every reading.'],
+  ['V–I graphs', 'How does a filament lamp’s resistance change as voltage and current increase?', 'Its resistance increases because the thin metal filament gets hotter.'],
+  ['V–I graphs', 'What shape is a filament lamp’s V (vertical) vs I (horizontal) graph?', 'A curve that gets steeper at higher currents, showing increasing resistance as the filament heats up.'],
+  ['Wire resistance', 'What causes resistance inside a metal wire at the particle level?', 'Free electrons colliding with vibrating positive metal ions in the wire’s lattice.'],
+  ['Wire resistance', 'How does doubling the length of a uniform wire affect its resistance?', 'It doubles the resistance — electrons have twice as far to travel and suffer twice as many collisions.'],
+  ['Wire resistance', 'How does making a wire thicker affect its resistance?', 'Resistance decreases, because a wider cross-sectional area gives electrons more room to flow.'],
+  ['Wire resistance', 'Why are house and lab connecting wires made of copper rather than nichrome?', 'Copper has very low resistance so little energy is wasted as heat; nichrome has much higher resistance.'],
+  ['Wire resistance', 'Why does heating a metal wire increase its resistance?', 'Hotter metal ions vibrate more strongly, so drifting electrons collide with them more frequently.'],
+  ['Series & parallel', 'What is the formula for total resistance of resistors in series?', 'R_T = R₁ + R₂ (+ R₃ …). Adding resistors in series increases total resistance.'],
+  ['Series & parallel', 'What is the formula for total resistance of two resistors in parallel?', '1/R_T = 1/R₁ + 1/R₂.'],
+  ['Series & parallel', 'Why does adding another resistor in parallel reduce the total resistance?', 'It opens an extra path for charge to flow, so more total current can leave the battery at the same voltage.'],
+  ['Series & parallel', 'What quick check always works for parallel total resistance?', 'R_T is always smaller than the smallest individual branch resistor.'],
+  ['Series & parallel', 'Two identical 10 Ω resistors are connected in parallel. What is their combined resistance?', '5 Ω (1/R_T = 1/10 + 1/10 = 2/10, so R_T = 10/2 = 5 Ω).'],
+  ['Practical uses', 'Why is a protective resistor always wired in series with an LED?', 'To limit the current so the LED does not overheat and burn out.'],
+  ['Practical uses', 'How does a variable resistor (rheostat) dim a lamp?', 'Moving the slider puts a longer strip of resistance wire into the circuit, increasing resistance and reducing current.'],
+  ['Practical uses', 'Why is nichrome alloy used for kettle and toaster heating elements?', 'It has high resistance so it heats up strongly when current flows, and it withstands red heat without melting or oxidising quickly.'],
+  ['Practical uses', 'How does a mains plug fuse protect an appliance?', 'If a fault causes too much current, the thin high-resistance fuse wire heats up, melts and breaks the circuit safely.'],
+  ['Practical uses', 'Convert 250 mA into amps (A) before using Ohm’s law.', '0.25 A (divide milliamps by 1000 to convert to amps).']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Ohm’s law & measuring resistance', x: `Electrical resistance measures how strongly a component opposes current, and is measured in [[ohms (Ω)|volts (V)|amps (A)|watts (W)]]. To measure resistance experimentally, connect an ammeter in [[series|parallel|reverse|mains]] with the component and a voltmeter in [[parallel|series|earth|sequence]] across it. Resistance is calculated using [[R = V ÷ I|R = V × I|R = I ÷ V|R = V + I]]. Rearranging this equation to find voltage gives [[V = I × R|V = I ÷ R|V = R ÷ I|V = I + R]].` },
+  { h: 'Fixed resistors & filament lamps', x: `At constant temperature, a fixed resistor obeys [[Ohm’s law|Newton’s law|Hooke’s law|Boyle’s law]], meaning current is directly proportional to voltage. Plotting voltage (vertical) against current (horizontal) for a fixed resistor produces a [[straight line|horizontal line|curved arch|vertical drop]] through the origin. On a V–I graph, a steeper gradient indicates a [[higher|lower|zero|negative]] resistance. A filament lamp is non-ohmic because its resistance [[increases|decreases|stays constant|drops to zero]] as current rises, caused by the thin metal wire getting [[hotter|colder|thicker|shorter]].` },
+  { h: 'Factors affecting wire resistance', x: `Resistance in metals happens when drifting [[electrons|protons|neutrons|photons]] collide with vibrating positive metal ions. Making a wire longer [[increases|decreases|halves|eliminates]] its resistance because charges undergo more collisions. Making a wire thicker gives a larger cross-sectional area, which [[decreases|increases|doubles|reverses]] resistance. Connecting leads are usually made of [[copper|nichrome|glass|rubber]] because it has very low resistance. Heating a metal wire causes its ions to vibrate [[faster|slower|not at all|sideways only]], raising its resistance.` },
+  { h: 'Series & parallel resistors', x: `When resistors are joined end-to-end in series, the total resistance is found using [[R_T = R₁ + R₂|1/R_T = 1/R₁ + 1/R₂|R_T = R₁ × R₂|R_T = R₁ ÷ R₂]]. Adding another resistor in series makes the circuit current [[smaller|larger|unchanged|infinite]]. Wiring a second resistor in parallel gives electric charge an extra [[pathway|battery|voltmeter|insulator]], so the total resistance [[decreases|increases|doubles|stays the same]]. In any parallel combination, total resistance is always [[less than|greater than|equal to|double]] the smallest branch resistor.` },
+  { h: 'Everyday uses & calculations', x: `A protective resistor is wired in series with an [[LED|ammeter|battery|voltmeter]] to limit current and stop it burning out. Sliding a dimmer switch adjusts a [[variable resistor|fixed fuse|cell|capacitor]] to change lamp brightness. Kettle heating elements use [[nichrome|copper|plastic|silver]] wire to turn electrical energy into heat. If a 12 V supply drives 0.5 A through a resistor, its resistance is [[24 Ω|6 Ω|12.5 Ω|0.04 Ω]]. Two 20 Ω resistors connected in parallel have a combined resistance of [[10 Ω|40 Ω|20 Ω|5 Ω]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can set up a circuit with an ammeter in series and a voltmeter in parallel to measure current and voltage.', 'SCN 4-09a'],
+  ['I can calculate resistance using R = V ÷ I and state the unit as ohms (Ω).', 'SCN 4-09a'],
+  ['I can rearrange Ohm’s law to calculate voltage (V = I × R) and current (I = V ÷ R).', 'SCN 4-09a'],
+  ['I can recognise a straight-line V–I graph through the origin as a fixed (ohmic) resistor with constant resistance.', 'SCN 4-09a'],
+  ['I can explain why a filament lamp’s resistance increases as it heats up and how this curves its V–I graph.', 'SCN 4-09a'],
+  ['I can explain how wire length, thickness, material and temperature affect electrical resistance.', 'SCN 4-09a'],
+  ['I can calculate total resistance in series (R_T = R₁ + R₂) and parallel (1/R_T = 1/R₁ + 1/R₂) circuits.', 'SCN 4-09a'],
+  ['I can describe practical uses of resistors such as LED protection, dimmer switches, heating elements and fuses.', 'SCN 4-09a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* Helper to place a point along a rectangular loop perimeter (0..1) */
+function rectPt(x0, y0, w, h, f) {
+  const p = 2 * (w + h), d = ((f % 1) + 1) % 1 * p;
+  if (d < w) return [x0 + d, y0];
+  if (d < w + h) return [x0 + w, y0 + (d - w)];
+  if (d < 2 * w + h) return [x0 + w - (d - w - h), y0 + h];
+  return [x0, y0 + h - (d - 2 * w - h)];
+}
+
+/* ---------- Hero art: glowing resistor circuit loop with flowing charge dots ---------- */
+(() => {
+  const g = $('#heroCircuit'); if (!g) return;
+  const draw = t => {
+    const phase = (t / 4200) % 1;
+    const pulse = 0.72 + 0.28 * Math.sin(t / 700);
+    let h = `<rect x="78" y="96" width="246" height="206" rx="18" fill="none" stroke="rgba(255,249,219,.85)" stroke-width="5"/>`;
+    // Parallel voltmeter branch below top resistor
+    h += `<path d="M138,96 V174 H264 V96" fill="none" stroke="rgba(255,224,102,.65)" stroke-width="3" stroke-dasharray="6 4"/>`;
+    // Glowing resistor on top wire
+    h += `<rect x="150" y="74" width="102" height="44" rx="10" fill="#ffd43b" opacity="${(0.22 * pulse).toFixed(2)}"/>`;
+    h += `<rect x="158" y="81" width="86" height="30" rx="6" fill="#381503" stroke="#fff9db" stroke-width="3.5"/>`;
+    h += `<text x="201" y="102" text-anchor="middle" font-size="18" font-weight="800" fill="#ffd43b">R = V/I</text>`;
+    // Voltmeter circle
+    h += `<circle cx="201" cy="174" r="24" fill="#381503" stroke="#ffe066" stroke-width="3"/>`;
+    h += `<text x="201" y="181" text-anchor="middle" font-size="20" font-weight="800" fill="#ffe066">V</text>`;
+    // Ammeter circle on right wire
+    h += `<circle cx="324" cy="200" r="25" fill="#381503" stroke="#fff9db" stroke-width="3.5"/>`;
+    h += `<text x="324" y="207" text-anchor="middle" font-size="20" font-weight="800" fill="#fff9db">A</text>`;
+    // Battery symbol on bottom wire
+    h += `<rect x="178" y="286" width="46" height="32" fill="#d9480f" opacity=".9"/>`;
+    h += `<line x1="190" y1="280" x2="190" y2="324" stroke="#fff9db" stroke-width="4.5" stroke-linecap="round"/>`;
+    h += `<line x1="210" y1="291" x2="210" y2="313" stroke="#ffe066" stroke-width="7.5" stroke-linecap="round"/>`;
+    h += `<text x="172" y="286" font-size="14" font-weight="800" fill="#fff9db">+</text>`;
+    h += `<text x="223" y="286" font-size="14" font-weight="800" fill="#ffe066">−</text>`;
+    // Flowing charge dots around outer loop
+    for (let k = 0; k < 12; k++) {
+      const [px, py] = rectPt(78, 96, 246, 206, phase + k / 12);
+      // Skip right on top of components so symbols stay clean
+      const nearRes = py < 110 && px > 152 && px < 250;
+      const nearBat = py > 290 && px > 180 && px < 222;
+      const nearAmp = px > 310 && py > 172 && py < 228;
+      if (nearRes || nearBat || nearAmp) continue;
+      h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="#fff9db" opacity=".95"/>`;
+      h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="9" fill="#ffe066" opacity=".28"/>`;
+    }
+    // Large subtle ohm emblem in corner
+    h += `<text x="132" y="266" font-size="64" font-weight="800" fill="rgba(255,249,219,.2)">Ω</text>`;
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Ohm's Law interactive circuit lab ---------- */
+(() => {
+  const slV = $('#ohmV'), slR = $('#ohmR'), svg = $('#ohmSvg');
+  let phase = 0;
+
+  const render = () => {
+    const V = +slV.value, R = +slR.value;
+    const I = V / R;
+    const mA = Math.round(I * 1000);
+    const P = V * I; // watts, max 12*6 = 72W; typical 0.1..15W
+    const glow = clamp(P / 18, 0.05, 1);
+
+    $('#ohmVV').textContent = V + ' V';
+    $('#ohmRV').textContent = R + ' Ω';
+
+    let h = `<rect width="420" height="275" fill="${CL['surface-2']}"/>`;
+    // Outer circuit wire loop (series)
+    h += `<rect x="52" y="54" width="316" height="170" rx="10" fill="none" stroke="${CL.ink}" stroke-width="3"/>`;
+    // Parallel voltmeter branch
+    h += `<path d="M126,224 V142 H294 V224" fill="none" stroke="${CL.blue}" stroke-width="2.4" stroke-dasharray="5 3"/>`;
+    h += `<circle cx="126" cy="224" r="4" fill="${CL.blue}"/><circle cx="294" cy="224" r="4" fill="${CL.blue}"/>`;
+
+    // Battery on top wire
+    h += `<rect x="184" y="34" width="52" height="40" fill="${CL['surface-2']}"/>`;
+    h += `<line x1="196" y1="34" x2="196" y2="74" stroke="${CL.ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+    h += `<line x1="208" y1="44" x2="208" y2="64" stroke="${CL.ink}" stroke-width="6" stroke-linecap="round"/>`;
+    h += `<line x1="218" y1="34" x2="218" y2="74" stroke="${CL.ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+    h += `<line x1="229" y1="44" x2="229" y2="64" stroke="${CL.ink}" stroke-width="6" stroke-linecap="round"/>`;
+    h += `<text x="182" y="45" font-size="13" font-weight="800" fill="${CL.bad}">+</text>`;
+    h += `<text x="241" y="45" font-size="13" font-weight="800" fill="${CL.blue}">−</text>`;
+    h += `<text x="210" y="23" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">Power supply: ${V} V</text>`;
+
+    // Ammeter in SERIES on right wire
+    h += `<circle cx="368" cy="138" r="24" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="3"/>`;
+    h += `<text x="368" y="135" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.accent}">A</text>`;
+    h += `<text x="368" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">${I.toFixed(2)} A</text>`;
+    h += `<text x="368" y="177" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.accent}">in series</text>`;
+
+    // Voltmeter in PARALLEL
+    h += `<circle cx="210" cy="142" r="24" fill="${CL.surface}" stroke="${CL.blue}" stroke-width="3"/>`;
+    h += `<text x="210" y="139" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.blue}">V</text>`;
+    h += `<text x="210" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">${V.toFixed(1)} V</text>`;
+    h += `<text x="210" y="108" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.blue}">in parallel across R</text>`;
+
+    // Glowing fixed resistor on bottom wire
+    h += `<rect x="150" y="199" width="120" height="50" rx="14" fill="#ff922b" opacity="${(glow * 0.45).toFixed(2)}"/>`;
+    h += `<rect x="162" y="208" width="96" height="32" rx="4" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="3"/>`;
+    // Inner thermal tint
+    h += `<rect x="164" y="210" width="92" height="28" rx="3" fill="#f59f00" opacity="${(glow * 0.55).toFixed(2)}"/>`;
+    h += `<text x="210" y="229" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.ink}">${R} Ω</text>`;
+    h += `<text x="210" y="262" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Fixed resistor (${P >= 6 ? 'glowing hot!' : P >= 1.5 ? 'warming gently' : 'cool'}) · P = ${P.toFixed(1)} W</text>`;
+
+    // Direction arrow on left wire (conventional current from + down left wire, across R, up through A to −)
+    h += arrow(52, 110, 52, 168, 2.5, CL.accent, .9);
+    h += `<text x="26" y="142" font-size="11" font-weight="800" fill="${CL.accent}">I</text>`;
+
+    // Animated flowing charge dots along series loop (conventional current counter-clockwise from + left side, wait: + is on LEFT of battery x=196, - is on RIGHT x=229, so conventional current goes LEFT out of + down left wire, across resistor L→R, up right wire through A to -)
+    const dots = 12;
+    for (let k = 0; k < dots; k++) {
+      const f = (1 - (phase + k / dots) % 1) % 1;
+      const [px, py] = rectPt(52, 54, 316, 170, f);
+      const skip = (py < 70 && px > 176 && px < 244) || (py > 204 && px > 158 && px < 262) || (px > 342 && py > 112 && py < 166);
+      if (skip) continue;
+      h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.2" fill="${CL.accent}"/>`;
+    }
+
+    svg.innerHTML = h;
+
+    const level = I >= 1.5 ? ['High current', 'w'] : I >= 0.35 ? ['Moderate current', 'g'] : ['Low current', 'n'];
+    $('#ohmInfo').innerHTML = `<h3><span class="badge ${level[1]}">${level[0]}</span>Live readings</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${I.toFixed(2)} A</div><div class="l">Current (I)</div></div>
+        <div class="stat"><div class="n">${mA} mA</div><div class="l">Current in mA</div></div>
+        <div class="stat"><div class="n">${V} V</div><div class="l">Voltmeter (V)</div></div>
+        <div class="stat"><div class="n">${R} Ω</div><div class="l">Resistance (R)</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em"><b>Check Ohm’s law:</b> I = V ÷ R = ${V} ÷ ${R} = <b>${I.toFixed(2)} A</b><br>Back-check: R = V ÷ I = ${V} ÷ ${I.toFixed(2)} = <b>${R} Ω</b></p>
+      <p class="small muted" style="margin:0">${I >= 1.5 ? 'Large voltage and small resistance produce a strong current — the resistor transfers lots of energy as heat.' : I >= 0.35 ? 'Try doubling V (current doubles!) or doubling R (current halves!).' : 'High resistance or low voltage keeps the current tiny — ideal for protecting delicate components.'}</p>`;
+  };
+
+  slV.addEventListener('input', render);
+  slR.addEventListener('input', render);
+  onTheme(render);
+
+  if (!reduceMotion.matches) {
+    visibleLoop(svg, dt => {
+      const I = +slV.value / +slR.value;
+      const speed = clamp(0.06 + I * 0.14, 0.06, 0.65);
+      phase = (phase + (dt / 1000) * speed) % 1;
+      render();
+    });
+  }
+})();
+
+/* ---------- 2. Fixed resistor vs filament lamp V-I graph ---------- */
+(() => {
+  const COMPS = [
+    {
+      name: '10 Ω fixed resistor',
+      ohmic: true,
+      col: '#1864ab',
+      current: v => v / 10,
+      coldR: 10,
+      summary: 'A <b>straight line through the origin</b>. Resistance stays constant at <b>10 Ω</b> for every voltage — this is an <b>ohmic</b> conductor.'
+    },
+    {
+      name: '20 Ω fixed resistor',
+      ohmic: true,
+      col: '#2b8a3e',
+      current: v => v / 20,
+      coldR: 20,
+      summary: 'Also a <b>straight line through the origin</b>, but <b>twice as steep</b> as the 10 Ω resistor because resistance is higher (<b>20 Ω</b>).'
+    },
+    {
+      name: 'Filament lamp',
+      ohmic: false,
+      col: '#d9480f',
+      current: v => v === 0 ? 0 : v / (5 + 1.25 * v),
+      coldR: 5,
+      summary: 'A <b>non-ohmic curve</b> that gets <b>steeper</b> as voltage rises. As more current flows, the thin tungsten filament heats up and its resistance climbs from ~5 Ω cold to 20 Ω at 12 V!'
+    }
+  ];
+
+  let compIdx = 0;
+  const sl = $('#viV'), svg = $('#viSvg');
+
+  const draw = () => {
+    const V = +sl.value, C = COMPS[compIdx];
+    $('#viVV').textContent = V + ' V';
+
+    const I = C.current(V);
+    const R = V === 0 ? C.coldR : V / I;
+
+    // Graph geometry: I on x-axis (0..1.25 A), V on y-axis (0..12.5 V)
+    const x0 = 56, y0 = 232, gw = 330, gh = 196;
+    const X = i => x0 + (i / 1.25) * gw;
+    const Y = v => y0 - (v / 12.5) * gh;
+
+    let h = `<rect width="420" height="275" fill="${CL['surface-2']}"/>`;
+    // Grid lines
+    [0.2, 0.4, 0.6, 0.8, 1.0, 1.2].forEach(iv => {
+      h += `<line x1="${X(iv).toFixed(1)}" y1="${y0 - gh}" x2="${X(iv).toFixed(1)}" y2="${y0}" stroke="${CL.line}" stroke-width="1"/>`;
+      h += `<text x="${X(iv).toFixed(1)}" y="${y0 + 16}" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${iv.toFixed(1)}</text>`;
+    });
+    [2, 4, 6, 8, 10, 12].forEach(vv => {
+      h += `<line x1="${x0}" y1="${Y(vv).toFixed(1)}" x2="${x0 + gw}" y2="${Y(vv).toFixed(1)}" stroke="${CL.line}" stroke-width="1"/>`;
+      h += `<text x="${x0 - 8}" y="${(Y(vv) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="${CL['ink-2']}">${vv}</text>`;
+    });
+    // Axes
+    h += `<line x1="${x0}" y1="${y0 - gh - 4}" x2="${x0}" y2="${y0}" stroke="${CL.ink}" stroke-width="2"/>`;
+    h += `<line x1="${x0}" y1="${y0}" x2="${x0 + gw + 6}" y2="${y0}" stroke="${CL.ink}" stroke-width="2"/>`;
+    h += `<text x="${x0 + gw / 2}" y="266" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Current I (A)</text>`;
+    h += `<text x="16" y="${y0 - gh / 2}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}" transform="rotate(-90 16 ${y0 - gh / 2})">Voltage V (V)</text>`;
+
+    // Faint ghost comparison curves for the other two components
+    COMPS.forEach((other, idx) => {
+      if (idx === compIdx) return;
+      let d = '';
+      for (let vv = 0; vv <= 12; vv += 0.5) {
+        d += (vv === 0 ? 'M' : 'L') + X(other.current(vv)).toFixed(1) + ',' + Y(vv).toFixed(1);
+      }
+      h += `<path d="${d}" fill="none" stroke="${other.col}" stroke-width="1.6" stroke-dasharray="4 4" opacity=".32"/>`;
+    });
+
+    // Active full path (light) and swept path up to V (bold)
+    let dAll = '', dCur = '';
+    for (let vv = 0; vv <= 12; vv += 0.25) {
+      const pt = X(C.current(vv)).toFixed(1) + ',' + Y(vv).toFixed(1);
+      dAll += (vv === 0 ? 'M' : 'L') + pt;
+      if (vv <= V + 1e-6) dCur += (vv === 0 ? 'M' : 'L') + pt;
+    }
+    h += `<path d="${dAll}" fill="none" stroke="${C.col}" stroke-width="2" opacity=".28"/>`;
+    if (V > 0) h += `<path d="${dCur}" fill="none" stroke="${C.col}" stroke-width="3.4" stroke-linecap="round"/>`;
+
+    // Plotted integer voltage points 0..V
+    for (let vv = 0; vv <= V; vv += 2) {
+      const px = X(C.current(vv)), py = Y(vv);
+      h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.6" fill="${C.col}"/>`;
+    }
+
+    // Active point + dashed drop lines
+    const ax = X(I), ay = Y(V);
+    if (V > 0) {
+      h += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${ax.toFixed(1)}" y2="${y0}" stroke="${C.col}" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+      h += `<line x1="${x0}" y1="${ay.toFixed(1)}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="${C.col}" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+    }
+    h += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="6" fill="${C.col}" stroke="#fff" stroke-width="2"/>`;
+
+    // Mini bulb glow indicator when filament lamp is selected
+    if (!C.ohmic) {
+      const heat = clamp(V / 12, 0, 1);
+      const colBulb = V === 0 ? CL.line : V <= 4 ? '#f76707' : V <= 8 ? '#fcc419' : '#fff3bf';
+      h += `<g transform="translate(330 62)">`;
+      if (V > 0) h += `<circle cx="0" cy="0" r="${16 + heat * 14}" fill="#ffd43b" opacity="${(heat * 0.45).toFixed(2)}"/>`;
+      h += `<circle cx="0" cy="0" r="14" fill="${colBulb}" stroke="${CL.ink}" stroke-width="2"/>`;
+      h += `<path d="M-6,4 L-3,-3 L0,3 L3,-3 L6,4" fill="none" stroke="${V >= 9 ? '#d9480f' : CL.ink}" stroke-width="1.8"/>`;
+      h += `<text x="0" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.ink}">${V === 0 ? 'Cold (~20 °C)' : V <= 4 ? 'Warm' : V <= 8 ? 'Glowing hot' : 'White-hot!'}</text>`;
+      h += `</g>`;
+    }
+
+    // Legend
+    h += `<text x="${x0 + 8}" y="22" font-size="11" font-weight="700" fill="${C.col}">● ${C.name} (gradient = R)</text>`;
+    svg.innerHTML = h;
+
+    // Build compact readings table for 2, 4, 6, 8, 10, 12 V
+    const rows = [2, 4, 6, 8, 10, 12].map(vv => {
+      const ii = C.current(vv), rr = vv / ii;
+      const hi = vv === V ? ' class="hi"' : '';
+      return `<tr${hi}><td>${vv} V</td><td>${ii.toFixed(2)} A</td><td>${rr.toFixed(1)} Ω</td></tr>`;
+    }).join('');
+
+    $('#viInfo').innerHTML = `<h3>${C.name}</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${V} V</div><div class="l">Voltage (V)</div></div>
+        <div class="stat"><div class="n">${I.toFixed(2)} A</div><div class="l">Current (I)</div></div>
+        <div class="stat"><div class="n">${V === 0 ? C.coldR.toFixed(1) : R.toFixed(1)} Ω</div><div class="l">${V === 0 ? 'Cold R' : 'R = V ÷ I'}</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em">${C.summary}</p>
+      <table class="mini-tbl"><thead><tr><th>V</th><th>I</th><th>R = V ÷ I</th></tr></thead><tbody>${rows}</tbody></table>`;
+  };
+
+  segOpts('#viComp', COMPS.map(c => c.name), 0, i => { compIdx = i; draw(); });
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#viQuiz'), [
+    qz('How should you connect the meters when measuring the resistance of a resistor?', 'Ammeter in series, voltmeter in parallel', ['Voltmeter in series, ammeter in parallel', 'Both meters in parallel'], 'Current passes through an ammeter in series; voltage is measured across the resistor in parallel.'),
+    qz('What does a straight line through the origin on a V–I graph tell you?', 'The component has a constant resistance (it obeys Ohm’s law)', ['Its resistance is increasing rapidly', 'No current is flowing through it'], 'A constant gradient on V vs I means V ÷ I = R stays the same at every voltage.'),
+    qz('Why does a filament lamp’s resistance increase as you turn up the voltage?', 'The thin filament gets hotter, so metal ions vibrate more and hinder electrons', ['The wire gets longer as you turn the dial', 'The battery runs out immediately'], 'Higher temperature increases collisions between drifting electrons and vibrating ions.'),
+    qz('Resistor X has a steeper V (vertical) vs I (horizontal) graph than Resistor Y. Which has the greater resistance?', 'Resistor X', ['Resistor Y', 'Both have identical resistance'], 'Gradient = V ÷ I = R, so the steeper line means higher resistance.')
+  ]);
+})();
+
+/* ---------- 3. Wire resistance & microscopic collisions explorer ---------- */
+(() => {
+  const MATS = [
+    { name: 'Copper', rho: 1.7, alpha: 0.004, fill: '#d97742', ion: '#b45309', note: 'Very low resistance — ideal for connecting leads and mains cables so little energy is wasted as heat.' },
+    { name: 'Aluminium', rho: 2.8, alpha: 0.004, fill: '#adb5bd', ion: '#495057', note: 'Low resistance and lightweight — widely used in overhead National Grid power cables.' },
+    { name: 'Nichrome', rho: 110, alpha: 0.0005, fill: '#6c757d', ion: '#343a40', note: 'About 65× the resistance of copper! Used in kettle, toaster and heater elements to produce heat.' }
+  ];
+  const TMPS = [
+    { name: 'Cold (20 °C)', dT: 0, vib: 1.2, badge: 'n' },
+    { name: 'Warm (100 °C)', dT: 80, vib: 3.4, badge: 'w' },
+    { name: 'Hot (300 °C)', dT: 280, vib: 6.2, badge: 'b' }
+  ];
+
+  let mIdx = 0, tIdx = 0;
+  const slL = $('#wLen'), slD = $('#wDia'), svg = $('#wireSvg');
+
+  const draw = () => {
+    const Lcm = +slL.value; // 10..100 cm
+    const dStep = +slD.value; // 1..5 -> 0.10..0.50 mm fine lab wire
+    const dMm = dStep * 0.1;
+    const M = MATS[mIdx], T = TMPS[tIdx];
+
+    $('#wLenV').textContent = Lcm + ' cm';
+    $('#wDiaV').textContent = dMm.toFixed(2) + ' mm';
+
+    // Real physical formula R = rho * L / A (rho in 1e-8 ohm*m)
+    const Lm = Lcm / 100;
+    const r = (dMm / 1000) / 2;
+    const A = Math.PI * r * r;
+    const R = (M.rho * 1e-8 * (1 + M.alpha * T.dT) * Lm) / A;
+    const rText = R >= 10 ? R.toFixed(1) + ' Ω' : R >= 1 ? R.toFixed(2) + ' Ω' : R.toFixed(3) + ' Ω';
+
+    let h = `<rect width="420" height="265" fill="${CL['surface-2']}"/>`;
+
+    // Top panel: macroscopic wire length & thickness
+    h += `<text x="14" y="20" font-size="11" font-weight="700" fill="${CL['ink-2']}">Wire shape (${M.name} · ${Lcm} cm · Ø ${dMm.toFixed(2)} mm)</text>`;
+    const wPx = 56 + (Lcm / 100) * 290;
+    const hPx = 8 + dStep * 5.5;
+    const wx = 210 - wPx / 2, wy = 56 - hPx / 2;
+    if (tIdx === 2) h += `<rect x="${wx - 4}" y="${wy - 4}" width="${wPx + 8}" height="${hPx + 8}" rx="8" fill="#ff6b6b" opacity=".28"/>`;
+    h += `<rect x="${wx}" y="${wy}" width="${wPx}" height="${hPx}" rx="${hPx / 2}" fill="${M.fill}" stroke="${CL.ink}" stroke-width="1.5"/>`;
+    h += `<line x1="${wx}" y1="84" x2="${wx + wPx}" y2="84" stroke="${CL['ink-2']}" stroke-width="1.2"/>`;
+    h += `<text x="210" y="96" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Length L = ${Lcm} cm · Cross-sectional area A ∝ d²</text>`;
+
+    // Bottom panel: magnified lattice inside wire
+    const boxH = 54 + dStep * 16;
+    const boxY = 178 - boxH / 2;
+    h += `<rect x="24" y="${boxY}" width="372" height="${boxH}" rx="10" fill="${CL.surface}" stroke="${M.fill}" stroke-width="3"/>`;
+    h += `<text x="34" y="${boxY - 6}" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Magnified view inside the wire (electrons e⁻ vs positive ions +)</text>`;
+
+    // Positive metal ions in lattice
+    const rows = dStep <= 2 ? 2 : dStep <= 4 ? 3 : 4;
+    const cols = mIdx === 2 ? 9 : 7;
+    for (let rIdx = 0; rIdx < rows; rIdx++) {
+      for (let cIdx = 0; cIdx < cols; cIdx++) {
+        const ix = 52 + cIdx * (316 / (cols - 1));
+        const iy = boxY + 18 + rIdx * ((boxH - 36) / Math.max(1, rows - 1));
+        const jx = Math.sin(rIdx * 3.1 + cIdx * 1.9) * T.vib * 0.7;
+        const jy = Math.cos(rIdx * 2.3 + cIdx * 2.7) * T.vib * 0.7;
+        // Vibration halo when warm/hot
+        if (tIdx > 0) {
+          h += `<circle cx="${(ix + jx).toFixed(1)}" cy="${(iy + jy).toFixed(1)}" r="${(8.5 + T.vib * 0.9).toFixed(1)}" fill="none" stroke="${tIdx === 2 ? '#e03131' : '#f59f00'}" stroke-width="1.2" stroke-dasharray="2 2" opacity=".7"/>`;
+        }
+        const isAlloy = mIdx === 2 && (rIdx + cIdx) % 3 === 0;
+        h += `<circle cx="${(ix + jx).toFixed(1)}" cy="${(iy + jy).toFixed(1)}" r="7.5" fill="${isAlloy ? '#d9480f' : M.ion}" opacity=".85"/>`;
+        h += `<text x="${(ix + jx).toFixed(1)}" y="${(iy + jy + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">+</text>`;
+      }
+    }
+
+    // Electron paths (zig-zag more with higher resistance / alloy / heat)
+    const paths = dStep <= 2 ? 1 : dStep <= 4 ? 2 : 3;
+    for (let p = 0; p < paths; p++) {
+      const baseY = boxY + boxH * ((p + 1) / (paths + 1));
+      const amp = mIdx === 2 ? 10 : tIdx === 2 ? 8 : tIdx === 1 ? 5 : 2.5;
+      let d = `M32,${baseY.toFixed(1)}`;
+      for (let s = 1; s <= 8; s++) {
+        const sx = 32 + s * 44;
+        const sy = baseY + (s % 2 ? -amp : amp);
+        d += ` L${sx},${sy.toFixed(1)}`;
+      }
+      h += `<path d="${d}" fill="none" stroke="${CL.blue}" stroke-width="1.8" stroke-dasharray="4 3" opacity=".85"/>`;
+      // Two electron dots per path
+      [118, 294].forEach(ex => {
+        h += `<circle cx="${ex}" cy="${baseY.toFixed(1)}" r="5" fill="${CL.blue}" stroke="#fff" stroke-width="1.2"/>`;
+        h += `<text x="${ex}" y="${(baseY + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">−</text>`;
+      });
+    }
+
+    h += `<text x="210" y="256" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">${mIdx === 2 ? 'Alloy atoms disrupt the lattice → frequent collisions' : tIdx === 2 ? 'Hot ions vibrate widely → more electron collisions' : dStep >= 4 ? 'Wide cross-section → many parallel electron paths' : 'Electrons drift through the positive ion lattice'}</text>`;
+    svg.innerHTML = h;
+
+    const rating = R >= 20 ? ['Very high resistance', 'b'] : R >= 2 ? ['Moderate resistance', 'w'] : ['Low resistance', 'g'];
+    $('#wireInfo').innerHTML = `<h3><span class="badge ${rating[1]}">${rating[0]}</span>${M.name} wire</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${rText}</div><div class="l">Wire resistance</div></div>
+        <div class="stat"><div class="n">${(12 / R).toFixed(R < 1 ? 0 : 2)} A</div><div class="l">Current at 12 V</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em">${M.note}</p>
+      <ul class="clean small">
+        <li><b>Length:</b> ${Lcm} cm — doubling length doubles resistance.</li>
+        <li><b>Thickness:</b> Ø ${dMm.toFixed(2)} mm — doubling diameter gives 4× the area, cutting resistance to a quarter!</li>
+        <li><b>Temperature:</b> ${T.name} — ${tIdx === 0 ? 'cool ions vibrate less, keeping collisions lower.' : 'faster ion vibrations block electrons more often.'}</li>
+      </ul>`;
+  };
+
+  segOpts('#wMat', MATS.map(m => m.name), 0, i => { mIdx = i; draw(); });
+  segOpts('#wTmp', TMPS.map(t => t.name), 0, i => { tIdx = i; draw(); });
+  slL.addEventListener('input', draw);
+  slD.addEventListener('input', draw);
+  onTheme(draw);
+})();
+
+/* ---------- 4. Series vs parallel resistors ---------- */
+(() => {
+  let mode = 0; // 0 = series, 1 = parallel
+  const sl1 = $('#cR1'), sl2 = $('#cR2'), svg = $('#cirSvg');
+  const V = 12;
+
+  const draw = () => {
+    const R1 = +sl1.value, R2 = +sl2.value;
+    $('#cR1V').textContent = R1 + ' Ω';
+    $('#cR2V').textContent = R2 + ' Ω';
+
+    let h = `<rect width="420" height="275" fill="${CL['surface-2']}"/>`;
+
+    if (mode === 0) {
+      // SERIES
+      const RT = R1 + R2;
+      const I = V / RT;
+      const V1 = I * R1, V2 = I * R2;
+
+      h += `<rect x="54" y="54" width="312" height="162" rx="10" fill="none" stroke="${CL.ink}" stroke-width="3"/>`;
+      // Battery top
+      h += `<rect x="184" y="34" width="52" height="40" fill="${CL['surface-2']}"/>`;
+      h += `<line x1="196" y1="36" x2="196" y2="72" stroke="${CL.ink}" stroke-width="3.2"/>`;
+      h += `<line x1="208" y1="45" x2="208" y2="63" stroke="${CL.ink}" stroke-width="6"/>`;
+      h += `<line x1="218" y1="36" x2="218" y2="72" stroke="${CL.ink}" stroke-width="3.2"/>`;
+      h += `<line x1="229" y1="45" x2="229" y2="63" stroke="${CL.ink}" stroke-width="6"/>`;
+      h += `<text x="182" y="45" font-size="12" font-weight="800" fill="${CL.bad}">+</text>`;
+      h += `<text x="241" y="45" font-size="12" font-weight="800" fill="${CL.blue}">−</text>`;
+      h += `<text x="210" y="23" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">Supply: 12 V</text>`;
+
+      // Ammeter left wire
+      h += `<circle cx="54" cy="135" r="22" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="3"/>`;
+      h += `<text x="54" y="132" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.accent}">A</text>`;
+      h += `<text x="54" y="146" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.ink}">${I.toFixed(2)} A</text>`;
+
+      // R1 & R2 along bottom wire
+      const g1 = clamp((V1 * I) / 10, 0.08, 0.7), g2 = clamp((V2 * I) / 10, 0.08, 0.7);
+      h += `<rect x="98" y="200" width="88" height="32" rx="4" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2.8"/>`;
+      h += `<rect x="100" y="202" width="84" height="28" rx="3" fill="#f59f00" opacity="${g1.toFixed(2)}"/>`;
+      h += `<text x="142" y="221" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">R₁ = ${R1} Ω</text>`;
+      h += `<text x="142" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.blue}">V₁ = ${V1.toFixed(1)} V</text>`;
+
+      h += `<rect x="234" y="200" width="88" height="32" rx="4" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2.8"/>`;
+      h += `<rect x="236" y="202" width="84" height="28" rx="3" fill="#f59f00" opacity="${g2.toFixed(2)}"/>`;
+      h += `<text x="278" y="221" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">R₂ = ${R2} Ω</text>`;
+      h += `<text x="278" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.blue}">V₂ = ${V2.toFixed(1)} V</text>`;
+
+      // Current arrows showing single loop
+      h += arrow(366, 158, 366, 108, 2.4, CL.accent);
+      h += `<text x="210" y="258" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">One path: same current (${I.toFixed(2)} A) · voltages add (${V1.toFixed(1)} + ${V2.toFixed(1)} = 12 V)</text>`;
+      svg.innerHTML = h;
+
+      $('#cirInfo').innerHTML = `<h3><span class="badge w">Series</span>R<sub>T</sub> = R<sub>1</sub> + R<sub>2</sub></h3>
+        <div class="stat-grid">
+          <div class="stat"><div class="n">${RT} Ω</div><div class="l">Total resistance (R<sub>T</sub>)</div></div>
+          <div class="stat"><div class="n">${I.toFixed(2)} A</div><div class="l">Circuit current (I)</div></div>
+        </div>
+        <p class="small" style="margin:0 0 .5em"><b>Calculation:</b><br>R<sub>T</sub> = ${R1} + ${R2} = <b>${RT} Ω</b><br>I = V ÷ R<sub>T</sub> = 12 ÷ ${RT} = <b>${I.toFixed(2)} A</b></p>
+        <p class="small muted" style="margin:0">In series, total resistance is always <b>greater</b> than either resistor alone. Notice the bigger resistor takes the larger share of the 12 V supply (${V1.toFixed(1)} V vs ${V2.toFixed(1)} V).</p>`;
+    } else {
+      // PARALLEL
+      const RT = (R1 * R2) / (R1 + R2);
+      const I1 = V / R1, I2 = V / R2, IT = I1 + I2;
+      const minR = Math.min(R1, R2);
+
+      // Main outer loop & inner parallel branch
+      h += `<path d="M54,54 H366 V222 H54 Z" fill="none" stroke="${CL.ink}" stroke-width="3"/>`;
+      h += `<line x1="108" y1="146" x2="312" y2="146" stroke="${CL.ink}" stroke-width="3"/>`;
+      h += `<line x1="108" y1="146" x2="108" y2="222" stroke="${CL.ink}" stroke-width="3"/>`;
+      h += `<line x1="312" y1="146" x2="312" y2="222" stroke="${CL.ink}" stroke-width="3"/>`;
+      h += `<circle cx="108" cy="222" r="4.5" fill="${CL.ink}"/><circle cx="312" cy="222" r="4.5" fill="${CL.ink}"/>`;
+
+      // Battery top
+      h += `<rect x="184" y="34" width="52" height="40" fill="${CL['surface-2']}"/>`;
+      h += `<line x1="196" y1="36" x2="196" y2="72" stroke="${CL.ink}" stroke-width="3.2"/>`;
+      h += `<line x1="208" y1="45" x2="208" y2="63" stroke="${CL.ink}" stroke-width="6"/>`;
+      h += `<line x1="218" y1="36" x2="218" y2="72" stroke="${CL.ink}" stroke-width="3.2"/>`;
+      h += `<line x1="229" y1="45" x2="229" y2="63" stroke="${CL.ink}" stroke-width="6"/>`;
+      h += `<text x="182" y="45" font-size="12" font-weight="800" fill="${CL.bad}">+</text>`;
+      h += `<text x="241" y="45" font-size="12" font-weight="800" fill="${CL.blue}">−</text>`;
+      h += `<text x="210" y="23" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">Supply: 12 V (full 12 V on each branch)</text>`;
+
+      // Main Ammeter left wire
+      h += `<circle cx="54" cy="138" r="23" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="3"/>`;
+      h += `<text x="54" y="135" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.accent}">A</text>`;
+      h += `<text x="54" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.ink}">${IT.toFixed(2)} A</text>`;
+
+      // Upper branch R1
+      const g1 = clamp((V * I1) / 14, 0.1, 0.75), g2 = clamp((V * I2) / 14, 0.1, 0.75);
+      h += `<rect x="164" y="130" width="92" height="32" rx="4" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2.8"/>`;
+      h += `<rect x="166" y="132" width="88" height="28" rx="3" fill="#f59f00" opacity="${g1.toFixed(2)}"/>`;
+      h += `<text x="210" y="151" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">R₁ = ${R1} Ω</text>`;
+      h += `<text x="210" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.blue}">I₁ = ${I1.toFixed(2)} A</text>`;
+
+      // Lower branch R2
+      h += `<rect x="164" y="206" width="92" height="32" rx="4" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2.8"/>`;
+      h += `<rect x="166" y="208" width="88" height="28" rx="3" fill="#f59f00" opacity="${g2.toFixed(2)}"/>`;
+      h += `<text x="210" y="227" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">R₂ = ${R2} Ω</text>`;
+      h += `<text x="210" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.blue}">I₂ = ${I2.toFixed(2)} A</text>`;
+
+      // Current arrows
+      h += arrow(366, 162, 366, 108, 2.6, CL.accent);
+      h += `<text x="210" y="260" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.good}">R_T (${RT.toFixed(1)} Ω) is LESS than the smallest branch (${minR} Ω)!</text>`;
+      svg.innerHTML = h;
+
+      $('#cirInfo').innerHTML = `<h3><span class="badge g">Parallel</span>1/R<sub>T</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub></h3>
+        <div class="stat-grid">
+          <div class="stat"><div class="n">${RT.toFixed(1)} Ω</div><div class="l">Total resistance (R<sub>T</sub>)</div></div>
+          <div class="stat"><div class="n">${IT.toFixed(2)} A</div><div class="l">Total current (I<sub>T</sub>)</div></div>
+        </div>
+        <p class="small" style="margin:0 0 .5em"><b>Calculation:</b><br>1/R<sub>T</sub> = 1/${R1} + 1/${R2} = ${(1 / R1 + 1 / R2).toFixed(3)} → R<sub>T</sub> = <b>${RT.toFixed(1)} Ω</b><br>I<sub>T</sub> = I<sub>1</sub> + I<sub>2</sub> = ${I1.toFixed(2)} + ${I2.toFixed(2)} = <b>${IT.toFixed(2)} A</b></p>
+        <p class="small muted" style="margin:0">Notice <b>${RT.toFixed(1)} Ω &lt; ${minR} Ω</b>! Adding a second parallel route lets more total current flow from the 12 V supply.</p>`;
+    }
+  };
+
+  segOpts('#cMode', ['Series (one path)', 'Parallel (two branches)'], 0, i => { mode = i; draw(); });
+  sl1.addEventListener('input', draw);
+  sl2.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#cirQuiz'), [
+    qz('Which wire has the LOWEST resistance?', 'A short, thick copper wire', ['A long, thin nichrome wire', 'A long, thin copper wire'], 'Short length, wide cross-section and copper material all minimise resistance.'),
+    qz('Two resistors of 12 Ω and 18 Ω are connected in series. What is their total resistance?', '30 Ω', ['7.2 Ω', '6 Ω'], 'In series, resistances simply add: R_T = 12 + 18 = 30 Ω.'),
+    qz('A 6 Ω resistor and a 3 Ω resistor are wired in parallel. Without even calculating, what must R_T be?', 'Less than 3 Ω', ['Between 3 Ω and 6 Ω', 'Equal to 9 Ω'], 'Parallel total resistance is always smaller than the smallest branch (here 1/6 + 1/3 = 3/6 → R_T = 2 Ω).'),
+    qz('Why does adding another parallel branch increase the total current drawn from the battery?', 'It opens an extra pathway for charge, reducing the circuit’s total resistance', ['It increases the battery voltage', 'It stops current flowing in the first branch'], 'Lower total resistance with the same supply voltage means higher total current (I = V ÷ R_T).')
+  ]);
+})();
+
+/* ---------- 5. Everyday uses, circuit sorter & Ohm's law calculations ---------- */
+(() => {
+  const USES = [
+    {
+      e: '💡', n: 'LED resistor', title: 'Protective resistor for an LED',
+      role: 'Limits current to a safe level (~20 mA) so the LED glows brightly without burning out.',
+      how: 'Wired in <b>series</b> with the LED. If a 9 V battery powers a 2 V LED, the resistor drops the remaining 7 V; a 350 Ω resistor keeps I = 7 ÷ 350 = 0.02 A (20 mA).',
+      risk: 'Without the series resistor, the LED’s low forward resistance lets a huge current surge through and destroys it instantly.',
+      art: () => `<rect width="400" height="225" fill="${CL['surface-2']}"/>
+        <rect x="48" y="48" width="304" height="130" rx="10" fill="none" stroke="${CL.ink}" stroke-width="3"/>
+        <rect x="34" y="92" width="28" height="42" fill="${CL['surface-2']}"/>
+        <line x1="36" y1="104" x2="60" y2="104" stroke="${CL.ink}" stroke-width="3.2"/>
+        <line x1="42" y1="118" x2="54" y2="118" stroke="${CL.ink}" stroke-width="6"/>
+        <text x="20" y="116" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">9 V</text>
+        <rect x="112" y="34" width="76" height="28" rx="4" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2.8"/>
+        <text x="150" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">350 Ω</text>
+        <text x="150" y="24" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Protective resistor</text>
+        <circle cx="272" cy="48" r="24" fill="#51cf66" opacity=".25"/>
+        <polygon points="260,36 260,60 282,48" fill="#2b8a3e" stroke="${CL.ink}" stroke-width="2"/>
+        <line x1="284" y1="36" x2="284" y2="60" stroke="${CL.ink}" stroke-width="3"/>
+        ${arrow(278, 28, 294, 14, 2, '#2b8a3e')}${arrow(288, 34, 304, 20, 2, '#2b8a3e')}
+        <text x="272" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#2b8a3e">LED (2 V · 20 mA)</text>
+        <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Series resistor drops 7 V and limits current safely</text>`
+    },
+    {
+      e: '🎛️', n: 'Dimmer switch', title: 'Variable resistor (rheostat) dimmer',
+      role: 'Controls lamp brightness, fan speed or speaker volume smoothly.',
+      how: 'Turning the knob slides a contact along a coil of resistance wire. More wire in the circuit → higher resistance → less current → dimmer lamp.',
+      risk: 'Simple rheostats get warm because they dissipate spare electrical energy as heat (modern LED dimmers switch rapidly to stay cool).',
+      art: () => `<rect width="400" height="225" fill="${CL['surface-2']}"/>
+        <rect x="64" y="92" width="160" height="32" rx="5" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2.8"/>
+        <rect x="66" y="94" width="96" height="28" rx="4" fill="#f59f00" opacity=".45"/>
+        <text x="144" y="113" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">Resistance track</text>
+        ${arrow(162, 54, 162, 88, 3, CL.accent)}
+        <text x="162" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">Sliding wiper</text>
+        <line x1="28" y1="108" x2="64" y2="108" stroke="${CL.ink}" stroke-width="3"/>
+        <path d="M162,54 H304 V88" fill="none" stroke="${CL.ink}" stroke-width="3"/>
+        <circle cx="304" cy="112" r="24" fill="#ffd43b" opacity=".55" stroke="${CL.ink}" stroke-width="2.5"/>
+        <path d="M292,100 L316,124 M316,100 L292,124" stroke="${CL.ink}" stroke-width="2.2"/>
+        <path d="M304,136 V174 H28 V108" fill="none" stroke="${CL.ink}" stroke-width="3"/>
+        <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Longer active track → higher R → dimmer bulb</text>`
+    },
+    {
+      e: '🫖', n: 'Kettle element', title: 'High-resistance heating element',
+      role: 'Converts electrical energy rapidly into thermal energy to boil water or toast bread.',
+      how: 'Made from coiled <b>nichrome</b> alloy inside a sealed metal tube. High resistance causes intense electron–ion collisions that heat the coil.',
+      risk: 'Mains kettles draw ~10–13 A at 230 V (~20 Ω element), so they need thick copper mains flex to carry the current safely to the kettle.',
+      art: () => `<rect width="400" height="225" fill="${CL['surface-2']}"/>
+        <rect x="76" y="42" width="248" height="136" rx="18" fill="#d0ebff" stroke="#1864ab" stroke-width="2.5"/>
+        <path d="M108,144 Q124,116 140,144 T172,144 T204,144 T236,144 T268,144 T296,144" fill="none" stroke="#d9480f" stroke-width="7" stroke-linecap="round"/>
+        <path d="M108,144 Q124,116 140,144 T172,144 T204,144 T236,144 T268,144 T296,144" fill="none" stroke="#ffd43b" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="145" cy="96" r="5" fill="#fff" opacity=".8"/><circle cx="195" cy="78" r="6" fill="#fff" opacity=".85"/>
+        <circle cx="242" cy="92" r="4.5" fill="#fff" opacity=".8"/><circle cx="215" cy="108" r="4" fill="#fff" opacity=".8"/>
+        <text x="200" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="#1864ab">Water heating up (convection)</text>
+        <text x="200" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#c92a2a">Nichrome heating coil</text>
+        <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Electrical energy → thermal energy via resistance</text>`
+    },
+    {
+      e: '⚡', n: 'Mains fuse', title: 'Safety fuse wire in a UK plug',
+      role: 'Protects cables and appliances from overheating if a fault causes a surge in current.',
+      how: 'A thin wire inside a ceramic cartridge rated at <b>3 A</b>, <b>5 A</b> or <b>13 A</b>. Above its rating, resistance heating melts the wire and opens the circuit.',
+      risk: 'Always fit the correct fuse rating — fitting a 13 A fuse in a 2 A table lamp lets a dangerous fault current flow before it blows!',
+      art: () => `<rect width="400" height="225" fill="${CL['surface-2']}"/>
+        <line x1="36" y1="106" x2="112" y2="106" stroke="${CL.ink}" stroke-width="4"/>
+        <line x1="288" y1="106" x2="364" y2="106" stroke="${CL.ink}" stroke-width="4"/>
+        <rect x="112" y="76" width="32" height="60" rx="4" fill="#adb5bd" stroke="${CL.ink}" stroke-width="2"/>
+        <rect x="256" y="76" width="32" height="60" rx="4" fill="#adb5bd" stroke="${CL.ink}" stroke-width="2"/>
+        <rect x="144" y="82" width="112" height="48" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2"/>
+        <line x1="144" y1="106" x2="256" y2="106" stroke="#d9480f" stroke-width="2.5"/>
+        <circle cx="200" cy="106" r="14" fill="#ff922b" opacity=".35"/>
+        <text x="200" y="66" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">Thin fuse wire melts if I &gt; rating</text>
+        <text x="200" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Common UK plug ratings: 3 A · 5 A · 13 A</text>
+        <text x="200" y="204" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Circuit symbol: rectangle with wire running right through it</text>`
+    }
+  ];
+
+  let uIdx = 0;
+  $('#useCards').innerHTML = USES.map((u, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${u.e}</span>${u.n}</button>`).join('');
+  const drawUse = () => {
+    $$('#useCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === uIdx));
+    const u = USES[uIdx];
+    $('#useSvg').innerHTML = u.art();
+    $('#useInfo').innerHTML = `<h3>${u.e} ${u.title}</h3><dl class="kv"><dt>Purpose</dt><dd>${u.role}</dd><dt>How it works</dt><dd>${u.how}</dd><dt>Key point</dt><dd>${u.risk}</dd></dl>`;
+  };
+  $('#useCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; uIdx = +b.dataset.i; drawUse(); });
+  onTheme(drawUse);
+
+  sorter($('#resSort'), [
+    { id: 'inc', label: '⬆️ Increases current' },
+    { id: 'dec', label: '⬇️ Decreases current' },
+    { id: 'con', label: '➖ Keeps resistance constant' }
+  ], [
+    { t: 'Replacing a 20 Ω resistor with a 10 Ω resistor', b: 'inc' },
+    { t: 'Adding a second resistor in parallel', b: 'inc' },
+    { t: 'Swapping a thin nichrome wire for a thick copper wire', b: 'inc' },
+    { t: 'Adding another resistor in series', b: 'dec' },
+    { t: 'Using a much longer, thinner wire', b: 'dec' },
+    { t: 'Heating a metal wire so its ions vibrate faster', b: 'dec' },
+    { t: 'Swapping which end of a fixed resistor joins the + terminal', b: 'con' },
+    { t: 'Moving the ammeter to a different point in the series loop', b: 'con' }
+  ]);
+
+  quiz($('#calcQuiz'), [
+    qz('A fixed resistor has 12 V across it and a current of 0.5 A through it. What is its resistance?', '24 Ω', ['6 Ω', '12.5 Ω'], 'R = V ÷ I = 12 ÷ 0.5 = 24 Ω.'),
+    qz('A 15 Ω resistor carries a current of 0.4 A. What is the voltage across it?', '6 V', ['37.5 V', '15.4 V'], 'V = I × R = 0.4 × 15 = 6 V.'),
+    qz('A 9 V battery is connected across a 30 Ω resistor. What current flows?', '0.3 A (300 mA)', ['3.3 A', '270 A'], 'I = V ÷ R = 9 ÷ 30 = 0.3 A = 300 mA.'),
+    qz('Two 10 Ω resistors are connected in parallel across a 12 V supply. What is their total resistance?', '5 Ω', ['20 Ω', '10 Ω'], '1/R_T = 1/10 + 1/10 = 2/10, so R_T = 10 ÷ 2 = 5 Ω.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

@@ -1,0 +1,1637 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractions, Percentages and Proportion Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#087f5b; --accent-soft:#e6fcf5; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(20,50,40,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121715; --surface:#1a221f; --surface-2:#232e2a; --ink:#eef4f1; --ink-2:#a8bbb3; --line:#31403a;
+    --accent:#63e6be; --accent-soft:#0d2f25; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121715; --surface:#1a221f; --surface-2:#232e2a; --ink:#eef4f1; --ink-2:#a8bbb3; --line:#31403a;
+  --accent:#63e6be; --accent-soft:#0d2f25; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e6fcf5 0%,#63e6be 18%,#12b886 45%,#087f5b 72%,#05291e 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(2.2rem,6.5vw,4.1rem);margin:0 0 .18em;letter-spacing:-.03em;text-shadow:0 2px 14px rgba(5,41,30,.28)}
+.hero .sub{font-size:1.08rem;opacity:.95;max-width:650px;text-shadow:0 1px 10px rgba(5,41,30,.26)}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.9;text-shadow:0 1px 6px rgba(5,41,30,.25)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(5,41,30,.32);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.04rem}
+.hero-art{position:absolute;right:-36px;bottom:-58px;width:410px;opacity:.92;pointer-events:none;z-index:0}
+@media (max-width:760px){.hero-art{opacity:.14;right:-150px;width:340px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(5,41,30,.5);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem;backdrop-filter:blur(4px)}
+@keyframes ringSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes barPulse{0%,100%{opacity:.78}50%{opacity:1}}
+.hero-ring{transform-origin:290px 108px;animation:ringSpin 26s linear infinite}
+.hero-float{animation:heroFloat 4.8s ease-in-out infinite}
+.hero-bar-anim{animation:barPulse 3.6s ease-in-out infinite}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+@media (max-width:480px){.card{padding:15px}}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+.grid2>*{min-width:0}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.sm{padding:5px 10px;font-size:.84rem;border-radius:8px}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+:root[data-theme="dark"] .btn.primary{color:#05291e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#05291e}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Separated bordered .seg buttons */
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap;background:transparent;border:0;padding:0;max-width:100%}
+.seg button{border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);transition:background .15s,border-color .15s,color .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.seg button.good,.scen-item .seg button.good,.mq-opts button.good{background:var(--good);border-color:var(--good);color:#fff}
+.seg button.bad,.scen-item .seg button.bad,.mq-opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.4em;font-size:1rem}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean,ol.clean{margin:0;padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.row{margin-top:6px}
+.scen-item p{margin:0;flex:1 1 240px;font-size:.95rem;min-width:0}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- Lab kit & sliders ---- */
+.slider{margin:6px 0 2px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* ---- Maths Lab additions ---- */
+:root{--x:#087f5b;--one:#e67700;--x2:#7048e8;--muted:var(--ink-2);--sunk:var(--surface-2);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--x:#63e6be;--one:#ffc078;--x2:#b197fc}}
+:root[data-theme="dark"]{--x:#63e6be;--one:#ffc078;--x2:#b197fc}
+.alg{font-family:var(--mono);font-weight:700}
+.v{color:var(--x)}.v2{color:var(--x2)}.k{color:var(--one)}
+.model{background:var(--surface-2);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+@media (max-width:480px){.model{padding:12px}}
+.model h3{margin:0;font-size:1.02rem}
+.notes{display:grid;gap:12px;align-content:start;min-width:0}
+.notes p{margin:0}
+.watch{border-left:4px solid var(--bad);padding:10px 14px;background:var(--bad-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.watch b:first-child{color:var(--bad)}
+.tip{border-left:4px solid var(--good);padding:10px 14px;background:var(--good-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.scroll{overflow-x:auto;max-width:100%}
+.steps{display:grid;gap:6px;font-family:var(--mono);font-size:.98rem;font-variant-numeric:tabular-nums;overflow-x:auto}
+.steps div{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:3px 0;border-bottom:1px dashed color-mix(in srgb,var(--line) 75%,transparent)}
+.steps div:last-child{border-bottom:0}
+.steps .why{font-family:system-ui,-apple-system,sans-serif;color:var(--ink-2);font-size:.85rem}
+.result{font-family:var(--mono);font-size:1.12rem;font-weight:700;color:var(--accent)}
+.subgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subgrid2>*{min-width:0}
+@media (max-width:560px){.subgrid2{grid-template-columns:1fr}}
+.subbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.subbox-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:.92rem;margin-bottom:4px}
+.subbox-head b{font-family:var(--mono);font-size:1.05rem;color:var(--accent)}
+.subbox .slider{margin:4px 0 0}
+.subbox .sl-head{font-size:.82rem;color:var(--ink-2)}
+.subbox .stepper button{width:30px;height:30px;font-size:1.05rem;border-radius:8px}
+table.mt{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.mt td,table.mt th{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.mt th{background:var(--surface-2);font-weight:700;font-size:.84rem;color:var(--ink-2)}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+
+/* Practice & Mastery */
+.pq-list{display:grid;gap:10px}
+.pq{display:grid;grid-template-columns:minmax(0,1fr) 150px 28px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media (max-width:560px){.pq{grid-template-columns:minmax(0,1fr) 28px}.pq label{grid-column:1/-1}}
+.pq input{font-family:var(--mono);font-size:1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.mark{font-weight:800;text-align:center}.mark.ok{color:var(--good)}.mark.no{color:var(--bad)}
+
+.pr-box{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
+.pr-q{font-size:1.12rem;font-weight:600;margin:6px 0 4px;line-height:1.5;overflow-wrap:break-word}
+.pr-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pr-sk{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.85rem;cursor:pointer}
+.pr-sk span{margin-left:6px;color:var(--ink-2);font-family:var(--mono);font-size:.78rem}
+.pr-sk.sec{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface));font-weight:600}
+.mq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.mq-h{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.mq-n{font-family:var(--mono);font-weight:800;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:2px 8px}
+.mq-l{font-size:.8rem;color:var(--ink-2);flex:1;min-width:120px}
+.mq-q{line-height:1.5;overflow-wrap:break-word}
+.mq-a{margin-top:8px}
+.mq-in{width:min(220px,100%)}
+.mq-sol .steps,#prSol .steps{margin-top:8px}
+.svg-frame{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;display:block;width:100%}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Maths · Number · Fourth Level</div>
+    <h1>Fractions, Percentages &amp; Proportion</h1>
+    <p class="sub">Use decimal multipliers for repeated percentage changes, add, subtract and multiply mixed numbers, and tell direct from inverse proportion. Experiment with every model, then lock in the skills.</p>
+    <div class="chips">
+      <span class="chip"><b>× 1.15ⁿ</b> multipliers</span>
+      <span class="chip"><b>2⅓ × 1¾</b> mixed numbers</span>
+      <span class="chip"><b>Direct vs Inverse</b> proportion</span>
+      <span class="chip"><b id="chipCards"></b> practice skills</span>
+      <span class="chip"><b>10</b>-question mastery test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 420 420" aria-hidden="true">
+    <!-- Percentage multiplier ring -->
+    <g>
+      <circle cx="290" cy="108" r="68" fill="rgba(5,41,30,.22)" stroke="rgba(255,255,255,.28)" stroke-width="6"/>
+      <circle class="hero-ring" cx="290" cy="108" r="68" fill="none" stroke="#e6fcf5" stroke-width="6" stroke-dasharray="140 55 90 142" stroke-linecap="round"/>
+      <text x="290" y="102" text-anchor="middle" fill="#fff" font-family="ui-monospace,Menlo,monospace" font-weight="800" font-size="25">×1.15</text>
+      <text x="290" y="124" text-anchor="middle" fill="#e6fcf5" font-family="system-ui,sans-serif" font-weight="700" font-size="13">+15% multiplier</text>
+    </g>
+    <!-- Fraction bars -->
+    <g class="hero-bar-anim" transform="translate(36,162)">
+      <rect x="0" y="0" width="168" height="28" rx="6" fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="2.5"/>
+      <rect x="0" y="0" width="126" height="28" rx="6" fill="rgba(230,252,245,.55)"/>
+      <line x1="42" y1="0" x2="42" y2="28" stroke="#fff" stroke-width="2"/>
+      <line x1="84" y1="0" x2="84" y2="28" stroke="#fff" stroke-width="2"/>
+      <line x1="126" y1="0" x2="126" y2="28" stroke="#fff" stroke-width="2"/>
+      <text x="178" y="20" fill="#fff" font-family="ui-monospace,Menlo,monospace" font-weight="800" font-size="20">3/4</text>
+
+      <rect x="0" y="42" width="168" height="28" rx="6" fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="2.5"/>
+      <rect x="0" y="42" width="112" height="28" rx="6" fill="rgba(99,230,190,.62)"/>
+      <line x1="56" y1="42" x2="56" y2="70" stroke="#fff" stroke-width="2"/>
+      <line x1="112" y1="42" x2="112" y2="70" stroke="#fff" stroke-width="2"/>
+      <text x="178" y="62" fill="#fff" font-family="ui-monospace,Menlo,monospace" font-weight="800" font-size="20">2/3</text>
+    </g>
+    <!-- Direct & Inverse proportion arrows -->
+    <g class="hero-float" transform="translate(86,272)" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 95 L105 22" opacity=".9"/>
+      <polyline points="86,20 105,22 98,40" opacity=".9"/>
+      <text x="6" y="42" fill="#e6fcf5" stroke="none" font-family="ui-monospace,Menlo,monospace" font-weight="800" font-size="16">×2 → ×2</text>
+
+      <path d="M165 22 Q195 82 285 92" stroke="#63e6be"/>
+      <polyline points="270,80 285,92 268,100" stroke="#63e6be"/>
+      <text x="195" y="42" fill="#e6fcf5" stroke="none" font-family="ui-monospace,Menlo,monospace" font-weight="800" font-size="16">×2 → ÷2</text>
+    </g>
+  </svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#pct">1 · Multipliers &amp; %</a>
+    <a href="#addfrac">2 · Add &amp; subtract fractions</a>
+    <a href="#mulfrac">3 · Multiply fractions</a>
+    <a href="#prop">4 · Direct &amp; inverse</a>
+    <a href="#practice">5 · Check yourself</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#pract">7 · Practice</a>
+    <a href="#mastery">8 · Mastery test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 PERCENTAGES & MULTIPLIERS -->
+<section class="topic" id="pct">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Percentage increase, decrease &amp; efficient forms</h2></div>
+  <div class="tags"><span class="tag">MNU 4-07a</span></div>
+  <p class="lead">At Fourth level, a single <b>decimal multiplier</b> does a percentage increase or decrease in one step — and raising it to a power handles <b>repeated (compound)</b> changes over several years.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row" id="pctPresets">
+          <button type="button" class="btn sm" data-a="120" data-c="15" data-y="2">£120, +15%, 2 yrs</button>
+          <button type="button" class="btn sm" data-a="250" data-c="-20" data-y="3">£250, −20%, 3 yrs</button>
+          <button type="button" class="btn sm" data-a="400" data-c="5" data-y="5">£400, +5%, 5 yrs</button>
+          <button type="button" class="btn sm" data-a="100" data-c="-10" data-y="4">£100, −10%, 4 yrs</button>
+        </div>
+        <div class="slider"><div class="sl-head"><span>Original amount</span><b id="pctAmtV"></b></div><input type="range" id="pctAmt" min="20" max="500" step="10" value="120"></div>
+        <div class="slider"><div class="sl-head"><span>Percentage change each step</span><b id="pctChgV"></b></div><input type="range" id="pctChg" min="-60" max="60" step="5" value="15"></div>
+        <div class="slider"><div class="sl-head"><span>Years / repeats</span><b id="pctYrsV"></b></div><input type="range" id="pctYrs" min="1" max="5" step="1" value="2"></div>
+        <div class="scroll"><svg id="pctSvg" class="svg-frame" viewBox="0 0 460 220" role="img" aria-label="Percentage multiplier ring and compound bar chart"></svg></div>
+        <div class="steps" id="pctSteps"></div>
+      </div>
+      <div class="notes">
+        <p class="result">New = Original × multiplierⁿ</p>
+        <ul class="clean">
+          <li><b>Increase by p%:</b> start at 100% and <b>add</b> p%, then divide by 100. Example: +15% → 115% → <span class="alg">× 1.15</span>.</li>
+          <li><b>Decrease by p%:</b> start at 100% and <b>subtract</b> p%, then divide by 100. Example: −20% → 80% → <span class="alg">× 0.80</span>.</li>
+          <li><b>Compound change:</b> multiply by the same multiplier each year: <span class="alg">× mⁿ</span>.</li>
+        </ul>
+        <div class="info">
+          <h3>Choose the most efficient FDP form</h3>
+          <div class="seg" id="fdpSeg" role="group" aria-label="Efficient form examples" style="margin-bottom:10px"></div>
+          <div class="steps" id="fdpSteps"></div>
+          <p class="small muted" id="fdpNote" style="margin-top:8px"></p>
+        </div>
+        <div class="watch"><b>Watch out:</b> a <b>20% rise</b> followed by a <b>20% drop</b> does <b>not</b> get you back to 100%! <span class="alg">1.20 × 0.80 = 0.96</span> (96% — a 4% drop overall) because the 20% decrease is taken from the bigger amount.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="pctQuiz"></div>
+  </div>
+</section>
+
+<!-- 2 ADDING & SUBTRACTING FRACTIONS & MIXED NUMBERS -->
+<section class="topic" id="addfrac">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Adding &amp; subtracting fractions &amp; mixed numbers</h2></div>
+  <div class="tags"><span class="tag">MTH 4-07b</span></div>
+  <p class="lead">To add or subtract mixed numbers cleanly, convert them to <b>improper fractions</b>, switch to the <b>lowest common denominator (LCD)</b>, combine the tops, then simplify back to a mixed number.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row" style="justify-content:space-between">
+          <div class="seg" id="addOp" role="group" aria-label="Operation">
+            <button type="button" data-op="+" class="on">+ Add</button>
+            <button type="button" data-op="-">− Subtract</button>
+          </div>
+          <div class="row" id="addPresets">
+            <button type="button" class="btn sm" data-p="2,1,3,+,1,3,4">2⅓ + 1¾</button>
+            <button type="button" class="btn sm" data-p="3,1,4,-,1,2,3">3¼ − 1⅔</button>
+            <button type="button" class="btn sm" data-p="1,5,6,+,2,1,2">1⅚ + 2½</button>
+            <button type="button" class="btn sm" data-p="0,5,6,-,0,1,4">⅚ − ¼</button>
+          </div>
+        </div>
+        <div class="subgrid2">
+          <div class="subbox">
+            <div class="subbox-head"><span>First number</span><b id="a1Lab"></b></div>
+            <div class="slider"><div class="sl-head"><span>Whole (a)</span><b id="a1wv"></b></div><input type="range" id="a1w" min="0" max="3" value="2"></div>
+            <div class="slider"><div class="sl-head"><span>Top (b)</span><b id="a1nv"></b></div><input type="range" id="a1n" min="1" max="7" value="1"></div>
+            <div class="slider"><div class="sl-head"><span>Bottom (c)</span><b id="a1dv"></b></div><input type="range" id="a1d" min="2" max="8" value="3"></div>
+          </div>
+          <div class="subbox">
+            <div class="subbox-head"><span>Second number</span><b id="a2Lab"></b></div>
+            <div class="slider"><div class="sl-head"><span>Whole (d)</span><b id="a2wv"></b></div><input type="range" id="a2w" min="0" max="3" value="1"></div>
+            <div class="slider"><div class="sl-head"><span>Top (e)</span><b id="a2nv"></b></div><input type="range" id="a2n" min="1" max="7" value="3"></div>
+            <div class="slider"><div class="sl-head"><span>Bottom (f)</span><b id="a2dv"></b></div><input type="range" id="a2d" min="2" max="8" value="4"></div>
+          </div>
+        </div>
+        <div class="scroll"><svg id="addSvg" class="svg-frame" viewBox="0 0 460 220" role="img" aria-label="Fraction bars showing lowest common denominator addition or subtraction"></svg></div>
+        <div class="steps" id="addSteps"></div>
+      </div>
+      <div class="notes">
+        <ol class="clean">
+          <li><b>Change mixed numbers to improper fractions:</b> multiply the whole by the bottom and add the top.</li>
+          <li><b>Find the LCD</b> (lowest common multiple of the two denominators) so every piece is the same size.</li>
+          <li><b>Add or subtract the numerators only</b> — the denominator stays the same.</li>
+          <li><b>Simplify</b> by dividing top and bottom by their HCF, then write back as a mixed number.</li>
+        </ol>
+        <div class="tip"><b>Why go improper first?</b> In subtractions like <span class="alg">3¼ − 1⅔</span>, the first fraction (¼) is smaller than the second (⅔). Turning both into improper fractions (<span class="alg">13/4 − 5/3</span>) handles the borrowing automatically with zero guesswork.</div>
+        <div class="watch"><b>Watch out:</b> never add or subtract the denominators! <span class="alg">1/3 + 1/4 = 7/12</span>, not <span class="alg">2/7</span>.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="addQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 MULTIPLYING FRACTIONS & MIXED NUMBERS -->
+<section class="topic" id="mulfrac">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Multiplying fractions &amp; mixed numbers</h2></div>
+  <div class="tags"><span class="tag">MTH 4-07b</span></div>
+  <p class="lead">Multiplying fractions needs <b>no common denominator</b>: convert any mixed numbers to improper fractions, <b>cross-cancel</b> common factors, then multiply <b>top × top</b> and <b>bottom × bottom</b>.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row" id="mulPresets">
+          <button type="button" class="btn sm" data-p="1,1,2,2,1,3">1½ × 2⅓</button>
+          <button type="button" class="btn sm" data-p="0,2,3,0,3,4">⅔ × ¾</button>
+          <button type="button" class="btn sm" data-p="2,1,4,1,1,3">2¼ × 1⅓</button>
+          <button type="button" class="btn sm" data-p="1,2,5,0,5,6">1⅖ × ⅚</button>
+        </div>
+        <div class="subgrid2">
+          <div class="subbox">
+            <div class="subbox-head"><span>Width (first factor)</span><b id="m1Lab"></b></div>
+            <div class="slider"><div class="sl-head"><span>Whole</span><b id="m1wv"></b></div><input type="range" id="m1w" min="0" max="2" value="1"></div>
+            <div class="slider"><div class="sl-head"><span>Top</span><b id="m1nv"></b></div><input type="range" id="m1n" min="1" max="5" value="1"></div>
+            <div class="slider"><div class="sl-head"><span>Bottom</span><b id="m1dv"></b></div><input type="range" id="m1d" min="2" max="6" value="2"></div>
+          </div>
+          <div class="subbox">
+            <div class="subbox-head"><span>Height (second factor)</span><b id="m2Lab"></b></div>
+            <div class="slider"><div class="sl-head"><span>Whole</span><b id="m2wv"></b></div><input type="range" id="m2w" min="0" max="2" value="2"></div>
+            <div class="slider"><div class="sl-head"><span>Top</span><b id="m2nv"></b></div><input type="range" id="m2n" min="1" max="5" value="1"></div>
+            <div class="slider"><div class="sl-head"><span>Bottom</span><b id="m2dv"></b></div><input type="range" id="m2d" min="2" max="6" value="3"></div>
+          </div>
+        </div>
+        <div class="scroll"><svg id="mulSvg" class="svg-frame" viewBox="0 0 460 270" role="img" aria-label="Area grid showing multiplication of fractions and mixed numbers"></svg></div>
+        <div class="steps" id="mulSteps"></div>
+      </div>
+      <div class="notes">
+        <p class="result">(a / b) × (c / d) = (a × c) / (b × d)</p>
+        <ol class="clean">
+          <li><b>Change mixed numbers to improper fractions first.</b></li>
+          <li><b>Cross-cancel:</b> divide any top and any bottom by a common factor before multiplying.</li>
+          <li><b>Multiply straight across:</b> top × top, bottom × bottom.</li>
+          <li><b>Simplify</b> and write as a mixed number if the top is bigger than the bottom.</li>
+        </ol>
+        <div class="tip"><b>Area grid meaning:</b> every bold square is <span class="alg">1 × 1 = 1 whole</span>, split into <span class="alg">b × d</span> equal cells. The shaded rectangle shows the exact product!</div>
+        <div class="watch"><b>Watch out:</b> never multiply the whole parts and fraction parts separately! <span class="alg">1½ × 2⅓</span> is <b>3½</b>, not <span class="alg">2⅙</span> — multiplying separately misses two rectangles on the area grid.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="mulQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 DIRECT & INVERSE PROPORTION -->
+<section class="topic" id="prop">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Direct &amp; inverse proportion</h2></div>
+  <div class="tags"><span class="tag">MNU 4-08a</span></div>
+  <p class="lead">Before you calculate, ask: <em>"If I double the first quantity, does the second <b>double</b> (direct) or <b>halve</b> (inverse)?"</em> That single question chooses the right method every time.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="seg" id="ppMode" role="group" aria-label="Proportion type">
+          <button type="button" data-pm="dir" class="on">Direct proportion</button>
+          <button type="button" data-pm="inv">Inverse proportion</button>
+        </div>
+        <p class="small muted" id="ppCtx" style="margin:0"></p>
+        <div class="slider"><div class="sl-head"><span id="ppALab">Given litres (a)</span><b id="ppAV"></b></div><input type="range" id="ppA" min="2" max="10" step="1" value="4"></div>
+        <div class="slider"><div class="sl-head"><span id="ppBLab">Target litres (b)</span><b id="ppBV"></b></div><input type="range" id="ppB" min="1" max="12" step="1" value="7"></div>
+        <div class="slider"><div class="sl-head"><span id="ppKLab">Price per litre</span><b id="ppKV"></b></div><input type="range" id="ppK" min="1" max="4" step="0.5" value="1.5"></div>
+        <div class="scroll"><svg id="ppSvg" class="svg-frame" viewBox="0 0 460 245" role="img" aria-label="Graph and visual bars for direct and inverse proportion"></svg></div>
+        <div class="steps" id="ppSteps"></div>
+      </div>
+      <div class="notes">
+        <div class="scroll">
+          <table class="mt">
+            <tr><th></th><th>Direct proportion</th><th>Inverse proportion</th></tr>
+            <tr><td><b>When x doubles</b></td><td>y <b>doubles</b> (× 2)</td><td>y <b>halves</b> (÷ 2)</td></tr>
+            <tr><td><b>Stays constant</b></td><td>Ratio <span class="alg">y ÷ x = k</span></td><td>Product <span class="alg">x × y = k</span></td></tr>
+            <tr><td><b>Method</b></td><td>Unitary: <b>÷ a</b> (find 1), then <b>× b</b></td><td>Total work: <b>×</b> to find total, then <b>÷ b</b></td></tr>
+            <tr><td><b>Graph</b></td><td>Straight line through (0, 0)</td><td>Downward curve</td></tr>
+            <tr><td><b>Examples</b></td><td>Fuel &amp; cost, scaling recipes, wages</td><td>Workers &amp; time, speed &amp; journey time</td></tr>
+          </table>
+        </div>
+        <div class="watch"><b>Watch out:</b> never use the direct unitary method on an inverse problem! If 3 painters take 8 hours, 6 painters finish <b>faster</b> (4 hours), not slower (16 hours). Always check whether the answer makes sense.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="ppQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 CHECK YOURSELF -->
+<section class="topic" id="practice">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Check yourself</h2></div>
+  <p class="lead">Mix of calculator and non-calculator Fourth level questions. Type fractions like <b>3/4</b> and mixed numbers like <b>2 1/3</b> (in simplest form). Press <b>Mark my answers</b> when ready.</p>
+  <div class="card" id="qz"></div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">Based on the Education Scotland Fourth level numeracy and mathematics benchmarks. Tick each one when you can do it confidently — your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 ENDLESS PRACTICE -->
+<section class="topic" id="pract">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Practice: endless questions</h2></div>
+  <p class="lead">Every question has fresh numbers, so you can practise as long as you like. Pick a skill (or leave it on mixed) and a level. Get <b>3 right in a row</b> at Core or Exam level and that skill is marked <b>secure ✓</b>. Get one wrong and you'll see a worked solution.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;gap:10px">
+      <select id="prSkill" aria-label="Skill"></select>
+      <div class="seg" id="prLevel" role="group" aria-label="Level"><button type="button" data-l="1">Starter</button><button type="button" data-l="2" class="on">Core</button><button type="button" data-l="3">Exam style</button></div>
+    </div>
+    <div class="pr-box">
+      <div class="small muted" id="prTopic"></div>
+      <div class="pr-q" id="prQ" aria-live="polite"></div>
+      <div class="row" style="margin-top:8px"><div id="prA"></div><button class="btn primary" type="button" id="prCheck">Check</button><button class="btn" type="button" id="prNext">Next question ▶</button></div>
+      <div class="fb" id="prFb" aria-live="polite"></div>
+      <div id="prSol"></div>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="prBar" style="width:0"></i></div>
+    <div class="small muted" id="prStat" style="margin-top:6px"></div>
+    <div class="pr-skills" id="prSkills"></div>
+  </div>
+</section>
+
+<!-- 8 MASTERY TEST -->
+<section class="topic" id="mastery">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Mastery test</h2></div>
+  <p class="lead">Ten exam-style questions that get harder as you go, mixing every skill on this page. Work them out on paper, type your answers, then press <b>Mark my test</b>. Your best score is saved. <b>New test</b> gives you fresh numbers.</p>
+  <div class="card" id="mList"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="mProg" style="width:0"></i></div>
+    <span class="small" id="mCount"></span>
+    <button class="btn primary" id="mCheck" type="button">Mark my test</button>
+    <button class="btn" id="mNew" type="button">🔄 New test</button>
+    <span class="small muted" id="mBest"></span>
+  </div>
+  <div class="card" id="mResult" style="display:none"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> MNU 4-07a: choosing the most appropriate form of fractions, decimal fractions and percentages, decimal multipliers and repeated percentage changes · MTH 4-07b: adding, subtracting and multiplying fractions and mixed numbers in simplest form · MNU 4-08a: solving problems involving direct and inverse proportion.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Numeracy and Mathematics</i>.</p>
+    <p>S2/S3 Maths · Fourth Level Number · Related pages: <a href="MNU 3-07a, 3-08a, MTH 3-07b, 3-07c - Number - Fractions, Percentages and Ratio Lab.html" class="otherlink" data-file="MNU 3-07a, 3-08a, MTH 3-07b, 3-07c - Number - Fractions, Percentages and Ratio Lab.html">Third Level Fractions, Percentages and Ratio</a> · <a href="MNU 4-01a, 4-03a, MTH 4-06a, 4-06b - Number - Significant Figures, Tolerance, Powers and Scientific Notation Lab.html" class="otherlink" data-file="MNU 4-01a, 4-03a, MTH 4-06a, 4-06b - Number - Significant Figures, Tolerance, Powers and Scientific Notation Lab.html">Significant Figures, Tolerance, Powers and Scientific Notation</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Maths helpers ---------- */
+const byId = id => document.getElementById(id);
+const mcss = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const neg = n => n < 0 ? '−' + Math.abs(n) : String(n);
+const rnd = (x, dp) => { const f = Math.pow(10, dp); return Math.round((x + Number.EPSILON) * f) / f; };
+const mnf = (x, dp) => (dp === undefined ? String(rnd(x, 6)) : x.toFixed(dp)).replace('-', '−');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const lcm = (a, b) => (a * b) / gcd(a, b);
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+function onDraw(fn) { onTheme(fn); }
+
+/* Typed practice questions: [question, [accepted answers]] */
+const _norm = s => s.toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/×|\*/g, 'x').replace(/\^(\d)/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).replace(/£/g, '').replace(/,(?=\d{3}\b)/g, '').replace(/^[a-z]=(?=-?[\d.]+$)/, '').replace(/\.00$/, '');
+const _units = s => s.replace(/(%|cm²|cm³|m²|m³|mm²|km\/h|mph|cm|mm|km|kg|miles|mins|minutes|min|hours|hrs|hr|h|°|degrees|ml|litres|l|g|m|p|days|day|workers|painters|builders|pumps|hikers|leaflets|people|tickets|pounds)$/, '');
+function practice(id, qs) {
+  const el = byId(id);
+  el.innerHTML = `<div class="pq-list">${qs.map((q, i) => `<div class="pq"><label for="${id}q${i}">${i + 1}. ${q[0]}</label><input id="${id}q${i}" autocomplete="off" spellcheck="false" autocapitalize="off"><span class="mark" id="${id}m${i}"></span></div>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="${id}mark">Mark my answers</button><button class="btn" type="button" id="${id}show">Show answers</button><button class="btn" type="button" id="${id}clr">Clear</button><span class="fb" id="${id}score" aria-live="polite"></span></div>`;
+  const accept = qs.map(q => q[1].map(_norm));
+  byId(id + 'mark').onclick = () => {
+    let s = 0;
+    qs.forEach((q, i) => { const v = _norm(byId(id + 'q' + i).value), ok = !!v && (accept[i].includes(v) || accept[i].includes(_units(v))); if (ok) s++; const m = byId(id + 'm' + i); m.textContent = v ? (ok ? '✓' : '✗') : ''; m.className = 'mark ' + (ok ? 'ok' : 'no'); });
+    const n = qs.length, sc = byId(id + 'score'); sc.className = 'fb ' + (s >= n * 0.6 ? 'good' : 'bad');
+    sc.textContent = `${s} / ${n} · ` + (s >= n * 0.9 ? 'Secure: well done!' : s >= n * 0.6 ? 'Nearly there: revisit the ones you missed.' : 'Work back through the models above.');
+  };
+  byId(id + 'show').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = q[1][0].replace(/-/g, '−'); });
+  byId(id + 'clr').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = ''; byId(id + 'score').textContent = ''; });
+}
+
+/* Worked examples switcher */
+function worked(segId, stepsId, noteId, list) {
+  const seg = byId(segId);
+  seg.innerHTML = list.map((m, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'on'}">${m.k}</button>`).join('');
+  const show = i => { byId(stepsId).innerHTML = steps(list[i].s); if (noteId) byId(noteId).innerHTML = list[i].n || ''; seg.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i)); };
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  show(0);
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.toggle('good', false) || x.classList.toggle('bad', false));
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+quiz = (function (orig) {
+  const seed = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const mix = it => {
+    let h = seed(it.q), idx = it.opts.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    if (idx[0] === it.a && idx.length > 1) idx.push(idx.shift());
+    return Object.assign({}, it, { opts: idx.map(i => it.opts[i]), a: idx.indexOf(it.a) });
+  };
+  return function (el, items) { return orig(el, items.every(it => it.a === 0) ? items.map(mix) : items); };
+})(quiz);
+
+const PAGE = {"key": "maths-4-frac", "name": "S2/S3 Maths Fourth Level Fractions, Percentages and Proportion Lab", "file": "maths-4-frac-progress.json", "topic": "fractions, percentages and proportion", "emoji": "🥧", "codes": ["MNU 4-07a", "MTH 4-07b", "MNU 4-08a"], "links": {}};
+const PAGE_CHECK = [
+  ['I can choose the most efficient form (fraction, decimal or percentage) to solve problems and make best-value decisions.', 'MNU 4-07a'],
+  ['I can use a decimal multiplier to calculate a percentage increase or decrease.', 'MNU 4-07a'],
+  ['I can calculate repeated (compound) percentage changes over several steps or years.', 'MNU 4-07a'],
+  ['I can add and subtract fractions and mixed numbers with different denominators, giving my answer in simplest form.', 'MTH 4-07b'],
+  ['I can multiply proper fractions, using cross-cancelling to simplify efficiently.', 'MTH 4-07b'],
+  ['I can multiply mixed numbers by converting them to improper fractions first.', 'MTH 4-07b'],
+  ['I can solve direct proportion problems using the unitary method or scaling.', 'MNU 4-08a'],
+  ['I can recognise and solve inverse proportion problems by finding the constant total.', 'MNU 4-08a']
+];
+
+const steps = rows => rows.filter(r => r && r[0]).map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Question generators ---------- */
+const GEN = {};
+let _rand = Math.random;
+const ri = (a, b) => a + Math.floor(_rand() * (b - a + 1));
+const pick = arr => arr[Math.floor(_rand() * arr.length)];
+const shuf = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(_rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const seeded = (seed, fn) => { let s = (seed >>> 0) || 1; const old = _rand; _rand = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; try { return fn(); } finally { _rand = old; } };
+const ns = x => mnf(rnd(x, 6));
+const dp = (x, d) => rnd(x, d).toFixed(d);
+const gbp = x => '£' + rnd(x, 2).toFixed(2);
+const choice = (q, right, wrong, sol) => { const o = shuf([right, ...wrong]); return { q, opts: o, a: o.indexOf(right), sol }; };
+const _num = s => { s = String(s).replace(/[−–]/g, '-').replace(/[£,\s]/g, ''); const f = s.match(/^(-?\d+)\/(\d+)$/); if (f) return +f[1] / +f[2]; return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; };
+function gcheck(Q, raw) {
+  if (Q.opts) return +raw === Q.a;
+  if (Q.check) { try { return !!Q.check(String(raw)); } catch (e) { return false; } }
+  if (Q.tol != null) { const n = _num(_units(_norm(String(raw)))); return !isNaN(n) && Q.a.some(x => Math.abs(_num(String(x)) - n) <= Q.tol); }
+  const v = _norm(String(raw)); if (!v) return false;
+  const acc = Q.a.map(x => _norm(String(x)));
+  if (acc.includes(v) || acc.includes(_units(v))) return true;
+  if (Q.exact) return false;
+  const n = _num(_units(v)); if (isNaN(n)) return false;
+  return acc.some(x => { const m = _num(_units(x)); return !isNaN(m) && Math.abs(m - n) < 1e-9 * Math.max(1, Math.abs(m)); });
+}
+const shownAns = Q => { if (Q.opts) return Q.opts[Q.a]; return String(Q.a[0]).replace(/-/g, '−'); };
+
+/* Fractions helpers */
+const fparse = s => {
+  s = String(s).trim().replace(/[−–]/g, '-');
+  let m = s.match(/^(-?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (m) return { n: (+m[2] * +m[4] + +m[3]) * (m[1] ? -1 : 1), d: +m[4], mixed: true, proper: +m[3] < +m[4] };
+  m = s.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+  if (m) return { n: +m[1], d: +m[2] };
+  m = s.match(/^-?\d+$/);
+  if (m) return { n: +s, d: 1 };
+  return null;
+};
+const fsimp = (n, d) => { const g = gcd(n, d) || 1; return [n / g, d / g]; };
+const fr = (n, d) => { [n, d] = fsimp(n, d); return d === 1 ? String(n) : `${n}/${d}`; };
+const mixed = (n, d) => { [n, d] = fsimp(n, d); if (d === 1) return String(n); const w = Math.trunc(n / d), r = Math.abs(n % d); return w ? `${w} ${r}/${d}` : `${n}/${d}`; };
+const cop = d => { let n; do n = ri(1, d - 1); while (gcd(n, d) !== 1); return n; };
+const fhtml = s => String(s).replace(/(\d+)\/(\d+)/g, '<sup>$1</sup>&frasl;<sub>$2</sub>');
+const fracQ = (q, n, d, sol, o = {}) => ({
+  q,
+  a: [o.form === 'improper' ? fr(n, d) : mixed(n, d)],
+  sol,
+  check: raw => {
+    const p = fparse(raw);
+    if (!p || !p.d) return false;
+    if (p.n * d !== n * p.d) return false;
+    if (gcd(p.n, p.d) !== 1 && !p.mixed) return false;
+    if (p.mixed) { const r = Math.abs(p.n) % p.d; if (gcd(r, p.d) !== 1 || !p.proper) return false; }
+    if (o.form === 'mixed' && Math.abs(n) > d && n % d && !p.mixed) return false;
+    if (o.form === 'improper' && p.mixed) return false;
+    return true;
+  }
+});
+
+/* ---------- MNU 4-07a: 4 skills ---------- */
+GEN['MNU 4-07a'] = [
+  { t: 'Decimal multipliers', f: L => {
+    if (L === 1) {
+      const up = _rand() < .5, p = pick([5, 10, 15, 20, 25, 30, 40, 50]);
+      const m = rnd(1 + (up ? p : -p) / 100, 4);
+      return { q: `Write the decimal multiplier for a <b>${p}% ${up ? 'increase' : 'decrease'}</b>.`, a: [m], sol: [[`100% ${up ? '+' : '−'} ${p}% = ${up ? 100 + p : 100 - p}%`, 'start from 100%'], [`${up ? 100 + p : 100 - p} ÷ 100 = ${ns(m)}`, 'divide by 100']] };
+    }
+    if (L === 2) {
+      const up = _rand() < .5, p = pick([2, 3, 4, 6, 7, 8, 12.5, 2.5, 3.5, 17.5, 7.5]);
+      const m = rnd(1 + (up ? p : -p) / 100, 4);
+      return { q: `Write the decimal multiplier for a <b>${p}% ${up ? 'increase' : 'decrease'}</b>.`, a: [m], sol: [[`100% ${up ? '+' : '−'} ${p}% = ${ns(up ? 100 + p : 100 - p)}%`, 'start from 100%'], [`${ns(up ? 100 + p : 100 - p)} ÷ 100 = ${ns(m)}`, 'watch the place value!']] };
+    }
+    const up = _rand() < .5, p = pick([4, 7, 12, 14, 18, 2.5, 7.5, 12.5]);
+    const m = rnd(1 + (up ? p : -p) / 100, 4);
+    const right = `${p}% ${up ? 'increase' : 'decrease'}`;
+    const other = `${ns(rnd(100 - p, 1))}% ${up ? 'increase' : 'decrease'}`;
+    const flip = `${p}% ${up ? 'decrease' : 'increase'}`;
+    const trap = `${ns(rnd(m * 10, 1))}% ${up ? 'increase' : 'decrease'}`;
+    return choice(`Multiplying an amount by <b>${ns(m)}</b> represents what percentage change?`, right, [flip, other, trap], [[`${ns(m)} × 100 = ${ns(rnd(m * 100, 2))}%`, 'convert multiplier to %'], [`${ns(rnd(m * 100, 2))}% compared to 100% is a ${right}`, '']]);
+  }},
+  { t: 'Percentage increase & decrease', f: L => {
+    if (L === 1) {
+      const up = _rand() < .5, p = pick([10, 15, 20, 25, 30, 5]), A = ri(3, 20) * 10;
+      const m = rnd(1 + (up ? p : -p) / 100, 4), ans = rnd(A * m, 2);
+      return { q: `${up ? 'Increase' : 'Decrease'} <b>£${A}</b> by <b>${p}%</b>.`, a: [dp(ans, 2), ans], sol: [[`multiplier = ${ns(m)}`, `100% ${up ? '+' : '−'} ${p}%`], [`£${A} × ${ns(m)} = ${gbp(ans)}`, '']] };
+    }
+    if (L === 2) {
+      const up = _rand() < .5, p = pick([6, 7, 8, 12, 14, 17, 22, 28, 35, 12.5]), A = ri(45, 420);
+      const m = rnd(1 + (up ? p : -p) / 100, 4), ans = rnd(A * m, 2);
+      return { q: `A ${up ? 'bike' : 'jacket'} costs <b>£${A}</b>. Its price ${up ? 'increases' : 'decreases'} by <b>${p}%</b>. Find the new price (£, to 2 d.p.).`, a: [dp(ans, 2)], tol: 0.006, sol: [[`multiplier = ${ns(m)}`, `100% ${up ? '+' : '−'} ${p}% = ${ns(up ? 100 + p : 100 - p)}%`], [`£${A} × ${ns(m)} = ${gbp(ans)}`, '']] };
+    }
+    const A = ri(4, 25) * 20, p1 = pick([10, 15, 20, 25]), p2 = pick([10, 15, 20, 25]);
+    const up1 = _rand() < .6, up2 = !up1;
+    const m1 = rnd(1 + (up1 ? p1 : -p1) / 100, 4), m2 = rnd(1 + (up2 ? p2 : -p2) / 100, 4);
+    const ans = rnd(A * m1 * m2, 2);
+    return { q: `A £${A} item ${up1 ? 'increases' : 'decreases'} by <b>${p1}%</b>, then ${up2 ? 'increases' : 'decreases'} by <b>${p2}%</b>. What is the final price (£, to 2 d.p.)?`, a: [dp(ans, 2)], tol: 0.006, sol: [[`first multiplier = ${ns(m1)}, second multiplier = ${ns(m2)}`, 'apply both multipliers'], [`£${A} × ${ns(m1)} × ${ns(m2)} = ${gbp(ans)}`, p1 === p2 ? 'note: it does not return to £' + A : '']] };
+  }},
+  { t: 'Compound percentage change', f: L => {
+    if (L === 1) {
+      const up = _rand() < .5, p = pick([10, 20, 5]), A = pick([100, 200, 400, 500, 1000]), yrs = 2;
+      const m = rnd(1 + (up ? p : -p) / 100, 4), ans = rnd(A * Math.pow(m, yrs), 2);
+      return { q: `£${A} ${up ? 'gains' : 'loses'} <b>${p}%</b> each year for <b>${yrs} years</b>. Find its value after ${yrs} years (£, to 2 d.p.).`, a: [dp(ans, 2), ans], tol: 0.006, sol: [[`multiplier = ${ns(m)}`, `100% ${up ? '+' : '−'} ${p}%`], [`£${A} × ${ns(m)}² = ${gbp(ans)}`, 'multiply twice (compound)']] };
+    }
+    if (L === 2) {
+      const up = _rand() < .5, p = up ? pick([3, 4, 5, 6, 8]) : pick([10, 12, 15, 20]), A = pick([600, 800, 1200, 2500, 4000, 5000]), yrs = ri(2, 4);
+      const m = rnd(1 + (up ? p : -p) / 100, 4), ans = rnd(A * Math.pow(m, yrs), 2);
+      return { q: `${up ? `£${fmt(A)} is invested at <b>${p}%</b> compound interest per year` : `A £${fmt(A)} car depreciates by <b>${p}%</b> each year`}. Find its value after <b>${yrs} years</b> (£, to 2 d.p.).`, a: [dp(ans, 2)], tol: 0.011, sol: [[`multiplier = ${ns(m)}`, `100% ${up ? '+' : '−'} ${p}%`], [`£${fmt(A)} × ${ns(m)}${sup(yrs)} = ${gbp(ans)}`, 'do not round until the final answer']] };
+    }
+    const up = _rand() < .5, p = up ? pick([2.5, 3.5, 4.5, 6.5]) : pick([12.5, 15, 18, 22]), A = pick([1500, 2400, 3200, 6000, 8500]), yrs = ri(3, 5);
+    const m = rnd(1 + (up ? p : -p) / 100, 5), fin = rnd(A * Math.pow(m, yrs), 2), diff = rnd(Math.abs(fin - A), 2);
+    return { q: `${up ? `£${fmt(A)} earns <b>${p}%</b> compound interest per year for <b>${yrs} years</b>. How much <b>interest</b> is earned altogether` : `A £${fmt(A)} van loses <b>${p}%</b> of its value each year for <b>${yrs} years</b>. How much value does it <b>lose</b> altogether`} (£, to 2 d.p.)?`, a: [dp(diff, 2)], tol: 0.011, sol: [[`multiplier = ${ns(m)}`, `100% ${up ? '+' : '−'} ${p}%`], [`value after ${yrs} yrs = £${fmt(A)} × ${ns(m)}${sup(yrs)} = ${gbp(fin)}`, ''], [`${up ? 'interest' : 'loss'} = ${up ? `${gbp(fin)} − £${fmt(A)}` : `£${fmt(A)} − ${gbp(fin)}`} = ${gbp(diff)}`, '']] };
+  }},
+  { t: 'Efficient forms & best value', f: L => {
+    if (L === 1) {
+      const bank = [
+        [['3/5', 60], ['0.64', 64], ['58%', 58]],
+        [['3/4', 75], ['0.72', 72], ['78%', 78]],
+        [['5/8', 62.5], ['0.6', 60], ['65%', 65]],
+        [['2/5', 40], ['0.45', 45], ['38%', 38]],
+        [['7/20', 35], ['0.32', 32], ['39%', 39]],
+        [['7/8', 87.5], ['0.85', 85], ['90%', 90]]
+      ];
+      const set = pick(bank), big = _rand() < .5;
+      const sorted = set.slice().sort((a, b) => big ? b[1] - a[1] : a[1] - b[1]);
+      return choice(`Which is <b>${big ? 'largest' : 'smallest'}</b>: ${set.map(x => `<b>${fhtml(x[0])}</b>`).join(', ')}?`, sorted[0][0], [sorted[1][0], sorted[2][0]], [
+        [set.map(x => `${x[0]} = ${x[1]}%`).join(' · '), 'convert all to percentages'],
+        [`${big ? 'largest' : 'smallest'} is ${sorted[0][0]}`, '']
+      ]);
+    }
+    if (L === 2) {
+      const offers = [
+        [48, 25, 51, 1, 3], [60, 20, 64, 1, 4], [40, 15, 45, 1, 5],
+        [80, 30, 75, 1, 5], [70, 20, 72, 1, 4], [50, 24, 54, 1, 3]
+      ];
+      const [pA, pcA, pB, nB, dB] = pick(offers);
+      const cA = rnd(pA * (1 - pcA / 100), 2), cB = rnd(pB * (1 - nB / dB), 2);
+      const win = cA < cB ? 'Shop A' : 'Shop B', lose = cA < cB ? 'Shop B' : 'Shop A';
+      return choice(`<b>Shop A</b> offers <b>${pcA}% off £${pA}</b>. <b>Shop B</b> offers <b>${fhtml(nB + '/' + dB)} off £${pB}</b>. Which is cheaper?`, win, [lose, 'Same price'], [
+        [`Shop A: £${pA} × ${ns(1 - pcA / 100)} = ${gbp(cA)}`, 'use decimal multiplier'],
+        [`Shop B: £${pB} − (${pB} ÷ ${dB}) = ${gbp(cB)}`, `use fraction ${nB}/${dB}`],
+        [`${win} is cheaper by ${gbp(Math.abs(cA - cB))}`, '']
+      ]);
+    }
+    const base = pick([60, 80, 100, 120, 150]), pA = pick([20, 25, 30]), pB1 = pA - 10, pB2 = 10;
+    const cA = rnd(base * (1 - pA / 100), 2), cB = rnd(base * (1 - pB1 / 100) * (1 - pB2 / 100), 2);
+    return choice(`A £${base} coat is discounted. <b>Shop A</b> takes <b>${pA}% off</b>. <b>Shop B</b> takes <b>${pB1}% off</b>, then an extra <b>${pB2}% off</b> the sale price. Which is cheaper?`, 'Shop A', ['Shop B', 'They cost the same'], [
+      [`Shop A: £${base} × ${ns(1 - pA / 100)} = ${gbp(cA)}`, `single ${pA}% drop`],
+      [`Shop B: £${base} × ${ns(1 - pB1 / 100)} × ${ns(1 - pB2 / 100)} = ${gbp(cB)}`, `combined multiplier ${ns(rnd((1 - pB1 / 100) * (1 - pB2 / 100), 4))}`],
+      [`Shop A is cheaper by ${gbp(cB - cA)}`, 'two discounts do not simply add']
+    ]);
+  }}
+];
+
+/* ---------- MTH 4-07b: 4 skills ---------- */
+GEN['MTH 4-07b'] = [
+  { t: 'Add & subtract fractions', f: L => {
+    const pairs = L === 1 ? [[2, 4], [3, 6], [2, 8], [4, 8], [5, 10], [3, 9]] : [[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [3, 8], [5, 6], [4, 9], [6, 8]];
+    if (L === 3 && _rand() < .45) {
+      const [d1, d2, d3] = pick([[2, 3, 6], [3, 4, 6], [2, 5, 10], [3, 4, 12], [4, 5, 10]]);
+      const a = cop(d1), b = cop(d2), c = cop(d3), D = lcm(lcm(d1, d2), d3);
+      const A = a * D / d1, B = b * D / d2, C = c * D / d3;
+      const sub = A + B > C;
+      const n = sub ? A + B - C : A + B + C;
+      return fracQ(`Work out <b>${fhtml(a + '/' + d1)} + ${fhtml(b + '/' + d2)} ${sub ? '−' : '+'} ${fhtml(c + '/' + d3)}</b> in simplest form.`, n, D, [
+        [`common denominator = ${D}`, `LCM of ${d1}, ${d2} and ${d3}`],
+        [`${A}/${D} + ${B}/${D} ${sub ? '−' : '+'} ${C}/${D} = ${n}/${D}`, 'combine numerators'],
+        [`= ${mixed(n, D)}`, 'simplify']
+      ]);
+    }
+    const [d1, d2] = pick(pairs);
+    let a = cop(d1), b = cop(d2), D = lcm(d1, d2), A = a * D / d1, B = b * D / d2;
+    const sub = _rand() < .5 && A !== B;
+    let p = a, q = b, D1 = d1, D2 = d2, P = A, Q2 = B;
+    if (sub && A < B) { [p, q, D1, D2, P, Q2] = [b, a, d2, d1, B, A]; }
+    const n = sub ? P - Q2 : P + Q2;
+    return fracQ(`Work out <b>${fhtml(p + '/' + D1)} ${sub ? '−' : '+'} ${fhtml(q + '/' + D2)}</b> in simplest form.`, n, D, [
+      [`LCD of ${D1} and ${D2} is ${D}`, 'lowest common denominator'],
+      [`${P}/${D} ${sub ? '−' : '+'} ${Q2}/${D} = ${n}/${D}`, 'convert both fractions'],
+      [`= ${mixed(n, D)}`, 'simplify']
+    ]);
+  }},
+  { t: 'Add & subtract mixed numbers', f: L => {
+    const dens = L === 1 ? [2, 3, 4, 5, 6] : [2, 3, 4, 5, 6, 8];
+    let d1 = pick(dens), d2 = pick(dens);
+    while (d1 === d2 && L > 1) d2 = pick(dens);
+    let a = cop(d1), b = cop(d2), w1 = ri(1, 4), w2 = ri(1, 3);
+    const D = lcm(d1, d2);
+    let sub = L === 3 ? true : (L === 2 && _rand() < .5);
+    if (L === 3) {
+      // force borrowing: a/d1 < b/d2 and w1 > w2
+      let tries = 0;
+      while (a * d2 >= b * d1 && tries++ < 30) { d1 = pick([3, 4, 5, 6, 8]); d2 = pick([2, 3, 4, 5, 6]); a = cop(d1); b = cop(d2); }
+      if (a * d2 >= b * d1) { d1 = 4; a = 1; d2 = 3; b = 2; }
+      w2 = ri(1, 3); w1 = w2 + ri(1, 3);
+    }
+    const Lc = lcm(d1, d2), imp1 = w1 * d1 + a, imp2 = w2 * d2 + b;
+    let N1 = imp1 * Lc / d1, N2 = imp2 * Lc / d2;
+    if (sub && N1 <= N2) { [w1, w2] = [w2 + 2, w1]; const i1 = w1 * d1 + a, i2 = w2 * d2 + b; N1 = i1 * Lc / d1; N2 = i2 * Lc / d2; }
+    const fImp1 = w1 * d1 + a, fImp2 = w2 * d2 + b;
+    const res = sub ? N1 - N2 : N1 + N2;
+    return fracQ(`Work out <b>${w1} ${fhtml(a + '/' + d1)} ${sub ? '−' : '+'} ${w2} ${fhtml(b + '/' + d2)}</b>. Give your answer as a mixed number in simplest form.`, res, Lc, [
+      [`= ${fImp1}/${d1} ${sub ? '−' : '+'} ${fImp2}/${d2}`, 'convert to improper fractions'],
+      [`= ${N1}/${Lc} ${sub ? '−' : '+'} ${N2}/${Lc} = ${res}/${Lc}`, `common denominator ${Lc}`],
+      [`= ${mixed(res, Lc)}`, 'simplify to mixed number']
+    ], { form: 'mixed' });
+  }},
+  { t: 'Multiply proper fractions', f: L => {
+    if (L === 1) {
+      const d1 = pick([2, 3, 4, 5]), d2 = pick([3, 4, 5, 6]), a = cop(d1), b = cop(d2);
+      const n = a * b, d = d1 * d2;
+      return fracQ(`Work out <b>${fhtml(a + '/' + d1)} × ${fhtml(b + '/' + d2)}</b> in simplest form.`, n, d, [
+        [`(${a} × ${b}) / (${d1} × ${d2}) = ${n}/${d}`, 'top × top, bottom × bottom'],
+        [`= ${fr(n, d)}`, gcd(n, d) > 1 ? `divide top and bottom by ${gcd(n, d)}` : 'already in simplest form']
+      ]);
+    }
+    if (L === 2) {
+      const pairs = [[2, 3, 3, 5], [3, 4, 2, 9], [4, 5, 5, 8], [3, 8, 4, 9], [5, 6, 3, 10], [2, 7, 7, 10], [5, 9, 3, 10], [4, 9, 3, 8], [6, 7, 7, 9]];
+      const [a, d1, b, d2] = pick(pairs);
+      const g1 = gcd(a, d2), g2 = gcd(b, d1);
+      const ca = a / g1, cd2 = d2 / g1, cb = b / g2, cd1 = d1 / g2;
+      const n = ca * cb, d = cd1 * cd2;
+      return fracQ(`Work out <b>${fhtml(a + '/' + d1)} × ${fhtml(b + '/' + d2)}</b> in simplest form.`, n, d, [
+        [`cross-cancel: ${ca}/${cd1} × ${cb}/${cd2}`, `${g1 > 1 ? `÷${g1}` : ''}${g1 > 1 && g2 > 1 ? ' and ' : ''}${g2 > 1 ? `÷${g2}` : ''}`],
+        [`= ${n}/${d}${gcd(n, d) > 1 ? ' = ' + fr(n, d) : ''}`, 'multiply across and simplify']
+      ]);
+    }
+    const trips = [[2, 3, 3, 4, 4, 5], [3, 5, 5, 6, 4, 9], [2, 5, 5, 8, 4, 7], [3, 4, 8, 9, 3, 5], [4, 5, 3, 8, 5, 6]];
+    const [a, d1, b, d2, c, d3] = pick(trips);
+    const n = a * b * c, d = d1 * d2 * d3;
+    return fracQ(`Work out <b>${fhtml(a + '/' + d1)} × ${fhtml(b + '/' + d2)} × ${fhtml(c + '/' + d3)}</b> in simplest form.`, n, d, [
+      [`(${a} × ${b} × ${c}) / (${d1} × ${d2} × ${d3}) = ${n}/${d}`, 'or cross-cancel matching factors first'],
+      [`= ${fr(n, d)}`, `divide top and bottom by ${gcd(n, d)}`]
+    ]);
+  }},
+  { t: 'Multiply mixed numbers', f: L => {
+    if (L === 1) {
+      const d = pick([2, 3, 4, 5]), a = cop(d), w = ri(1, 3), k = ri(2, 5);
+      const imp = w * d + a, n = imp * k;
+      return fracQ(`Work out <b>${w} ${fhtml(a + '/' + d)} × ${k}</b>. Give your answer in simplest form (mixed number or whole number).`, n, d, [
+        [`${w} ${a}/${d} = ${imp}/${d}`, 'change to an improper fraction'],
+        [`${imp}/${d} × ${k}/1 = ${n}/${d}`, 'multiply top × top'],
+        [`= ${mixed(n, d)}`, 'simplify']
+      ], { form: 'mixed' });
+    }
+    if (L === 2) {
+      const d1 = pick([2, 3, 4, 5]), a = cop(d1), w1 = ri(1, 3);
+      const d2 = pick([3, 4, 5, 6]), b = cop(d2);
+      const imp1 = w1 * d1 + a, n = imp1 * b, d = d1 * d2;
+      return fracQ(`Work out <b>${w1} ${fhtml(a + '/' + d1)} × ${fhtml(b + '/' + d2)}</b> in simplest form.`, n, d, [
+        [`${w1} ${a}/${d1} = ${imp1}/${d1}`, 'convert mixed number first'],
+        [`${imp1}/${d1} × ${b}/${d2} = ${n}/${d}`, 'multiply across (cross-cancel if possible)'],
+        [`= ${mixed(n, d)}`, 'simplify']
+      ]);
+    }
+    const d1 = pick([2, 3, 4, 5]), d2 = pick([2, 3, 4, 6]), a = cop(d1), b = cop(d2), w1 = ri(1, 3), w2 = ri(1, 2);
+    const imp1 = w1 * d1 + a, imp2 = w2 * d2 + b, n = imp1 * imp2, d = d1 * d2;
+    const ctx = _rand() < .45;
+    const q = ctx
+      ? `A rectangle measures <b>${w1} ${fhtml(a + '/' + d1)} m</b> by <b>${w2} ${fhtml(b + '/' + d2)} m</b>. Find its area (m²) as a mixed number in simplest form.`
+      : `Work out <b>${w1} ${fhtml(a + '/' + d1)} × ${w2} ${fhtml(b + '/' + d2)}</b>. Give your answer as a mixed number in simplest form.`;
+    return fracQ(q, n, d, [
+      [`= ${imp1}/${d1} × ${imp2}/${d2}`, 'convert both mixed numbers to improper fractions'],
+      [`= ${n}/${d}`, 'multiply tops and bottoms (cross-cancel if possible)'],
+      [`= ${mixed(n, d)}`, 'simplify to a mixed number']
+    ], { form: 'mixed' });
+  }}
+];
+
+/* ---------- MNU 4-08a: 4 skills ---------- */
+GEN['MNU 4-08a'] = [
+  { t: 'Direct proportion (unitary)', f: L => {
+    if (L === 1) {
+      const a = ri(3, 8), unit = ri(2, 9); let b = ri(4, 12); while (b === a) b = ri(4, 12);
+      return { q: `<b>${a}</b> cinema tickets cost <b>£${a * unit}</b>. How much do <b>${b}</b> tickets cost (£)?`, a: [b * unit], sol: [[`1 ticket = £${a * unit} ÷ ${a} = £${unit}`, 'unitary method: find 1'], [`${b} tickets = £${unit} × ${b} = £${b * unit}`, 'multiply by target']] };
+    }
+    if (L === 2) {
+      const a = pick([4, 5, 6, 8]), per = pick([1.25, 1.5, 1.8, 2.25, 2.4, 3.5]);
+      let b = ri(3, 13); while (b === a) b = ri(3, 13);
+      const c1 = rnd(a * per, 2), c2 = rnd(b * per, 2);
+      return { q: `<b>${a}</b> notebooks cost <b>${gbp(c1)}</b>. How much do <b>${b}</b> notebooks cost (£)?`, a: [dp(c2, 2), c2], tol: 0.006, sol: [[`1 notebook = ${gbp(c1)} ÷ ${a} = ${gbp(per)}`, 'divide by ' + a], [`${b} notebooks = ${gbp(per)} × ${b} = ${gbp(c2)}`, 'multiply by ' + b]] };
+    }
+    const a = pick([6, 7, 8, 9, 12]), per = pick([1.35, 1.45, 1.75, 2.15, 2.65, 3.25]);
+    let b = ri(5, 18); while (b === a) b = ri(5, 18);
+    const c1 = rnd(a * per, 2), c2 = rnd(b * per, 2);
+    return { q: `<b>${a} metres</b> of copper cable cost <b>${gbp(c1)}</b>. Find the cost of <b>${b} metres</b> (£, to 2 d.p.).`, a: [dp(c2, 2)], tol: 0.006, sol: [[`1 metre = ${gbp(c1)} ÷ ${a} = ${gbp(per)}`, 'find unit price'], [`${b} metres = ${gbp(per)} × ${b} = ${gbp(c2)}`, '']] };
+  }},
+  { t: 'Inverse proportion (workers & time)', f: L => {
+    if (L === 1) {
+      const sets = [[2, 6, 4], [3, 8, 6], [4, 6, 8], [2, 10, 5], [3, 4, 6], [5, 6, 3], [4, 9, 6]];
+      const [a, t1, b] = pick(sets), tot = a * t1, t2 = tot / b;
+      return { q: `<b>${a} painters</b> take <b>${t1} hours</b> to paint a room. How many hours would <b>${b} painters</b> take (at the same rate)?`, a: [t2], sol: [[`total work = ${a} × ${t1} = ${tot} painter-hours`, 'inverse: multiply to find total'], [`${tot} ÷ ${b} = ${t2} hours`, 'divide by new number of painters']] };
+    }
+    if (L === 2) {
+      const sets = [[6, 10, 4], [5, 12, 8], [4, 15, 6], [8, 9, 6], [6, 14, 7], [9, 8, 12], [5, 9, 6]];
+      const [a, t1, b] = pick(sets), tot = a * t1, t2 = rnd(tot / b, 2);
+      return { q: `<b>${a} builders</b> take <b>${t1} days</b> to build a wall. How many days would <b>${b} builders</b> take?`, a: [t2], sol: [[`total work = ${a} × ${t1} = ${tot} builder-days`, 'inverse proportion: constant product'], [`${tot} ÷ ${b} = ${ns(t2)} days`, '']] };
+    }
+    const sets = [[4, 15, 6], [5, 12, 4], [6, 10, 5], [3, 20, 12], [8, 9, 6], [4, 18, 9]];
+    const [a, t1, t2] = pick(sets), tot = a * t1, b = tot / t2;
+    return { q: `<b>${a} water pumps</b> can empty a swimming pool in <b>${t1} hours</b>. How many pumps are needed to empty it in <b>${t2} hours</b>?`, a: [b], sol: [[`total pumping = ${a} × ${t1} = ${tot} pump-hours`, 'constant work required'], [`${tot} ÷ ${t2} = ${b} pumps`, 'more pumps needed for less time']] };
+  }},
+  { t: 'Inverse proportion (speed & journeys)', f: L => {
+    if (L === 1) {
+      const sets = [[40, 3, 60], [30, 4, 60], [50, 4, 40], [60, 2, 40], [20, 6, 30], [45, 4, 60]];
+      const [v1, t1, v2] = pick(sets), d = v1 * t1, t2 = rnd(d / v2, 2);
+      return { q: `A car travelling at <b>${v1} mph</b> takes <b>${t1} hours</b> for a journey. How many hours would the same journey take at <b>${v2} mph</b>?`, a: [t2], sol: [[`distance = ${v1} × ${t1} = ${d} miles`, 'faster speed means less time (inverse)'], [`time = ${d} ÷ ${v2} = ${ns(t2)} hours`, '']] };
+    }
+    if (L === 2) {
+      const sets = [[15, 4, 3], [48, 5, 4], [45, 4, 3], [60, 3, 4], [40, 5, 4], [36, 5, 3]];
+      const [v1, t1, t2] = pick(sets), d = v1 * t1, v2 = rnd(d / t2, 2);
+      return { q: `A journey takes <b>${t1} hours</b> at <b>${v1} km/h</b>. What speed (km/h) is needed to complete it in <b>${t2} hours</b>?`, a: [v2], sol: [[`distance = ${v1} × ${t1} = ${d} km`, 'speed × time stays constant'], [`speed = ${d} ÷ ${t2} = ${ns(v2)} km/h`, '']] };
+    }
+    const sets = [[60, 2.5, 50], [80, 2.5, 100], [50, 3, 60], [48, 2.5, 60], [72, 2.5, 60], [60, 3.5, 70]];
+    const [v1, t1, v2] = pick(sets), d = rnd(v1 * t1, 2), t2 = rnd(d / v2, 2);
+    return { q: `A train takes <b>${t1} hours</b> at an average speed of <b>${v1} mph</b>. How many hours would it take at <b>${v2} mph</b>?`, a: [t2], sol: [[`distance = ${v1} × ${t1} = ${ns(d)} miles`, 'constant distance'], [`time = ${ns(d)} ÷ ${v2} = ${ns(t2)} hours`, '']] };
+  }},
+  { t: 'Direct or inverse? (context)', f: L => {
+    if (L === 1) {
+      const bank = [
+        ['Number of identical T-shirts bought and total cost', 'Direct proportion', 'Double the T-shirts → double the cost.'],
+        ['Number of workers sharing a job and time taken', 'Inverse proportion', 'Double the workers → half the time.'],
+        ['Speed of a car and time taken for a fixed journey', 'Inverse proportion', 'Double the speed → half the time.'],
+        ['Amount of flour needed and number of cakes baked', 'Direct proportion', 'Double the cakes → double the flour.'],
+        ['Number of identical taps filling a bath and time to fill it', 'Inverse proportion', 'Double the taps → half the time.'],
+        ['Your age and your height', 'Neither', 'Doubling your age does not double or halve your height.']
+      ];
+      const [q, right, why] = pick(bank);
+      const opts = ['Direct proportion', 'Inverse proportion', 'Neither'].filter(x => x !== right);
+      return choice(`Which relationship links: <b>${q}</b>?`, right, opts, [[right, why]]);
+    }
+    if (L === 2) {
+      if (_rand() < .5) {
+        const a = pick([4, 6, 8, 10]), d1 = pick([6, 9, 12, 15]), b = pick([3, 4, 5, 6, 8, 12].filter(x => x !== a && (a * d1) % x === 0));
+        const tot = a * d1, d2 = tot / b;
+        return { q: `A camp has enough food to feed <b>${a} hikers</b> for <b>${d1} days</b>. How many days will the same food last <b>${b} hikers</b>?`, a: [d2], sol: [[`more hikers → fewer days (inverse proportion)`, ''], [`total rations = ${a} × ${d1} = ${tot} hiker-days`, ''], [`${tot} ÷ ${b} = ${d2} days`, '']] };
+      }
+      const a = pick([3, 4, 5, 6]), per = pick([15, 20, 25, 35, 40]); let b = ri(4, 11); while (b === a) b = ri(4, 11);
+      return { q: `A printer prints <b>${a * per} leaflets</b> in <b>${a} minutes</b>. How many leaflets can it print in <b>${b} minutes</b>?`, a: [b * per], sol: [[`more minutes → more leaflets (direct proportion)`, ''], [`1 minute = ${a * per} ÷ ${a} = ${per} leaflets`, ''], [`${b} minutes = ${per} × ${b} = ${b * per} leaflets`, '']] };
+    }
+    const sets = [[12, 10, 3], [8, 15, 4], [10, 12, 5], [9, 8, 3], [6, 15, 3], [15, 8, 5]];
+    const [a, d1, add] = pick(sets), b = a + add, tot = a * d1, d2 = tot / b;
+    return { q: `An expedition has food for <b>${a} explorers</b> for <b>${d1} days</b>. If <b>${add} more explorers</b> join before they set off, how many days will the food last?`, a: [d2], sol: [[`new number of explorers = ${a} + ${add} = ${b}`, 'read carefully: ' + add + ' MORE join'], [`total rations = ${a} × ${d1} = ${tot} explorer-days`, 'inverse proportion'], [`${tot} ÷ ${b} = ${d2} days`, '']] };
+  }}
+];
+
+/* =====================================================================
+   MODEL 1: PERCENTAGE INCREASE, DECREASE & MULTIPLIERS (MNU 4-07a)
+   ===================================================================== */
+onDraw(function () {
+  const A = +byId('pctAmt').value;
+  const p = +byId('pctChg').value;
+  const yrs = +byId('pctYrs').value;
+  byId('pctAmtV').textContent = '£' + A;
+  byId('pctChgV').textContent = (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + '%';
+  byId('pctYrsV').textContent = yrs + (yrs === 1 ? ' year' : ' years');
+
+  const m = rnd(1 + p / 100, 4);
+  const vals = [];
+  for (let i = 0; i <= yrs; i++) vals.push(rnd(A * Math.pow(m, i), 2));
+  const fin = vals[yrs], diff = rnd(fin - A, 2);
+  const overallPct = rnd((Math.pow(m, yrs) - 1) * 100, 1);
+
+  const ink = mcss('--ink'), mut = mcss('--muted'), acc = mcss('--accent'), one = mcss('--one'), bad = mcss('--bad'), line = mcss('--line'), sunk = mcss('--surface-2');
+  const ringCol = p >= 0 ? acc : bad;
+
+  // Left: multiplier ring (cx=76, cy=105, r=52)
+  const C = 2 * Math.PI * 52;
+  const frac = clamp(m / 1.6, 0.08, 1);
+  let g = `<circle cx="76" cy="105" r="52" fill="${sunk}" stroke="${line}" stroke-width="10"/>`;
+  g += `<circle cx="76" cy="105" r="52" fill="none" stroke="${ringCol}" stroke-width="10" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 76 105)"/>`;
+  g += `<text x="76" y="100" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="19" font-weight="800" fill="${ink}">× ${m.toFixed(2)}</text>`;
+  g += `<text x="76" y="120" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ringCol}">${100 + p}% of start</text>`;
+  g += `<text x="76" y="182" text-anchor="middle" font-size="11" fill="${mut}">multiplier</text>`;
+
+  // Right: bar chart of Start, Yr 1 .. Yr n
+  const bx = 158, bwArea = 288, baseY = 182, topY = 34, maxH = baseY - topY;
+  const maxV = Math.max(...vals, A * 1.15, 1);
+  const nBars = vals.length;
+  const slot = bwArea / nBars;
+  const barW = Math.min(40, slot - 10);
+
+  g += `<line x1="${bx - 6}" y1="${baseY}" x2="${bx + bwArea + 4}" y2="${baseY}" stroke="${line}" stroke-width="1.5"/>`;
+  vals.forEach((v, i) => {
+    const h = Math.max(4, (v / maxV) * maxH);
+    const x = bx + i * slot + (slot - barW) / 2;
+    const y = baseY - h;
+    const fill = i === 0 ? mut : (i === yrs ? ringCol : one);
+    const op = i === 0 ? '.55' : (i === yrs ? '.92' : '.68');
+    g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${fill}" fill-opacity="${op}"/>`;
+    g += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="10.5" font-weight="700" fill="${ink}">£${v >= 1000 ? Math.round(v) : v.toFixed(v % 1 ? 2 : 0)}</text>`;
+    g += `<text x="${(x + barW / 2).toFixed(1)}" y="${baseY + 16}" text-anchor="middle" font-size="11" fill="${mut}">${i === 0 ? 'Start' : 'Yr ' + i}</text>`;
+  });
+  g += `<text x="${bx + bwArea / 2}" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="${mut}">Each step multiplies by ${m.toFixed(2)}</text>`;
+
+  byId('pctSvg').innerHTML = g;
+
+  const signP = p >= 0 ? `+ ${p}%` : `− ${Math.abs(p)}%`;
+  const simpleP = p * yrs;
+  const rows = [
+    [`100% ${signP} = ${100 + p}% → multiplier = <strong>${m.toFixed(2)}</strong>`, 'divide by 100'],
+    [`£${A} × ${m.toFixed(2)}${yrs > 1 ? sup(yrs) : ''} = <strong>${gbp(fin)}</strong>`, yrs > 1 ? `repeated ${yrs} times` : 'one step'],
+    [`Total change: <strong>${diff >= 0 ? '+' : '−'}${gbp(Math.abs(diff))}</strong> (${overallPct >= 0 ? '+' : '−'}${Math.abs(overallPct)}%)`, yrs > 1 && p !== 0 ? `simple ${yrs} × ${Math.abs(p)}% would be ${Math.abs(simpleP)}%` : '']
+  ];
+  byId('pctSteps').innerHTML = steps(rows);
+});
+['pctAmt', 'pctChg', 'pctYrs'].forEach(id => byId(id).addEventListener('input', redrawAll));
+byId('pctPresets').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  byId('pctAmt').value = b.dataset.a; byId('pctChg').value = b.dataset.c; byId('pctYrs').value = b.dataset.y;
+  redrawAll();
+});
+
+worked('fdpSeg', 'fdpSteps', 'fdpNote', [
+  { k: 'Fraction shortcut', s: [['Find 25% of £64', '25% = 1/4'], ['£64 ÷ 4 = <strong>£16</strong>', 'faster than multiplying by 0.25']], n: 'Use simple fractions (½, ¼, ¾, ⅕, ⅓) for quick mental checks.' },
+  { k: 'Decimal multiplier', s: [['Increase £80 by 17.5%', '117.5% = 1.175'], ['£80 × 1.175 = <strong>£94.00</strong>', 'one calculator keystroke']], n: 'Use decimals when the percentage is awkward or repeated.' },
+  { k: 'Best-value decision', s: [['Shop A: 25% off £48 → ¾ × 48 = <strong>£36</strong>', 'keep 75%'], ['Shop B: ⅓ off £51 → ⅔ × 51 = <strong>£34</strong>', 'keep ⅔'], ['Shop B saves £2', 'compare final prices']], n: 'Convert each offer using whichever form (fraction or decimal) fits the numbers cleanly.' }
+]);
+
+/* =====================================================================
+   MODEL 2: ADDING & SUBTRACTING FRACTIONS & MIXED NUMBERS (MTH 4-07b)
+   ===================================================================== */
+let addOpVal = '+';
+byId('addOp').addEventListener('click', e => {
+  const b = e.target.closest('button[data-op]'); if (!b) return;
+  addOpVal = b.dataset.op;
+  $$('#addOp button').forEach(x => x.classList.toggle('on', x === b));
+  redrawAll();
+});
+byId('addPresets').addEventListener('click', e => {
+  const b = e.target.closest('button[data-p]'); if (!b) return;
+  const [w1, n1, d1, op, w2, n2, d2] = b.dataset.p.split(',');
+  byId('a1d').value = d1; byId('a1n').max = +d1 - 1; byId('a1n').value = n1; byId('a1w').value = w1;
+  byId('a2d').value = d2; byId('a2n').max = +d2 - 1; byId('a2n').value = n2; byId('a2w').value = w2;
+  addOpVal = op;
+  $$('#addOp button').forEach(x => x.classList.toggle('on', x.dataset.op === op));
+  redrawAll();
+});
+
+const fmtMixTxt = (w, n, d) => w > 0 ? `${w} ${n}/${d}` : `${n}/${d}`;
+
+onDraw(function () {
+  const d1 = +byId('a1d').value; byId('a1n').max = d1 - 1;
+  const n1 = Math.min(+byId('a1n').value, d1 - 1); byId('a1n').value = n1;
+  const w1 = +byId('a1w').value;
+
+  const d2 = +byId('a2d').value; byId('a2n').max = d2 - 1;
+  const n2 = Math.min(+byId('a2n').value, d2 - 1); byId('a2n').value = n2;
+  const w2 = +byId('a2w').value;
+
+  byId('a1wv').textContent = w1; byId('a1nv').textContent = n1; byId('a1dv').textContent = d1;
+  byId('a2wv').textContent = w2; byId('a2nv').textContent = n2; byId('a2dv').textContent = d2;
+  byId('a1Lab').textContent = fmtMixTxt(w1, n1, d1);
+  byId('a2Lab').textContent = fmtMixTxt(w2, n2, d2);
+
+  const imp1 = w1 * d1 + n1, imp2 = w2 * d2 + n2;
+  const L = lcm(d1, d2);
+  const N1 = imp1 * (L / d1), N2 = imp2 * (L / d2);
+  const minus = addOpVal === '-';
+  const res = minus ? N1 - N2 : N1 + N2;
+
+  const ink = mcss('--ink'), mut = mcss('--muted'), acc = mcss('--accent'), one = mcss('--one'), bad = mcss('--bad'), surf = mcss('--surface'), line = mcss('--line');
+  const maxVal = Math.max(imp1 / d1, imp2 / d2, Math.abs(res) / L, 1);
+  const maxWholes = Math.max(1, Math.ceil(maxVal));
+  const x0 = 64, totalW = 382, unitW = totalW / maxWholes, barH = 30;
+
+  const drawBar = (y, label, totalLcdParts, origDen, fillFn) => {
+    let s = `<text x="6" y="${y + 20}" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="700" fill="${ink}">${label}</text>`;
+    const partW = unitW / L;
+    const totalSlots = maxWholes * L;
+    // background units
+    s += `<rect x="${x0}" y="${y}" width="${totalW}" height="${barH}" rx="4" fill="${surf}" stroke="${line}"/>`;
+    for (let i = 0; i < totalSlots; i++) {
+      const f = fillFn(i);
+      if (f) s += `<rect x="${(x0 + i * partW).toFixed(2)}" y="${y}" width="${partW.toFixed(2)}" height="${barH}" fill="${f.c}" fill-opacity="${f.o}"/>`;
+    }
+    // faint LCD ticks
+    if (partW >= 3.2) {
+      for (let i = 1; i < totalSlots; i++) {
+        s += `<line x1="${(x0 + i * partW).toFixed(2)}" y1="${y}" x2="${(x0 + i * partW).toFixed(2)}" y2="${y + barH}" stroke="${mut}" stroke-opacity=".28" stroke-width="0.8"/>`;
+      }
+    }
+    // original denominator ticks
+    if (origDen) {
+      const origW = unitW / origDen;
+      for (let i = 1; i < maxWholes * origDen; i++) {
+        s += `<line x1="${(x0 + i * origW).toFixed(2)}" y1="${y}" x2="${(x0 + i * origW).toFixed(2)}" y2="${y + barH}" stroke="${ink}" stroke-opacity=".45" stroke-width="1.2"/>`;
+      }
+    }
+    // bold whole-unit boundaries
+    for (let u = 0; u <= maxWholes; u++) {
+      const ux = (x0 + u * unitW).toFixed(2);
+      s += `<line x1="${ux}" y1="${y - 3}" x2="${ux}" y2="${y + barH + 3}" stroke="${ink}" stroke-width="2.2"/>`;
+    }
+    return s;
+  };
+
+  let g = `<text x="${x0}" y="15" font-size="11" fill="${mut}">Scale: 0 to ${maxWholes} wholes · each whole split into LCD = ${L} equal parts</text>`;
+  g += drawBar(24, fmtMixTxt(w1, n1, d1), N1, d1, i => i < N1 ? { c: acc, o: 0.78 } : null);
+  g += drawBar(74, (minus ? '− ' : '+ ') + fmtMixTxt(w2, n2, d2), N2, d2, i => i < N2 ? { c: one, o: 0.78 } : null);
+
+  if (res >= 0) {
+    g += drawBar(138, '= ' + mixed(res, L), res, L <= 16 ? L : 0, i => {
+      if (!minus) {
+        if (i < N1) return { c: acc, o: 0.78 };
+        if (i < N1 + N2) return { c: one, o: 0.78 };
+        return null;
+      }
+      if (i < res) return { c: acc, o: 0.82 };
+      if (i < N1) return { c: bad, o: 0.24 };
+      return null;
+    });
+    if (minus && N2 > 0) {
+      const midTaken = x0 + (res + N2 / 2) * (unitW / L);
+      g += `<text x="${Math.min(430, Math.max(x0 + 36, midTaken)).toFixed(1)}" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="${bad}">taken away (${N2}/${L})</text>`;
+    }
+  } else {
+    g += `<rect x="${x0}" y="138" width="${totalW}" height="${barH + 10}" rx="8" fill="${bad}" fill-opacity=".12" stroke="${bad}" stroke-width="1.5"/>`;
+    g += `<text x="${x0 + totalW / 2}" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="${bad}">Second number is bigger → negative result: −${mixed(Math.abs(res), L)}</text>`;
+  }
+
+  // Whole number ruler along bottom
+  for (let u = 0; u <= maxWholes; u++) {
+    g += `<text x="${(x0 + u * unitW).toFixed(1)}" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="${mut}">${u}</text>`;
+  }
+  byId('addSvg').innerHTML = g;
+
+  const sym = minus ? '−' : '+';
+  const [sn, sd] = fsimp(Math.abs(res), L);
+  const resSign = res < 0 ? '−' : '';
+  const exactMixed = res === 0 ? '0' : resSign + mixed(Math.abs(res), L);
+  const gDiv = gcd(Math.abs(res), L);
+  const rows = [];
+  if (w1 > 0 || w2 > 0) {
+    rows.push([`${fmtMixTxt(w1, n1, d1)} ${sym} ${fmtMixTxt(w2, n2, d2)} = ${imp1}/${d1} ${sym} ${imp2}/${d2}`, 'convert to improper fractions']);
+  }
+  rows.push([`= ${N1}/${L} ${sym} ${N2}/${L}`, `LCD of ${d1} and ${d2} is ${L}`]);
+  rows.push([`= ${res < 0 ? '−' + Math.abs(res) : res}/${L}`, `${minus ? 'subtract' : 'add'} the tops only`]);
+  if (gDiv > 1 && res !== 0) {
+    rows.push([`= ${resSign}${sn}/${sd}`, `simplify (÷ ${gDiv})`]);
+  }
+  rows.push([`= <strong>${exactMixed}</strong>`, res === 0 ? 'exact' : (sd === 1 ? 'whole number' : (Math.abs(sn) > sd ? 'simplest mixed number' : 'simplest form'))]);
+  byId('addSteps').innerHTML = steps(rows);
+});
+['a1w', 'a1n', 'a1d', 'a2w', 'a2n', 'a2d'].forEach(id => byId(id).addEventListener('input', redrawAll));
+
+/* =====================================================================
+   MODEL 3: MULTIPLYING FRACTIONS & MIXED NUMBERS (MTH 4-07b)
+   ===================================================================== */
+byId('mulPresets').addEventListener('click', e => {
+  const b = e.target.closest('button[data-p]'); if (!b) return;
+  const [w1, n1, d1, w2, n2, d2] = b.dataset.p.split(',');
+  byId('m1d').value = d1; byId('m1n').max = +d1 - 1; byId('m1n').value = n1; byId('m1w').value = w1;
+  byId('m2d').value = d2; byId('m2n').max = +d2 - 1; byId('m2n').value = n2; byId('m2w').value = w2;
+  redrawAll();
+});
+
+onDraw(function () {
+  const d1 = +byId('m1d').value; byId('m1n').max = d1 - 1;
+  const n1 = Math.min(+byId('m1n').value, d1 - 1); byId('m1n').value = n1;
+  const w1 = +byId('m1w').value;
+
+  const d2 = +byId('m2d').value; byId('m2n').max = d2 - 1;
+  const n2 = Math.min(+byId('m2n').value, d2 - 1); byId('m2n').value = n2;
+  const w2 = +byId('m2w').value;
+
+  byId('m1wv').textContent = w1; byId('m1nv').textContent = n1; byId('m1dv').textContent = d1;
+  byId('m2wv').textContent = w2; byId('m2nv').textContent = n2; byId('m2dv').textContent = d2;
+  byId('m1Lab').textContent = fmtMixTxt(w1, n1, d1);
+  byId('m2Lab').textContent = fmtMixTxt(w2, n2, d2);
+
+  const imp1 = w1 * d1 + n1, imp2 = w2 * d2 + n2;
+  const uW = w1 + 1, uH = w2 + 1;
+  const cols = uW * d1, rowsN = uH * d2;
+
+  const ink = mcss('--ink'), mut = mcss('--muted'), acc = mcss('--accent'), one = mcss('--one'), surf = mcss('--surface'), line = mcss('--line');
+  // Keep cells square-ish by fitting uW x uH units nicely inside 350 x 186
+  const unitPx = Math.min(350 / uW, 186 / uH);
+  const gridW = uW * unitPx, gridH = uH * unitPx;
+  const gx = 78 + (350 - gridW) / 2, gy = 40;
+  const cw = unitPx / d1, ch = unitPx / d2;
+
+  let g = '';
+  for (let r = 0; r < rowsN; r++) {
+    for (let c = 0; c < cols; c++) {
+      const inRect = c < imp1 && r < imp2;
+      const inWhole = c < w1 * d1 && r < w2 * d2;
+      const fill = inRect ? (inWhole ? acc : one) : surf;
+      const op = inRect ? (inWhole ? 0.72 : 0.52) : 1;
+      g += `<rect x="${(gx + c * cw).toFixed(2)}" y="${(gy + r * ch).toFixed(2)}" width="${cw.toFixed(2)}" height="${ch.toFixed(2)}" fill="${fill}" fill-opacity="${op}" stroke="${line}" stroke-width="0.9"/>`;
+    }
+  }
+  // Highlight the product rectangle outline
+  g += `<rect x="${gx.toFixed(2)}" y="${gy.toFixed(2)}" width="${(imp1 * cw).toFixed(2)}" height="${(imp2 * ch).toFixed(2)}" fill="none" stroke="${acc}" stroke-width="3"/>`;
+
+  // Bold 1x1 unit square lines
+  for (let u = 0; u <= uW; u++) {
+    const x = (gx + u * unitPx).toFixed(2);
+    g += `<line x1="${x}" y1="${gy}" x2="${x}" y2="${(gy + gridH).toFixed(2)}" stroke="${ink}" stroke-width="2"/>`;
+  }
+  for (let u = 0; u <= uH; u++) {
+    const y = (gy + u * unitPx).toFixed(2);
+    g += `<line x1="${gx}" y1="${y}" x2="${(gx + gridW).toFixed(2)}" y2="${y}" stroke="${ink}" stroke-width="2"/>`;
+  }
+
+  // Dimension labels
+  g += `<text x="${(gx + (imp1 * cw) / 2).toFixed(1)}" y="${gy - 12}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="13.5" font-weight="800" fill="${acc}">${fmtMixTxt(w1, n1, d1)} = ${imp1}/${d1}</text>`;
+  g += `<text x="${(gx - 10).toFixed(1)}" y="${(gy + (imp2 * ch) / 2 + 5).toFixed(1)}" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="13.5" font-weight="800" fill="${acc}">${fmtMixTxt(w2, n2, d2)}</text>`;
+  g += `<text x="${(gx - 10).toFixed(1)}" y="${(gy + (imp2 * ch) / 2 + 21).toFixed(1)}" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11.5" fill="${mut}">= ${imp2}/${d2}</text>`;
+
+  const rawN = imp1 * imp2, rawD = d1 * d2;
+  g += `<text x="230" y="${(gy + gridH + 22).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">${rawN} shaded cells ÷ ${rawD} cells per whole = ${mixed(rawN, rawD)}</text>`;
+  if (w1 > 0 && w2 > 0) {
+    g += `<text x="230" y="${(gy + gridH + 38).toFixed(1)}" text-anchor="middle" font-size="10.8" fill="${mut}">Green = whole × whole (${w1 * w2}) · Amber = fractional strip pieces</text>`;
+  }
+  byId('mulSvg').setAttribute('viewBox', `0 0 460 ${Math.round(gy + gridH + 46)}`);
+  byId('mulSvg').innerHTML = g;
+
+  // Cross-cancelling calculation
+  const g1 = gcd(imp1, d2), g2 = gcd(imp2, d1);
+  const c1 = imp1 / g1, cd2 = d2 / g1, c2 = imp2 / g2, cd1 = d1 / g2;
+  const prodN = c1 * c2, prodD = cd1 * cd2;
+  const rows = [];
+  if (w1 > 0 || w2 > 0) {
+    rows.push([`${fmtMixTxt(w1, n1, d1)} × ${fmtMixTxt(w2, n2, d2)} = ${imp1}/${d1} × ${imp2}/${d2}`, 'change mixed numbers to improper']);
+  } else {
+    rows.push([`${imp1}/${d1} × ${imp2}/${d2}`, 'multiply proper fractions']);
+  }
+  if (g1 > 1 || g2 > 1) {
+    const notes = [];
+    if (g1 > 1) notes.push(`${imp1} & ${d2} ÷ ${g1}`);
+    if (g2 > 1) notes.push(`${imp2} & ${d1} ÷ ${g2}`);
+    rows.push([`cross-cancel → ${c1}/${cd1} × ${c2}/${cd2}`, notes.join('; ')]);
+  } else {
+    rows.push(['no diagonal factors to cross-cancel', 'multiply straight across']);
+  }
+  rows.push([`= (${c1} × ${c2}) / (${cd1} × ${cd2}) = ${prodN}/${prodD}`, 'top × top, bottom × bottom']);
+  rows.push([`= <strong>${mixed(prodN, prodD)}</strong>`, prodD === 1 ? 'whole number' : (prodN > prodD ? 'simplest mixed number' : 'simplest form')]);
+  byId('mulSteps').innerHTML = steps(rows);
+});
+['m1w', 'm1n', 'm1d', 'm2w', 'm2n', 'm2d'].forEach(id => byId(id).addEventListener('input', redrawAll));
+
+/* =====================================================================
+   MODEL 4: DIRECT & INVERSE PROPORTION (MNU 4-08a)
+   ===================================================================== */
+let ppModeVal = 'dir';
+byId('ppMode').addEventListener('click', e => {
+  const b = e.target.closest('button[data-pm]'); if (!b) return;
+  ppModeVal = b.dataset.pm;
+  $$('#ppMode button').forEach(x => x.classList.toggle('on', x === b));
+  const A = byId('ppA'), B = byId('ppB'), K = byId('ppK');
+  if (ppModeVal === 'dir') {
+    A.min = 2; A.max = 10; A.step = 1; A.value = 4;
+    B.min = 1; B.max = 12; B.step = 1; B.value = 7;
+    K.min = 1; K.max = 4; K.step = 0.5; K.value = 1.5;
+  } else {
+    A.min = 1; A.max = 12; A.step = 1; A.value = 3;
+    B.min = 1; B.max = 12; B.step = 1; B.value = 6;
+    K.min = 12; K.max = 48; K.step = 6; K.value = 24;
+  }
+  redrawAll();
+});
+
+onDraw(function () {
+  const a = +byId('ppA').value;
+  const b = +byId('ppB').value;
+  const k = +byId('ppK').value;
+  const ink = mcss('--ink'), mut = mcss('--muted'), acc = mcss('--accent'), one = mcss('--one'), x2 = mcss('--x2'), line = mcss('--line'), sunk = mcss('--surface-2');
+
+  if (ppModeVal === 'dir') {
+    const ya = rnd(a * k, 2), yb = rnd(b * k, 2);
+    byId('ppCtx').innerHTML = `<b>Fuel cost:</b> ${a} litres cost ${gbp(ya)}. How much do ${b} litres cost?`;
+    byId('ppALab').textContent = 'Given litres (a)'; byId('ppAV').textContent = a + ' L';
+    byId('ppBLab').textContent = 'Target litres (b)'; byId('ppBV').textContent = b + ' L';
+    byId('ppKLab').textContent = 'Price per litre (k)'; byId('ppKV').textContent = gbp(k) + '/L';
+
+    // Coordinate graph on left (x: 48..285, y: 24..184) + unitary arrow box on right
+    const gx0 = 50, gx1 = 275, gy0 = 182, gy1 = 28;
+    const maxX = 12, maxY = Math.max(12 * k, 12);
+    const sx = x => gx0 + (x / maxX) * (gx1 - gx0);
+    const sy = y => gy0 - (y / maxY) * (gy0 - gy1);
+
+    let g = `<line x1="${gx0}" y1="${gy0}" x2="${gx1 + 8}" y2="${gy0}" stroke="${ink}" stroke-width="1.6"/>`;
+    g += `<line x1="${gx0}" y1="${gy0}" x2="${gx0}" y2="${gy1 - 6}" stroke="${ink}" stroke-width="1.6"/>`;
+    // Grid ticks
+    for (let t = 2; t <= 12; t += 2) {
+      g += `<line x1="${sx(t).toFixed(1)}" y1="${gy0}" x2="${sx(t).toFixed(1)}" y2="${gy0 + 4}" stroke="${mut}"/>`;
+      g += `<text x="${sx(t).toFixed(1)}" y="${gy0 + 16}" text-anchor="middle" font-size="10" fill="${mut}">${t}</text>`;
+    }
+    g += `<text x="${(gx0 + gx1) / 2}" y="${gy0 + 32}" text-anchor="middle" font-size="11" font-weight="700" fill="${mut}">Litres (x)</text>`;
+    g += `<text x="14" y="${(gy0 + gy1) / 2}" text-anchor="middle" font-size="11" font-weight="700" fill="${mut}" transform="rotate(-90 14 ${(gy0 + gy1) / 2})">Cost (£)</text>`;
+    g += `<text x="${gx0 - 6}" y="${gy0 + 4}" text-anchor="end" font-size="10" fill="${mut}">0</text>`;
+    g += `<text x="${gx0 - 6}" y="${sy(maxY).toFixed(1)}" text-anchor="end" font-size="10" fill="${mut}">£${Math.round(maxY)}</text>`;
+
+    // Line y = k*x through origin
+    g += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(12)}" y2="${sy(12 * k)}" stroke="${acc}" stroke-width="3"/>`;
+    // Point A
+    g += `<line x1="${sx(a).toFixed(1)}" y1="${gy0}" x2="${sx(a).toFixed(1)}" y2="${sy(ya).toFixed(1)}" stroke="${one}" stroke-dasharray="4 3"/>`;
+    g += `<line x1="${gx0}" y1="${sy(ya).toFixed(1)}" x2="${sx(a).toFixed(1)}" y2="${sy(ya).toFixed(1)}" stroke="${one}" stroke-dasharray="4 3"/>`;
+    g += `<circle cx="${sx(a).toFixed(1)}" cy="${sy(ya).toFixed(1)}" r="5.5" fill="${one}" stroke="#fff" stroke-width="1.5"/>`;
+    // Point B
+    g += `<line x1="${sx(b).toFixed(1)}" y1="${gy0}" x2="${sx(b).toFixed(1)}" y2="${sy(yb).toFixed(1)}" stroke="${acc}" stroke-dasharray="4 3"/>`;
+    g += `<line x1="${gx0}" y1="${sy(yb).toFixed(1)}" x2="${sx(b).toFixed(1)}" y2="${sy(yb).toFixed(1)}" stroke="${acc}" stroke-dasharray="4 3"/>`;
+    g += `<circle cx="${sx(b).toFixed(1)}" cy="${sy(yb).toFixed(1)}" r="6" fill="${acc}" stroke="#fff" stroke-width="1.5"/>`;
+    g += `<text x="${gx0 + 8}" y="22" font-size="11.5" font-weight="700" fill="${acc}">Straight line through (0, 0)</text>`;
+
+    // Right panel: Unitary method flow
+    const rx = 296;
+    g += `<rect x="${rx}" y="24" width="152" height="196" rx="10" fill="${sunk}" stroke="${line}"/>`;
+    g += `<text x="${rx + 76}" y="44" text-anchor="middle" font-size="11.5" font-weight="800" fill="${ink}">Unitary method</text>`;
+    g += `<rect x="${rx + 12}" y="54" width="128" height="32" rx="7" fill="${one}" fill-opacity=".18" stroke="${one}"/>`;
+    g += `<text x="${rx + 76}" y="74" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="${ink}">${a} L → ${gbp(ya)}</text>`;
+    g += `<text x="${rx + 76}" y="102" text-anchor="middle" font-size="11.5" font-weight="800" fill="${mut}">↓ ÷ ${a}</text>`;
+    g += `<rect x="${rx + 12}" y="110" width="128" height="32" rx="7" fill="${line}" fill-opacity=".35" stroke="${mut}"/>`;
+    g += `<text x="${rx + 76}" y="130" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="${ink}">1 L → ${gbp(k)}</text>`;
+    g += `<text x="${rx + 76}" y="158" text-anchor="middle" font-size="11.5" font-weight="800" fill="${acc}">↓ × ${b}</text>`;
+    g += `<rect x="${rx + 12}" y="166" width="128" height="34" rx="7" fill="${acc}" fill-opacity=".22" stroke="${acc}" stroke-width="1.8"/>`;
+    g += `<text x="${rx + 76}" y="187" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12.5" font-weight="800" fill="${ink}">${b} L → ${gbp(yb)}</text>`;
+
+    byId('ppSvg').innerHTML = g;
+    byId('ppSteps').innerHTML = steps([
+      [`${a} litres → ${gbp(ya)}`, 'given'],
+      [`1 litre → ${gbp(ya)} ÷ ${a} = ${gbp(k)}`, 'find 1 (divide by ' + a + ')'],
+      [`${b} litres → ${gbp(k)} × ${b} = <strong>${gbp(yb)}</strong>`, 'multiply by ' + b],
+      [`Constant ratio: y ÷ x = ${gbp(k)} per litre`, 'direct proportion']
+    ]);
+  } else {
+    const ta = rnd(k / a, 2), tb = rnd(k / b, 2);
+    byId('ppCtx').innerHTML = `<b>Painting a wall:</b> ${a} painter${a > 1 ? 's' : ''} take ${ns(ta)} hours. How long do ${b} painter${b > 1 ? 's' : ''} take?`;
+    byId('ppALab').textContent = 'Given painters (a)'; byId('ppAV').textContent = a + (a === 1 ? ' painter' : ' painters');
+    byId('ppBLab').textContent = 'New painters (b)'; byId('ppBV').textContent = b + (b === 1 ? ' painter' : ' painters');
+    byId('ppKLab').textContent = 'Total work (k)'; byId('ppKV').textContent = k + ' painter-hrs';
+
+    const gx0 = 50, gx1 = 260, gy0 = 182, gy1 = 28;
+    const maxX = 12, maxY = k;
+    const sx = x => gx0 + (x / maxX) * (gx1 - gx0);
+    const sy = y => gy0 - (Math.min(y, maxY) / maxY) * (gy0 - gy1);
+
+    let g = `<line x1="${gx0}" y1="${gy0}" x2="${gx1 + 8}" y2="${gy0}" stroke="${ink}" stroke-width="1.6"/>`;
+    g += `<line x1="${gx0}" y1="${gy0}" x2="${gx0}" y2="${gy1 - 6}" stroke="${ink}" stroke-width="1.6"/>`;
+    for (let t = 2; t <= 12; t += 2) {
+      g += `<line x1="${sx(t).toFixed(1)}" y1="${gy0}" x2="${sx(t).toFixed(1)}" y2="${gy0 + 4}" stroke="${mut}"/>`;
+      g += `<text x="${sx(t).toFixed(1)}" y="${gy0 + 16}" text-anchor="middle" font-size="10" fill="${mut}">${t}</text>`;
+    }
+    g += `<text x="${(gx0 + gx1) / 2}" y="${gy0 + 32}" text-anchor="middle" font-size="11" font-weight="700" fill="${mut}">Painters (x)</text>`;
+    g += `<text x="14" y="${(gy0 + gy1) / 2}" text-anchor="middle" font-size="11" font-weight="700" fill="${mut}" transform="rotate(-90 14 ${(gy0 + gy1) / 2})">Hours (y)</text>`;
+    g += `<text x="${gx0 - 6}" y="${gy0 + 4}" text-anchor="end" font-size="10" fill="${mut}">0</text>`;
+    g += `<text x="${gx0 - 6}" y="${sy(maxY).toFixed(1)}" text-anchor="end" font-size="10" fill="${mut}">${maxY}h</text>`;
+
+    // Curve y = k / x
+    let dPath = '';
+    for (let i = 0; i <= 44; i++) {
+      const x = 1 + (i / 44) * 11, y = k / x;
+      dPath += (i === 0 ? 'M' : 'L') + sx(x).toFixed(1) + ',' + sy(y).toFixed(1) + ' ';
+    }
+    g += `<path d="${dPath}" fill="none" stroke="${x2}" stroke-width="3"/>`;
+    // Points A and B
+    g += `<line x1="${sx(a).toFixed(1)}" y1="${gy0}" x2="${sx(a).toFixed(1)}" y2="${sy(ta).toFixed(1)}" stroke="${one}" stroke-dasharray="4 3"/>`;
+    g += `<circle cx="${sx(a).toFixed(1)}" cy="${sy(ta).toFixed(1)}" r="5.5" fill="${one}" stroke="#fff" stroke-width="1.5"/>`;
+    g += `<line x1="${sx(b).toFixed(1)}" y1="${gy0}" x2="${sx(b).toFixed(1)}" y2="${sy(tb).toFixed(1)}" stroke="${acc}" stroke-dasharray="4 3"/>`;
+    g += `<circle cx="${sx(b).toFixed(1)}" cy="${sy(tb).toFixed(1)}" r="6" fill="${acc}" stroke="#fff" stroke-width="1.5"/>`;
+    g += `<text x="${gx0 + 8}" y="22" font-size="11.5" font-weight="700" fill="${x2}">Downward curve: x × y = ${k}</text>`;
+
+    // Right panel: Time bar comparison
+    const rx = 282, rw = 166;
+    g += `<rect x="${rx}" y="24" width="${rw}" height="196" rx="10" fill="${sunk}" stroke="${line}"/>`;
+    g += `<text x="${rx + rw / 2}" y="44" text-anchor="middle" font-size="11.5" font-weight="800" fill="${ink}">Time taken comparison</text>`;
+    const maxBar = Math.max(ta, tb, 1), barMaxW = rw - 24;
+    g += `<text x="${rx + 12}" y="68" font-size="11.5" font-weight="700" fill="${one}">${a} painter${a > 1 ? 's' : ''}: ${ns(ta)} h</text>`;
+    g += `<rect x="${rx + 12}" y="75" width="${Math.max(10, (ta / maxBar) * barMaxW).toFixed(1)}" height="24" rx="5" fill="${one}" fill-opacity=".8"/>`;
+    g += `<text x="${rx + 12}" y="124" font-size="11.5" font-weight="700" fill="${acc}">${b} painter${b > 1 ? 's' : ''}: ${ns(tb)} h</text>`;
+    g += `<rect x="${rx + 12}" y="131" width="${Math.max(10, (tb / maxBar) * barMaxW).toFixed(1)}" height="24" rx="5" fill="${acc}" fill-opacity=".85"/>`;
+    g += `<text x="${rx + rw / 2}" y="182" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11.5" font-weight="700" fill="${x2}">${a} × ${ns(ta)} = ${k}</text>`;
+    g += `<text x="${rx + rw / 2}" y="200" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11.5" font-weight="700" fill="${x2}">${b} × ${ns(tb)} = ${k}</text>`;
+
+    byId('ppSvg').innerHTML = g;
+    byId('ppSteps').innerHTML = steps([
+      [`${a} painter${a > 1 ? 's' : ''} take ${ns(ta)} hours`, 'given'],
+      [`Total work = ${a} × ${ns(ta)} = ${k} painter-hours`, 'multiply to find constant total'],
+      [`${b} painter${b > 1 ? 's' : ''} → ${k} ÷ ${b} = <strong>${ns(tb)} hours</strong>`, 'divide total by ' + b],
+      [b > a ? 'More painters → less time ✓' : b < a ? 'Fewer painters → more time ✓' : 'Same painters → same time', 'sanity check']
+    ]);
+  }
+});
+['ppA', 'ppB', 'ppK'].forEach(id => byId(id).addEventListener('input', redrawAll));
+
+/* =====================================================================
+   SECTION 5: CHECK YOURSELF (12 typed-answer questions)
+   ===================================================================== */
+practice('qz', [
+  ['Write the decimal multiplier for a 15% increase.', ['1.15']],
+  ['Write the decimal multiplier for an 8% decrease.', ['0.92', '.92']],
+  ['Increase £240 by 12% using a multiplier (£).', ['268.80', '268.8']],
+  ['£500 earns 10% compound interest per year for 2 years. Find the final amount (£).', ['605', '605.00']],
+  ['A £100 jacket rises by 20% then drops by 20%. What is the final price (£)?', ['96', '96.00']],
+  ['Work out 1 1/3 + 2 1/4 as a mixed number in simplest form.', ['3 7/12', '43/12']],
+  ['Work out 3 1/4 − 1 2/3 as a mixed number in simplest form.', ['1 7/12', '19/12']],
+  ['Work out 3/4 × 2/9 in simplest form.', ['1/6']],
+  ['Work out 1 1/2 × 2 1/3 as a mixed number in simplest form.', ['3 1/2', '7/2']],
+  ['5 pens cost £6.25. How much do 8 pens cost (£)?', ['10', '10.00']],
+  ['4 painters take 9 hours to paint a hall. How many hours would 6 painters take?', ['6']],
+  ['A car takes 3 hours at 50 mph. How many hours would the same journey take at 60 mph?', ['2.5', '2 1/2', '5/2']]
+]);
+
+/* =====================================================================
+   QUICK CHECK QUIZZES
+   ===================================================================== */
+quiz($('#pctQuiz'), [
+  { q: 'What is the decimal multiplier for a 7% decrease?', opts: ['0.93', '0.07', '1.07', '0.30'], a: 0, why: '100% − 7% = 93% = 0.93.' },
+  { q: '£400 grows by 5% each year for 3 years. Which calculation finds the final value?', opts: ['400 × 1.05³', '400 × 1.15', '400 × 0.05 × 3', '400 × 1.5³'], a: 0, why: 'Each year multiplies by 1.05, so 3 years is 400 × 1.05³.' },
+  { q: 'A price rises by 20% and then falls by 20%. Compared to the start, it is…', opts: ['4% lower', 'back to the same price', '4% higher', '20% lower'], a: 0, why: '1.20 × 0.80 = 0.96, which is 96% — 4% lower.' },
+  { q: 'Shop A: 25% off £48. Shop B: ⅓ off £51. Which is cheaper?', opts: ['Shop B (£34)', 'Shop A (£36)', 'They cost the same', 'Shop A (£12)'], a: 0, why: 'Shop A is ¾ × 48 = £36; Shop B is ⅔ × 51 = £34.' }
+]);
+
+quiz($('#addQuiz'), [
+  { q: 'What is the lowest common denominator (LCD) of 1/6 and 3/8?', opts: ['24', '48', '14', '8'], a: 0, why: 'Multiples of 8: 8, 16, 24 — and 6 divides into 24.' },
+  { q: '2 1/3 + 1 1/2 equals…', opts: ['3 5/6', '3 2/5', '3 1/6', '4 1/6'], a: 0, why: '7/3 + 3/2 = 14/6 + 9/6 = 23/6 = 3 5/6.' },
+  { q: '3 1/4 − 1 2/3 equals…', opts: ['1 7/12', '2 5/12', '2 1/12', '1 5/12'], a: 0, why: '13/4 − 5/3 = 39/12 − 20/12 = 19/12 = 1 7/12.' }
+]);
+
+quiz($('#mulQuiz'), [
+  { q: 'Work out 2/3 × 3/4 in simplest form.', opts: ['1/2', '6/7', '5/12', '8/9'], a: 0, why: 'Cross-cancel the 3s, then 2/4 simplifies to 1/2.' },
+  { q: 'To multiply 1 1/2 × 2 1/3, what should you do first?', opts: ['Change both to improper fractions (3/2 × 7/3)', 'Multiply 1 × 2 and 1/2 × 1/3 separately', 'Find a common denominator of 6', 'Add the numerators'], a: 0, why: 'Always convert mixed numbers to improper fractions first: 3/2 × 7/3 = 7/2 = 3 1/2.' },
+  { q: 'Work out 2 1/4 × 1 1/3.', opts: ['3', '2 1/12', '3 1/4', '2 1/3'], a: 0, why: '9/4 × 4/3: cross-cancel the 4s and divide 9 by 3 → 3.' }
+]);
+
+quiz($('#ppQuiz'), [
+  { q: '6 workers take 4 hours to lay paving. How long do 3 workers take?', opts: ['8 hours', '2 hours', '12 hours', '6 hours'], a: 0, why: 'Inverse proportion: 6 × 4 = 24 worker-hours, so 24 ÷ 3 = 8 hours.' },
+  { q: '5 litres of fuel cost £7.50. How much do 8 litres cost?', opts: ['£12.00', '£4.69', '£10.50', '£15.00'], a: 0, why: 'Direct proportion: 1 litre = £1.50, so 8 litres = 8 × £1.50 = £12.00.' },
+  { q: 'Which pair is in INVERSE proportion?', opts: ['Speed and journey time for a fixed distance', 'Number of apples bought and total cost', 'Hours worked and wages earned', 'Kilometres and miles'], a: 0, why: 'Faster speed means shorter journey time — doubling speed halves time.' },
+  { q: 'A car takes 4 hours at 45 mph. How long at 60 mph?', opts: ['3 hours', '5.3 hours', '2 hours', '3.5 hours'], a: 0, why: 'Distance = 45 × 4 = 180 miles; 180 ÷ 60 = 3 hours.' }
+]);
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', prac: PAGE.key + '-prac', mast: PAGE.key + '-mast' };
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), prac: store.get(KEYS.prac, { sec: [], st: {} }), mast: store.get(KEYS.mast, {}) };
+  if (!MEM.prac.sec) MEM.prac = { sec: [], st: {} };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Practice: endless questions ---------- */
+const SKILLS = PAGE.codes.flatMap(c => (GEN[c] || []).map((s, i) => ({ t: s.t, f: s.f, id: c + '#' + i, code: c })));
+const qHTML = (Q, name) => Q.opts ? `<div class="seg mq-opts" role="group" data-name="${name}">${Q.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div>` : `<input class="num-in mq-in" id="${name}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Your answer">`;
+const solHTML = Q => `<div class="steps">${steps((Q.sol || []).map(s => Array.isArray(s) ? s : [s, '']))}</div><p class="small" style="margin:.4em 0 0">Answer: <b>${shownAns(Q)}</b></p>`;
+(() => {
+  if (!SKILLS.length) return;
+  let level = 2, cur = null, done = false, pickVal = null;
+  const P = () => PROG.MEM.prac, st = id => (P().st[id] = P().st[id] || [0, 0, 0]);
+  const sel = $('#prSkill');
+  sel.innerHTML = `<option value="">All skills, mixed</option>` + SKILLS.map((s, i) => `<option value="${i}">${s.t}</option>`).join('');
+  const drawSkills = () => {
+    const sec = new Set(P().sec);
+    $('#prSkills').innerHTML = SKILLS.map((s, i) => { const [r, t] = st(s.id); return `<button type="button" class="pr-sk${sec.has(s.id) ? ' sec' : ''}" data-i="${i}">${sec.has(s.id) ? '✓ ' : ''}${s.t}<span>${r}/${t}</span></button>`; }).join('');
+    const n = SKILLS.filter(s => sec.has(s.id)).length;
+    $('#prBar').style.width = (n / SKILLS.length * 100) + '%'; $('#prStat').textContent = `${n} of ${SKILLS.length} skills secure`;
+  };
+  const next = () => {
+    const sec = new Set(P().sec);
+    let i = sel.value === '' ? null : +sel.value;
+    if (i === null) { const open = SKILLS.map((s, k) => k).filter(k => !sec.has(SKILLS[k].id)); i = open.length && Math.random() < .75 ? pick(open) : ri(0, SKILLS.length - 1); }
+    const s = SKILLS[i]; cur = { s, Q: s.f(level) }; done = false; pickVal = null;
+    $('#prTopic').textContent = s.t + ' · ' + ['', 'Starter', 'Core', 'Exam style'][level];
+    $('#prQ').innerHTML = cur.Q.q; $('#prA').innerHTML = qHTML(cur.Q, 'prIn');
+    $('#prFb').textContent = ''; $('#prFb').className = 'fb'; $('#prSol').innerHTML = ''; $('#prCheck').disabled = false;
+    const inp = $('#prIn'); if (inp) { inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done ? next() : check(); } }); }
+  };
+  const check = () => {
+    if (done || !cur) return;
+    const raw = cur.Q.opts ? pickVal : $('#prIn').value; if (raw === null || raw === '') return;
+    const ok = gcheck(cur.Q, raw), a = st(cur.s.id); done = true;
+    a[1]++; if (ok) { a[0]++; a[2]++; } else a[2] = 0;
+    const sec = new Set(P().sec); let newly = false;
+    if (ok && level >= 2 && a[2] >= 3 && !sec.has(cur.s.id)) { sec.add(cur.s.id); newly = true; }
+    PROG.put('prac', { sec: [...sec], st: P().st });
+    const fb = $('#prFb'); fb.className = 'fb ' + (ok ? 'good' : 'bad');
+    fb.textContent = ok ? (newly ? '✓ Correct! Three in a row: skill secure 🎉' : `✓ Correct!${a[2] > 1 ? ' ' + a[2] + ' in a row.' : ''}`) : '✗ Not quite. Here is a worked solution:';
+    if (!ok) $('#prSol').innerHTML = solHTML(cur.Q);
+    if (cur.Q.opts) $$('#prA .mq-opts button').forEach((b, k) => { b.classList.toggle('good', k === cur.Q.a); b.classList.toggle('bad', k === +raw && !ok); });
+    drawSkills(); $('#prNext').focus();
+  };
+  $('#prA').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || done) return; pickVal = b.dataset.k; $$('#prA .mq-opts button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#prCheck').onclick = check; $('#prNext').onclick = next;
+  $('#prLevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; level = +b.dataset.l; $$('#prLevel button').forEach(x => x.classList.toggle('on', x === b)); next(); });
+  sel.onchange = next;
+  $('#prSkills').addEventListener('click', e => { const b = e.target.closest('.pr-sk'); if (!b) return; sel.value = b.dataset.i; next(); $('#prQ').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  window.PRQ = () => cur && cur.Q;
+  PROG.onLoad(drawSkills); drawSkills(); next();
+})();
+
+/* ---------- 8. Mastery test: 10 questions ---------- */
+(() => {
+  if (!SKILLS.length) return;
+  const LV = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
+  let QS = [], marked = false;
+  const M = () => PROG.MEM.mast;
+  const make = seed => seeded(seed, () => { let order = []; while (order.length < 10) order = order.concat(shuf(SKILLS.map((s, i) => i))); return LV.map((l, k) => ({ s: SKILLS[order[k]], Q: SKILLS[order[k]].f(l), l })); });
+  const render = () => {
+    if (!M().seed) PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} }));
+    QS = make(M().seed); marked = false; const ans = M().ans || {};
+    $('#mList').innerHTML = QS.map((x, i) => `<div class="mq" data-i="${i}"><div class="mq-h"><span class="mq-n">${i + 1}</span><span class="mq-l">${x.s.t} · ${['', 'Starter', 'Core', 'Exam style'][x.l]}</span><span class="mark" id="mMark${i}"></span></div><div class="mq-q">${x.Q.q}</div><div class="mq-a">${qHTML(x.Q, 'mIn' + i)}</div><div class="mq-sol" id="mSol${i}"></div></div>`).join('');
+    QS.forEach((x, i) => { const v = ans[i]; if (v == null) return; if (x.Q.opts) { const b = $(`#mList .mq[data-i="${i}"] .mq-opts button[data-k="${v}"]`); if (b) b.classList.add('on'); } else $('#mIn' + i).value = v; });
+    $('#mResult').style.display = 'none'; count();
+    $('#mBest').textContent = M().best != null ? `Best so far: ${M().best}%` : 'Not taken yet';
+  };
+  const count = () => { const a = M().ans || {}, n = QS.filter((x, i) => a[i] != null && a[i] !== '').length; $('#mProg').style.width = n * 10 + '%'; $('#mCount').textContent = `${n} / 10 answered`; };
+  const setAns = (i, v) => { const a = Object.assign({}, M().ans || {}); a[i] = v; PROG.put('mast', Object.assign({}, M(), { ans: a })); count(); };
+  $('#mList').addEventListener('input', e => { const m = e.target.id.match(/^mIn(\d+)$/); if (m) setAns(+m[1], e.target.value); });
+  $('#mList').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || marked) return; const i = +b.closest('.mq').dataset.i; $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b)); setAns(i, b.dataset.k); });
+  const mark = () => {
+    marked = true; const a = M().ans || {}; let ok = 0;
+    QS.forEach((x, i) => {
+      const v = a[i], good = v != null && v !== '' && gcheck(x.Q, v); if (good) ok++;
+      const mk = $('#mMark' + i); mk.textContent = good ? '✓' : '✗'; mk.className = 'mark ' + (good ? 'ok' : 'no');
+      $('#mSol' + i).innerHTML = good ? '' : solHTML(x.Q);
+      if (x.Q.opts) $$(`#mList .mq[data-i="${i}"] .mq-opts button`).forEach((b, k) => { b.classList.toggle('good', k === x.Q.a); b.classList.toggle('bad', String(k) === String(v) && !good); });
+    });
+    const pct = ok * 10, best = Math.max(pct, M().best || 0);
+    PROG.put('mast', Object.assign({}, M(), { last: pct, best }));
+    const msg = pct >= 90 ? 'Outstanding: you have mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 70 ? 'Great work. Study the worked solutions for the ones you missed, then try a new test.' : pct >= 50 ? 'Good effort. Use Practice on the skills you dropped, then try a new test.' : 'Keep going! Work through the models and Practice above, then try again.';
+    const R2 = $('#mResult'); R2.style.display = ''; R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / 10 (${pct}%)</h3><p style="margin:.4em 0 0">${msg}</p>`;
+    $('#mBest').textContent = `Best so far: ${best}%`; R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  window.MQ = () => QS.map(x => x.Q);
+  $('#mCheck').onclick = mark;
+  $('#mNew').onclick = () => { PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} })); render(); $('#mastery').scrollIntoView({ behavior: 'smooth' }); };
+  PROG.onLoad(render); render();
+})();
+
+$('#chipCards').textContent = SKILLS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crude Oil and Hydrocarbons Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#b45309; --accent-soft:#fef3c7; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#f6ad55; --accent-soft:#3b2310; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#f6ad55; --accent-soft:#3b2310; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+:root[data-theme="dark"] .btn.primary{color:#1a0d05}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#1a0d05}}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#fef3c7 0%,#f6ad55 18%,#b45309 45%,#5c2b0e 74%,#1a0d05 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-35px;bottom:-35px;width:360px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-110px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+.grid2>*{min-width:0}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.35rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Property meter bars */
+.meter-list{display:grid;gap:8px;margin-top:10px}
+.meter-row{display:grid;grid-template-columns:96px 1fr 78px;gap:8px;align-items:center;font-size:.86rem}
+.meter-track{height:10px;border-radius:5px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.meter-fill{height:100%;border-radius:4px;transition:width .25s}
+.meter-val{text-align:right;font-weight:700;color:var(--ink-2);font-size:.8rem}
+
+/* Compact table inside cards/info */
+table.mini{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
+table.mini th,table.mini td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
+table.mini th{color:var(--ink-2);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.22rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Materials: Earth’s materials · Chemistry · Fourth Level</div>
+    <h1>Crude Oil &amp; Hydrocarbons</h1>
+    <p class="sub">Explore how thick black crude oil pumped from beneath the North Sea is separated by boiling point into fuels, plastics, medicines and road bitumen. Test how carbon chain length controls boiling point, viscosity and flammability, crack heavy chains into useful alkenes, and evaluate life beyond a finite resource.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-17a</span>
+      <span class="chip"><b>7</b> refinery fractions</span>
+      <span class="chip"><b>CₙH₂ₙ₊₂</b> alkanes</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 380 380" aria-hidden="true"><g id="heroTower"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#distillation">1 · Distillation tower</a>
+    <a href="#chains">2 · Chain length &amp; alkanes</a>
+    <a href="#cracking">3 · Cracking &amp; alkenes</a>
+    <a href="#products">4 · Products &amp; alternatives</a>
+    <a href="#sorter">5 · Fraction sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 FRACTIONAL DISTILLATION -->
+<section class="topic" id="distillation">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Fractional distillation tower</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-17a</span><span class="tag">Fourth Level</span><span class="tag">Physical separation</span></div>
+  <p class="lead"><b>Crude oil</b> is a dark, sticky, <b>finite</b> fossil fuel formed over millions of years from buried ancient marine organisms. It is a <b>mixture of hydrocarbons</b> — compounds made of <b>hydrogen and carbon only</b> — with many different carbon chain lengths. Raw crude oil is almost useless until it is separated into <b>fractions</b> (groups of hydrocarbons with similar boiling points) by <b>fractional distillation</b>.</p>
+
+  <div class="card">
+    <h3>Click a fraction in the column (or pick below)</h3>
+    <div class="seg" id="fracBtns" role="group" aria-label="Choose a crude oil fraction" style="margin-bottom:14px"></div>
+    <div class="grid2">
+      <svg class="scene" id="towerSvg" viewBox="0 0 420 340" role="img" aria-label="Interactive fractional distillation column showing temperature gradient from 350 degrees Celsius at the bottom to 25 degrees Celsius at the top"></svg>
+      <div class="info" id="towerInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Scottish context — North Sea to Grangemouth:</b> Crude oil extracted from beneath the North Sea is piped ashore to Scotland’s petrochemicals hub at <b>Grangemouth</b> on the Firth of Forth. Inside tall steel fractionating towers, crude oil is heated to around <b>350 °C</b> so most hydrocarbons vaporise, rise up the column, cool down, and <b>condense</b> on trays matching their boiling-point range.</div>
+  </div>
+</section>
+
+<!-- 2 CHAIN LENGTH & ALKANES -->
+<section class="topic" id="chains">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Chain length, alkanes &amp; properties</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-17a</span><span class="tag">Alkanes CₙH₂ₙ₊₂</span><span class="tag">Trends</span></div>
+  <p class="lead">Most hydrocarbons in crude oil belong to the <b>alkane</b> family. Alkanes are <b>saturated hydrocarbons</b>: every carbon–carbon bond is a single bond (C–C), and they share the general formula <b>CₙH₂ₙ₊₂</b>. As the carbon chain gets longer, stronger forces act between neighbouring molecules — raising boiling point, thickness (<b>viscosity</b>) and sootiness, while reducing volatility and flammability.</p>
+
+  <div class="card">
+    <div class="slider">
+      <div class="sl-head"><span>Carbon chain length (number of carbon atoms, <i>n</i>)</span><b id="chVal"></b></div>
+      <input type="range" id="chSlider" min="1" max="20" step="1" value="4">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="chSvg" viewBox="0 0 420 260" role="img" aria-label="Alkane molecular structure and chain length diagram"></svg>
+      <div class="info" id="chInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — common exam trap:</b> A <b>hydrocarbon</b> contains <b>hydrogen and carbon ONLY</b>. Ethanol (C₂H₅OH), glucose (C₆H₁₂O₆) and carbon dioxide (CO₂) all contain oxygen, so <b>none of them are hydrocarbons</b>! Also remember the first four alkanes: <b>M</b>ethane (CH₄), <b>E</b>thane (C₂H₆), <b>P</b>ropane (C₃H₈), <b>B</b>utane (C₄H₁₀) — <i>“Monsters Eat Peanut Butter”</i>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: distillation &amp; chain length</h3>
+    <div id="chainQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 CRACKING & ALKENES -->
+<section class="topic" id="cracking">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Cracking &amp; meeting demand</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-17a</span><span class="tag">Thermal &amp; catalytic cracking</span><span class="tag">Alkenes</span></div>
+  <p class="lead">Crude oil naturally contains far more heavy, long-chain fractions (like fuel oil) than society wants, and not enough short-chain petrol or chemical feedstocks. Refineries solve this by <b>cracking</b> — heating long-chain alkanes to a high temperature with a <b>catalyst</b> (or steam) so the big molecules break apart into a useful <b>shorter alkane</b> (for petrol) plus a reactive <b>alkene</b> (for making plastics).</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="crMode" role="group" aria-label="Cracking stage or test"></div>
+      <div class="seg" id="crEx" role="group" aria-label="Choose cracking reaction"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="crSvg" viewBox="0 0 420 275" role="img" aria-label="Interactive cracking reaction and bromine water test diagram"></svg>
+      <div class="info" id="crInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Testing for unsaturation (bromine water test):</b> Alkanes are <b>saturated</b> (only C–C single bonds), so orange-brown <b>bromine water stays orange-brown</b>. Alkenes like ethene (C₂H₄) are <b>unsaturated</b> (they have a C=C double bond), so they react immediately and turn bromine water <b>colourless</b>.</div>
+  </div>
+</section>
+
+<!-- 4 EVERYDAY PRODUCTS & ALTERNATIVES -->
+<section class="topic" id="products">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Everyday products &amp; finite alternatives</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-17a</span><span class="tag">Carbon compounds</span><span class="tag">Sustainability</span></div>
+  <p class="lead">Carbon can form four strong covalent bonds, allowing chains and rings of almost endless variety. That is why crude oil provides far more than just fuel — its fractions are transformed into thousands of everyday materials, from waterproof jackets and medical syringes to paracetamol and asphalt roads. Because crude oil is <b>finite</b> and burning it releases carbon dioxide (CO₂), chemists are also developing cleaner alternatives.</p>
+
+  <div class="card">
+    <h3>Explore everyday materials derived from crude oil</h3>
+    <div class="src-cards" id="prodCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="prodSvg" viewBox="0 0 420 240" role="img" aria-label="Everyday products derived from crude oil fractions"></svg>
+      <div class="info" id="prodInfo"></div>
+    </div>
+    <div style="margin-top:14px">
+      <p class="small muted" style="margin-bottom:8px">Crude oil is <b>finite</b> (non-renewable). Compare how we can reduce our reliance on it:</p>
+      <div class="seg" id="altBtns" role="group" aria-label="Alternatives to crude oil"></div>
+      <div class="callout" id="altBox" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: cracking, products &amp; sustainability</h3>
+    <div id="prodQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 FRACTION & PROPERTY SORTER -->
+<section class="topic" id="sorter">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Fraction &amp; property sorter</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-17a</span><span class="tag">Synthesis</span><span class="tag">Column trends</span></div>
+  <p class="lead">Put everything together. Sort each fraction or physical property clue into the part of the fractionating column where it belongs: the cool <b>top</b> (short chains), the warm <b>middle</b> (medium chains), or the hot <b>bottom</b> (long chains).</p>
+
+  <div class="card">
+    <h3>Sort the 9 clues into the fractionating column</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="fracSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: whole-topic mastery</h3>
+    <div id="sortQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-17a. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-17a: <i>I have explored how different materials can be derived from crude oil and their uses. I can explain the importance of carbon compounds in our lives.</i> · Benchmarks: fractional distillation of crude oil by boiling point; chain length and physical properties; alkanes, alkenes and cracking; at least three everyday products from crude oil fractions · Links: SCN 4-04b (fossil fuels), SCN 3-17b (extracting useful substances from Earth’s materials).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Royal Society of Chemistry (RSC Education); SQA National 4 &amp; National 5 Chemistry specifications. Industrial temperatures and chain ranges are typical refinery values.</p>
+    <p>S2 / S3 Science · Materials: Earth’s materials · Chemistry · Fourth Level · Related pages: <a href="SCN 4-04b - Planet Earth - Fossil Fuels Lab.html" class="otherlink" data-file="SCN 4-04b - Planet Earth - Fossil Fuels Lab.html">Fossil Fuels Lab (SCN 4-04b)</a> · <a href="SCN 3-17b - Earth's Materials - Extracting Useful Substances Lab.html" class="otherlink" data-file="SCN 3-17b - Earth's Materials - Extracting Useful Substances Lab.html">Extracting Useful Substances (SCN 3-17b)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "crude4", "name": "S2/S3 Crude Oil and Hydrocarbons Lab", "file": "crude4-progress.json", "topic": "crude oil and hydrocarbons", "emoji": "🛢️", "links": {}};
+
+const FLASHCARDS = [
+  ['Crude oil & distillation', 'What is a hydrocarbon?', 'A compound made of hydrogen and carbon atoms ONLY.'],
+  ['Crude oil & distillation', 'Why is ethanol (C₂H₅OH) NOT a hydrocarbon?', 'Because it contains oxygen as well as hydrogen and carbon.'],
+  ['Crude oil & distillation', 'What is crude oil?', 'A finite, dark mixture of many different hydrocarbons of varying carbon chain lengths, formed from ancient marine organisms.'],
+  ['Crude oil & distillation', 'What physical property does fractional distillation use to separate crude oil?', 'Boiling point — each fraction condenses at a different temperature inside the column.'],
+  ['Crude oil & distillation', 'How does temperature change inside a fractionating column?', 'It is very hot at the bottom (around 350 °C) and gets cooler towards the top (around 25 °C).'],
+  ['Crude oil & distillation', 'What is a fraction?', 'A group of hydrocarbons with similar carbon chain lengths and a narrow boiling-point range.'],
+  ['Alkanes & properties', 'What is the general formula of the alkanes?', 'CₙH₂ₙ₊₂ (where n is the number of carbon atoms).'],
+  ['Alkanes & properties', 'Name the first four alkanes and give their formulae.', 'Methane (CH₄), ethane (C₂H₆), propane (C₃H₈) and butane (C₄H₁₀).'],
+  ['Alkanes & properties', 'How does boiling point change as carbon chain length increases?', 'Boiling point increases because longer chains have stronger forces of attraction between molecules.'],
+  ['Alkanes & properties', 'What does viscosity mean, and how does it change down the column?', 'Viscosity is how thick (hard to pour) a liquid is. Longer-chain fractions at the bottom are much more viscous.'],
+  ['Alkanes & properties', 'How do flammability and sootiness change with chain length?', 'Short chains ignite easily and burn cleanly; long chains are harder to ignite and burn with a smoky, sooty flame.'],
+  ['Alkanes & properties', 'What does it mean to say alkanes are saturated hydrocarbons?', 'Every carbon–carbon bond in an alkane is a single covalent bond (C–C); no more hydrogen atoms can be added.'],
+  ['Cracking & alkenes', 'Why do oil refineries carry out cracking?', 'Crude oil has too many low-demand long chains and not enough high-demand petrol and plastic feedstocks. Cracking turns long chains into shorter, more useful ones.'],
+  ['Cracking & alkenes', 'What conditions are needed for catalytic cracking?', 'High temperature (around 500–600 °C) and a hot catalyst (such as aluminium oxide / zeolites) in the absence of air.'],
+  ['Cracking & alkenes', 'What two types of product are made when a long-chain alkane is cracked?', 'A shorter-chain alkane (useful for petrol) and one or more reactive alkenes (such as ethene, used to make plastics).'],
+  ['Cracking & alkenes', 'What is the difference between an alkane and an alkene?', 'Alkanes have only C–C single bonds (saturated); alkenes contain at least one C=C double bond (unsaturated).'],
+  ['Cracking & alkenes', 'How does bromine water distinguish an alkene from an alkane?', 'An alkene rapidly decolourises orange-brown bromine water to colourless; an alkane leaves it orange-brown.'],
+  ['Everyday products', 'Name the fraction used as bottled camping gas (LPG) and where it leaves the column.', 'Refinery gases (C₁–C₄), piped off as gases from the very top of the column.'],
+  ['Everyday products', 'What is the naphtha fraction mainly used for?', 'Chemical feedstock — cracked at plants like Grangemouth to produce plastics, medicines, solvents and detergents.'],
+  ['Everyday products', 'Which crude oil fraction fuels jet aircraft?', 'Kerosene (paraffin), boiling around 150–240 °C.'],
+  ['Everyday products', 'What are diesel oil and fuel oil used for?', 'Diesel fuels lorries, buses, trains and cars; thicker fuel oil powers large ships and some power stations.'],
+  ['Everyday products', 'What is bitumen and where is it collected?', 'A thick, black, tarry residue (>350 °C) drained from the bottom of the column, used for road surfacing and waterproof roofs.'],
+  ['Finite resources', 'Why is crude oil described as a finite resource?', 'It takes millions of years to form underground and is being used up far faster than nature can replace it.'],
+  ['Finite resources', 'What are the products of complete combustion of a hydrocarbon?', 'Carbon dioxide (CO₂) and water (H₂O), releasing heat energy.'],
+  ['Finite resources', 'Why is carbon monoxide (CO) formed during incomplete combustion dangerous?', 'When oxygen is limited, toxic, colourless, odourless CO forms and stops red blood cells carrying oxygen around the body.'],
+  ['Finite resources', 'Give two ways society can reduce reliance on crude oil.', 'Recycling plastics, switching to renewable-powered electric vehicles, or using plant-based biofuels (bioethanol and biodiesel).']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Crude oil & hydrocarbons', x: `Crude oil is a [[finite|renewable|infinite|man-made]] fossil fuel formed over millions of years from ancient marine organisms. It is a [[mixture|pure element|single compound|metal alloy]] of many different hydrocarbons. A hydrocarbon is a compound containing [[hydrogen and carbon only|carbon and oxygen only|hydrogen, carbon and oxygen|carbon and nitrogen]]. Ethanol (C₂H₅OH) is not a hydrocarbon because it contains [[oxygen|hydrogen|carbon|helium]]. Because crude oil is a mixture, its components can be separated by [[physical|nuclear|biological|explosive]] means without breaking covalent bonds.` },
+  { h: 'Fractional distillation', x: `Crude oil is separated into useful fractions by [[fractional distillation|filtration|evaporation|electrolysis]]. The oil is heated in a furnace to around [[350 °C|25 °C|100 °C|1500 °C]] so most of it vaporises and enters the bottom of the fractionating column. The column is hottest at the bottom and [[cooler|hotter|wider|darker]] towards the top. As vapours rise, each fraction [[condenses|freezes|dissolves|combusts]] on a tray when it reaches its own [[boiling point|melting mass|density|colour]].` },
+  { h: 'Chain length & alkanes', x: `Most hydrocarbons in crude oil are [[alkanes|alcohols|acids|salts]] with the general formula [[CₙH₂ₙ₊₂|CₙH₂ₙ|CₙHₙ|C₂Hₙ]]. The first four alkanes are methane, ethane, [[propane|pentane|ethene|ethanol]] and butane. As carbon chain length increases, the boiling point [[increases|decreases|stays constant|drops to zero]] and the liquid becomes more [[viscous|runny|flammable|volatile]].` },
+  { h: 'Cracking & alkenes', x: `Refineries break long, low-demand hydrocarbon chains into shorter, more useful molecules using [[cracking|condensation|freezing|neutralisation]]. This process uses a high temperature and a [[catalyst|magnet|solvent|acid]]. Cracking a long alkane produces a shorter alkane (for petrol) and a reactive [[alkene|metal|salt|noble gas]] such as ethene (C₂H₄). Alkenes are [[unsaturated|saturated|ionic|inert]] because they contain a C=C double bond. When shaken with orange-brown [[bromine water|limewater|universal indicator|salt water]], an alkene turns it colourless.` },
+  { h: 'Everyday products & sustainability', x: `At the very top of the column, [[refinery gases|bitumen|fuel oil|diesel]] are collected for bottled LPG heating and camping stoves. Jet aircraft burn [[kerosene|bitumen|methane|naphtha]], while the [[naphtha|bitumen|fuel oil|diesel]] fraction is a vital feedstock for plastics and medicines. At the bottom of the tower, black sticky [[bitumen|petrol|propane|kerosene]] is used to surface roads. Because burning hydrocarbons releases [[carbon dioxide|oxygen|nitrogen|helium]] and crude oil is finite, recycling plastics and developing renewable alternatives are essential.` }
+];
+
+const PAGE_CHECK = [
+  ['I can define a hydrocarbon (hydrogen and carbon ONLY) and explain why crude oil is a finite mixture.', 'SCN 4-17a'],
+  ['I can explain how fractional distillation separates crude oil into fractions based on boiling point.', 'SCN 4-17a'],
+  ['I can describe the temperature gradient in a fractionating column and order the main fractions from top to bottom.', 'SCN 4-17a'],
+  ['I can name methane, ethane, propane and butane, and use the alkane general formula CₙH₂ₙ₊₂.', 'SCN 4-17a'],
+  ['I can relate carbon chain length to boiling point, viscosity, volatility, flammability and sootiness.', 'SCN 4-17a'],
+  ['I can explain why long-chain alkanes are cracked into shorter alkanes and alkenes, and describe the bromine water test.', 'SCN 4-17a'],
+  ['I can identify at least three everyday products made from crude oil fractions and explain why carbon compounds matter.', 'SCN 4-17a'],
+  ['I can evaluate problems with relying on finite crude oil and suggest sustainable alternatives such as recycling and biofuels.', 'SCN 4-17a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: animated fractionating column + rising vapour bubbles + alkane chain ---------- */
+(() => {
+  const g = $('#heroTower'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000;
+    let h = `<defs><linearGradient id="hColGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef3c7" stop-opacity=".95"/><stop offset="45%" stop-color="#f6ad55" stop-opacity=".92"/><stop offset="100%" stop-color="#451a03" stop-opacity=".95"/></linearGradient></defs>`;
+    // Base shadow
+    h += `<ellipse cx="220" cy="336" rx="108" ry="14" fill="#1a0d05" opacity=".45"/>`;
+    // Tower body
+    h += `<rect x="172" y="56" width="84" height="270" rx="34" fill="url(#hColGrad)" stroke="#fff3cd" stroke-width="2.5" opacity=".95"/>`;
+    // Internal trays
+    for (let k = 0; k < 5; k++) {
+      const ty = 104 + k * 42;
+      h += `<line x1="178" y1="${ty}" x2="250" y2="${ty}" stroke="#fff" stroke-width="2" stroke-dasharray="10 6" opacity=".6"/>`;
+      // Side outlet pipes
+      h += `<path d="M256,${ty - 10} H292" stroke="#fef3c7" stroke-width="4" stroke-linecap="round" opacity=".82"/>`;
+      h += `<circle cx="295" cy="${ty - 10}" r="4" fill="#fef3c7"/>`;
+    }
+    // Feed pipe from furnace
+    h += `<rect x="96" y="278" width="52" height="36" rx="6" fill="#7c2d12" stroke="#fed7aa" stroke-width="2"/>`;
+    h += `<path d="M148,296 H172" stroke="#fb923c" stroke-width="7"/>`;
+    // Flame flicker in furnace
+    const fl = 1 + Math.sin(s * 7) * 0.12;
+    h += `<path d="M122,308 q-10,-12 0,-22 q10,10 0,22 Z" transform="translate(122 308) scale(${fl.toFixed(2)}) translate(-122 -308)" fill="#fde047"/>`;
+    // Rising vapour bubbles
+    for (let i = 0; i < 9; i++) {
+      const p = ((s * 0.24 + i * 0.13) % 1);
+      const bx = 194 + ((i * 23) % 42) + Math.sin(s * 2 + i) * 4;
+      const by = 308 - p * 230;
+      const br = 3 + (1 - p) * 3.5;
+      h += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${br.toFixed(1)}" fill="#fffbeb" opacity="${(0.25 + (1 - p) * 0.65).toFixed(2)}"/>`;
+    }
+    // Floating butane/propane molecule chain on top-left of tower
+    const bob = Math.sin(s * 1.6) * 4;
+    h += `<g transform="translate(46 ${(128 + bob).toFixed(1)})">`;
+    const pts = [[20, 44], [48, 28], [76, 44], [104, 28]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      h += `<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[i + 1][0]}" y2="${pts[i + 1][1]}" stroke="#fef3c7" stroke-width="4" stroke-linecap="round"/>`;
+    }
+    pts.forEach(([x, y]) => {
+      h += `<circle cx="${x}" cy="${y}" r="10" fill="#292524" stroke="#fef3c7" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#fef3c7">C</text>`;
+    });
+    h += `</g>`;
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Fractional distillation tower ---------- */
+(() => {
+  const FRACS = [
+    {
+      name: 'Refinery gases', temp: '~25 °C', range: '< 40 °C', chain: 'C₁ – C₄', state: 'Gas (leaves top pipe)',
+      col: '#fef08a', tc: '#422006',
+      props: 'Shortest chains, lowest boiling points, ignite very easily and burn cleanly.',
+      uses: 'Bottled LPG (propane & butane) for camping stoves, barbecues, patio heaters and domestic heating.',
+      how: 'Boiling points are below room temperature, so these tiny molecules stay as gases all the way to the top outlet.'
+    },
+    {
+      name: 'Petrol', temp: '~70 °C', range: '40 – 100 °C', chain: 'C₅ – C₈', state: 'Very runny liquid',
+      col: '#fde047', tc: '#422006',
+      props: 'Low viscosity, very volatile (evaporates rapidly), highly flammable.',
+      uses: 'Fuel for petrol cars, motorbikes, lawnmowers and small generators.',
+      how: 'Rises almost to the top before cooling enough to condense on the upper trays.'
+    },
+    {
+      name: 'Naphtha', temp: '~120 °C', range: '100 – 150 °C', chain: 'C₆ – C₁₀', state: 'Light clear liquid',
+      col: '#fdba74', tc: '#431407',
+      props: 'Runny, flammable liquid rich in useful medium-short hydrocarbons.',
+      uses: 'Crucial chemical feedstock — cracked at Grangemouth to make plastics, medicines, solvents and detergents.',
+      how: 'Condenses just below petrol; mostly sent straight to cracking units rather than burned as fuel.'
+    },
+    {
+      name: 'Kerosene', temp: '~180 °C', range: '150 – 240 °C', chain: 'C₁₀ – C₁₆', state: 'Medium liquid',
+      col: '#fb923c', tc: '#431407',
+      props: 'Less volatile than petrol, medium viscosity, high energy per kilogram.',
+      uses: 'Aviation fuel for jet aircraft, plus domestic paraffin heaters and lamps.',
+      how: 'Condenses in the cooler middle section of the tower.'
+    },
+    {
+      name: 'Diesel oil', temp: '~260 °C', range: '240 – 300 °C', chain: 'C₁₄ – C₂₀', state: 'Oily liquid',
+      col: '#ea580c', tc: '#fff',
+      props: 'Higher boiling point, slightly thicker and less volatile than petrol; harder to ignite.',
+      uses: 'Fuel for lorries, buses, trains, tractors and diesel cars.',
+      how: 'Longer chains have stronger intermolecular attractions, so diesel condenses lower down where the tower is hotter.'
+    },
+    {
+      name: 'Fuel oil', temp: '~320 °C', range: '300 – 350 °C', chain: 'C₂₀ – C₅₀', state: 'Thick, dark viscous liquid',
+      col: '#9a3412', tc: '#fff',
+      props: 'Very viscous, hard to ignite, burns with a smoky, sooty yellow flame.',
+      uses: 'Fuel for large container ships and industrial furnaces; heavier cuts form lubricating oils and waxes.',
+      how: 'Condenses near the hot base of the tower shortly after entering as vapour.'
+    },
+    {
+      name: 'Bitumen', temp: '> 350 °C', range: '> 350 °C (residue)', chain: 'C₅₀+', state: 'Hot black tarry residue',
+      col: '#292524', tc: '#fef3c7',
+      props: 'Longest chains, highest boiling point, extremely viscous (semi-solid when cool), barely flammable.',
+      uses: 'Mixed with crushed rock to surface roads (asphalt/tarmac) and used to waterproof flat roofs.',
+      how: 'Boiling point is above 350 °C, so it never vaporises — it drains straight out of the bottom as a liquid residue.'
+    }
+  ];
+
+  let cur = 1;
+  const svg = $('#towerSvg');
+
+  const draw = () => {
+    $$('#fracBtns button').forEach((b, i) => b.classList.toggle('on', i === cur));
+    const f = FRACS[cur];
+
+    let h = `<rect width="420" height="340" fill="${CL['surface-2']}"/>`;
+    // Temperature gradient scale on left
+    h += `<defs><linearGradient id="tGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs>`;
+    h += `<rect x="16" y="28" width="12" height="278" rx="6" fill="url(#tGrad)"/>`;
+    h += `<text x="22" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.blue}">25 °C</text>`;
+    h += `<text x="22" y="324" text-anchor="middle" font-size="10.5" font-weight="800" fill="#dc2626">350 °C</text>`;
+    h += `<text x="40" y="42" font-size="9.5" font-weight="700" fill="${CL['ink-2']}">COOL</text>`;
+    h += `<text x="40" y="300" font-size="9.5" font-weight="700" fill="${CL['ink-2']}">HOT</text>`;
+
+    // Furnace & crude oil inlet at bottom-left
+    h += `<rect x="44" y="246" width="66" height="44" rx="8" fill="#7c2d12" stroke="#f97316" stroke-width="2"/>`;
+    h += `<text x="77" y="264" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">Furnace</text>`;
+    h += `<text x="77" y="278" text-anchor="middle" font-size="9.5" fill="#fed7aa">350 °C</text>`;
+    h += arrow(110, 268, 138, 268, 4, '#ea580c');
+    h += `<text x="77" y="238" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL['ink-2']}">Crude oil in</text>`;
+
+    // Column shell
+    h += `<rect x="138" y="22" width="106" height="292" rx="18" fill="${CL.surface}" stroke="${CL.line}" stroke-width="2.5"/>`;
+
+    // 7 clickable fraction bands + right-hand pipes and labels
+    const bandH = 38, startY = 30;
+    FRACS.forEach((fr, i) => {
+      const y = startY + i * bandH;
+      const sel = i === cur;
+      h += `<g class="frBand" data-i="${i}" style="cursor:pointer" role="button" tabindex="0" aria-label="${fr.name}, ${fr.range}">`;
+      h += `<rect x="142" y="${y}" width="98" height="${bandH - 4}" rx="7" fill="${fr.col}" stroke="${sel ? CL.ink : 'transparent'}" stroke-width="${sel ? 2.5 : 0}" opacity="${sel ? 1 : .78}"/>`;
+      h += `<text x="191" y="${y + 15}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${fr.tc}">${fr.temp}</text>`;
+      h += `<text x="191" y="${y + 28}" text-anchor="middle" font-size="9" font-weight="700" fill="${fr.tc}" opacity=".9">${fr.chain}</text>`;
+      // Outlet pipe + label pill
+      h += `<line x1="244" y1="${y + 17}" x2="266" y2="${y + 17}" stroke="${sel ? CL.accent : CL['ink-2']}" stroke-width="${sel ? 3.5 : 2}"/>`;
+      h += `<rect x="266" y="${y + 3}" width="142" height="28" rx="8" fill="${sel ? CL.accent : CL.surface}" stroke="${sel ? CL.accent : CL.line}" stroke-width="${sel ? 2 : 1}"/>`;
+      h += `<text x="276" y="${y + 21}" font-size="11.5" font-weight="700" fill="${sel ? (document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches) ? '#1a0d05' : '#fff') : CL.ink}">${fr.name}</text>`;
+      h += `</g>`;
+    });
+
+    h += `<text x="191" y="330" text-anchor="middle" font-size="10" font-weight="700" fill="${CL['ink-2']}">↑ Shorter chains rise higher</text>`;
+    svg.innerHTML = h;
+
+    $('#towerInfo').innerHTML = `<h3>${f.name} <span class="badge w">${f.range}</span></h3>
+      <dl class="kv">
+        <dt>Chain length</dt><dd><b>${f.chain}</b> carbon atoms</dd>
+        <dt>State &amp; look</dt><dd>${f.state}</dd>
+        <dt>Properties</dt><dd>${f.props}</dd>
+        <dt>Everyday uses</dt><dd>${f.uses}</dd>
+        <dt>In the column</dt><dd>${f.how}</dd>
+      </dl>`;
+  };
+
+  segOpts('#fracBtns', FRACS.map(f => f.name), cur, i => { cur = i; draw(); });
+  const pick = e => { const g = e.target.closest('.frBand'); if (!g) return; cur = +g.dataset.i; draw(); };
+  svg.addEventListener('click', pick);
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
+  onTheme(draw);
+})();
+
+/* ---------- 2. Chain length & alkane properties simulator ---------- */
+(() => {
+  const ALKANES = [
+    null,
+    ['Methane', -162, 'Gas', 'Refinery gases'],
+    ['Ethane', -89, 'Gas', 'Refinery gases'],
+    ['Propane', -42, 'Gas', 'Refinery gases (LPG)'],
+    ['Butane', -1, 'Gas', 'Refinery gases (LPG)'],
+    ['Pentane', 36, 'Liquid', 'Petrol'],
+    ['Hexane', 69, 'Liquid', 'Petrol / Naphtha'],
+    ['Heptane', 98, 'Liquid', 'Petrol / Naphtha'],
+    ['Octane', 126, 'Liquid', 'Petrol'],
+    ['Nonane', 151, 'Liquid', 'Naphtha / Kerosene'],
+    ['Decane', 174, 'Liquid', 'Kerosene'],
+    ['Undecane', 196, 'Liquid', 'Kerosene'],
+    ['Dodecane', 216, 'Liquid', 'Kerosene'],
+    ['Tridecane', 235, 'Liquid', 'Diesel oil'],
+    ['Tetradecane', 254, 'Liquid', 'Diesel oil'],
+    ['Pentadecane', 271, 'Liquid', 'Diesel oil'],
+    ['Hexadecane', 287, 'Liquid', 'Diesel oil'],
+    ['Heptadecane', 302, 'Liquid', 'Diesel / Fuel oil'],
+    ['Octadecane', 316, 'Waxy solid', 'Fuel oil / Lubricating oil'],
+    ['Nonadecane', 330, 'Waxy solid', 'Fuel oil / Wax'],
+    ['Eicosane', 343, 'Waxy solid', 'Fuel oil / Wax']
+  ];
+  const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+  const sl = $('#chSlider'), svg = $('#chSvg');
+
+  const draw = () => {
+    const n = +sl.value, hCount = 2 * n + 2;
+    const [name, bp, state, frac] = ALKANES[n];
+    const formula = `C${n === 1 ? '' : sub(n)}H${sub(hCount)}`;
+    $('#chVal').textContent = `n = ${n} · ${name} (${formula})`;
+
+    // Draw structural diagram in SVG
+    let s = `<rect width="420" height="260" fill="${CL['surface-2']}"/>`;
+    s += `<text x="210" y="26" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.ink}">${name} · ${formula}</text>`;
+    s += `<text x="210" y="44" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">General formula CₙH₂ₙ₊₂ → C${n}H${hCount} (all C–C single bonds)</text>`;
+
+    if (n <= 8) {
+      // Full displayed structural formula
+      const step = Math.min(46, 320 / Math.max(1, n));
+      const x0 = 210 - (n - 1) * step / 2;
+      const cy = 128;
+      // Left and right end H
+      s += `<line x1="${x0 - 28}" y1="${cy}" x2="${x0}" y2="${cy}" stroke="${CL['ink-2']}" stroke-width="2.5"/>`;
+      s += `<circle cx="${x0 - 30}" cy="${cy}" r="9" fill="${CL.surface}" stroke="${CL.blue}" stroke-width="1.8"/><text x="${x0 - 30}" y="${cy + 3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.blue}">H</text>`;
+      const xEnd = x0 + (n - 1) * step;
+      s += `<line x1="${xEnd}" y1="${cy}" x2="${xEnd + 28}" y2="${cy}" stroke="${CL['ink-2']}" stroke-width="2.5"/>`;
+      s += `<circle cx="${xEnd + 30}" cy="${cy}" r="9" fill="${CL.surface}" stroke="${CL.blue}" stroke-width="1.8"/><text x="${xEnd + 30}" y="${cy + 3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.blue}">H</text>`;
+      for (let i = 0; i < n; i++) {
+        const cx = x0 + i * step;
+        if (i < n - 1) s += `<line x1="${cx}" y1="${cy}" x2="${cx + step}" y2="${cy}" stroke="${CL.ink}" stroke-width="3.5"/>`;
+        // Top & bottom H
+        s += `<line x1="${cx}" y1="${cy - 34}" x2="${cx}" y2="${cy + 34}" stroke="${CL['ink-2']}" stroke-width="2.2"/>`;
+        s += `<circle cx="${cx}" cy="${cy - 36}" r="9" fill="${CL.surface}" stroke="${CL.blue}" stroke-width="1.8"/><text x="${cx}" y="${cy - 32.5}" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.blue}">H</text>`;
+        s += `<circle cx="${cx}" cy="${cy + 36}" r="9" fill="${CL.surface}" stroke="${CL.blue}" stroke-width="1.8"/><text x="${cx}" y="${cy + 39.5}" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.blue}">H</text>`;
+        // Carbon atom
+        s += `<circle cx="${cx}" cy="${cy}" r="13" fill="#292524" stroke="${CL.accent}" stroke-width="2"/><text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">C</text>`;
+      }
+    } else {
+      // Zig-zag carbon backbone with H clouds for C9–C20
+      const pad = 26, span = 420 - pad * 2, step = span / (n - 1);
+      const pts = [];
+      for (let i = 0; i < n; i++) pts.push([pad + i * step, i % 2 === 0 ? 112 : 146]);
+      for (let i = 0; i < n - 1; i++) {
+        s += `<line x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1]}" x2="${pts[i + 1][0].toFixed(1)}" y2="${pts[i + 1][1]}" stroke="${CL.ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+      }
+      pts.forEach(([x, y], i) => {
+        const hy = i % 2 === 0 ? y - 20 : y + 20;
+        s += `<line x1="${x.toFixed(1)}" y1="${y}" x2="${x.toFixed(1)}" y2="${hy}" stroke="${CL['ink-2']}" stroke-width="1.5" opacity=".7"/>`;
+        s += `<circle cx="${x.toFixed(1)}" cy="${hy}" r="4.5" fill="${CL.blue}" opacity=".75"/>`;
+        s += `<circle cx="${x.toFixed(1)}" cy="${y}" r="${n > 15 ? 7.5 : 9}" fill="#292524" stroke="${CL.accent}" stroke-width="1.6"/>`;
+        if (n <= 14) s += `<text x="${x.toFixed(1)}" y="${y + 3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">C</text>`;
+      });
+      s += `<text x="210" y="190" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Zig-zag chain of ${n} carbons surrounded by ${hCount} hydrogen atoms</text>`;
+    }
+
+    // Bottom physical hint strip
+    const flameTxt = n <= 4 ? 'Clean blue-yellow flame' : n <= 10 ? 'Bright yellow flame' : n <= 15 ? 'Yellow, slightly smoky flame' : 'Smoky, very sooty flame';
+    s += `<rect x="16" y="210" width="388" height="36" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    s += `<text x="210" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Fraction: ${frac} · ${flameTxt}</text>`;
+    svg.innerHTML = s;
+
+    // Property bars (0–100%)
+    const bpPct = Math.round(clamp((bp + 170) / 530 * 100, 4, 100));
+    const viscPct = Math.round(clamp((n - 1) / 19 * 92 + 6, 6, 98));
+    const volPct = Math.round(clamp(100 - (n - 1) / 19 * 92, 6, 98));
+    const flamPct = Math.round(clamp(100 - (n - 1) / 19 * 84, 12, 98));
+    const sootPct = Math.round(clamp((n - 1) / 19 * 90 + 6, 6, 96));
+
+    const bar = (lbl, pct, col, txt) => `<div class="meter-row"><span>${lbl}</span><div class="meter-track"><div class="meter-fill" style="width:${pct}%;background:${col}"></div></div><span class="meter-val">${txt}</span></div>`;
+
+    $('#chInfo').innerHTML = `<h3>${name} <span class="badge n">${formula}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${bp} °C</div><div class="l">Boiling point</div></div>
+        <div class="stat"><div class="n">${state}</div><div class="l">State at 20 °C</div></div>
+      </div>
+      <div class="meter-list">
+        ${bar('Boiling point', bpPct, '#dc2626', bp + ' °C')}
+        ${bar('Viscosity', viscPct, '#9a3412', n <= 4 ? 'Gas' : n <= 9 ? 'Runny' : n <= 15 ? 'Oily' : 'Thick')}
+        ${bar('Volatility', volPct, '#0284c7', volPct > 65 ? 'High' : volPct > 35 ? 'Medium' : 'Low')}
+        ${bar('Flammability', flamPct, '#d97706', flamPct > 65 ? 'Very easy' : flamPct > 35 ? 'Moderate' : 'Hard')}
+        ${bar('Sootiness', sootPct, '#57534e', sootPct < 30 ? 'Clean' : sootPct < 65 ? 'Smoky' : 'Very sooty')}
+      </div>
+      <p class="small muted" style="margin:10px 0 0">${n <= 4 ? 'Very small molecules with weak attractions between them — gases at room temperature.' : n <= 10 ? 'Short-to-medium chains evaporate easily and ignite rapidly — ideal for petrol engines.' : 'Longer chains tangle and attract each other strongly, so far more heat energy is needed to separate them.'}</p>`;
+  };
+
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#chainQuiz'), [
+    qz('Which of these compounds is a hydrocarbon?', 'Propane (C₃H₈)', ['Ethanol (C₂H₅OH)', 'Glucose (C₆H₁₂O₆)', 'Carbon dioxide (CO₂)'], 'Hydrocarbons contain hydrogen and carbon ONLY — any oxygen rules them out.'),
+    qz('Using the alkane general formula CₙH₂ₙ₊₂, what is the formula of octane (8 carbons)?', 'C₈H₁₈', ['C₈H₁₆', 'C₈H₁₀', 'C₈H₂₀'], '2 × 8 + 2 = 18 hydrogen atoms, so octane is C₈H₁₈.'),
+    qz('Compared with petrol, bitumen has longer carbon chains. Which statement is true?', 'Bitumen has a higher boiling point and is far more viscous', ['Bitumen has a lower boiling point and evaporates faster', 'Bitumen ignites more easily and burns with a cleaner flame'], 'Longer chains mean stronger intermolecular forces → higher boiling point, thicker (more viscous) and harder to ignite.'),
+    qz('Where in the fractionating column do the shortest hydrocarbon chains leave?', 'At the cool top of the column', ['At the hot bottom of the column', 'Halfway down as a solid'], 'Short chains have very low boiling points, so they stay gaseous until the top.')
+  ]);
+})();
+
+/* ---------- 3. Cracking & bromine water test ---------- */
+(() => {
+  const EX = [
+    {
+      label: 'C₁₀H₂₂ → C₈H₁₈ + C₂H₄',
+      srcN: 10, srcName: 'Decane', srcF: 'C₁₀H₂₂',
+      alkN: 8, alkName: 'Octane (petrol)', alkF: 'C₈H₁₈',
+      eneN: 2, eneName: 'Ethene (plastics)', eneF: 'C₂H₄',
+      note: '10 carbons in = 8 + 2 carbons out; 22 hydrogens in = 18 + 4 hydrogens out. Atoms are conserved!'
+    },
+    {
+      label: 'C₁₂H₂₆ → C₉H₂₀ + C₃H₆',
+      srcN: 12, srcName: 'Dodecane', srcF: 'C₁₂H₂₆',
+      alkN: 9, alkName: 'Nonane (fuel)', alkF: 'C₉H₂₀',
+      eneN: 3, eneName: 'Propene (plastics)', eneF: 'C₃H₆',
+      note: '12 carbons in = 9 + 3 carbons out; 26 hydrogens in = 20 + 6 hydrogens out. Propene makes poly(propene) ropes and crates!'
+    }
+  ];
+  let mode = 0, ex = 0;
+
+  const drawChain = (x0, y, n, col, dblIdx = -1, step = 28) => {
+    let g = '';
+    for (let i = 0; i < n - 1; i++) {
+      const x1 = x0 + i * step, x2 = x1 + step;
+      if (i === dblIdx) {
+        g += `<line x1="${x1}" y1="${y - 3.5}" x2="${x2}" y2="${y - 3.5}" stroke="#dc2626" stroke-width="3"/>`;
+        g += `<line x1="${x1}" y1="${y + 3.5}" x2="${x2}" y2="${y + 3.5}" stroke="#dc2626" stroke-width="3"/>`;
+      } else {
+        g += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${CL.ink}" stroke-width="3"/>`;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const cx = x0 + i * step;
+      g += `<circle cx="${cx}" cy="${y}" r="9" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="${cx}" y="${y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">C</text>`;
+    }
+    return g;
+  };
+
+  const draw = () => {
+    const e = EX[ex];
+    let s = `<rect width="420" height="275" fill="${CL['surface-2']}"/>`;
+
+    if (mode === 0) {
+      // Uncracked long alkane
+      const step = Math.min(31, 340 / (e.srcN - 1));
+      const x0 = 210 - (e.srcN - 1) * step / 2;
+      s += `<text x="210" y="34" text-anchor="middle" font-size="13.5" font-weight="800" fill="${CL.ink}">Step 1: Long-chain alkane (${e.srcName}, ${e.srcF})</text>`;
+      s += drawChain(x0, 126, e.srcN, '#57534e', -1, step);
+      s += `<rect x="42" y="182" width="336" height="66" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>`;
+      s += `<text x="210" y="207" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.accent}">Supply &gt; Demand</text>`;
+      s += `<text x="210" y="228" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Viscous, harder to burn, less valuable than petrol or plastic feedstocks</text>`;
+      $('#crInfo').innerHTML = `<h3>1. Long-chain starting alkane</h3>
+        <p style="margin:0 0 .5em">Crude oil yields a surplus of long, heavy alkanes like <b>${e.srcName} (${e.srcF})</b>. Demand for shorter petrol molecules and plastic feedstocks is far higher.</p>
+        <p class="small muted" style="margin:0">Click <b>2. Heat + catalyst</b> to see how refineries break the C–C chain.</p>`;
+    } else if (mode === 1) {
+      // Cracking in action
+      const step = Math.min(30, 330 / (e.srcN - 1));
+      const x0 = 210 - (e.srcN - 1) * step / 2;
+      const cutX = x0 + (e.alkN - 0.5) * step;
+      s += `<rect x="20" y="16" width="380" height="243" rx="14" fill="#7c2d12" opacity=".12"/>`;
+      s += `<text x="210" y="38" text-anchor="middle" font-size="13.5" font-weight="800" fill="#dc2626">Step 2: Heated to ~550 °C over hot catalyst</text>`;
+      // Catalyst bed pellets
+      for (let i = 0; i < 11; i++) {
+        s += `<circle cx="${52 + i * 31}" cy="222" r="11" fill="#a8a29e" stroke="#78716c" stroke-width="1.5"/>`;
+      }
+      s += `<text x="210" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Hot aluminium oxide / zeolite catalyst (no air, so it does not burn)</text>`;
+      s += drawChain(x0, 122, e.srcN, '#78716c', -1, step);
+      // Red scissor / fracture line
+      s += `<line x1="${cutX.toFixed(1)}" y1="76" x2="${cutX.toFixed(1)}" y2="168" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 4"/>`;
+      s += `<text x="${cutX.toFixed(1)}" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="#dc2626">✂️ C–C bond breaks</text>`;
+      s += `<text x="210" y="194" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ea580c">🔥 Thermal decomposition — big molecule splits into smaller ones</text>`;
+      $('#crInfo').innerHTML = `<h3>2. Catalytic cracking</h3>
+        <p style="margin:0 0 .5em">The vaporised alkane passes over a hot <b>catalyst</b> (such as aluminium oxide / broken porous pot in the school lab) at around <b>500–600 °C</b>.</p>
+        <p style="margin:0 0 .5em">Because there is <b>no oxygen</b> present, the oil does not catch fire — instead it undergoes <b>thermal decomposition</b> and a strong C–C bond snaps.</p>
+        <p class="small muted" style="margin:0">Click <b>3. Products</b> to inspect the new alkane and alkene.</p>`;
+    } else if (mode === 2) {
+      // Cracked products
+      s += `<text x="210" y="30" text-anchor="middle" font-size="13.5" font-weight="800" fill="${CL.ink}">Step 3: ${e.srcF} → ${e.alkF} + ${e.eneF}</text>`;
+      // Product 1: shorter alkane
+      s += `<rect x="18" y="48" width="384" height="84" rx="12" fill="${CL.surface}" stroke="${CL.good}" stroke-width="2"/>`;
+      s += `<text x="32" y="68" font-size="11.5" font-weight="800" fill="${CL.good}">Shorter Alkane: ${e.alkName} (${e.alkF}) — saturated (C–C)</text>`;
+      s += drawChain(36, 102, e.alkN, '#2b8a3e', -1, 30);
+      // Product 2: reactive alkene
+      s += `<rect x="18" y="146" width="384" height="88" rx="12" fill="${CL.surface}" stroke="#dc2626" stroke-width="2"/>`;
+      s += `<text x="32" y="166" font-size="11.5" font-weight="800" fill="#dc2626">Reactive Alkene: ${e.eneName} (${e.eneF}) — unsaturated (C=C double bond)</text>`;
+      s += drawChain(60, 202, e.eneN, '#dc2626', 0, 42);
+      s += `<text x="230" y="206" font-size="11" font-weight="700" fill="${CL['ink-2']}">Monomer for polymerisation → plastics!</text>`;
+      s += `<text x="210" y="258" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">${e.note}</text>`;
+      $('#crInfo').innerHTML = `<h3>3. Useful products made!</h3>
+        <dl class="kv">
+          <dt>Equation</dt><dd><b>${e.srcF} → ${e.alkF} + ${e.eneF}</b></dd>
+          <dt>Shorter alkane</dt><dd><b>${e.alkName}</b> — runny, flammable, high-demand motor fuel.</dd>
+          <dt>Alkene</dt><dd><b>${e.eneName}</b> — contains a reactive <b>C=C double bond</b>, so thousands can join together to make plastics (polymers).</dd>
+        </dl>
+        <p class="small muted" style="margin:8px 0 0">Click <b>4. Bromine test</b> to see how chemists prove an alkene was formed.</p>`;
+    } else {
+      // Bromine water saturation test
+      s += `<text x="210" y="28" text-anchor="middle" font-size="13.5" font-weight="800" fill="${CL.ink}">Bromine water test: Alkane vs Alkene</text>`;
+      // Left test tube: Alkane
+      s += `<rect x="74" y="54" width="64" height="148" rx="30" fill="${CL.surface}" stroke="${CL['ink-2']}" stroke-width="2.5"/>`;
+      s += `<rect x="77" y="114" width="58" height="85" rx="26" fill="#ea580c" opacity=".82"/>`;
+      s += `<text x="106" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Alkane (${e.alkF})</text>`;
+      s += `<text x="106" y="160" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Stays</text>`;
+      s += `<text x="106" y="174" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">orange</text>`;
+      s += `<text x="106" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Saturated (C–C only)</text>`;
+      s += `<text x="106" y="238" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">No reaction with Br₂</text>`;
+
+      // Right test tube: Alkene
+      s += `<rect x="282" y="54" width="64" height="148" rx="30" fill="${CL.surface}" stroke="${CL['ink-2']}" stroke-width="2.5"/>`;
+      s += `<rect x="285" y="114" width="58" height="85" rx="26" fill="#e0f2fe" opacity=".9"/>`;
+      s += `<text x="314" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#dc2626">Alkene (${e.eneF})</text>`;
+      s += `<text x="314" y="158" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">Turns</text>`;
+      s += `<text x="314" y="172" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">colourless!</text>`;
+      s += `<text x="314" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.good}">Unsaturated (C=C)</text>`;
+      s += `<text x="314" y="238" text-anchor="middle" font-size="10.5" fill="${CL.good}">Rapidly decolourises Br₂</text>`;
+
+      // Centre drop note
+      s += `<text x="210" y="128" text-anchor="middle" font-size="22">🧪</text>`;
+      s += `<text x="210" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">+ orange-brown</text>`;
+      s += `<text x="210" y="164" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">bromine water</text>`;
+      $('#crInfo').innerHTML = `<h3>4. Testing with bromine water</h3>
+        <p style="margin:0 0 .5em"><span class="badge w">Alkane (${e.alkF})</span> Saturated — all carbon–carbon bonds are single bonds. Orange-brown bromine water <b>stays orange-brown</b>.</p>
+        <p style="margin:0 0 .5em"><span class="badge g">Alkene (${e.eneF})</span> Unsaturated — the reactive <b>C=C double bond</b> opens up and adds bromine atoms across it, turning bromine water <b>colourless</b> immediately!</p>
+        <p class="small muted" style="margin:0">Exam tip: always write <b>colourless</b> (not “clear”) for the positive bromine water result!</p>`;
+    }
+
+    $('#crSvg').innerHTML = s;
+  };
+
+  segOpts('#crMode', ['1. Long alkane', '2. Heat + catalyst', '3. Products', '4. Bromine test'], 0, i => { mode = i; draw(); });
+  segOpts('#crEx', EX.map(x => x.label), 0, i => { ex = i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 4. Everyday products & alternatives ---------- */
+(() => {
+  const PRODS = [
+    {
+      e: '⛽', n: 'Fuels', title: 'Transport & heating fuels',
+      fracs: 'Refinery gases (LPG), Petrol, Kerosene, Diesel, Fuel oil',
+      examples: 'Camping gas canisters, car petrol, jet aviation fuel, bus & train diesel, ship fuel oil.',
+      why: 'Hydrocarbons store a huge amount of chemical energy per kilogram and release it cleanly during complete combustion (hydrocarbon + oxygen → carbon dioxide + water).',
+      art: () => `<rect width="420" height="240" fill="${CL['surface-2']}"/>
+        <circle cx="88" cy="112" r="46" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+        <text x="88" y="106" text-anchor="middle" font-size="30">🚗</text><text x="88" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#431407">Petrol</text>
+        <circle cx="210" cy="86" r="46" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+        <text x="210" y="80" text-anchor="middle" font-size="30">✈️</text><text x="210" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#0c4a6e">Kerosene</text>
+        <circle cx="332" cy="112" r="46" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+        <text x="332" y="106" text-anchor="middle" font-size="30">🚢</text><text x="332" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#431407">Diesel / Oil</text>
+        <rect x="46" y="178" width="328" height="42" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>
+        <text x="210" y="203" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Hydrocarbon + O₂ → CO₂ + H₂O + heat energy</text>`
+    },
+    {
+      e: '🧴', n: 'Plastics', title: 'Plastics & synthetic polymers',
+      fracs: 'Naphtha → cracked into alkenes (ethene, propene)',
+      examples: 'Poly(ethene) bags & bottles, PVC window frames & pipes, nylon jackets, medical syringes & IV tubing.',
+      why: 'Thousands of small alkene monomers join end-to-end (polymerisation) to form lightweight, waterproof, mouldable, long-lasting polymers.',
+      art: () => `<rect width="420" height="240" fill="${CL['surface-2']}"/>
+        <text x="210" y="34" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">Small alkene monomers join into giant polymer chains</text>
+        ${[0, 1, 2].map(i => `<rect x="${42 + i * 72}" y="54" width="50" height="28" rx="14" fill="#dc2626"/><text x="${67 + i * 72}" y="72" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">C₂H₄</text>`).join('')}
+        ${arrow(266, 68, 304, 68, 3, CL.accent)}
+        <rect x="310" y="54" width="84" height="28" rx="14" fill="${CL.accent}"/><text x="352" y="72" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Polymer</text>
+        <rect x="32" y="112" width="356" height="44" rx="22" fill="#e3f0fb" stroke="#1864ab" stroke-width="2"/>
+        <text x="210" y="139" text-anchor="middle" font-size="12" font-weight="800" fill="#1864ab">—CH₂—CH₂—CH₂—CH₂—CH₂—CH₂— (polyethene)</text>
+        <text x="105" y="200" text-anchor="middle" font-size="26">🧴</text><text x="210" y="200" text-anchor="middle" font-size="26">🧥</text><text x="315" y="200" text-anchor="middle" font-size="26">💉</text>
+        <text x="210" y="226" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Bottles · Waterproof fabrics · Sterile medical kit</text>`
+    },
+    {
+      e: '💊', n: 'Medicines', title: 'Medicines, solvents & detergents',
+      fracs: 'Naphtha petrochemical feedstocks',
+      examples: 'Painkillers (paracetamol, aspirin precursors), antiseptics, washing-up liquids, paint solvents, cosmetics.',
+      why: 'Carbon’s ability to form four covalent bonds lets chemists build complex ring and chain molecules from oil-derived starting chemicals.',
+      art: () => `<rect width="420" height="240" fill="${CL['surface-2']}"/>
+        <polygon points="210,48 252,72 252,120 210,144 168,120 168,72" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+        <circle cx="210" cy="96" r="22" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="210" y="100" text-anchor="middle" font-size="11" font-weight="800" fill="#7c2d12">C-ring</text>
+        <text x="84" y="96" text-anchor="middle" font-size="30">💊</text><text x="84" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Painkillers</text>
+        <text x="336" y="96" text-anchor="middle" font-size="30">🧼</text><text x="336" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Detergents</text>
+        ${arrow(160, 96, 114, 96, 2.5, CL.accent)}${arrow(260, 96, 306, 96, 2.5, CL.accent)}
+        <rect x="40" y="174" width="340" height="44" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>
+        <text x="210" y="200" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">~90% of modern medicines start from petrochemical building blocks</text>`
+    },
+    {
+      e: '🛣️', n: 'Roads & wax', title: 'Bitumen, lubricants & waxes',
+      fracs: 'Fuel oil, lubricating oil & bitumen residue (bottom of column)',
+      examples: 'Asphalt/tarmac road surfaces, waterproof roof felt, car engine lubricating oils, candle waxes & Vaseline.',
+      why: 'Very long chains are waterproof, slippery or sticky-solid at room temperature — ideal for protecting engines and binding road gravel.',
+      art: () => `<rect width="420" height="240" fill="${CL['surface-2']}"/>
+        <rect x="24" y="98" width="372" height="72" rx="10" fill="#292524"/>
+        <line x1="42" y1="134" x2="378" y2="134" stroke="#facc15" stroke-width="4" stroke-dasharray="22 16"/>
+        <text x="210" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">Bitumen binds crushed rock into waterproof road asphalt</text>
+        <text x="112" y="206" text-anchor="middle" font-size="24">🛣️</text><text x="112" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Road tarmac</text>
+        <text x="210" y="206" text-anchor="middle" font-size="24">⚙️</text><text x="210" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Engine oil</text>
+        <text x="308" y="206" text-anchor="middle" font-size="24">🏠</text><text x="308" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Roof felt</text>`
+    }
+  ];
+
+  const ALTS = [
+    { n: '♻️ Recycling plastics', t: '<b>Recycling plastics:</b> Melting and remoulding waste plastics (mechanical recycling) or breaking them back into monomers (chemical recycling) saves crude oil and stops non-biodegradable plastic piling up in landfill and oceans.' },
+    { n: '🌽 Biofuels', t: '<b>Biofuels (bioethanol &amp; biodiesel):</b> Made from renewable crops like sugar cane, maize or rapeseed oil. Plants absorb CO₂ as they grow — though using large areas of farmland for fuel can compete with food production.' },
+    { n: '⚡ Electrification', t: '<b>Electric vehicles &amp; heat pumps:</b> Running cars, buses and heating on Scotland’s wind and hydro electricity cuts petrol and diesel demand dramatically — saving finite crude oil for essential medicines and specialist materials.' },
+    { n: '🌱 Bioplastics', t: '<b>Plant-based bioplastics:</b> Polymers such as PLA made from corn starch or seaweed can replace some single-use oil-based packaging and break down more easily in industrial composting.' }
+  ];
+
+  let cur = 0;
+  $('#prodCards').innerHTML = PRODS.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const draw = () => {
+    $$('#prodCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = PRODS[cur];
+    $('#prodSvg').innerHTML = d.art();
+    $('#prodInfo').innerHTML = `<h3>${d.e} ${d.title}</h3><dl class="kv"><dt>Source fraction</dt><dd><b>${d.fracs}</b></dd><dt>Everyday items</dt><dd>${d.examples}</dd><dt>Why it works</dt><dd>${d.why}</dd></dl>`;
+  };
+  $('#prodCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+
+  segOpts('#altBtns', ALTS.map(a => a.n), 0, i => { $('#altBox').innerHTML = ALTS[i].t; });
+  $('#altBox').innerHTML = ALTS[0].t;
+
+  quiz($('#prodQuiz'), [
+    qz('Why do oil refineries crack long-chain alkanes?', 'To turn low-demand heavy fractions into high-demand petrol and reactive alkenes for plastics', ['To make crude oil thicker and more viscous', 'To freeze refinery gases into bitumen'], 'Supply of heavy chains exceeds demand, while petrol and plastic monomers are heavily needed.'),
+    qz('What happens when ethene (an alkene) is shaken with orange-brown bromine water?', 'It quickly turns colourless', ['It turns bright green', 'It stays orange-brown with no change'], 'The C=C double bond in an unsaturated alkene reacts with bromine, decolourising it.'),
+    qz('Which crude oil fraction is the main chemical feedstock for plastics and medicines?', 'Naphtha', ['Bitumen', 'Refinery gases only'], 'Naphtha is cracked at petrochemical hubs like Grangemouth to produce alkenes and chemical building blocks.'),
+    qz('Why is switching cars to renewable electricity helpful even if we still need some crude oil?', 'It reduces CO₂ emissions and saves finite crude oil for medicines and specialist materials', ['It creates new crude oil underground', 'It lowers the boiling point of bitumen'], 'Burning oil releases CO₂ permanently; conserving oil extends supplies for non-fuel uses.')
+  ]);
+})();
+
+/* ---------- 5. Fraction & property sorter + whole-topic quiz ---------- */
+(() => {
+  sorter($('#fracSort'), [
+    { id: 'top', label: '⬆️ Top of column (short chains)' },
+    { id: 'mid', label: '➡️ Middle of column (medium chains)' },
+    { id: 'bot', label: '⬇️ Bottom of column (long chains)' }
+  ], [
+    { t: 'Refinery gases (C₁–C₄) — bottled LPG', b: 'top' },
+    { t: 'Petrol — lowest viscosity, catches fire very easily', b: 'top' },
+    { t: 'Lowest boiling point & clean flame', b: 'top' },
+    { t: 'Kerosene — jet aircraft fuel (150–240 °C)', b: 'mid' },
+    { t: 'Naphtha — feedstock for plastics & medicines', b: 'mid' },
+    { t: 'Diesel oil — fuel for buses, trains & lorries', b: 'mid' },
+    { t: 'Bitumen — black tarry residue for road surfacing', b: 'bot' },
+    { t: 'Fuel oil — thick liquid burned by large ships', b: 'bot' },
+    { t: 'Highest boiling point, very viscous & smoky flame', b: 'bot' }
+  ]);
+
+  quiz($('#sortQuiz'), [
+    qz('Which process separates crude oil into petrol, kerosene, diesel and bitumen?', 'Fractional distillation', ['Catalytic cracking', 'Polymerisation'], 'Fractional distillation separates the mixture physically by boiling point.'),
+    qz('Decane (C₁₀H₂₂) is cracked to form octane (C₈H₁₈) and one other product. What is the other product?', 'Ethene (C₂H₄)', ['Methane (CH₄)', 'Propane (C₃H₈)'], '10 − 8 = 2 carbons and 22 − 18 = 4 hydrogens → C₂H₄ (ethene).'),
+    qz('Which of these statements about viscosity is correct?', 'Bitumen is far more viscous (thicker) than petrol', ['Petrol is more viscous than diesel', 'Viscosity decreases as carbon chain length gets longer'], 'Long chains tangle and attract strongly, making bottom fractions thick and slow to pour.'),
+    qz('What are the two products of complete combustion of a hydrocarbon fuel?', 'Carbon dioxide and water', ['Carbon monoxide and hydrogen', 'Oxygen and soot'], 'With plenty of oxygen, hydrocarbon + O₂ → CO₂ + H₂O.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

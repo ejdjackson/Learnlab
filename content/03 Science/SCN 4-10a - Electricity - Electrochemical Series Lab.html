@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electrochemical Series Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#0c8599; --accent-soft:#e3fafc; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#66d9e8; --accent-soft:#0c2c33; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#66d9e8; --accent-soft:#0c2c33; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e3fafc 0%,#66d9e8 18%,#1098ad 44%,#0b7285 72%,#05262e 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-55px;bottom:-55px;width:375px;opacity:.92;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.2;right:-135px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.35rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.22rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Copper-teal Chemistry accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.lbl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lbl-row .lbl-tag{font-size:.86rem;font-weight:700;color:var(--ink-2);min-width:86px}
+.formula-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-variant-numeric:tabular-nums;margin:8px 0}
+
+:root[data-theme="dark"] .btn.primary{color:#05262e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#05262e}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Forces, electricity and waves: electricity · Chemistry · Fourth Level</div>
+    <h1>Electrochemical Series Lab</h1>
+    <p class="sub">Build the electrochemical series experimentally from metal-pair voltages, trace electron flow through the external wire and ion movement through the ion bridge, predict unknown voltages, and choose the right metals to build a cell for any target voltage.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-10a</span>
+      <span class="chip"><b>6</b> metals to rank</span>
+      <span class="chip"><b>15</b> metal-pair cells</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroCell"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#workbench">1 · Metal-pair workbench</a>
+    <a href="#series">2 · Building the series</a>
+    <a href="#bridge">3 · Two-beaker cells &amp; ion bridge</a>
+    <a href="#predict">4 · Predicting &amp; designing cells</a>
+    <a href="#sorter">5 · Rules sorter &amp; check</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 WORKBENCH -->
+<section class="topic" id="workbench">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Metal-pair cell workbench</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-10a</span><span class="tag">Fourth Level</span><span class="tag">Builds on SCN 3-10a</span></div>
+  <p class="lead">A simple chemical cell uses <b>two different metals</b> (electrodes) dipped in a conducting solution (an <b>electrolyte</b>) and connected by an external wire. The metal <b>higher in the electrochemical series</b> loses electrons more easily, so it becomes the <b>negative (−) electrode</b> and pushes electrons through the wire to the metal lower in the series.</p>
+
+  <div class="card">
+    <div class="lbl-row">
+      <span class="lbl-tag">Electrode A:</span>
+      <div class="seg" id="wbA" role="group" aria-label="Electrode A"></div>
+    </div>
+    <div class="lbl-row" style="margin-top:10px">
+      <span class="lbl-tag">Electrode B:</span>
+      <div class="seg" id="wbB" role="group" aria-label="Electrode B"></div>
+      <button class="btn" id="wbSwap" type="button">⇄ Swap A &amp; B</button>
+    </div>
+
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="wbSvg" viewBox="0 0 500 285" role="img" aria-label="Interactive beaker chemical cell with digital voltmeter and electron flow"></svg>
+      <div>
+        <div class="stat-grid" style="margin-top:0">
+          <div class="stat"><div class="n" id="wbV"></div><div class="l">cell voltage</div></div>
+          <div class="stat"><div class="n" id="wbFlow" style="font-size:1.1rem"></div><div class="l">electron flow (wire)</div></div>
+        </div>
+        <div class="info" id="wbInfo"></div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:14px"><b>Try pairing identical metals:</b> Select the same metal for both Electrode A and Electrode B (for example Copper and Copper). Both electrodes have the exact same tendency to lose electrons, so there is <b>no potential difference</b> — the voltmeter reads <b>0.00 V</b> and no current flows.</div>
+  </div>
+</section>
+
+<!-- 2 BUILDING THE SERIES -->
+<section class="topic" id="series">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Building the Electrochemical Series</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-10a</span><span class="tag">Experimental evidence</span><span class="tag">Reference electrode</span></div>
+  <p class="lead">How do chemists rank metals into the <b>electrochemical series</b>? They keep one <b>reference metal</b> fixed (usually <b>Copper</b> or <b>Zinc</b>), connect each test metal to it in turn, and record two things: the <b>voltage</b> and the <b>direction of electron flow</b>. The further apart two metals sit in the series, the bigger the voltage between them.</p>
+
+  <div class="card">
+    <div class="lbl-row">
+      <span class="lbl-tag">Reference:</span>
+      <div class="seg" id="srRef" role="group" aria-label="Choose reference metal"></div>
+    </div>
+    <div class="lbl-row" style="margin-top:10px">
+      <span class="lbl-tag">Test metal:</span>
+      <div class="seg" id="srTest" role="group" aria-label="Choose test metal"></div>
+    </div>
+
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="srSvg" viewBox="0 0 510 330" role="img" aria-label="Vertical electrochemical series ladder and reference-cell voltage bars"></svg>
+      <div class="info" id="srInfo"></div>
+    </div>
+
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — voltage alone is not enough!</b> Look at <b>Tin–Copper (0.35 V)</b> and <b>Copper–Silver (0.35 V)</b>. Both cells give the same voltage size! Only checking the <b>direction of electron flow</b> proves that Tin sits <i>above</i> Copper (electrons go Sn → Cu) whereas Silver sits <i>below</i> Copper (electrons go Cu → Ag).</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: building the series</h3>
+    <div id="srQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 TWO-BEAKER CELLS & ION BRIDGE -->
+<section class="topic" id="bridge">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Two-beaker cells &amp; the ion bridge</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-10a</span><span class="tag">Half-cells</span><span class="tag">Ion bridge</span></div>
+  <p class="lead">Instead of putting both metals in one beaker, chemists often build a cell from <b>two half-cells</b>: each metal sits in a beaker of its own salt solution (for example, zinc in zinc sulfate and copper in copper(II) sulfate). To complete the circuit, the two beakers are linked by an <b>ion bridge</b> — such as filter paper soaked in an ionic salt solution like potassium nitrate or sodium chloride.</p>
+
+  <div class="card">
+    <div class="seg" id="brMode" role="group" aria-label="Ion bridge setup"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="brSvg" viewBox="0 0 500 285" role="img" aria-label="Two-beaker zinc-copper chemical cell with ion bridge"></svg>
+      <div>
+        <div class="stat-grid" style="margin-top:0">
+          <div class="stat"><div class="n" id="brV"></div><div class="l">voltmeter reading</div></div>
+          <div class="stat"><div class="n" id="brCircuit" style="font-size:1.05rem"></div><div class="l">internal circuit</div></div>
+        </div>
+        <div class="info" id="brInfo"></div>
+      </div>
+    </div>
+
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — electrons vs ions:</b> <b>Electrons</b> travel only through the <b>external metal wires</b> (from the higher metal to the lower metal). <b>Ions</b> travel through the <b>electrolyte and ion bridge</b> to complete the internal circuit and balance charge. Never write that electrons swim through the solution or ion bridge!</div>
+  </div>
+</section>
+
+<!-- 4 PREDICTING VOLTAGES & DESIGNING CELLS -->
+<section class="topic" id="predict">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Predicting unknown voltages &amp; choosing cell metals</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-10a</span><span class="tag">Voltage calculations</span><span class="tag">Cell design</span></div>
+  <p class="lead">Because every metal has a fixed position on the electrochemical ladder, cell voltages behave like distances on a ruler. If metal <b>B</b> sits between metal <b>A</b> and metal <b>C</b>, then the overall voltage equals the sum of the two smaller gaps: <b>V<sub>AC</sub> = V<sub>AB</sub> + V<sub>BC</sub></b>. You can also subtract to find a missing gap, and pick metal pairs to meet any target voltage.</p>
+
+  <div class="card">
+    <h3>Pair-difference calculator (V<sub>AC</sub> = V<sub>AB</sub> + V<sub>BC</sub>)</h3>
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="prChain" role="group" aria-label="Choose a three-metal chain"></div>
+      <div class="seg" id="prOp" role="group" aria-label="Calculation direction"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="prSvg" viewBox="0 0 470 245" role="img" aria-label="Electrochemical ruler showing additive cell voltages"></svg>
+      <div class="info" id="prInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Target-voltage cell designer</h3>
+    <p class="small muted">Set a target voltage below, then choose <b>Electrode 1</b> and <b>Electrode 2</b> to build a chemical cell that matches or beats it.</p>
+    <div class="slider">
+      <div class="sl-head"><span>Target voltage to reach or exceed</span><b id="dsTargetV"></b></div>
+      <input type="range" id="dsTarget" min="0.40" max="2.00" step="0.20" value="1.20">
+    </div>
+    <div class="lbl-row" style="margin-top:10px">
+      <span class="lbl-tag">Electrode 1:</span>
+      <div class="seg" id="dsA" role="group" aria-label="Designer Electrode 1"></div>
+    </div>
+    <div class="lbl-row" style="margin-top:8px">
+      <span class="lbl-tag">Electrode 2:</span>
+      <div class="seg" id="dsB" role="group" aria-label="Designer Electrode 2"></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="dsSvg" viewBox="0 0 440 165" role="img" aria-label="Target voltage gauge comparing your cell against the target"></svg>
+      <div class="info" id="dsInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: predicting voltages &amp; choosing metals</h3>
+    <div id="prQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 SORTER & REVIEW CHECK -->
+<section class="topic" id="sorter">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Electrochemical rules sorter</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-10a</span><span class="tag">Core rules</span><span class="tag">Exam prep</span></div>
+  <p class="lead">Pull everything together before you move to the checklist and final test. Sort each statement into the part of a chemical cell it describes, then tackle four Fourth Level exam-style questions.</p>
+
+  <div class="card">
+    <h3>Sort the 9 electrochemical cell facts</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="ecSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: electrochemical series mastery</h3>
+    <div id="ecQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These statements match the Education Scotland Fourth Level science benchmarks for SCN 4-10a. Tick each one when you can do it confidently without notes.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-10a: <i>Using experimental evidence, I can place metals in an electrochemical series and can use this information to make predictions about their use in chemical cells.</i> · Benchmarks: constructing the electrochemical series from metal-pair voltages; predicting cell voltage and electron-flow direction; explaining the role of the electrolyte and ion bridge; choosing metals for chemical cells · Links: SCN 3-10a (chemical cells), SCN 4-10b (developments in chemical cells), SCN 3-09a (electric circuits).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Royal Society of Chemistry (RSC) electrochemistry teaching resources. Voltages shown are typical school laboratory values for clean metal strips in salt-solution cells; measured readings vary slightly with electrolyte type, concentration and surface oxide layers.</p>
+    <p>S2 / S3 Science · Forces, electricity and waves: electricity · Chemistry · Fourth Level · Related pages: <a href="SCN 3-10a - Electricity - Chemical Cells Lab.html" class="otherlink" data-file="SCN 3-10a - Electricity - Chemical Cells Lab.html">Chemical Cells (Third Level)</a> · <a href="SCN 4-10b - Electricity - Developments in Chemical Cells Lab.html" class="otherlink" data-file="SCN 4-10b - Electricity - Developments in Chemical Cells Lab.html">Developments in Chemical Cells (Fourth Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "echem4", "name": "S2/S3 Electrochemical Series Lab", "file": "echem4-progress.json", "topic": "the electrochemical series and chemical cells", "emoji": "🔋", "links": {}};
+
+const FLASHCARDS = [
+  ['Metal-pair cells', 'What three things are needed to make a simple chemical cell?', 'Two different metals (electrodes), an electrolyte (a conducting ionic solution) and an external wire.'],
+  ['Metal-pair cells', 'What energy change takes place inside a chemical cell?', 'Chemical energy stored in the reactants is converted into electrical energy.'],
+  ['Metal-pair cells', 'What voltage is produced if both electrodes are made from the same metal?', '0 V — there is no difference in reactivity, so neither electrode pushes electrons to the other.'],
+  ['Metal-pair cells', 'Which metal acts as the negative (−) electrode in a chemical cell?', 'The metal higher in the electrochemical series, because it loses electrons more readily.'],
+  ['Metal-pair cells', 'Which way do electrons flow through the external wire?', 'From the metal higher in the electrochemical series (−) to the metal lower in the series (+).'],
+
+  ['Electrochemical series', 'What is the electrochemical series?', 'A ranked list of metals ordered by how easily they lose electrons and produce voltages in chemical cells.'],
+  ['Electrochemical series', 'Put Mg, Zn, Fe, Sn, Cu and Ag in order from highest to lowest in the series.', 'Magnesium → Zinc → Iron → Tin → Copper → Silver.'],
+  ['Electrochemical series', 'How does the distance between two metals in the series affect cell voltage?', 'The further apart the two metals are in the electrochemical series, the larger the voltage produced.'],
+  ['Electrochemical series', 'How can you build the electrochemical series experimentally?', 'Pair each metal in turn with the same reference metal (e.g. Copper) in the same electrolyte, recording both the voltage and the direction of electron flow.'],
+  ['Electrochemical series', 'Why do you need the electron-flow direction as well as the voltage when testing against Copper?', 'A metal just above Copper (like Tin, 0.35 V) and a metal just below Copper (like Silver, 0.35 V) can give the same voltage, but electrons flow in opposite directions.'],
+  ['Electrochemical series', 'In a Copper–Silver cell, which way do electrons flow?', 'From Copper to Silver, because Copper sits higher in the electrochemical series than Silver.'],
+
+  ['Ion bridge & electrolytes', 'What is an electrolyte?', 'A liquid or solution containing free-moving ions that conducts electricity (such as salt solution or dilute acid).'],
+  ['Ion bridge & electrolytes', 'What is the job of the ion bridge in a two-beaker cell?', 'It completes the internal circuit by allowing ions to flow between the two half-cells and balance electrical charge.'],
+  ['Ion bridge & electrolytes', 'What happens to the voltmeter reading if you lift the ion bridge out of a two-beaker cell?', 'It drops immediately to 0 V because the circuit is broken and ions can no longer move between the beakers.'],
+  ['Ion bridge & electrolytes', 'Why does pure distilled water make a very poor electrolyte or ion bridge?', 'Distilled water is covalent and contains almost no free ions, so it cannot carry charge effectively.'],
+  ['Ion bridge & electrolytes', 'Where do electrons move, and where do ions move in a chemical cell?', 'Electrons move through the external metal wires; ions move through the electrolyte and ion bridge.'],
+
+  ['Predicting voltages', 'If metal B sits between A and C in the series, how do you find V_AC from V_AB and V_BC?', 'Add them: V_AC = V_AB + V_BC.'],
+  ['Predicting voltages', 'Magnesium–Zinc gives 0.70 V and Zinc–Copper gives 1.00 V. Predict Magnesium–Copper.', '0.70 V + 1.00 V = 1.70 V (with electrons flowing from Magnesium to Copper).'],
+  ['Predicting voltages', 'Zinc–Copper gives 1.00 V and Iron–Copper gives 0.60 V. Predict Zinc–Iron.', '1.00 V − 0.60 V = 0.40 V (with electrons flowing from Zinc to Iron).'],
+  ['Predicting voltages', 'Magnesium–Copper gives 1.70 V and Copper–Silver gives 0.35 V. Predict Magnesium–Silver.', '1.70 V + 0.35 V = 2.05 V (because Copper sits between Magnesium and Silver).'],
+  ['Predicting voltages', 'What happens if you swap the voltmeter leads on a Zinc–Copper cell?', 'The size of the voltage stays 1.00 V, but the sign flips (from +1.00 V to −1.00 V); electrons still flow from Zinc to Copper.'],
+
+  ['Cell design & rules', 'From Mg, Zn, Fe, Sn, Cu and Ag, which pair produces the largest voltage?', 'Magnesium and Silver (2.05 V), because they are furthest apart in the electrochemical series.'],
+  ['Cell design & rules', 'From Mg, Zn, Fe, Sn, Cu and Ag, which pair of different metals gives the smallest voltage?', 'Iron and Tin (0.25 V), because they are the closest neighbours in the list.'],
+  ['Cell design & rules', 'How should you choose metals to design a cell with a voltage over 1.5 V?', 'Pick two metals very far apart in the electrochemical series, such as Magnesium with Copper (1.70 V) or Magnesium with Silver (2.05 V).'],
+  ['Cell design & rules', 'What happens to the metal higher in the series as the cell runs?', 'Its atoms lose electrons to form positive ions in solution, so that electrode slowly wears away (loses mass).'],
+  ['Cell design & rules', 'Why does a chemical cell eventually go flat?', 'One of the reactants (the more reactive metal or ions in the electrolyte) gets used up, so the chemical reaction stops.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Chemical cells & electron flow', x: `A simple chemical cell needs two [[different|identical|plastic|insulated]] metals dipped into a conducting liquid called an [[electrolyte|insulator|magnet|filament]]. Inside the cell, stored [[chemical|nuclear|sound|kinetic]] energy is converted into electrical energy. The metal higher in the electrochemical series acts as the [[negative|positive|neutral|insulating]] electrode. Through the external wire, [[electrons|protons|ions|neutrons]] flow from the higher metal to the lower metal.` },
+  { h: 'Building the electrochemical series', x: `To build the electrochemical series experimentally, each metal is paired in turn with the same [[reference|melted|painted|identical]] electrode, such as Copper. Two metals placed further apart in the series produce a [[bigger|smaller|zero|reversed]] voltage. Pairing two strips of the same metal always produces [[0 V|1.00 V|2.05 V|0.50 V]]. Because Tin–Copper and Copper–Silver both give 0.35 V, you must also note the [[direction|temperature|colour|mass]] of electron flow. In a Copper–Silver cell, electrons flow from [[Copper to Silver|Silver to Copper|neither metal|water to Copper]].` },
+  { h: 'Electrolytes & the ion bridge', x: `A two-beaker cell uses two separate [[half-cells|switches|bulbs|magnets]] joined by an ion bridge. The ion bridge is often filter paper soaked in a salt solution such as [[potassium nitrate|distilled water|cooking oil|liquid wax]]. Its job is to complete the internal circuit by letting [[ions|electrons|atoms|light waves]] move between the beakers. If you lift the ion bridge out, the voltmeter reading drops to [[0 V|double|1.70 V|2.05 V]]. Replacing salt water with pure [[distilled water|dilute acid|sodium chloride|copper sulfate]] stops the cell working properly because it has almost no free ions.` },
+  { h: 'Predicting unknown voltages', x: `If metal B lies between A and C in the series, the total voltage V_AC equals [[V_AB + V_BC|V_AB − V_BC|V_AB × V_BC|0 V]]. Since Magnesium–Zinc gives 0.70 V and Zinc–Copper gives 1.00 V, a Magnesium–Copper cell is predicted to give [[1.70 V|0.30 V|0.70 V|2.05 V]]. Since Zinc–Copper gives 1.00 V and Iron–Copper gives 0.60 V, a Zinc–Iron cell gives [[0.40 V|1.60 V|0.60 V|1.00 V]]. In that Zinc–Iron cell, electrons flow through the wire from [[Zinc to Iron|Iron to Zinc|Copper to Zinc|Iron to Copper]]. Reversing the two voltmeter leads changes the sign of the reading while keeping its [[size|electrolyte|reactivity|circuit]] the same.` },
+  { h: 'Choosing metals for a cell', x: `From Magnesium, Zinc, Iron, Tin, Copper and Silver, the highest-voltage pair is [[Magnesium and Silver|Zinc and Iron|Copper and Silver|Tin and Copper]], producing about 2.05 V. To beat a target of 1.50 V using Copper as one electrode, you must pick [[Magnesium|Zinc|Iron|Tin]] as the other. The closest pair of different metals in this list, giving the smallest voltage (0.25 V), is [[Iron and Tin|Magnesium and Silver|Zinc and Copper|Magnesium and Copper]]. As a cell runs, the more reactive electrode slowly loses [[mass|temperature|protons|insulation]] as its atoms form ions. When the reactants are used up, the cell goes [[flat|superheated|magnetic|solid]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can explain what the electrochemical series is and list common metals (Mg, Zn, Fe, Sn, Cu, Ag) in order.', 'SCN 4-10a'],
+  ['I can use experimental voltage measurements and electron-flow direction to place an unknown metal in the electrochemical series.', 'SCN 4-10a'],
+  ['I can predict that two metals further apart in the series produce a larger voltage, and two identical metals give 0 V.', 'SCN 4-10a'],
+  ['I can predict the direction of electron flow through the external wire (from the metal higher in the series to the metal lower in the series).', 'SCN 4-10a'],
+  ['I can explain that electrons travel through the external wires while ions travel through the electrolyte and ion bridge.', 'SCN 4-10a'],
+  ['I can explain why removing the ion bridge or using distilled water stops a two-beaker cell from producing a voltage.', 'SCN 4-10a'],
+  ['I can calculate an unknown metal-pair voltage by adding or subtracting known cell voltages (V_AC = V_AB + V_BC).', 'SCN 4-10a'],
+  ['I can choose suitable pairs of metals from the electrochemical series to design a chemical cell that meets a target voltage.', 'SCN 4-10a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+function wireDots(x1, y1, x2, y2, off, col, gap = 24, r = 4) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 1) return '';
+  let s = '', d = ((off % gap) + gap) % gap;
+  for (; d < L; d += gap) s += `<circle cx="${(x1 + (x2 - x1) * d / L).toFixed(1)}" cy="${(y1 + (y2 - y1) * d / L).toFixed(1)}" r="${r}" fill="${col}"/>`;
+  return s;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); CL.onAcc = isDark() ? '#05262e' : '#ffffff'; });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark();
+  return { get: () => cur, set: i => { cur = i; mark(); } };
+};
+
+/* ---------- Shared electrochemical series data (consistent with SCN 3-10a) ---------- */
+const METALS = [
+  { k: 'mg', n: 'Magnesium', s: 'Mg', col: '#e9ecef', txt: '#111827', v: 1.70, rank: 1, note: 'Very reactive — gives away electrons most strongly of these six metals.' },
+  { k: 'zn', n: 'Zinc',      s: 'Zn', col: '#adb5bd', txt: '#111827', v: 1.00, rank: 2, note: 'Classic negative electrode in school cells and alkaline batteries.' },
+  { k: 'fe', n: 'Iron',      s: 'Fe', col: '#6c757d', txt: '#ffffff', v: 0.60, rank: 3, note: 'Sits in the middle of the series — negative against Cu, positive against Zn.' },
+  { k: 'sn', n: 'Tin',       s: 'Sn', col: '#ced4da', txt: '#111827', v: 0.35, rank: 4, note: 'Just above Copper — gives a small 0.35 V cell when paired with Copper.' },
+  { k: 'cu', n: 'Copper',    s: 'Cu', col: '#d9783a', txt: '#ffffff', v: 0.00, rank: 5, note: 'Common reference metal (0.00 V baseline) — positive against Mg, Zn, Fe and Sn.' },
+  { k: 'ag', n: 'Silver',    s: 'Ag', col: '#f8f9fa', txt: '#111827', v: -0.35, rank: 6, note: 'Very unreactive — sits below Copper, so even Copper sends electrons to Silver!' }
+];
+const pairV = (a, b) => Math.round(Math.abs(a.v - b.v) * 100) / 100;
+
+/* ---------- Hero art: beaker chemical cell with glowing voltmeter & flowing electrons ---------- */
+(() => {
+  const g = $('#heroCell'); if (!g) return;
+  const draw = t => {
+    const q = (t / 1000) * 52;
+    const pulse = 0.72 + 0.25 * Math.sin(t / 450);
+    let h = `<ellipse cx="235" cy="340" rx="115" ry="18" fill="#05262e" opacity=".4"/>`;
+    // Beaker liquid
+    h += `<path d="M148,225 H322 V318 Q322,332 308,332 H162 Q148,332 148,318Z" fill="#66d9e8" opacity=".32"/>`;
+    h += `<path d="M148,225 H322" stroke="#99e9f2" stroke-width="2.5" opacity=".8"/>`;
+    // External wire loop
+    h += `<path d="M192,175 V96 H206 M264,96 H278 V175" fill="none" stroke="#e3fafc" stroke-width="4" stroke-linecap="round"/>`;
+    // Flowing glowing electrons along external wire
+    h += wireDots(192, 175, 192, 96, q, '#ffd43b', 22, 4.2);
+    h += wireDots(264, 96, 278, 96, q - 80, '#ffd43b', 20, 4.2);
+    h += wireDots(278, 96, 278, 175, q - 94, '#ffd43b', 22, 4.2);
+    // Electrodes (Mg / Zn left, Cu right)
+    h += `<rect x="180" y="172" width="24" height="128" rx="4" fill="#dee2e6" stroke="#05262e" stroke-width="2"/>`;
+    h += `<text x="192" y="200" text-anchor="middle" font-size="13" font-weight="800" fill="#05262e">Zn</text>`;
+    h += `<text x="192" y="164" text-anchor="middle" font-size="15" font-weight="800" fill="#ffd43b">−</text>`;
+    h += `<rect x="266" y="172" width="24" height="128" rx="4" fill="#d9783a" stroke="#05262e" stroke-width="2"/>`;
+    h += `<text x="278" y="200" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Cu</text>`;
+    h += `<text x="278" y="164" text-anchor="middle" font-size="15" font-weight="800" fill="#99e9f2">+</text>`;
+    // Rising tiny bubbles
+    for (let i = 0; i < 4; i++) {
+      const by = 305 - ((q * 0.65 + i * 24) % 75);
+      h += `<circle cx="${256 + (i % 2 ? 32 : -6)}" cy="${by.toFixed(1)}" r="${2 + i % 2}" fill="none" stroke="#e3fafc" stroke-width="1.5" opacity=".7"/>`;
+    }
+    // Glass beaker outline
+    h += `<path d="M142,190 V320 Q142,338 160,338 H310 Q328,338 328,320 V190" fill="none" stroke="#ffffffcc" stroke-width="4" stroke-linecap="round"/>`;
+    // Glowing digital voltmeter
+    h += `<circle cx="235" cy="96" r="34" fill="#05262e" stroke="#99e9f2" stroke-width="3.5" opacity=".95"/>`;
+    h += `<circle cx="235" cy="96" r="38" fill="none" stroke="#66d9e8" stroke-width="2" opacity="${(pulse * 0.55).toFixed(2)}"/>`;
+    h += `<text x="235" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#99e9f2">VOLTS</text>`;
+    h += `<text x="235" y="110" text-anchor="middle" font-size="15" font-weight="800" fill="#69db7c" font-family="ui-monospace,Menlo,monospace">1.00 V</text>`;
+    // e- badge
+    h += `<rect x="206" y="42" width="58" height="20" rx="10" fill="rgba(5,38,46,.7)" stroke="#ffd43b" stroke-width="1.5"/>`;
+    h += `<text x="235" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="#ffd43b">e⁻ →</text>`;
+    g.innerHTML = `<g transform="translate(22,8)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Metal-pair cell workbench ---------- */
+(() => {
+  let ia = 1, ib = 4, q = 0; // default Zinc & Copper
+  const svg = $('#wbSvg');
+  const draw = () => {
+    const A = METALS[ia], B = METALS[ib];
+    const V = pairV(A, B);
+    const same = ia === ib;
+    const high = same ? null : (A.v > B.v ? 'a' : 'b');
+    const xa = 178, xb = 322, top = 96, liqY = 166, bot = 246;
+
+    let h = `<rect width="500" height="285" fill="${CL['surface-2']}"/>`;
+    // Salt solution electrolyte
+    h += `<path d="M126,${liqY} H374 V252 Q374,264 362,264 H138 Q126,264 126,252Z" fill="#22b8cf" opacity=".24"/>`;
+    h += `<line x1="126" y1="${liqY}" x2="374" y2="${liqY}" stroke="#15aabf" stroke-width="2"/>`;
+    h += `<text x="250" y="256" text-anchor="middle" font-size="11.5" font-weight="600" fill="${CL['ink-2']}">salt solution (electrolyte · free ions)</text>`;
+
+    // External wires to voltmeter
+    h += `<path d="M${xa},${top} V44 H212 M288,44 H${xb} V${top}" fill="none" stroke="${CL.ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+
+    // Animated electrons & clear directional flow arrows
+    if (!same) {
+      const ec = CL.accent;
+      const fromA = high === 'a';
+      const x1 = fromA ? xa : xb, x2 = fromA ? xb : xa;
+      const near = fromA ? 212 : 288, far = fromA ? 288 : 212;
+      const l1 = top - 44, l2 = Math.abs(near - x1), l3 = Math.abs(x2 - far);
+      h += wireDots(x1, top, x1, 44, q, ec, 22, 4);
+      h += wireDots(x1, 44, near, 44, q - l1, ec, 22, 4);
+      h += wireDots(far, 44, x2, 44, q - l1 - l2, ec, 22, 4);
+      h += wireDots(x2, 44, x2, top, q - l1 - l2 - l3, ec, 22, 4);
+
+      // Explicit e- direction arrows above wire
+      if (fromA) {
+        h += arrow(130, 26, 200, 26, 2.6, ec);
+        h += arrow(300, 26, 370, 26, 2.6, ec);
+        h += `<text x="165" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="${ec}">e⁻ flow</text>`;
+        h += `<text x="335" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="${ec}">e⁻ flow</text>`;
+      } else {
+        h += arrow(370, 26, 300, 26, 2.6, ec);
+        h += arrow(200, 26, 130, 26, 2.6, ec);
+        h += `<text x="335" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="${ec}">e⁻ flow</text>`;
+        h += `<text x="165" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="${ec}">e⁻ flow</text>`;
+      }
+      // Bubbles near positive electrode
+      const xp = fromA ? xb : xa;
+      for (let i = 0; i < 4; i++) {
+        const by = bot - 8 - ((q * 0.55 + i * 19) % 68);
+        h += `<circle cx="${xp + (i % 2 ? 15 : -15)}" cy="${by.toFixed(1)}" r="${2 + (i % 2)}" fill="none" stroke="${CL['ink-2']}" opacity=".65"/>`;
+      }
+    } else {
+      h += `<text x="250" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.bad}">Identical metals — no electron flow</text>`;
+    }
+
+    // Electrodes
+    [[xa, A, 'a'], [xb, B, 'b']].forEach(([x, m, side]) => {
+      const sign = same ? '0' : (high === side ? '−' : '+');
+      const badgeCol = same ? CL['ink-2'] : (high === side ? CL.bad : CL.good);
+      h += `<rect x="${x - 13}" y="${top}" width="26" height="${bot - top}" rx="3" fill="${m.col}" stroke="${CL.ink}" stroke-width="1.8"/>`;
+      h += `<text x="${x}" y="${top + 26}" text-anchor="middle" font-size="13" font-weight="800" fill="${m.txt}">${m.s}</text>`;
+      const lx = side === 'a' ? x - 22 : x + 22;
+      const anc = side === 'a' ? 'end' : 'start';
+      h += `<text x="${lx}" y="${top + 22}" text-anchor="${anc}" font-size="13" font-weight="800" fill="${CL.ink}">${m.n}</text>`;
+      h += `<text x="${lx}" y="${top + 38}" text-anchor="${anc}" font-size="11" font-weight="700" fill="${badgeCol}">${same ? 'same metal' : (high === side ? 'higher (−)' : 'lower (+)')}</text>`;
+    });
+
+    // Beaker glass
+    h += `<path d="M120,126 V254 Q120,270 136,270 H364 Q380,270 380,254 V126" fill="none" stroke="${CL['ink-2']}" stroke-width="3.2" stroke-linecap="round"/>`;
+
+    // Digital voltmeter
+    h += `<rect x="208" y="24" width="84" height="40" rx="10" fill="#0b1f24" stroke="${CL.ink}" stroke-width="2.2"/>`;
+    h += `<text x="250" y="38" text-anchor="middle" font-size="9.5" font-weight="700" fill="#99e9f2" letter-spacing="1">VOLTMETER</text>`;
+    h += `<text x="250" y="57" text-anchor="middle" font-size="17" font-weight="800" fill="${same ? '#adb5bd' : '#69db7c'}" font-family="ui-monospace,Menlo,monospace">${V.toFixed(2)} V</text>`;
+
+    svg.innerHTML = h;
+  };
+
+  const updateInfo = () => {
+    const A = METALS[ia], B = METALS[ib], V = pairV(A, B), same = ia === ib;
+    $('#wbV').textContent = V.toFixed(2) + ' V';
+    if (same) {
+      $('#wbFlow').textContent = 'No flow';
+      $('#wbInfo').innerHTML = `<h3>${A.n} + ${B.n} (same metal)</h3><p style="margin:0 0 .5em">Both electrodes are <b>${A.n}</b>, so they sit at the exact same place in the electrochemical series.</p><p style="margin:0">There is zero difference in how easily they lose electrons, so the voltmeter reads <b>0.00 V</b>. Pick two <i>different</i> metals to generate a voltage.</p>`;
+    } else {
+      const hi = A.v > B.v ? A : B, lo = A.v > B.v ? B : A;
+      const gap = Math.abs(A.rank - B.rank);
+      $('#wbFlow').textContent = `${hi.s} → ${lo.s}`;
+      $('#wbInfo').innerHTML = `<h3>${hi.n} (−) → ${lo.n} (+)</h3>
+        <dl class="kv">
+          <dt>Higher metal (−)</dt><dd><b>${hi.n} (${hi.s})</b> — loses electrons into the wire.</dd>
+          <dt>Lower metal (+)</dt><dd><b>${lo.n} (${lo.s})</b> — receives electrons from the wire.</dd>
+          <dt>Series separation</dt><dd>${gap} ${gap === 1 ? 'step' : 'steps'} apart → <b>${V.toFixed(2)} V</b>.</dd>
+        </dl>
+        <p class="small muted" style="margin:.6em 0 0">Swapping Electrode A and Electrode B reverses the wire direction (${A.s} ↔ ${B.s}), but the voltage magnitude stays <b>${V.toFixed(2)} V</b>.</p>`;
+    }
+  };
+
+  const sA = segOpts('#wbA', METALS.map(m => `${m.n} (${m.s})`), ia, i => { ia = i; updateInfo(); draw(); });
+  const sB = segOpts('#wbB', METALS.map(m => `${m.n} (${m.s})`), ib, i => { ib = i; updateInfo(); draw(); });
+  $('#wbSwap').onclick = () => { [ia, ib] = [ib, ia]; sA.set(ia); sB.set(ib); updateInfo(); draw(); };
+  updateInfo(); onTheme(draw);
+  if (!reduceMotion.matches) visibleLoop(svg, dt => { const V = pairV(METALS[ia], METALS[ib]); if (V > 0) { q += dt / 1000 * (38 + V * 26); draw(); } });
+})();
+
+/* ---------- 2. Building the Electrochemical Series ---------- */
+(() => {
+  const REFS = [4, 1]; // Copper (idx 4) or Zinc (idx 1)
+  let rIdx = 0, tIdx = 0; // default Copper ref, Magnesium test
+  const svg = $('#srSvg');
+
+  const draw = () => {
+    const ref = METALS[REFS[rIdx]], test = METALS[tIdx];
+    const V = pairV(ref, test);
+    const yOf = m => 52 + (1.70 - m.v) / 2.05 * 234; // maps Mg (1.70) -> 52, Ag (-0.35) -> 286
+
+    let h = `<rect width="510" height="330" fill="${CL['surface-2']}"/>`;
+    // Left vertical ladder spine
+    h += `<text x="98" y="22" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Electrochemical series</text>`;
+    h += `<text x="98" y="36" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">↑ loses e⁻ most easily</text>`;
+    h += `<line x1="82" y1="52" x2="82" y2="286" stroke="${CL.line}" stroke-width="5" stroke-linecap="round"/>`;
+
+    // Right side bar header
+    h += `<text x="368" y="22" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Voltage paired with ${ref.n}</text>`;
+    h += `<text x="368" y="36" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">Click any metal row to test</text>`;
+
+    // Highlight gap bracket between ref and test on ladder
+    if (ref.k !== test.k) {
+      const yr = yOf(ref), yt = yOf(test), yMin = Math.min(yr, yt), yMax = Math.max(yr, yt);
+      h += `<path d="M162,${yMin.toFixed(1)} H178 V${yMax.toFixed(1)} H162" fill="none" stroke="${CL.accent}" stroke-width="2.5"/>`;
+      h += `<rect x="182" y="${((yMin + yMax) / 2 - 12).toFixed(1)}" width="54" height="24" rx="8" fill="${CL.accent}"/>`;
+      h += `<text x="209" y="${((yMin + yMax) / 2 + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.onAcc}">${V.toFixed(2)} V</text>`;
+    }
+
+    // Draw all 6 metals on ladder + bars
+    METALS.forEach((m, idx) => {
+      const y = yOf(m);
+      const isRef = m.k === ref.k, isTest = m.k === test.k;
+      const mv = pairV(m, ref);
+      const bw = mv / 2.05 * 140;
+      const above = m.v > ref.v;
+
+      h += `<g class="srRow" data-i="${idx}" style="cursor:pointer" role="button" tabindex="0" aria-label="Test ${m.n}">`;
+      // Ladder node
+      h += `<circle cx="82" cy="${y.toFixed(1)}" r="${isRef || isTest ? 8.5 : 6}" fill="${isRef ? CL.warn : isTest ? CL.accent : m.col}" stroke="${CL.ink}" stroke-width="1.8"/>`;
+      h += `<rect x="14" y="${(y - 12).toFixed(1)}" width="56" height="24" rx="7" fill="${isTest ? CL.accent : isRef ? CL.warn : CL.surface}" stroke="${CL.line}"/>`;
+      h += `<text x="42" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="${isTest || isRef ? CL.onAcc : CL.ink}">${m.s}${isRef ? ' ★' : ''}</text>`;
+      h += `<text x="96" y="${(y + 4).toFixed(1)}" font-size="11.5" font-weight="${isTest || isRef ? '800' : '600'}" fill="${CL.ink}">${m.n}</text>`;
+
+      // Bar on right
+      const bx = 250;
+      h += `<rect x="${bx}" y="${(y - 10).toFixed(1)}" width="${Math.max(4, bw).toFixed(1)}" height="20" rx="5" fill="${isRef ? CL.line : isTest ? CL.accent : above ? CL.blue : '#d9783a'}" opacity="${isTest ? 1 : .72}"/>`;
+      const flowTxt = isRef ? '0.00 V (ref)' : `${mv.toFixed(2)} V · ${above ? m.s + '→' + ref.s : ref.s + '→' + m.s}`;
+      h += `<text x="${(bx + Math.max(4, bw) + 6).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="10.5" font-weight="${isTest ? '800' : '600'}" fill="${CL.ink}">${flowTxt}</text>`;
+      h += `</g>`;
+    });
+
+    h += `<text x="98" y="315" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">↓ holds e⁻ most tightly</text>`;
+    svg.innerHTML = h;
+
+    // Info box
+    if (ref.k === test.k) {
+      $('#srInfo').innerHTML = `<h3>Reference: ${ref.n} with ${test.n}</h3><p style="margin:0 0 .5em">Comparing the reference metal against itself always reads <b>0.00 V</b>.</p><p style="margin:0">Pick any other test metal above (or click a metal on the ladder) to see how its voltage and electron-flow direction fix its exact position in the series.</p>`;
+    } else {
+      const above = test.v > ref.v;
+      const hi = above ? test : ref, lo = above ? ref : test;
+      $('#srInfo').innerHTML = `<h3>${test.n} tested against ${ref.n}</h3>
+        <p style="margin:0 0 .5em"><span class="badge ${above ? 'n' : 'w'}">${above ? 'Above ' + ref.n : 'Below ' + ref.n}</span><span class="badge g">${V.toFixed(2)} V</span></p>
+        <p style="margin:0 0 .55em">Electrons flow from <b>${hi.n} (${hi.s}) → ${lo.n} (${lo.s})</b> through the external wire.</p>
+        <p style="margin:0 0 .55em">Because electrons leave <b>${hi.n}</b>, ${hi.n} must sit <b>higher</b> in the electrochemical series than ${lo.n}. The voltage of <b>${V.toFixed(2)} V</b> tells us exactly how far apart they sit on the ladder.</p>
+        <p class="small muted" style="margin:0">${test.note}</p>`;
+    }
+  };
+
+  const sRef = segOpts('#srRef', ['Copper (Cu) reference', 'Zinc (Zn) reference'], rIdx, i => { rIdx = i; draw(); });
+  const sTest = segOpts('#srTest', METALS.map(m => `${m.n}`), tIdx, i => { tIdx = i; draw(); });
+  svg.addEventListener('click', e => { const r = e.target.closest('.srRow'); if (!r) return; tIdx = +r.dataset.i; sTest.set(tIdx); draw(); });
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const r = e.target.closest('.srRow'); if (!r) return; e.preventDefault(); tIdx = +r.dataset.i; sTest.set(tIdx); draw(); } });
+  onTheme(draw);
+
+  quiz($('#srQuiz'), [
+    qz('Metal X paired with Copper gives 1.25 V with electrons flowing X → Cu. Metal Y paired with Copper gives 0.50 V with electrons flowing Y → Cu. Which metal is highest in the series?', 'Metal X', ['Metal Y', 'Copper'], 'Both sit above Copper, and X is further from Copper (bigger voltage), so the order is X → Y → Cu.'),
+    qz('Metal Z paired with Copper gives 0.35 V, with electrons flowing from Copper to Z. Where does Z belong?', 'Below Copper in the electrochemical series', ['Above Copper, near Tin', 'In the exact same position as Copper'], 'Electrons always flow from higher to lower — since they leave Copper, Z must be lower than Copper.'),
+    qz('Why does a Magnesium–Silver cell produce a bigger voltage than a Zinc–Copper cell?', 'Magnesium and Silver are further apart in the electrochemical series', ['Silver is the most reactive metal', 'Magnesium and Silver are both white metals'], 'Further apart in the series = larger potential difference = bigger voltage.'),
+    qz('What voltage would you read if you connected two identical clean Zinc strips in salt water?', '0.00 V', ['1.00 V', '2.00 V'], 'Two identical metals have zero separation in the series, so the voltage is 0.00 V.')
+  ]);
+})();
+
+/* ---------- 3. Two-beaker cells & the ion bridge ---------- */
+(() => {
+  const MODES = [
+    {
+      n: '✅ Ion bridge IN (salt solution)', V: 1.00, circ: 'Complete (ions flow)',
+      badge: ['Complete circuit', 'g'],
+      why: 'The filter paper soaked in salt solution (e.g. potassium nitrate, KNO₃) links the two beakers. As <b>electrons</b> flow from Zinc to Copper through the external wire, <b>ions</b> move through the electrolyte and ion bridge to keep both solutions electrically balanced.',
+      extra: 'Zinc slowly loses electrons to become Zn²⁺ ions in the left beaker; Cu²⁺ ions in the right beaker gain electrons to plate solid copper onto the copper strip.'
+    },
+    {
+      n: '❌ Ion bridge REMOVED', V: 0.00, circ: 'Broken (gap)',
+      badge: ['Open circuit', 'b'],
+      why: 'Without the ion bridge, there is a physical gap between the two beakers. Charge cannot return between the half-cells, so the circuit is incomplete and the voltmeter immediately drops to <b>0.00 V</b>.',
+      extra: 'Even though the external wire is still connected, both an external path (for electrons) and an internal path (for ions) are needed.'
+    },
+    {
+      n: '💧 Distilled water instead of salt', V: 0.02, circ: 'Almost no ions',
+      badge: ['Poor conductor', 'w'],
+      why: 'Pure distilled water is a covalent liquid with almost no free ions. Because ions cannot carry charge across the bridge or through the beakers, virtually no current can flow and the voltage collapses to near <b>0 V</b>.',
+      extra: 'Dissolving an ionic compound (like sodium chloride or potassium nitrate) releases free-moving positive and negative ions.'
+    }
+  ];
+  let mode = 0, q = 0;
+  const svg = $('#brSvg');
+
+  const draw = () => {
+    const M = MODES[mode], on = mode === 0;
+    let h = `<rect width="500" height="285" fill="${CL['surface-2']}"/>`;
+
+    // Left beaker (Zn in ZnSO4) & Right beaker (Cu in CuSO4)
+    const lCol = mode === 2 ? '#a5d8ff' : '#74c0fc', rCol = mode === 2 ? '#a5d8ff' : '#339af0';
+    const lOp = mode === 2 ? .18 : .26, rOp = mode === 2 ? .18 : .34;
+    h += `<path d="M56,162 H204 V246 Q204,258 192,258 H68 Q56,258 56,246Z" fill="${lCol}" opacity="${lOp}"/>`;
+    h += `<line x1="56" y1="162" x2="204" y2="162" stroke="${lCol}" stroke-width="2"/>`;
+    h += `<path d="M296,162 H444 V246 Q444,258 432,258 H308 Q296,258 296,246Z" fill="${rCol}" opacity="${rOp}"/>`;
+    h += `<line x1="296" y1="162" x2="444" y2="162" stroke="${rCol}" stroke-width="2"/>`;
+
+    // Ion bridge
+    if (mode === 1) {
+      h += `<path d="M168,205 V132 Q168,116 184,116 H316 Q332,116 332,132 V205" fill="none" stroke="${CL.bad}" stroke-width="2.5" stroke-dasharray="6 5" opacity=".75"/>`;
+      h += `<text x="250" y="108" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.bad}">Ion bridge removed!</text>`;
+    } else {
+      const bFill = mode === 0 ? '#ffe8cc' : '#e9ecef';
+      const bStroke = mode === 0 ? '#d97706' : CL['ink-2'];
+      h += `<path d="M168,208 V136 Q168,120 184,120 H316 Q332,120 332,136 V208" fill="none" stroke="${bFill}" stroke-width="18" stroke-linecap="round"/>`;
+      h += `<path d="M168,208 V136 Q168,120 184,120 H316 Q332,120 332,136 V208" fill="none" stroke="${bStroke}" stroke-width="2" stroke-linecap="round"/>`;
+      h += `<text x="250" y="102" text-anchor="middle" font-size="11" font-weight="800" fill="${mode === 0 ? '#d97706' : CL['ink-2']}">${mode === 0 ? 'Ion bridge (KNO₃ / salt ions)' : 'Distilled water (no ions)'}</text>`;
+      if (on) {
+        // Animated ions moving inside ion bridge
+        h += wireDots(316, 120, 184, 120, q * 0.65, '#d97706', 28, 3.8);
+        h += `<text x="250" y="124" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7c2d12">← ions →</text>`;
+      }
+    }
+
+    // External wire + voltmeter
+    h += `<path d="M108,108 V42 H208 M292,42 H392 V108" fill="none" stroke="${CL.ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+    if (on) {
+      h += wireDots(108, 108, 108, 42, q, CL.accent, 22, 4);
+      h += wireDots(108, 42, 208, 42, q - 66, CL.accent, 22, 4);
+      h += wireDots(292, 42, 392, 42, q - 166, CL.accent, 22, 4);
+      h += wireDots(392, 42, 392, 108, q - 266, CL.accent, 22, 4);
+      h += arrow(128, 24, 194, 24, 2.4, CL.accent);
+      h += arrow(306, 24, 372, 24, 2.4, CL.accent);
+      h += `<text x="160" y="16" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.accent}">electrons (e⁻)</text>`;
+      h += `<text x="340" y="16" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.accent}">electrons (e⁻)</text>`;
+    }
+
+    // Electrodes
+    h += `<rect x="96" y="108" width="24" height="128" rx="3" fill="#adb5bd" stroke="${CL.ink}" stroke-width="1.8"/>`;
+    h += `<text x="108" y="132" text-anchor="middle" font-size="12" font-weight="800" fill="#111827">Zn</text>`;
+    h += `<text x="88" y="122" text-anchor="end" font-size="13" font-weight="800" fill="${CL.bad}">${on ? '−' : ''}</text>`;
+
+    h += `<rect x="380" y="108" width="24" height="128" rx="3" fill="#d9783a" stroke="${CL.ink}" stroke-width="1.8"/>`;
+    h += `<text x="392" y="132" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">Cu</text>`;
+    h += `<text x="412" y="122" text-anchor="start" font-size="13" font-weight="800" fill="${CL.good}">${on ? '+' : ''}</text>`;
+
+    // Beaker glass walls
+    h += `<path d="M50,132 V248 Q50,264 66,264 H194 Q210,264 210,248 V132" fill="none" stroke="${CL['ink-2']}" stroke-width="3"/>`;
+    h += `<path d="M290,132 V248 Q290,264 306,264 H434 Q450,264 450,248 V132" fill="none" stroke="${CL['ink-2']}" stroke-width="3"/>`;
+    h += `<text x="130" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">${mode === 2 ? 'distilled water' : 'ZnSO₄ solution'}</text>`;
+    h += `<text x="370" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">${mode === 2 ? 'distilled water' : 'CuSO₄ solution'}</text>`;
+
+    // Voltmeter
+    h += `<rect x="208" y="22" width="84" height="40" rx="10" fill="#0b1f24" stroke="${CL.ink}" stroke-width="2.2"/>`;
+    h += `<text x="250" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#99e9f2" letter-spacing="1">VOLTMETER</text>`;
+    h += `<text x="250" y="55" text-anchor="middle" font-size="17" font-weight="800" fill="${on ? '#69db7c' : '#ff8787'}" font-family="ui-monospace,Menlo,monospace">${M.V.toFixed(2)} V</text>`;
+
+    svg.innerHTML = h;
+  };
+
+  const updateInfo = () => {
+    const M = MODES[mode];
+    $('#brV').textContent = mode === 2 ? '~0.00 V' : M.V.toFixed(2) + ' V';
+    $('#brCircuit').textContent = M.circ;
+    $('#brInfo').innerHTML = `<h3><span class="badge ${M.badge[1]}">${M.badge[0]}</span></h3><p style="margin:0 0 .55em">${M.why}</p><p class="small muted" style="margin:0">${M.extra}</p>`;
+  };
+
+  segOpts('#brMode', MODES.map(m => m.n), 0, i => { mode = i; updateInfo(); draw(); });
+  updateInfo(); onTheme(draw);
+  if (!reduceMotion.matches) visibleLoop(svg, dt => { if (mode === 0) { q += dt / 1000 * 52; draw(); } });
+})();
+
+/* ---------- 4. Predicting voltages & target-voltage designer ---------- */
+(() => {
+  const CHAINS = [
+    { n: 'Mg – Zn – Cu', a: 0, b: 1, c: 4 },
+    { n: 'Zn – Fe – Cu', a: 1, b: 2, c: 4 },
+    { n: 'Mg – Cu – Ag', a: 0, b: 4, c: 5 },
+    { n: 'Fe – Sn – Ag', a: 2, b: 3, c: 5 }
+  ];
+  let ch = 0, op = 0; // op 0 = Add (V_AC = V_AB + V_BC), op 1 = Subtract (V_BC = V_AC - V_AB)
+
+  const drawCalc = () => {
+    const C = CHAINS[ch], A = METALS[C.a], B = METALS[C.b], D = METALS[C.c];
+    const vAB = pairV(A, B), vBC = pairV(B, D), vAC = pairV(A, D);
+    const yA = 38, yC = 204;
+    const yB = yA + (vAB / vAC) * (yC - yA);
+
+    let h = `<rect width="470" height="245" fill="${CL['surface-2']}"/>`;
+    // Vertical potential ruler
+    h += `<line x1="132" y1="${yA}" x2="132" y2="${yC}" stroke="${CL.line}" stroke-width="6" stroke-linecap="round"/>`;
+    [[A, yA, 'A (highest)'], [B, yB, 'B (middle)'], [D, yC, 'C (lowest)']].forEach(([m, y, role]) => {
+      h += `<circle cx="132" cy="${y.toFixed(1)}" r="9" fill="${m.col}" stroke="${CL.ink}" stroke-width="2"/>`;
+      h += `<text x="116" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="13" font-weight="800" fill="${CL.ink}">${m.n} (${m.s})</text>`;
+      h += `<text x="116" y="${(y + 16).toFixed(1)}" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">${role}</text>`;
+    });
+
+    // Inner brackets V_AB and V_BC
+    const cAB = CL.blue;
+    const cBC = op === 1 ? CL.accent : CL.good;
+    const cAC = op === 0 ? CL.accent : CL.good;
+
+    h += `<path d="M152,${yA} H170 V${(yB - 2).toFixed(1)} H152" fill="none" stroke="${cAB}" stroke-width="2.5"/>`;
+    h += `<text x="178" y="${((yA + yB) / 2 + 4).toFixed(1)}" font-size="12" font-weight="800" fill="${cAB}">V_AB = ${vAB.toFixed(2)} V</text>`;
+
+    h += `<path d="M152,${(yB + 2).toFixed(1)} H170 V${yC} H152" fill="none" stroke="${cBC}" stroke-width="2.5"/>`;
+    h += `<text x="178" y="${((yB + yC) / 2 + 4).toFixed(1)}" font-size="12" font-weight="800" fill="${cBC}">${op === 1 ? 'V_BC = ?' : 'V_BC = ' + vBC.toFixed(2) + ' V'}</text>`;
+
+    // Outer bracket V_AC
+    h += `<path d="M300,${yA} H322 V${yC} H300" fill="none" stroke="${cAC}" stroke-width="3"/>`;
+    h += `<rect x="330" y="${((yA + yC) / 2 - 15).toFixed(1)}" width="124" height="30" rx="9" fill="${cAC}"/>`;
+    h += `<text x="392" y="${((yA + yC) / 2 + 5).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.onAcc}">V_AC = ${vAC.toFixed(2)} V</text>`;
+
+    h += `<text x="235" y="234" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Electrons flow down the ladder: ${A.s} → ${B.s} → ${D.s}</text>`;
+    $('#prSvg').innerHTML = h;
+
+    if (op === 0) {
+      $('#prInfo').innerHTML = `<h3>Adding two gaps: find V(${A.s}–${D.s})</h3>
+        <p style="margin:0 0 .45em"><b>${B.n}</b> sits between <b>${A.n}</b> and <b>${D.n}</b> in the series.</p>
+        <div class="formula-box">V<sub>AC</sub> = V<sub>AB</sub> + V<sub>BC</sub><br>${vAB.toFixed(2)} V + ${vBC.toFixed(2)} V = <span style="color:var(--accent)">${vAC.toFixed(2)} V</span></div>
+        <p class="small muted" style="margin:0">Direction of electron flow in the ${A.n}–${D.n} cell: <b>${A.n} → ${D.n}</b>.</p>`;
+    } else {
+      $('#prInfo').innerHTML = `<h3>Subtracting a gap: find V(${B.s}–${D.s})</h3>
+        <p style="margin:0 0 .45em">If you know the full span <b>${A.n}–${D.n}</b> (${vAC.toFixed(2)} V) and the top part <b>${A.n}–${B.n}</b> (${vAB.toFixed(2)} V), subtract to find the remaining gap:</p>
+        <div class="formula-box">V<sub>BC</sub> = V<sub>AC</sub> − V<sub>AB</sub><br>${vAC.toFixed(2)} V − ${vAB.toFixed(2)} V = <span style="color:var(--accent)">${vBC.toFixed(2)} V</span></div>
+        <p class="small muted" style="margin:0">Direction of electron flow in the ${B.n}–${D.n} cell: <b>${B.n} → ${D.n}</b>.</p>`;
+    }
+  };
+  segOpts('#prChain', CHAINS.map(c => c.n), 0, i => { ch = i; drawCalc(); });
+  segOpts('#prOp', ['Add: find V_AC', 'Subtract: find V_BC'], 0, i => { op = i; drawCalc(); });
+  onTheme(drawCalc);
+
+  /* Target-voltage designer */
+  const sl = $('#dsTarget');
+  let dA = 1, dB = 4; // Zn & Cu
+  const drawDesign = () => {
+    const tgt = +sl.value, A = METALS[dA], B = METALS[dB], V = pairV(A, B);
+    $('#dsTargetV').textContent = '≥ ' + tgt.toFixed(2) + ' V';
+    const hit = V >= tgt - 1e-6;
+    const maxV = 2.2;
+    const x0 = 28, wMax = 384, xOf = v => x0 + clamp(v / maxV, 0, 1) * wMax;
+
+    // Count how many unique pairs meet this target
+    let validPairs = [];
+    for (let i = 0; i < METALS.length; i++) {
+      for (let j = i + 1; j < METALS.length; j++) {
+        if (pairV(METALS[i], METALS[j]) >= tgt - 1e-6) validPairs.push(`${METALS[i].s}–${METALS[j].s} (${pairV(METALS[i], METALS[j]).toFixed(2)} V)`);
+      }
+    }
+
+    let h = `<rect width="440" height="165" fill="${CL['surface-2']}"/>`;
+    h += `<text x="28" y="26" font-size="12" font-weight="800" fill="${CL.ink}">Your cell: ${A.n} + ${B.n} = ${V.toFixed(2)} V</text>`;
+    // Track background
+    h += `<rect x="${x0}" y="44" width="${wMax}" height="34" rx="8" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.5"/>`;
+    // Voltage fill bar
+    if (V > 0) h += `<rect x="${x0}" y="44" width="${Math.max(8, xOf(V) - x0).toFixed(1)}" height="34" rx="8" fill="${hit ? CL.good : CL.warn}"/>`;
+    // Target line
+    const tx = xOf(tgt);
+    h += `<line x1="${tx.toFixed(1)}" y1="34" x2="${tx.toFixed(1)}" y2="92" stroke="${CL.bad}" stroke-width="3" stroke-dasharray="5 3"/>`;
+    h += `<text x="${clamp(tx, 58, 382).toFixed(1)}" y="108" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.bad}">Target: ${tgt.toFixed(2)} V</text>`;
+    // Scale ticks
+    [0, 0.5, 1.0, 1.5, 2.0].forEach(v => {
+      const gx = xOf(v);
+      h += `<line x1="${gx.toFixed(1)}" y1="78" x2="${gx.toFixed(1)}" y2="85" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+      h += `<text x="${gx.toFixed(1)}" y="130" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">${v.toFixed(1)} V</text>`;
+    });
+    h += `<text x="220" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="${hit ? CL.good : CL.bad}">${hit ? '✓ Meets target voltage!' : dA === dB ? '✗ Same metal gives 0.00 V — pick two different metals' : '✗ Too low — choose two metals further apart in the series'}</text>`;
+    $('#dsSvg').innerHTML = h;
+
+    const hi = A.v > B.v ? A : B, lo = A.v > B.v ? B : A;
+    $('#dsInfo').innerHTML = `<h3><span class="badge ${hit ? 'g' : 'b'}">${hit ? 'Target met!' : 'Below target'}</span></h3>
+      <p style="margin:0 0 .5em"><b>${A.n} + ${B.n}</b> produces <b>${V.toFixed(2)} V</b> (target: ≥ ${tgt.toFixed(2)} V).${dA !== dB ? ` Electrons flow <b>${hi.s} → ${lo.s}</b>.` : ''}</p>
+      <p class="small muted" style="margin:0"><b>${validPairs.length}</b> of the 15 metal pairs reach ≥ ${tgt.toFixed(2)} V${validPairs.length <= 4 ? ': ' + validPairs.join(', ') + '.' : ' — choose metals further apart for higher voltages.'}</p>`;
+  };
+  segOpts('#dsA', METALS.map(m => m.s), dA, i => { dA = i; drawDesign(); });
+  segOpts('#dsB', METALS.map(m => m.s), dB, i => { dB = i; drawDesign(); });
+  sl.addEventListener('input', drawDesign);
+  onTheme(drawDesign);
+
+  quiz($('#prQuiz'), [
+    qz('A Zinc–Iron cell gives 0.40 V and an Iron–Copper cell gives 0.60 V. Predict the voltage of a Zinc–Copper cell.', '1.00 V', ['0.20 V', '0.50 V'], 'Iron sits between Zinc and Copper, so V(Zn–Cu) = 0.40 + 0.60 = 1.00 V.'),
+    qz('Magnesium–Copper gives 1.70 V and Zinc–Copper gives 1.00 V. Predict the voltage of a Magnesium–Zinc cell.', '0.70 V', ['2.70 V', '1.35 V'], 'Both sit above Copper, so subtract: 1.70 − 1.00 = 0.70 V.'),
+    qz('You need a single chemical cell that exceeds 2.00 V using Mg, Zn, Fe, Sn, Cu or Ag. Which pair works?', 'Magnesium and Silver (2.05 V)', ['Magnesium and Copper (1.70 V)', 'Zinc and Silver (1.35 V)'], 'Only the two metals furthest apart (Mg and Ag) exceed 2.00 V.'),
+    qz('In a Copper–Silver cell (0.35 V), which electrode is negative and which way do electrons move in the wire?', 'Copper is negative; electrons flow from Copper to Silver', ['Silver is negative; electrons flow from Silver to Copper', 'Copper is positive; electrons swim through the electrolyte'], 'Copper sits higher than Silver in the electrochemical series, so Copper loses electrons.')
+  ]);
+})();
+
+/* ---------- 5. Electrochemical rules sorter & mastery check ---------- */
+(() => {
+  sorter($('#ecSort'), [
+    { id: 'hi', label: '⬆️ Metal higher in series' },
+    { id: 'lo', label: '⬇️ Metal lower in series' },
+    { id: 'br', label: '🧪 Electrolyte & ion bridge' }
+  ], [
+    { t: 'Acts as the negative (−) electrode', b: 'hi' },
+    { t: 'Gives away electrons into the external wire', b: 'hi' },
+    { t: 'Magnesium in a Magnesium–Copper cell', b: 'hi' },
+    { t: 'Acts as the positive (+) electrode', b: 'lo' },
+    { t: 'Receives electrons arriving along the wire', b: 'lo' },
+    { t: 'Silver in a Copper–Silver cell', b: 'lo' },
+    { t: 'Completes the internal circuit by letting ions move', b: 'br' },
+    { t: 'Filter paper soaked in potassium nitrate or salt solution', b: 'br' },
+    { t: 'Stops working if replaced with pure distilled water', b: 'br' }
+  ]);
+
+  quiz($('#ecQuiz'), [
+    qz('Which particles carry electric charge through the external wire, and which carry charge through the ion bridge?', 'Electrons in the wire; ions in the ion bridge', ['Ions in the wire; electrons in the ion bridge', 'Electrons in both the wire and the ion bridge'], 'Metals conduct via delocalised electrons; ionic solutions and ion bridges conduct via free ions.'),
+    qz('A student lifts the ion bridge out of a two-beaker Zinc–Copper cell. What happens to the voltmeter reading?', 'It drops immediately to 0.00 V', ['It doubles to 2.00 V', 'It stays at 1.00 V because the wire is still attached'], 'Removing the ion bridge breaks the internal circuit, stopping charge flow immediately.'),
+    qz('Three metals P, Q and R are tested in pairs: P→Q gives 0.90 V; Q→R gives 0.50 V; P→R gives 1.40 V. What is their order from highest to lowest in the electrochemical series?', 'P, Q, R', ['R, Q, P', 'Q, P, R'], 'Electrons flow from higher to lower: P → Q → R, and 0.90 + 0.50 = 1.40 V confirms Q sits between P and R.'),
+    qz('If you swap the voltmeter connections on a Magnesium–Copper cell (1.70 V), what changes?', 'The voltmeter displays −1.70 V instead of +1.70 V, but electrons still leave Magnesium', ['Electrons reverse and leave Copper instead', 'The cell voltage drops to 0.00 V'], 'Changing the meter leads only flips the sign on the screen; Magnesium is still higher in the series.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

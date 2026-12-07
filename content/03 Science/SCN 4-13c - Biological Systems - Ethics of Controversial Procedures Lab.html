@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethics of Controversial Procedures Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#3b5bdb; --accent-soft:#edf2ff; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#91a7ff; --accent-soft:#1b244d; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#91a7ff; --accent-soft:#1b244d; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#edf2ff 0%,#91a7ff 18%,#4c6ef5 45%,#364fc7 72%,#111842 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;max-width:740px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-40px;bottom:-42px;width:360px;opacity:.92;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-115px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.95rem;margin:0}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.45rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.22rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & judicial slate-indigo accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.ctrl-lbl{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);margin:0 0 6px}
+
+:root{--accent:#3b5bdb;--accent-soft:#edf2ff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#91a7ff;--accent-soft:#1b244d}}
+:root[data-theme="dark"]{--accent:#91a7ff;--accent-soft:#1b244d}
+:root[data-theme="dark"] .btn.primary{color:#111842}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#111842}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Biological systems: body systems and cells · Biology · Fourth Level</div>
+    <h1>Ethics of Controversial Procedures</h1>
+    <p class="sub">Science tells us what is biologically possible — bioethics helps society decide what we should allow. Explore embryonic stem cells, DNA databases, gene editing and cloning; separate scientific evidence from personal values; and weigh real UK and Scottish safeguards as an Ethics Committee.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-13c</span>
+      <span class="chip"><b>4</b> bioethics pillars</span>
+      <span class="chip"><b>14-day</b> UK embryo limit</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroEthics"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#pillars">1 · Four pillars</a>
+    <a href="#procedures">2 · Four procedures</a>
+    <a href="#evidence">3 · Evidence vs values</a>
+    <a href="#committee">4 · Ethics committee</a>
+    <a href="#sorter">5 · Bioethics sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 FOUR PILLARS -->
+<section class="topic" id="pillars">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Four pillars of bioethics</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-13c</span><span class="tag">Fourth Level</span><span class="tag">Science vs society</span></div>
+  <p class="lead">Modern biology can grow stem cells, edit genes, match DNA from a single drop of saliva and clone mammals. Science can measure <b>what works</b> and <b>what the risks are</b>, but it cannot decide on its own <b>what is right or wrong</b>. To make fair decisions, bioethicists, lawmakers and the public weigh four core pillars: <b>benefits</b>, <b>safety &amp; harm</b>, <b>consent &amp; privacy</b>, and <b>fairness &amp; values</b>.</p>
+
+  <div class="card">
+    <p class="ctrl-lbl">Select a pillar to inspect how it guides ethical decisions</p>
+    <div class="seg" id="pilSeg" role="group" aria-label="Four pillars of bioethics"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="pilSvg" viewBox="0 0 420 250" role="img" aria-label="Four pillars of bioethics diagram"></svg>
+      <div class="info" id="pilInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Key principle:</b> Science answers <i>“What is possible and what does the evidence show?”</i> Ethics answers <i>“Should we allow it, and under what rules?”</i> Good regulation protects people without blocking safe, life-saving research.</div>
+  </div>
+</section>
+
+<!-- 2 FOUR CONTROVERSIAL PROCEDURES -->
+<section class="topic" id="procedures">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Four controversial biological procedures</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-13c</span><span class="tag">Stem cells</span><span class="tag">DNA profiling</span><span class="tag">CRISPR &amp; GM</span><span class="tag">Cloning</span></div>
+  <p class="lead">Procedures become controversial when genuine benefits clash with safety risks, privacy concerns or deeply held moral beliefs. Explore four landmark procedures — including <b>Dolly the Sheep</b>, cloned at the Roslin Institute near Edinburgh — and compare the arguments <b>for</b>, the concerns <b>against</b>, and the <b>UK and Scottish laws</b> that govern them.</p>
+
+  <div class="card">
+    <div class="src-cards" id="prCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="prSvg" viewBox="0 0 420 265" role="img" aria-label="Controversial biological procedure diagram"></svg>
+      <div class="info" id="prInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 EVIDENCE VS ETHICAL VALUES -->
+<section class="topic" id="evidence">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Scientific evidence vs ethical values</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-13c</span><span class="tag">Evidence-based argument</span><span class="tag">Critical thinking</span></div>
+  <p class="lead">When you research a bioethics debate, you will encounter three very different kinds of statement: <b>scientific evidence</b> (testable data from experiments or clinical trials), <b>ethical values</b> (moral beliefs or priorities about rights and fairness), and <b>misleading or unsupported claims</b> (exaggerations or myths not backed by data). Classify the six real-world claims below.</p>
+
+  <div class="card">
+    <h3>Classify each claim</h3>
+    <svg class="scene" id="evSvg" viewBox="0 0 420 96" role="img" aria-label="Claim classification progress tracker" style="margin-bottom:14px"></svg>
+    <div id="evClass"></div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — how to write a strong SCN 4-13c argument:</b> Never argue from opinion alone or ignore the opposite view. A strong bioethics argument states <b>both sides fairly</b>, backs factual points with <b>scientific evidence</b>, explains the <b>moral values</b> at stake, and concludes with a justified view (often suggesting practical safeguards).</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: procedures &amp; evidence</h3>
+    <div id="evQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 ETHICS COMMITTEE SIMULATOR -->
+<section class="topic" id="committee">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Ethics Committee simulator</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-13c</span><span class="tag">UK &amp; Scottish safeguards</span><span class="tag">Decision-making</span></div>
+  <p class="lead">Real bioethics committees rarely face an easy “all good” or “all bad” choice. Instead, they choose a <b>decision</b> and pair it with <b>legal safeguards</b> — such as informed consent, clinical trials, time limits or independent inspection — to keep benefits high and harms low. Test your judgement on three realistic UK and Scottish dilemmas.</p>
+
+  <div class="card">
+    <p class="ctrl-lbl">1. Choose a committee dilemma</p>
+    <div class="seg" id="cmCase" role="group" aria-label="Choose a dilemma" style="margin-bottom:12px"></div>
+    <div class="grid2 even" style="margin-bottom:14px">
+      <div>
+        <p class="ctrl-lbl">2. Committee decision</p>
+        <div class="seg" id="cmDec" role="group" aria-label="Committee decision"></div>
+      </div>
+      <div>
+        <p class="ctrl-lbl">3. Regulatory safeguard</p>
+        <div class="seg" id="cmSafe" role="group" aria-label="Regulatory safeguard"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="cmSvg" viewBox="0 0 420 250" role="img" aria-label="Ethics committee balanced scorecard"></svg>
+      <div class="info" id="cmInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: safeguards &amp; regulation</h3>
+    <div id="cmQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 BIOETHICS SORTER -->
+<section class="topic" id="sorter">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Bioethics sorter</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-13c</span><span class="tag">Weighing arguments</span></div>
+  <p class="lead">Before writing or debating an evidence-based argument, it helps to organise your notes into <b>potential benefits</b>, <b>ethical or safety concerns</b>, and <b>legal safeguards</b>. Sort all nine points below, then tackle the quick check.</p>
+
+  <div class="card">
+    <h3>Sort the bioethics points</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="ethSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: building an evidence-based argument</h3>
+    <div id="soQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-13c. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-13c: <i>I can debate the moral and ethical issues associated with some controversial biological procedures.</i> · Benchmarks: research and form an evidence-based argument on the moral and ethical implications of controversial biological procedures (e.g. stem cell research, DNA profiling, gene editing, GM crops and cloning); distinguish scientific evidence from personal values; evaluate benefits, risks and regulatory safeguards.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Human Fertilisation and Embryology Authority (HFEA); Nuffield Council on Bioethics; The Roslin Institute (University of Edinburgh); Scottish Biometrics Commissioner &amp; UK legislation. Scenarios are simplified to support balanced ethical debate.</p>
+    <p>S2 / S3 Science · Biological Systems · Biology · Fourth Level · Related pages: <a href="SCN 4-13a - Biological Systems - Cell Division and Stem Cells Lab.html" class="otherlink" data-file="SCN 4-13a - Biological Systems - Cell Division and Stem Cells Lab.html">Cell Division and Stem Cells (SCN 4-13a)</a> · <a href="SCN 3-20b - Topical Science - Evaluating Science in the Media Lab.html" class="otherlink" data-file="SCN 3-20b - Topical Science - Evaluating Science in the Media Lab.html">Evaluating Science in the Media (SCN 3-20b)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "ethics4", "name": "S2/S3 Ethics of Controversial Procedures Lab", "file": "ethics4-progress.json", "topic": "ethics of controversial biological procedures", "emoji": "⚖️", "links": {}};
+
+const FLASHCARDS = [
+  ['Bioethics pillars', 'What is the difference between what science does and what bioethics does?', 'Science establishes what is biologically possible and measures risks; bioethics helps society decide what should be allowed and under what rules.'],
+  ['Bioethics pillars', 'Name the four pillars used to evaluate a controversial biological procedure.', 'Benefits, safety & harm, consent & privacy, and fairness & values.'],
+  ['Bioethics pillars', 'What is informed consent?', 'Agreeing freely to a procedure, trial or donation only after being clearly told the purpose, likely benefits and possible risks.'],
+  ['Bioethics pillars', 'Why is “fairness & values” an important pillar in bioethics?', 'New treatments can be very expensive or clash with moral and religious beliefs, so society must consider equal access and respect for diverse views.'],
+  ['Bioethics pillars', 'What role do legal safeguards play in controversial science?', 'Safeguards (licences, consent, time limits, clinical trials) allow safe benefits while limiting harm, misuse or rights abuses.'],
+  ['Stem cells & cloning', 'What makes embryonic stem cells pluripotent?', 'They are unspecialised cells from a 4–5 day old embryo that can differentiate into almost any specialised cell type in the human body.'],
+  ['Stem cells & cloning', 'Give two potential medical benefits of embryonic stem cell research.', 'Repairing damaged tissues (such as retinal cells in blindness, heart muscle, spinal nerves or pancreatic cells) and testing new medicines safely.'],
+  ['Stem cells & cloning', 'What is the main ethical objection to embryonic stem cell research?', 'Extracting the cells destroys the early embryo, which some people regard as having the moral status of a human life from fertilisation.'],
+  ['Stem cells & cloning', 'What is the UK HFEA 14-day rule?', 'Under UK law, licensed researchers cannot grow a human embryo in the laboratory for more than 14 days (before the nervous system starts forming).'],
+  ['Stem cells & cloning', 'Where and how was Dolly the Sheep cloned in 1996?', 'At the Roslin Institute near Edinburgh, using somatic cell nuclear transfer (placing an adult udder cell nucleus into an empty sheep egg cell).'],
+  ['Stem cells & cloning', 'Give two ethical or welfare concerns raised by animal cloning.', 'Very low success rates (Dolly was 1 live birth from 277 embryos), developmental health problems in clones, and reduced genetic diversity; human reproductive cloning is banned in the UK.'],
+  ['DNA profiling', 'What is DNA profiling?', 'Comparing unique non-coding patterns in a person’s DNA (short tandem repeats) to create a genetic profile that identifies an individual.'],
+  ['DNA profiling', 'Give two benefits of forensic DNA profiling.', 'Linking perpetrators accurately to serious crimes, identifying missing persons, and exonerating (clearing) wrongly convicted people.'],
+  ['DNA profiling', 'Why does DNA at a crime scene NOT automatically prove guilt?', 'DNA only shows cells from that person were present — not how or when they got there (innocent contact, secondary transfer or lab contamination are possible).'],
+  ['DNA profiling', 'What are the main ethical concerns about large national DNA databases?', 'Genetic privacy, storing innocent citizens’ data without consent, potential misuse, and over-representation of certain groups.'],
+  ['DNA profiling', 'How does Scottish law handle DNA profiles of people arrested but not convicted?', 'Profiles of non-convicted people are normally destroyed promptly, with narrow temporary retention (up to 3 years) only for certain serious sexual or violent charges.'],
+  ['Gene editing & GM', 'How does CRISPR-Cas9 gene editing work?', 'It uses a guide molecule and an enzyme like molecular scissors to cut DNA at a precise location so a faulty gene can be disabled or repaired.'],
+  ['Gene editing & GM', 'Give one approved UK medical use of CRISPR gene editing.', 'Casgevy, a somatic gene-editing therapy approved in the UK to treat severe sickle-cell disease and beta-thalassaemia.'],
+  ['Gene editing & GM', 'What is the difference between somatic gene editing and germline gene editing?', 'Somatic editing changes only the patient’s body cells and is not inherited; germline editing alters embryos, eggs or sperm so changes pass to future children (banned in the UK).'],
+  ['Gene editing & GM', 'Give one potential benefit and one concern of GM or gene-edited crops.', 'Benefit: resistance to diseases like potato blight (cutting fungicide use) or higher nutrition. Concern: pollen spreading to wild relatives, unintended ecological effects, or corporate seed patents.'],
+  ['Gene editing & GM', 'What is an “off-target effect” in gene editing?', 'An unintended DNA cut or mutation made at the wrong place in the genome, which could harm the cell or cause disease.'],
+  ['Evidence & regulation', 'What is the difference between scientific evidence and an ethical value?', 'Scientific evidence is testable, measurable data from studies or trials; an ethical value is a moral belief about what is right, fair or acceptable.'],
+  ['Evidence & regulation', 'What does the UK Human Fertilisation and Embryology Authority (HFEA) do?', 'It licenses, inspects and regulates fertility clinics and human embryo research across the UK to enforce legal and ethical limits.'],
+  ['Evidence & regulation', 'What are the 3Rs in UK animal research regulation?', 'Replacement (use non-animal alternatives), Reduction (use fewer animals) and Refinement (minimise pain and improve welfare).'],
+  ['Evidence & regulation', 'Why must a new stem cell or gene therapy go through clinical trials before NHS use?', 'To test safety, dosage and effectiveness carefully in stages, ensuring benefits genuinely outweigh side effects before wide patient use.'],
+  ['Evidence & regulation', 'What makes a strong, balanced bioethics argument for SCN 4-13c?', 'Presenting both sides fairly, backing factual claims with scientific evidence, identifying the ethical values involved, and explaining safeguards that reduce risk.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Bioethics & decision-making', x: `Science tells us what is biologically [[possible|illegal|moral|unfair]], while bioethics helps society decide what we should allow. Good ethical decisions weigh four pillars: benefits, safety and harm, [[consent|photosynthesis|mutation|gravity]] and privacy, and fairness and values. Agreeing to a trial only after understanding its risks and purpose is called [[informed consent|natural selection|peer pressure|genetic drift]]. Laws, licences and inspection act as [[safeguards|pathogens|off-target cuts|monocultures]] that reduce harm while enabling useful research. A strong argument considers [[both sides|only emotions|rumours only|one headline]] fairly.` },
+  { h: 'Embryonic stem cells & regulation', x: `Embryonic stem cells are [[pluripotent|dead|specialised|bacterial]], meaning they can develop into almost any type of body cell. Doctors hope they could repair damaged tissues in conditions such as macular degeneration or [[spinal cord injury|broken bones|sunburn|hay fever]]. A major ethical concern is that collecting these cells destroys an early [[embryo|adult organ|red blood cell|fungus]]. In the UK, the regulator [[HFEA|NASA|FIFA|DVLA]] enforces strict licences and donor consent. UK law forbids growing human embryos in the lab beyond [[14 days|14 weeks|14 months|14 hours]].` },
+  { h: 'DNA profiling & privacy', x: `DNA profiling compares variable non-coding DNA regions to produce a unique [[genetic profile|blood pressure|enzyme|vaccine]] for every person except identical twins. In forensic science, it helps catch offenders and [[exonerate|clone|vaccinate|infect]] wrongly convicted people. However, DNA at a scene cannot prove on its own [[how or when|which species|what colour|how tall]] the cells arrived there. Critics worry that keeping innocent people’s profiles threatens genetic [[privacy|digestion|respiration|immunity]]. In Scotland, DNA from people not convicted is normally [[destroyed|sold publicly|kept forever|edited]].` },
+  { h: 'Gene editing (CRISPR) & GM crops', x: `Tools like [[CRISPR-Cas9|mitosis|osmosis|distillation]] act like molecular scissors to edit specific DNA sequences. The UK approved the CRISPR therapy Casgevy to treat inherited blood disorders such as [[sickle-cell disease|flu|scurvy|athlete’s foot]]. Unintended cuts elsewhere in DNA are called [[off-target|keystone|pioneer|renewable]] effects. Editing embryos so changes pass to future generations is [[germline|somatic|digestive|behavioural]] editing and is illegal in the UK. Blight-resistant gene-edited potatoes could reduce chemical [[fungicide|oxygen|sunlight|rainfall]] spraying on farms.` },
+  { h: 'Cloning & evidence-based arguments', x: `In 1996, [[Dolly the Sheep|Lassie|Nessie|Greyfriars Bobby]] became the first mammal cloned from an adult cell at the Roslin Institute near Edinburgh. Cloning used somatic cell nuclear transfer, but needed [[277|2|14|27]] reconstructed embryos for one live birth, raising animal welfare concerns. Human [[reproductive cloning|blood donation|microscopy|vaccination]] is completely banned in the UK. Testable data from clinical trials is [[scientific evidence|personal opinion|a moral belief|a rumour]], whereas judging whether embryo research is right or wrong involves [[ethical values|measuring tape|boiling points|atomic mass]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can explain why science tells us what is possible while bioethics helps society decide what should be allowed.', 'SCN 4-13c'],
+  ['I can weigh potential benefits, safety risks, consent/privacy and fairness when evaluating a biological procedure.', 'SCN 4-13c'],
+  ['I can explain the arguments for and against embryonic stem cell research and describe the UK HFEA 14-day limit.', 'SCN 4-13c'],
+  ['I can evaluate the benefits and privacy concerns of DNA profiling and forensic DNA databases in Scotland.', 'SCN 4-13c'],
+  ['I can discuss the medical and agricultural benefits and ethical concerns of gene editing (CRISPR) and GM crops.', 'SCN 4-13c'],
+  ['I can explain how Dolly the Sheep was cloned at the Roslin Institute and outline the ethical and welfare concerns of cloning.', 'SCN 4-13c'],
+  ['I can distinguish scientific evidence from ethical values and spot misleading or unsupported claims.', 'SCN 4-13c'],
+  ['I can construct a balanced, evidence-based argument on a controversial biological procedure, including realistic safeguards.', 'SCN 4-13c']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--accent-soft', '--good', '--bad', '--bad-soft', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: balanced ethical scales holding DNA helix & stem cell ---------- */
+(() => {
+  const g = $('#heroEthics'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000;
+    const tilt = Math.sin(s * 0.9) * 5.5;
+    const rad = tilt * Math.PI / 180;
+    const cx = 212, cy = 152, arm = 96;
+    const lx = cx - Math.cos(rad) * arm, ly = cy - Math.sin(rad) * arm;
+    const rx = cx + Math.cos(rad) * arm, ry = cy + Math.sin(rad) * arm;
+    const drop = 76;
+
+    let h = `<ellipse cx="212" cy="342" rx="110" ry="16" fill="#0b1030" opacity=".4"/>`;
+    // Pillar & pedestal
+    h += `<rect x="162" y="322" width="100" height="16" rx="8" fill="#dbe4ff" opacity=".92"/>`;
+    h += `<rect x="180" y="308" width="64" height="16" rx="6" fill="#bac8ff" opacity=".9"/>`;
+    h += `<rect x="206" y="138" width="12" height="174" rx="6" fill="#edf2ff" opacity=".92"/>`;
+    // Balance beam
+    h += `<line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>`;
+    h += `<circle cx="${cx}" cy="${cy}" r="12" fill="#ffd43b" stroke="#ffffff" stroke-width="3"/>`;
+    h += `<circle cx="${cx}" cy="128" r="6" fill="#dbe4ff"/>`;
+
+    // Left pan: DNA helix
+    const lpy = ly + drop;
+    h += `<line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(lx - 34).toFixed(1)}" y2="${lpy.toFixed(1)}" stroke="#dbe4ff" stroke-width="2" opacity=".85"/>`;
+    h += `<line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(lx + 34).toFixed(1)}" y2="${lpy.toFixed(1)}" stroke="#dbe4ff" stroke-width="2" opacity=".85"/>`;
+    h += `<path d="M${(lx - 42).toFixed(1)},${lpy.toFixed(1)} Q${lx.toFixed(1)},${(lpy + 22).toFixed(1)} ${(lx + 42).toFixed(1)},${lpy.toFixed(1)} Z" fill="#dbe4ff" opacity=".92"/>`;
+    // Miniature DNA helix floating above left pan
+    let d1 = '', d2 = '', rungs = '';
+    for (let k = 0; k <= 16; k++) {
+      const yy = lpy - 8 - k * 3.1;
+      const ph = k * 0.52 + s * 1.4;
+      const x1 = lx + Math.sin(ph) * 14, x2 = lx - Math.sin(ph) * 14;
+      d1 += (k ? 'L' : 'M') + x1.toFixed(1) + ',' + yy.toFixed(1);
+      d2 += (k ? 'L' : 'M') + x2.toFixed(1) + ',' + yy.toFixed(1);
+      if (k % 3 === 1) rungs += `<line x1="${x1.toFixed(1)}" y1="${yy.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#ffd43b" stroke-width="2" opacity=".85"/>`;
+    }
+    h += rungs + `<path d="${d1}" fill="none" stroke="#96f2d7" stroke-width="3" stroke-linecap="round"/><path d="${d2}" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>`;
+
+    // Right pan: Pluripotent stem cell
+    const rpy = ry + drop;
+    h += `<line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(rx - 34).toFixed(1)}" y2="${rpy.toFixed(1)}" stroke="#dbe4ff" stroke-width="2" opacity=".85"/>`;
+    h += `<line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(rx + 34).toFixed(1)}" y2="${rpy.toFixed(1)}" stroke="#dbe4ff" stroke-width="2" opacity=".85"/>`;
+    h += `<path d="M${(rx - 42).toFixed(1)},${rpy.toFixed(1)} Q${rx.toFixed(1)},${(rpy + 22).toFixed(1)} ${(rx + 42).toFixed(1)},${rpy.toFixed(1)} Z" fill="#dbe4ff" opacity=".92"/>`;
+    const pulse = 1 + Math.sin(s * 2.2) * 0.06;
+    h += `<g transform="translate(${rx.toFixed(1)} ${(rpy - 28).toFixed(1)}) scale(${pulse.toFixed(3)})">
+      <circle cx="0" cy="0" r="24" fill="#91a7ff" fill-opacity=".45" stroke="#ffffff" stroke-width="2.5"/>
+      <circle cx="0" cy="0" r="11" fill="#ffd43b" opacity=".95"/>
+      <circle cx="-11" cy="-9" r="3" fill="#96f2d7"/><circle cx="12" cy="-6" r="2.5" fill="#96f2d7"/><circle cx="8" cy="11" r="3" fill="#edf2ff"/>
+    </g>`;
+
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Four pillars of bioethics ---------- */
+(() => {
+  const PILLARS = [
+    {
+      n: '✨ Benefits', short: 'Benefits', col: '#2b8a3e',
+      q: 'What real good could this procedure achieve, and how strong is the evidence?',
+      why: 'Bioethicists ask whether a procedure genuinely prevents suffering, cures disease, solves serious crime or protects crops — rather than relying on hype.',
+      ex: 'NHS clinical trials testing whether retinal cells grown from stem cells can restore vision in people with severe macular degeneration.',
+      ev: 'Clinical trial results, survival rates, crop yield and pesticide-reduction data.'
+    },
+    {
+      n: '🛡️ Safety & harm', short: 'Safety & harm', col: '#c92a2a',
+      q: 'Who or what could be harmed — patients, animals, future generations or ecosystems?',
+      why: 'Even a promising technology can cause unintended harm, such as tumours from stem cells, off-target CRISPR mutations, animal suffering in cloning or genes spreading to wild plants.',
+      ex: 'Dolly the Sheep required 277 reconstructed embryos for one live birth, raising serious animal welfare concerns.',
+      ev: 'Side-effect rates, lab safety studies, ecological field-trial data and animal welfare records.'
+    },
+    {
+      n: '🔒 Consent & privacy', short: 'Consent & privacy', col: '#1864ab',
+      q: 'Have the people involved given informed consent, and is their personal data protected?',
+      why: 'People have the right to decide what happens to their own bodies, donated embryos and genetic information — and to know how their DNA will be stored or used.',
+      ex: 'In Scotland, DNA profiles taken from people who are not convicted are normally destroyed to protect innocent citizens’ genetic privacy.',
+      ev: 'Consent forms, data-retention laws, independent ethics committee reviews and oversight reports.'
+    },
+    {
+      n: '⚖️ Fairness & values', short: 'Fairness & values', col: '#d97706',
+      q: 'Is access fair to everyone, and does the procedure respect different moral beliefs?',
+      why: 'People hold sincere religious, cultural and personal views — for example about the moral status of early embryos or whether we should alter human DNA. Cutting-edge therapies can also cost £1 million+, raising NHS fairness questions.',
+      ex: 'Debates over funding ultra-expensive CRISPR therapies on the NHS and respecting moral objections to embryonic stem cell research.',
+      ev: 'Public consultations, Nuffield Council on Bioethics reports and NHS cost-effectiveness reviews.'
+    }
+  ];
+  let cur = 0;
+  const draw = () => {
+    const p = PILLARS[cur];
+    let s = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+    // Top split header: Science vs Ethics
+    s += `<rect x="16" y="14" width="184" height="44" rx="10" fill="${CL.surface}" stroke="${CL.blue}" stroke-width="1.8"/>`;
+    s += `<text x="108" y="32" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.blue}">SCIENCE</text>`;
+    s += `<text x="108" y="48" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">What is possible?</text>`;
+    s += `<rect x="220" y="14" width="184" height="44" rx="10" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="1.8"/>`;
+    s += `<text x="312" y="32" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.accent}">BIOETHICS</text>`;
+    s += `<text x="312" y="48" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">What should we allow?</text>`;
+    // Connecting pediment
+    s += `<polygon points="26,96 210,70 394,96" fill="${CL.accent}" opacity=".16" stroke="${CL.accent}" stroke-width="1.8"/>`;
+    s += `<text x="210" y="90" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">Evidence-based ethical judgement</text>`;
+
+    // Four pillars
+    PILLARS.forEach((it, i) => {
+      const x = 22 + i * 96, on = i === cur;
+      s += `<g class="pilG" data-i="${i}" style="cursor:pointer">`;
+      s += `<rect x="${x}" y="106" width="88" height="106" rx="10" fill="${on ? CL.surface : CL.surface}" fill-opacity="${on ? 1 : .58}" stroke="${on ? it.col : CL.line}" stroke-width="${on ? 3 : 1.5}"/>`;
+      s += `<rect x="${x}" y="106" width="88" height="24" rx="10" fill="${it.col}" opacity="${on ? .92 : .35}"/>`;
+      s += `<text x="${x + 44}" y="122" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Pillar ${i + 1}</text>`;
+      s += `<text x="${x + 44}" y="156" text-anchor="middle" font-size="22">${it.n.split(' ')[0]}</text>`;
+      const words = it.short.split(' ');
+      if (words.length > 1) {
+        s += `<text x="${x + 44}" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">${words[0]}</text>`;
+        s += `<text x="${x + 44}" y="196" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">${words.slice(1).join(' ')}</text>`;
+      } else {
+        s += `<text x="${x + 44}" y="188" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">${it.short}</text>`;
+      }
+      s += `</g>`;
+    });
+    // Base bar
+    s += `<rect x="16" y="220" width="388" height="20" rx="6" fill="${CL.line}" opacity=".6"/>`;
+    s += `<text x="210" y="234" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Supported by scientific evidence, law and public debate</text>`;
+    $('#pilSvg').innerHTML = s;
+
+    $('#pilInfo').innerHTML = `<h3>${p.n}</h3>
+      <p style="margin:0 0 .6em"><b>Core question:</b> ${p.q}</p>
+      <dl class="kv">
+        <dt>Why it matters</dt><dd>${p.why}</dd>
+        <dt>UK example</dt><dd>${p.ex}</dd>
+        <dt>Key evidence</dt><dd>${p.ev}</dd>
+      </dl>`;
+  };
+  segOpts('#pilSeg', PILLARS.map(p => p.n), 0, i => { cur = i; draw(); });
+  $('#pilSvg').addEventListener('click', e => {
+    const g = e.target.closest('.pilG'); if (!g) return;
+    cur = +g.dataset.i;
+    $$('#pilSeg button').forEach((b, i) => b.classList.toggle('on', i === cur));
+    draw();
+  });
+  onTheme(draw);
+})();
+
+/* ---------- 2. Four controversial biological procedures ---------- */
+(() => {
+  const PROCS = [
+    {
+      e: '🧫', n: 'Embryonic stem cells', title: 'Embryonic stem cell research',
+      how: 'Unspecialised <b>pluripotent</b> cells taken from 4–5 day old surplus IVF embryos (blastocysts). Unlike most adult stem cells, they can become almost any body cell type.',
+      pros: ['Potential to repair damaged retinal, nerve, heart or pancreatic tissue in currently incurable diseases.', 'Allows scientists to test new medicines on human tissue in the lab before patient trials.'],
+      cons: ['Extracting the cells destroys the early embryo, which many people regard as a human life with moral status.', 'Transplanted stem cells carry a risk of uncontrolled division (tumours) or immune rejection.'],
+      law: 'Regulated in the UK by the <b>HFEA</b> (Human Fertilisation and Embryology Authority). Requires a strict licence, informed donor consent, and embryos <b>cannot be cultured beyond 14 days</b>. Adult stem cells and induced pluripotent stem cells (iPSCs) are also researched.',
+      art: () => `<rect width="420" height="265" fill="${CL['surface-2']}"/>
+        <circle cx="76" cy="118" r="42" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2.5"/>
+        <circle cx="66" cy="108" r="9" fill="#91a7ff"/><circle cx="84" cy="108" r="9" fill="#748ffc"/>
+        <circle cx="75" cy="126" r="9" fill="#5c7cfa"/><circle cx="62" cy="126" r="7" fill="#bac8ff"/>
+        <text x="76" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">5-day blastocyst</text>
+        <text x="76" y="196" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">(surplus IVF embryo)</text>
+        ${arrow(122, 118, 168, 118, 2.5, CL.accent)}
+        <circle cx="204" cy="118" r="30" fill="${CL.accent}" opacity=".18" stroke="${CL.accent}" stroke-width="2.5"/>
+        <circle cx="204" cy="118" r="11" fill="${CL.accent}"/>
+        <text x="204" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Pluripotent</text>
+        <text x="204" y="182" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">stem cell</text>
+        ${arrow(238, 102, 294, 62, 2, CL.good)}
+        ${arrow(238, 118, 294, 118, 2, CL.blue)}
+        ${arrow(238, 134, 294, 174, 2, CL.warn)}
+        <rect x="300" y="42" width="104" height="36" rx="10" fill="${CL.surface}" stroke="${CL.good}" stroke-width="1.8"/>
+        <text x="352" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">👁️ Retinal cells</text>
+        <rect x="300" y="100" width="104" height="36" rx="10" fill="${CL.surface}" stroke="${CL.blue}" stroke-width="1.8"/>
+        <text x="352" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">🧠 Nerve cells</text>
+        <rect x="300" y="158" width="104" height="36" rx="10" fill="${CL.surface}" stroke="${CL.warn}" stroke-width="1.8"/>
+        <text x="352" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">❤️ Heart muscle</text>
+        <rect x="20" y="220" width="380" height="30" rx="8" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="1.5"/>
+        <text x="210" y="239" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">UK HFEA safeguard: strict licence, donor consent &amp; 14-day legal limit</text>`
+    },
+    {
+      e: '🔍', n: 'DNA profiling', title: 'DNA profiling & forensic databases',
+      how: 'Analyses variable non-coding DNA repeats (<b>short tandem repeats</b>) from blood, saliva or hair roots to create a genetic profile unique to every person (except identical twins).',
+      pros: ['Helps police identify perpetrators of serious crimes accurately and identify missing persons.', 'Provides objective evidence that can <b>exonerate</b> (clear) wrongly convicted people.'],
+      cons: ['Raises privacy concerns if DNA from innocent, non-convicted citizens is stored without consent.', 'DNA alone cannot show <i>how</i> or <i>when</i> cells arrived at a scene (secondary transfer or lab error is possible).'],
+      law: 'In <b>Scotland</b>, DNA profiles of people arrested but <b>not convicted</b> are normally destroyed promptly, with narrow temporary retention (up to 3 years) only for certain serious sexual or violent charges. Overseen by the Scottish Biometrics Commissioner.',
+      art: () => {
+        const lane = (x, lbl, bands, col) => {
+          let g = `<rect x="${x}" y="38" width="66" height="156" rx="8" fill="${CL.surface}" stroke="${col}" stroke-width="2"/>`;
+          g += `<text x="${x + 33}" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">${lbl}</text>`;
+          bands.forEach(y => { g += `<rect x="${x + 12}" y="${y}" width="42" height="7" rx="3" fill="${col}"/>`; });
+          return g;
+        };
+        return `<rect width="420" height="265" fill="${CL['surface-2']}"/>
+          ${lane(24, 'Scene', [56, 86, 118, 152, 174], CL.accent)}
+          ${lane(112, 'Suspect A', [66, 94, 132, 166], CL['ink-2'])}
+          ${lane(200, 'Suspect B', [56, 86, 118, 152, 174], CL.good)}
+          <rect x="286" y="48" width="116" height="62" rx="10" fill="${CL.surface}" stroke="${CL.good}" stroke-width="1.8"/>
+          <text x="344" y="72" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.good}">Band match</text>
+          <text x="344" y="90" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Suspect B matches</text>
+          <text x="344" y="102" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">crime-scene profile</text>
+          <rect x="286" y="124" width="116" height="70" rx="10" fill="${CL.surface}" stroke="${CL.warn}" stroke-width="1.8"/>
+          <text x="344" y="148" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.warn}">🔒 Privacy check</text>
+          <text x="344" y="166" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Suspect A cleared:</text>
+          <text x="344" y="180" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">profile destroyed</text>
+          <rect x="20" y="216" width="380" height="32" rx="8" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.5"/>
+          <text x="210" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Matches show DNA presence — courts still need wider context &amp; evidence</text>`;
+      }
+    },
+    {
+      e: '✂️', n: 'CRISPR & GM', title: 'Gene editing (CRISPR) & GM crops',
+      how: '<b>CRISPR-Cas9</b> uses a guide molecule and enzyme like molecular scissors to cut and edit exact DNA sequences in human cells, microbes or crops.',
+      pros: ['Treats severe genetic disorders — the UK approved <b>Casgevy</b>, the first CRISPR therapy for sickle-cell disease and beta-thalassaemia.', 'Disease- or drought-resistant crops (such as blight-resistant potatoes) can reduce chemical pesticide use and boost food security.'],
+      cons: ['Risk of unintended <b>off-target cuts</b> elsewhere in DNA; gene-edited embryos (<b>germline editing</b>) could trigger debates over non-medical “designer babies”.', 'Concerns about modified pollen spreading to wild plant relatives, ecological impacts, and large companies patenting seeds.'],
+      law: '<b>Human germline editing</b> (heritable edits to embryos) is <b>illegal</b> across the UK. Somatic medical therapies require clinical trials and MHRA approval. Scotland retains strict precautionary rules on growing GM crops.',
+      art: () => `<rect width="420" height="265" fill="${CL['surface-2']}"/>
+        <path d="M24,78 Q64,46 104,78 T184,78 T264,78" fill="none" stroke="${CL.accent}" stroke-width="4"/>
+        <path d="M24,98 Q64,130 104,98 T184,98 T264,98" fill="none" stroke="${CL.blue}" stroke-width="4"/>
+        <rect x="128" y="64" width="36" height="48" rx="8" fill="${CL['bad-soft']}" stroke="${CL.bad}" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="146" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.bad}">✂️ CRISPR cut</text>
+        <text x="146" y="132" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Target gene edited</text>
+        ${arrow(270, 88, 304, 62, 2.2, CL.good)}
+        ${arrow(270, 88, 304, 114, 2.2, CL.blue)}
+        <rect x="308" y="38" width="96" height="44" rx="10" fill="${CL.surface}" stroke="${CL.good}" stroke-width="1.8"/>
+        <text x="356" y="57" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.good}">🩺 Medicine</text>
+        <text x="356" y="72" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">Sickle-cell therapy</text>
+        <rect x="308" y="94" width="96" height="44" rx="10" fill="${CL.surface}" stroke="${CL.blue}" stroke-width="1.8"/>
+        <text x="356" y="113" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.blue}">🥔 Crops</text>
+        <text x="356" y="128" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">Blight resistance</text>
+        <rect x="20" y="160" width="184" height="84" rx="10" fill="${CL.surface}" stroke="${CL.good}" stroke-width="1.8"/>
+        <text x="112" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.good}">Somatic editing (body cells)</text>
+        <text x="112" y="200" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Not inherited by children</text>
+        <text x="112" y="216" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.ink}">Allowed under strict trials</text>
+        <rect x="216" y="160" width="184" height="84" rx="10" fill="${CL.surface}" stroke="${CL.bad}" stroke-width="1.8"/>
+        <text x="308" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.bad}">Germline editing (embryos)</text>
+        <text x="308" y="200" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Passed to future generations</text>
+        <text x="308" y="216" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.bad}">Banned in the UK</text>`
+    },
+    {
+      e: '🐑', n: 'Cloning (Dolly)', title: 'Cloning — Dolly the Sheep (Roslin, 1996)',
+      how: '<b>Somatic cell nuclear transfer (SCNT)</b> puts the nucleus of an adult body cell into an empty egg cell. In 1996, <b>Dolly the Sheep</b> became the first mammal cloned from an adult cell at the Roslin Institute near Edinburgh.',
+      pros: ['Transformed biology by proving specialised adult cells can be reprogrammed back to an early developmental state.', 'Could help preserve rare or endangered animals and produce therapeutic proteins (such as clotting factors) in livestock milk.'],
+      cons: ['Very low success rate — Dolly was the only live birth from <b>277</b> reconstructed embryos — raising serious <b>animal welfare</b> concerns.', 'Overusing clones reduces genetic diversity (making herds vulnerable to disease); strong ethical opposition to human cloning.'],
+      law: '<b>Human reproductive cloning is completely illegal</b> across the UK. Animal research in Scotland requires strict Home Office licences and must apply the <b>3Rs</b> (Replacement, Reduction, Refinement).',
+      art: () => `<rect width="420" height="265" fill="${CL['surface-2']}"/>
+        <rect x="16" y="24" width="118" height="72" rx="10" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2"/>
+        <text x="75" y="47" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">🐑 Finn Dorset ewe</text>
+        <text x="75" y="65" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Udder cell nucleus</text>
+        <text x="75" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.accent}">(donor DNA)</text>
+        <rect x="16" y="114" width="118" height="72" rx="10" fill="${CL.surface}" stroke="${CL['ink-2']}" stroke-width="2"/>
+        <text x="75" y="137" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">🐑 Blackface ewe</text>
+        <text x="75" y="155" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Egg cell with</text>
+        <text x="75" y="170" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">nucleus removed</text>
+        ${arrow(138, 64, 174, 96, 2.2, CL.accent)}
+        ${arrow(138, 148, 174, 114, 2.2, CL['ink-2'])}
+        <circle cx="212" cy="105" r="34" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2.5"/>
+        <circle cx="212" cy="105" r="12" fill="${CL.accent}"/>
+        <text x="212" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Reconstructed</text>
+        <text x="212" y="170" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">embryo (1 of 277)</text>
+        ${arrow(250, 105, 290, 105, 2.4, CL.good)}
+        <rect x="296" y="48" width="108" height="114" rx="12" fill="${CL.surface}" stroke="${CL.good}" stroke-width="2"/>
+        <text x="350" y="88" text-anchor="middle" font-size="30">🐑</text>
+        <text x="350" y="116" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.good}">Dolly (1996)</text>
+        <text x="350" y="134" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Genetic clone of</text>
+        <text x="350" y="148" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Finn Dorset donor</text>
+        <rect x="20" y="216" width="380" height="32" rx="8" fill="${CL.surface}" stroke="${CL.bad}" stroke-width="1.5"/>
+        <text x="210" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.bad}">Roslin Institute, Edinburgh · Human reproductive cloning is banned in the UK</text>`
+    }
+  ];
+
+  let cur = 0;
+  $('#prCards').innerHTML = PROCS.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const draw = () => {
+    $$('#prCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = PROCS[cur];
+    $('#prSvg').innerHTML = d.art();
+    $('#prInfo').innerHTML = `<h3>${d.e} ${d.title}</h3>
+      <p class="small" style="margin:0 0 .6em">${d.how}</p>
+      <div style="margin:.45em 0"><span class="badge g">Potential benefits (For)</span><ul class="clean small">${d.pros.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      <div style="margin:.45em 0"><span class="badge b">Ethical &amp; safety concerns (Against)</span><ul class="clean small">${d.cons.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      <div style="margin:.45em 0 0"><span class="badge n">UK &amp; Scottish law / safeguards</span><p class="small" style="margin:.2em 0 0">${d.law}</p></div>`;
+  };
+  $('#prCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 3. Evidence vs ethical values classifier ---------- */
+(() => {
+  const CLAIMS = [
+    {
+      t: '“Dolly the Sheep was the only live lamb born from 277 reconstructed embryos at the Roslin Institute.”',
+      a: 0,
+      why: 'Scientific evidence — this is verifiable experimental data published from the 1996 Roslin study.'
+    },
+    {
+      t: '“Destroying a 5-day-old human embryo to collect stem cells is morally wrong, even if it might help cure blindness.”',
+      a: 1,
+      why: 'Ethical value / belief — this expresses a moral judgement about the status of an embryo, which science cannot prove or disprove.'
+    },
+    {
+      t: '“Finding someone’s DNA at a crime scene proves 100% that they committed the crime.”',
+      a: 2,
+      why: 'Misleading claim — DNA only shows cells were present, not how or when they arrived (innocent contact, secondary transfer or contamination can occur).'
+    },
+    {
+      t: '“Clinical trials showed that the CRISPR therapy Casgevy prevented severe pain crises in over 90% of treated sickle-cell patients.”',
+      a: 0,
+      why: 'Scientific evidence — measurable results gathered from controlled medical trials and reviewed by regulators.'
+    },
+    {
+      t: '“Protecting an innocent citizen’s genetic privacy is more important than keeping their DNA on a police database forever.”',
+      a: 1,
+      why: 'Ethical value / belief — this weighs privacy rights against policing convenience based on moral priorities.'
+    },
+    {
+      t: '“Eating genetically modified potatoes will rewrite your own human DNA.”',
+      a: 2,
+      why: 'Misleading claim — DNA in food (GM or non-GM) is broken down during digestion and does not alter human chromosomes.'
+    }
+  ];
+  const OPTS = ['🔬 Scientific evidence', '⚖️ Ethical value / belief', '🚫 Misleading claim'];
+  const state = CLAIMS.map(() => -1);
+
+  const drawTracker = () => {
+    const ok = state.filter((v, i) => v === CLAIMS[i].a).length;
+    let s = `<rect width="420" height="96" fill="${CL['surface-2']}"/>`;
+    s += `<text x="16" y="24" font-size="11.5" font-weight="800" fill="${CL.ink}">Claim classification progress: ${ok} / ${CLAIMS.length} solved</text>`;
+    CLAIMS.forEach((c, i) => {
+      const x = 16 + i * 65, st = state[i];
+      const col = st === -1 ? CL.surface : st === c.a ? '#2b8a3e' : '#c92a2a';
+      const tc = st === -1 ? CL['ink-2'] : '#fff';
+      const sym = st === -1 ? (i + 1) : st === c.a ? '✓' : '✗';
+      s += `<rect x="${x}" y="36" width="56" height="44" rx="10" fill="${col}" stroke="${st === -1 ? CL.line : col}" stroke-width="1.8"/>`;
+      s += `<text x="${x + 28}" y="58" text-anchor="middle" font-size="14" font-weight="800" fill="${tc}">${sym}</text>`;
+      s += `<text x="${x + 28}" y="73" text-anchor="middle" font-size="9.5" fill="${tc}">Claim ${i + 1}</text>`;
+    });
+    $('#evSvg').innerHTML = s;
+  };
+
+  const render = () => {
+    $('#evClass').innerHTML = CLAIMS.map((c, i) => `<div class="scen-item" data-i="${i}"><p><b>Claim ${i + 1}:</b> ${c.t}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${OPTS.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" id="evScore"></span><button class="btn" type="button" id="evReset">Reset</button></div>`;
+    state.fill(-1);
+    drawTracker();
+  };
+
+  $('#evClass').addEventListener('click', e => {
+    if (e.target.closest('#evReset')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), i = +row.dataset.i, k = +b.dataset.k, it = CLAIMS[i];
+    if (state[i] === it.a) return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.remove('good', 'bad'));
+    b.classList.add(ok ? 'good' : 'bad');
+    state[i] = k;
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.textContent = ok ? '✓ ' + it.why : '✗ Not quite — ask whether this is testable data, a moral judgement, or an unsupported claim.';
+    const solved = state.filter((v, idx) => v === CLAIMS[idx].a).length;
+    $('#evScore').textContent = solved ? `${solved} of ${CLAIMS.length} classified correctly${solved === CLAIMS.length ? ' 🎉' : '.'}` : '';
+    drawTracker();
+  });
+
+  render();
+  onTheme(drawTracker);
+
+  quiz($('#evQuiz'), [
+    qz('Why can science alone not settle a bioethics debate?', 'Science measures facts and risks, but society must weigh moral values and rights', ['Scientists never collect evidence', 'Bioethics debates never involve evidence'], 'Both scientific evidence and ethical values are needed for a fair decision.'),
+    qz('Which UK body licenses and enforces the 14-day limit on human embryo research?', 'Human Fertilisation and Embryology Authority (HFEA)', ['Scottish Environment Protection Agency', 'Department for Transport'], 'The HFEA regulates fertility treatment and embryo research across the UK.'),
+    qz('Why was Dolly the Sheep (Roslin Institute, 1996) scientifically significant?', 'She was the first mammal cloned from an adult specialised body cell', ['She was the first sheep edited with CRISPR', 'She was grown from a plant seed'], 'Dolly proved an adult mammalian nucleus could be reprogrammed to direct development.'),
+    qz('Which statement is an example of scientific evidence rather than an ethical value?', '277 reconstructed embryos were needed to produce one live cloned lamb (Dolly)', ['Cloning animals should always be banned because it feels unnatural', 'Privacy is always more important than solving crime'], 'Evidence is measurable, verifiable data; the other two are moral value judgements.')
+  ]);
+})();
+
+/* ---------- 4. Ethics Committee simulator ---------- */
+(() => {
+  const CASES = [
+    {
+      n: '🔍 DNA database retention',
+      title: 'Police DNA database retention (Scotland)',
+      prompt: 'Proposal: Keep DNA profiles indefinitely from everyone arrested in Scotland, even if charges are dropped or the person is found not guilty.',
+      law: 'In reality, Scottish law destroys DNA profiles of non-convicted people promptly, allowing temporary 3-year retention only for certain serious violent or sexual offences.',
+      // Scores [benefit, safety, consent, fairness] indexed by [dec][safe]
+      scores: [
+        [[82, 42, 18, 22], [78, 62, 46, 48], [76, 70, 56, 58]],
+        [[68, 56, 40, 44], [74, 78, 76, 78], [78, 86, 84, 88]],
+        [[36, 78, 86, 74], [44, 84, 92, 82], [48, 88, 94, 86]]
+      ],
+      notes: [
+        'Keeping every arrestee’s DNA indefinitely may help catch a few repeat offenders, but severely undermines privacy and the presumption of innocence.',
+        'A narrow, time-limited retention policy for serious violent/sexual offences with independent oversight balances public safety and citizens’ rights.',
+        'Rejecting retention for non-convicted people strongly protects genetic privacy and fairness, though police rely more on other evidence if a suspect later offends.'
+      ]
+    },
+    {
+      n: '🧫 Stem cell eye trial',
+      title: 'NHS embryonic stem cell trial for blindness',
+      prompt: 'Proposal: Use surplus donated IVF embryos (under 14 days) to grow healthy retinal cells for an NHS clinical trial treating severe macular degeneration.',
+      law: 'In the UK, HFEA-licensed stem cell research and MHRA-regulated clinical trials are permitted under strict informed consent and the 14-day embryo limit.',
+      scores: [
+        [[88, 34, 38, 42], [86, 62, 72, 68], [84, 68, 76, 72]],
+        [[76, 52, 54, 58], [88, 84, 88, 84], [90, 92, 92, 88]],
+        [[20, 86, 74, 62], [24, 90, 78, 68], [28, 92, 80, 72]]
+      ],
+      notes: [
+        'Approving wide NHS rollout before phased clinical trials risks serious patient harm (such as tumour growth or immune rejection).',
+        'A regulated clinical trial with HFEA 14-day limits, full donor/patient consent and independent monitoring maximises sight-saving benefit while managing risks.',
+        'Rejecting the trial respects moral objections to embryo destruction completely, but delays a potential cure unless adult or iPSC alternatives succeed.'
+      ]
+    },
+    {
+      n: '🥔 GM blight-resistant potatoes',
+      title: 'Blight-resistant gene-edited potato trial',
+      prompt: 'Proposal: Run a Scottish field trial of potatoes edited with a resistance gene from a wild potato relative to cut chemical fungicide spraying by up to 80%.',
+      law: 'Scotland maintains strict precautionary controls on GM crops; any contained field trial requires rigorous ecological risk assessment and buffer zones.',
+      scores: [
+        [[84, 36, 40, 44], [82, 64, 66, 66], [80, 72, 72, 74]],
+        [[74, 54, 56, 56], [84, 82, 80, 80], [86, 90, 86, 88]],
+        [[26, 82, 76, 66], [30, 86, 80, 70], [34, 88, 82, 74]]
+      ],
+      notes: [
+        'Immediate commercial planting without ecological trials risks unexpected gene flow, public backlash and missed long-term environmental effects.',
+        'A fenced, monitored field trial with buffer zones, clear food labelling and independent ecological review tests real fungicide savings safely.',
+        'Pausing the trial avoids genetic modification concerns altogether, but farmers must keep spraying chemical fungicides to protect crops from blight.'
+      ]
+    }
+  ];
+  const DECS = ['Approve widely', 'Limited trial / rule', 'Reject / pause'];
+  const SAFES = ['Minimal oversight', 'Consent & strict limits', 'Independent review + sunset'];
+  let ci = 0, di = 1, si = 1;
+
+  const draw = () => {
+    const c = CASES[ci];
+    const [ben, saf, con, fai] = c.scores[di][si];
+    const avg = Math.round((ben + saf + con + fai) / 4);
+    const bars = [
+      ['Medical / social benefit', ben],
+      ['Safety & harm control', saf],
+      ['Consent & privacy', con],
+      ['Fairness & public trust', fai]
+    ];
+    const colOf = v => v >= 72 ? CL.good : v >= 48 ? CL.warn : CL.bad;
+
+    let s = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+    s += `<text x="18" y="28" font-size="12.5" font-weight="800" fill="${CL.ink}">Committee Ethics Scorecard</text>`;
+    s += `<text x="402" y="28" text-anchor="end" font-size="11" font-weight="700" fill="${CL['ink-2']}">${DECS[di]}</text>`;
+
+    bars.forEach(([lbl, val], idx) => {
+      const y = 52 + idx * 40, col = colOf(val);
+      s += `<text x="18" y="${y}" font-size="11.5" font-weight="700" fill="${CL.ink}">${lbl}</text>`;
+      s += `<text x="402" y="${y}" text-anchor="end" font-size="12" font-weight="800" fill="${col}">${val}/100</text>`;
+      s += `<rect x="18" y="${y + 7}" width="384" height="14" rx="7" fill="${CL.line}" opacity=".65"/>`;
+      s += `<rect x="18" y="${y + 7}" width="${Math.round(val * 3.84)}" height="14" rx="7" fill="${col}"/>`;
+    });
+
+    const overallCol = colOf(avg);
+    const verdict = avg >= 76 ? 'Well-balanced & proportionate' : avg >= 56 ? 'Mixed trade-offs — watch weak pillars' : 'Unbalanced — serious ethical risk';
+    s += `<rect x="18" y="210" width="384" height="28" rx="9" fill="${CL.surface}" stroke="${overallCol}" stroke-width="2"/>`;
+    s += `<text x="210" y="228" text-anchor="middle" font-size="11.5" font-weight="800" fill="${overallCol}">Overall balance: ${avg}/100 · ${verdict}</text>`;
+    $('#cmSvg').innerHTML = s;
+
+    const badgeCls = avg >= 76 ? 'g' : avg >= 56 ? 'w' : 'b';
+    $('#cmInfo').innerHTML = `<h3>${c.title}</h3>
+      <p class="small" style="margin:0 0 .55em">${c.prompt}</p>
+      <p style="margin:0 0 .55em"><span class="badge ${badgeCls}">${verdict}</span><span class="badge n">${SAFES[si]}</span></p>
+      <p class="small" style="margin:0 0 .55em"><b>Trade-off analysis:</b> ${c.notes[di]}${si === 0 ? ' <i>With minimal oversight, safety and public trust drop sharply.</i>' : si === 2 ? ' <i>Adding independent review and a sunset clause ensures the rule is re-checked as new evidence arrives.</i>' : ''}</p>
+      <p class="small muted" style="margin:0"><b>Real UK / Scottish position:</b> ${c.law}</p>`;
+  };
+
+  segOpts('#cmCase', CASES.map(x => x.n), 0, i => { ci = i; draw(); });
+  segOpts('#cmDec', DECS, 1, i => { di = i; draw(); });
+  segOpts('#cmSafe', SAFES, 1, i => { si = i; draw(); });
+  onTheme(draw);
+
+  quiz($('#cmQuiz'), [
+    qz('Why is a “limited clinical trial with strict consent” usually preferred over immediate wide approval for a new stem cell therapy?', 'It tests safety and effectiveness step by step while protecting patients', ['It avoids collecting any data', 'It guarantees zero side effects automatically'], 'Phased clinical trials catch risks early before large numbers of patients are treated.'),
+    qz('What does a “sunset clause” or scheduled independent review do in bioethics regulation?', 'Forces lawmakers to re-check rules against new scientific evidence after a set time', ['Bans all science permanently', 'Removes the need for informed consent'], 'Science moves fast, so time-limited reviews keep safeguards up to date.'),
+    qz('Why is human germline gene editing illegal in the UK, while somatic gene therapy like Casgevy can be approved?', 'Germline edits pass permanently to future children who cannot consent', ['Somatic edits change every crop on Earth', 'Germline edits only work on bacteria'], 'Somatic therapies treat one consenting patient without altering inherited DNA.'),
+    qz('In Scotland, what normally happens to the DNA profile of someone who is arrested but not convicted?', 'It is destroyed promptly (with narrow temporary exceptions for certain serious offences)', ['It is published online for everyone', 'It is kept forever in every single case'], 'Scottish rules protect genetic privacy and the presumption of innocence.')
+  ]);
+})();
+
+/* ---------- 5. Bioethics sorter & quick check ---------- */
+(() => {
+  sorter($('#ethSort'), [
+    { id: 'ben', label: '✨ Potential benefit' },
+    { id: 'con', label: '⚠️ Ethical or safety concern' },
+    { id: 'law', label: '🛡️ Legal safeguard' }
+  ], [
+    { t: 'Repairing damaged retinal or nerve tissue using stem cells', b: 'ben' },
+    { t: 'Clearing wrongly accused suspects through forensic DNA profiling', b: 'ben' },
+    { t: 'Cutting fungicide sprays with blight-resistant crops', b: 'ben' },
+    { t: 'Destroying early human embryos during stem cell extraction', b: 'con' },
+    { t: 'Storing innocent citizens’ DNA profiles without consent', b: 'con' },
+    { t: 'Low survival rate and welfare risks in cloned animals', b: 'con' },
+    { t: 'UK HFEA 14-day limit on growing human embryos in labs', b: 'law' },
+    { t: 'Destroying DNA profiles of non-convicted suspects in Scotland', b: 'law' },
+    { t: 'Banning heritable human germline gene editing', b: 'law' }
+  ]);
+
+  quiz($('#soQuiz'), [
+    qz('What should a strong SCN 4-13c bioethics argument include?', 'Both sides fairly, scientific evidence, ethical values and realistic safeguards', ['Only personal feelings with no evidence', 'Only the benefits while hiding all risks'], 'Balanced, evidence-based reasoning is the core benchmark for SCN 4-13c.'),
+    qz('Which option best explains why scientists research induced pluripotent stem cells (iPSCs) alongside embryonic stem cells?', 'iPSCs are made by reprogramming adult cells, avoiding the destruction of embryos', ['iPSCs are made from plastic', 'iPSCs need no safety testing at all'], 'Reprogrammed adult cells reduce embryo ethics concerns, though they still require strict safety trials.'),
+    qz('What are the 3Rs used to regulate animal research in the UK?', 'Replacement, Reduction and Refinement', ['Recycle, Reuse and Repair', 'Research, Repeat and Report'], 'The 3Rs require replacing animals where possible, reducing numbers, and refining care to minimise harm.'),
+    qz('A newspaper headline claims “Gene editing will create superhumans next year”. What is the best critical response?', 'Check scientific evidence and law: UK law bans germline editing and current approved therapies treat serious disease', ['Assume the headline is automatically true', 'Reject all medical genetics immediately'], 'Distinguishing hype from regulated reality is key to evaluating controversial science.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

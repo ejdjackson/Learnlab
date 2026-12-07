@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novel Materials Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#0b7285; --accent-soft:#e3fafc; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(20,50,60,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#66d9e8; --accent-soft:#0d2c33; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#66d9e8; --accent-soft:#0d2c33; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e3fafc 0%,#66d9e8 18%,#15aabf 45%,#0b7285 72%,#05252c 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(5,37,44,.28);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-65px;bottom:-60px;width:380px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(5,37,44,.3);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.35rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.2rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Novel Materials Fourth Level accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.7rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+
+:root[data-theme="dark"] .btn.primary{color:#05252c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#05252c}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Materials: properties and uses of substances · Chemistry · Fourth Level</div>
+    <h1>Novel &amp; Smart Materials Lab</h1>
+    <p class="sub">Discover how chemists engineer atoms and polymer chains into extraordinary new materials. Explore graphene, hydrogels, shape-memory alloys, chromic pigments, ultra-strong composites and bioplastics; test smart stimuli on the interactive bench; match materials to real engineering challenges; and weigh up their lifecycle impact on society and the planet.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-16a</span>
+      <span class="chip"><b>6</b> novel materials</span>
+      <span class="chip"><b>3</b> smart simulators</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroMat"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#gallery">1 · Novel materials</a>
+    <a href="#smart">2 · Smart simulator</a>
+    <a href="#challenges">3 · Engineering challenges</a>
+    <a href="#lifecycle">4 · Lifecycle &amp; impact</a>
+    <a href="#sorter">5 · Materials sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 NOVEL MATERIALS GALLERY -->
+<section class="topic" id="gallery">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Novel materials gallery</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-16a</span><span class="tag">Fourth Level</span><span class="tag">Structure → properties</span></div>
+  <p class="lead">A <b>novel material</b> is a newly developed substance engineered by chemists for a specific job. By controlling how atoms bond or how long polymer chains are arranged, scientists can create materials that are stronger than steel, soak up hundreds of times their mass in water, remember their own shape, or break down naturally after use.</p>
+
+  <div class="card">
+    <h3>Explore six breakthrough materials</h3>
+    <div class="src-cards" id="matCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="matSvg" viewBox="0 0 400 240" role="img" aria-label="Microscopic structure diagram of the selected novel material"></svg>
+      <div class="info" id="matInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Core chemistry rule:</b> A material’s <b>structure determines its properties</b>. Always connect the microscopic picture (strong covalent bonds, delocalised electrons, cross-linked chains, or a shape-shifting crystal lattice) to what the material can do in the real world.</div>
+  </div>
+</section>
+
+<!-- 2 SMART MATERIAL SIMULATOR -->
+<section class="topic" id="smart">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Smart material simulator</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-16a</span><span class="tag">Stimulus → response</span><span class="tag">Reversible change</span></div>
+  <p class="lead">A <b>smart material</b> is a special kind of novel material whose physical properties change in a controlled, useful — and usually reversible — way when triggered by an external <b>stimulus</b> such as heat, water or ultraviolet (UV) light. Pick a material on the bench below and adjust its stimulus to watch its structure respond.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="smPick" role="group" aria-label="Choose a smart material"></div>
+    </div>
+
+    <div id="smSl0" class="slider">
+      <div class="sl-head"><span>Temperature (Nitinol stent in artery)</span><b id="smTempV"></b></div>
+      <input type="range" id="smTemp" min="15" max="45" step="1" value="20">
+    </div>
+    <div id="smSl1" class="slider" style="display:none">
+      <div class="sl-head"><span>Water exposure (Hydrogel polymer pad)</span><b id="smWaterV"></b></div>
+      <input type="range" id="smWater" min="0" max="100" step="5" value="15">
+    </div>
+    <div id="smSl2" class="slider" style="display:none">
+      <div class="sl-head"><span>UV light intensity (Photochromic lenses)</span><b id="smUvV"></b></div>
+      <input type="range" id="smUv" min="0" max="100" step="5" value="10">
+    </div>
+
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="smSvg" viewBox="0 0 420 260" role="img" aria-label="Interactive smart material stimulus simulation"></svg>
+      <div class="info" id="smInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: novel &amp; smart materials</h3>
+    <div id="smQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 MATCHING PROPERTIES TO ENGINEERING CHALLENGES -->
+<section class="topic" id="challenges">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Matching properties to engineering challenges</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-16a</span><span class="tag">Materials selection</span><span class="tag">Structure–property link</span></div>
+  <p class="lead">Engineers rarely ask “Which material is strongest?” Instead they ask “Which material has the <b>right combination of properties</b> for this exact job?” Select each of the four real-world problems below and choose the novel material whose structure solves it best.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="chProb" role="group" aria-label="Choose an engineering challenge"></div>
+      <span class="small muted" id="chCount" style="font-weight:700"></span>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="chSvg" viewBox="0 0 400 245" role="img" aria-label="Engineering challenge illustration"></svg>
+      <div class="info" id="chInfo"></div>
+    </div>
+    <div style="margin-top:14px">
+      <p class="small muted" style="margin-bottom:8px">Pick the best novel material for this challenge:</p>
+      <div class="seg" id="chChoices" role="group" aria-label="Material choices"></div>
+      <div class="fb small" id="chFb" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 LIFECYCLE & ENVIRONMENTAL IMPACT -->
+<section class="topic" id="lifecycle">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Lifecycle &amp; environmental impact</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-16a</span><span class="tag">Sustainability</span><span class="tag">Society &amp; environment</span></div>
+  <p class="lead">Every breakthrough material comes with trade-offs. At Fourth Level you need to evaluate a material’s <b>social, economic and environmental impacts</b> across its whole life: where the raw materials come from, how much energy making it uses, how much benefit it gives during use, and what happens at end of life — plus cost and nanoparticle safety.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="lcMat" role="group" aria-label="Choose a material to compare"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="lcSvg" viewBox="0 0 420 265" role="img" aria-label="Lifecycle comparison chart across conventional PET, PLA bioplastic and carbon fibre composite"></svg>
+      <div class="info" id="lcInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — “biodegradable” does not mean “vanishes anywhere”:</b> Bioplastics such as <b>PLA</b> usually need <b>industrial composting</b> at around <b>60 °C</b> with controlled moisture and microbes to break down rapidly. Dropped as litter in cold Scottish soil or cold seawater, PLA does <b>not</b> simply vanish — it can persist as plastic waste for years.</div>
+    <div class="callout" style="margin-top:10px"><b>Cost &amp; nanoparticle safety:</b> Novel materials such as graphene and Nitinol are still costly to manufacture cleanly at scale. Chemists must also test tiny engineered <b>nanoparticles</b> (such as carbon nanotubes or nano-silver coatings) carefully to make sure they do not harm human lungs or accumulate in freshwater and marine food webs.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: lifecycle &amp; societal impact</h3>
+    <div id="lcQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 NOVEL MATERIALS SORTER -->
+<section class="topic" id="sorter">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Novel materials sorter</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-16a</span><span class="tag">Classification</span><span class="tag">Review</span></div>
+  <p class="lead">Sort these nine properties and uses into the three material groups: <b>Smart stimulus-responsive</b>, <b>Ultra-strong lightweight</b>, or <b>Eco &amp; medical polymers</b>. Click a chip then a bucket (or drag and drop), then press <b>Check</b>.</p>
+
+  <div class="card">
+    <div id="matSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: pulling it all together</h3>
+    <div id="sortQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-16a. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-16a: <i>I have carried out research into novel materials and can begin to explain the chemical basis of their properties and discuss the impact they may have on society.</i> · Benchmarks: properties, uses and impact of novel and smart materials; linking atomic/polymer structure to useful properties; evaluating social, economic and environmental impacts · Links: SCN 4-15a (bonding, structure and properties), SCN 4-16b (conservation of mass).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Royal Society of Chemistry (RSC Education — Smart &amp; Novel Materials); Materials Science / Institute of Materials, Minerals and Mining (IOM3) teaching guidance.</p>
+    <p>S2 / S3 Science · Materials · Chemistry · Fourth Level · Related pages: <a href="SCN 4-15a - Materials - Bonding, Structure and Properties Lab.html" class="otherlink" data-file="SCN 4-15a - Materials - Bonding, Structure and Properties Lab.html">Bonding, Structure and Properties</a> · <a href="SCN 4-16b - Materials - Conservation of Mass Lab.html" class="otherlink" data-file="SCN 4-16b - Materials - Conservation of Mass Lab.html">Conservation of Mass</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "novel4", "name": "S2/S3 Novel Materials Lab", "file": "novel4-progress.json", "topic": "novel and smart materials", "emoji": "🔬", "links": {}};
+
+const FLASHCARDS = [
+  ['Novel materials', 'What is a novel material?', 'A newly developed substance engineered by chemists with unusual or improved properties tailored to a specific job.'],
+  ['Novel materials', 'What is graphene made of?', 'A single-atom-thick flat sheet of carbon atoms bonded in a hexagonal honeycomb lattice.'],
+  ['Novel materials', 'Why can graphene conduct electricity so well?', 'Each carbon atom forms 3 covalent bonds, leaving 1 delocalised electron per atom free to move across the sheet.'],
+  ['Novel materials', 'What is a composite material? Give an example.', 'Two or more materials combined to get the best properties of each, e.g. carbon fibre strands embedded in a tough polymer resin.'],
+  ['Novel materials', 'What is Kevlar and why is it so strong?', 'A synthetic aramid polymer made of straight, tightly packed chains held together by strong intermolecular hydrogen bonds.'],
+  ['Novel materials', 'What is PLA bioplastic made from?', 'Polylactic acid — a polymer made from fermented renewable plant starch (such as maize or sugarcane) rather than crude oil.'],
+  ['Smart materials', 'What is a smart material?', 'A material whose physical properties change in a controlled, useful and usually reversible way in response to an external stimulus (such as heat, water or UV light).'],
+  ['Smart materials', 'Which two metals make up the shape-memory alloy Nitinol?', 'Nickel (Ni) and titanium (Ti).'],
+  ['Smart materials', 'What stimulus causes a bent Nitinol shape-memory alloy to snap back to its memorised shape?', 'Heating it above its transition temperature (often tuned to 37 °C, human body temperature).'],
+  ['Smart materials', 'How much water can a super-absorbent hydrogel hold, and why does it not dissolve?', 'Up to around 300 times its dry mass; cross-links tie its water-loving polymer chains into a 3D network so it swells rather than dissolving.'],
+  ['Smart materials', 'What stimulus changes the colour of a thermochromic pigment? Give one use.', 'Temperature (heat) — used in forehead fever strips, colour-changing mugs, and baby spoons that warn if food is too hot.'],
+  ['Smart materials', 'What stimulus darkens a photochromic lens, and what happens indoors?', 'Ultraviolet (UV) light opens the dye molecules into a dark form; indoors without UV they close back and the lens turns clear again.'],
+  ['Structure & properties', 'Why is graphene roughly 200 times stronger than steel for its weight?', 'Every carbon atom is locked into a continuous network of very strong covalent carbon–carbon bonds with almost no structural flaws.'],
+  ['Structure & properties', 'Why are hydrogels well suited to soft contact lenses and burn dressings?', 'They trap large amounts of water, making them soft, flexible, cooling, breathable and non-stick against delicate tissue.'],
+  ['Structure & properties', 'How does Nitinol’s crystal structure change when heated past its transition temperature?', 'Atoms shift smoothly from a deformable low-temperature arrangement (martensite) back to a rigid memorised arrangement (austenite).'],
+  ['Structure & properties', 'Why are carbon fibre composites often chosen over steel for wind-turbine blades and aircraft?', 'They combine very high stiffness and strength with very low density, saving weight and fuel while resisting metal fatigue.'],
+  ['Structure & properties', 'What does “hydrophilic” mean in polymer chemistry?', 'Water-loving — chemical groups on the polymer chain attract and hold onto water molecules strongly.'],
+  ['Engineering uses', 'How does a Nitinol stent open a narrowed heart artery?', 'It is folded thin inside a tube while cool, guided into the blocked artery, and automatically expands at 37 °C body temperature to prop the vessel open.'],
+  ['Engineering uses', 'Why are thermochromic coatings useful on baby bath toys and feeding spoons?', 'They give an instant, battery-free visual warning when water or food is too hot for a baby.'],
+  ['Engineering uses', 'Why are Kevlar fibres used in protective vests and cut-resistant gloves?', 'Tightly woven, high-tensile-strength fibres spread out and absorb the kinetic energy of a blade or bullet at a fraction of the weight of steel.'],
+  ['Engineering uses', 'Give two medical uses of hydrogels or bioplastics (PLA).', 'Hydrogels: burn dressings and soft contact lenses. PLA: dissolvable surgical stitches (sutures) and temporary tissue scaffolds.'],
+  ['Lifecycle & impact', 'What should you consider when evaluating the lifecycle of a novel material?', 'Raw material source, manufacturing energy and cost, benefits during use, and end-of-life recycling, composting or waste disposal.'],
+  ['Lifecycle & impact', 'Why can “biodegradable” PLA bioplastic still cause pollution in cold seawater?', 'PLA normally needs industrial composting at around 60 °C with specific microbes; in cold water or soil it breaks down very slowly.'],
+  ['Lifecycle & impact', 'State one environmental benefit and one drawback of carbon fibre composites.', 'Benefit: lightweight aircraft and wind turbines save large amounts of fuel/energy. Drawback: energy-intensive to make and very difficult to recycle.'],
+  ['Lifecycle & impact', 'Why are graphene and Nitinol not yet used in every cheap everyday object?', 'High manufacturing energy and cost — producing defect-free graphene sheets or medical-grade Nitinol at large scale is still expensive.'],
+  ['Lifecycle & impact', 'Why must scientists test engineered nanoparticles carefully before widespread use?', 'Their tiny size lets them enter lungs, cells or waterways easily, so long-term health and environmental toxicity must be checked first.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Graphene & ultra-strong composites', x: `Graphene is a single-atom-thick sheet of [[carbon|silicon|titanium|oxygen]] atoms arranged in a flat [[hexagonal|cubic|triangular|random]] honeycomb lattice. Each carbon atom forms three strong [[covalent|ionic|metallic|magnetic]] bonds, leaving one [[delocalised|trapped|nuclear|frozen]] electron free to carry electrical current. Mixing carbon fibres into a tough polymer resin creates a lightweight [[composite|alloy|solution|mineral]] ideal for aircraft and wind-turbine blades.` },
+  { h: 'Smart materials & Nitinol', x: `A [[smart|fossil|inert|brittle]] material changes its properties in a controlled, reversible way when triggered by an external stimulus. Nitinol is a shape-memory [[alloy|plastic|ceramic|gas]] made from nickel and [[titanium|iron|copper|aluminium]]. A folded Nitinol heart stent can be guided into a narrowed artery and expands automatically when warmed to [[37 °C|0 °C|100 °C|−10 °C]]. Other smart alloys are used in flexible spectacle frames and dental [[braces|fillings|brushes|mirrors]].` },
+  { h: 'Hydrogels & chromic pigments', x: `Hydrogels are [[cross-linked|melted|metallic|radioactive]] networks of water-loving polymer chains that swell to hundreds of times their dry mass without [[dissolving|freezing|burning|rusting]]. Because they stay soft, cool and moist, hydrogels are widely used in nappies, contact lenses and [[burn dressings|car tyres|drill bits|window frames]]. [[Thermochromic|Photochromic|Magnetic|Metallic]] pigments change colour with temperature, whereas [[photochromic|thermochromic|hydrophobic|radioactive]] spectacle lenses darken automatically in ultraviolet sunlight.` },
+  { h: 'Matching structure to uses', x: `Chemists link a material’s microscopic [[structure|price tag|brand name|packaging]] to its useful properties. [[Kevlar|PLA|Chalk|Wax]] has tightly packed polymer chains held together by strong intermolecular forces, giving huge impact resistance for protective vests. Bioplastics such as [[PLA|PET|Nitinol|PVC]] are made from fermented plant [[starch|crude oil|limestone|iron ore]] instead of fossil fuels. Its biocompatibility also allows surgeons to use dissolvable [[stitches|stents|mirrors|magnets]] inside the body.` },
+  { h: 'Lifecycle & societal impact', x: `Evaluating a novel material means weighing its social, economic and [[environmental|astrological|musical|fictional]] impacts from raw material to disposal. Although carbon fibre cuts fuel use during flight, making it uses high [[energy|compost|rainfall|gravity]] and the composite resin is hard to [[recycle|bend|weigh|paint]]. Most PLA bioplastics break down properly only in [[industrial composting|cold seawater|deep freezers|dry cupboards]] at around 60 °C. Scientists must also test tiny engineered [[nanoparticles|boulders|galaxies|fossils]] for health and wildlife safety before mass use.` }
+];
+
+const PAGE_CHECK = [
+  ['I can explain what makes a material “novel” and what makes a material “smart” (stimulus-responsive).', 'SCN 4-16a'],
+  ['I can link graphene’s single-atom hexagonal carbon structure to its strength, flexibility and electrical conductivity.', 'SCN 4-16a'],
+  ['I can explain how cross-linked hydrophilic polymer chains allow hydrogels to absorb huge amounts of water for nappies, contact lenses and wound dressings.', 'SCN 4-16a'],
+  ['I can describe how shape-memory alloys such as Nitinol return to a memorised shape when heated, and give medical or everyday uses.', 'SCN 4-16a'],
+  ['I can distinguish thermochromic (heat-responsive) and photochromic (UV-responsive) pigments and explain their uses.', 'SCN 4-16a'],
+  ['I can link the fibre-and-resin structure of Kevlar and carbon fibre composites to their high strength-to-weight ratio.', 'SCN 4-16a'],
+  ['I can match a novel material to an engineering or medical challenge by justifying how its structure gives the needed properties.', 'SCN 4-16a'],
+  ['I can evaluate the social, economic and environmental impacts of novel materials — including manufacturing energy, industrial composting of PLA, recycling and nanoparticle safety.', 'SCN 4-16a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => {
+  ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--accent-soft', '--good', '--good-soft', '--bad', '--bad-soft', '--blue', '--blue-soft', '--warn', '--warn-soft'].forEach(v => CL[v.slice(2)] = cssv(v));
+});
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: graphene hexagonal honeycomb mesh & glowing polymer chains ---------- */
+(() => {
+  const g = $('#heroMat'); if (!g) return;
+  const hexPts = (cx, cy, r) => {
+    let pts = [];
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3 - Math.PI / 6;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return pts;
+  };
+  const draw = t => {
+    const s = t / 1000;
+    let h = '';
+    // Graphene hexagonal honeycomb mesh
+    const R = 28, dx = R * Math.sqrt(3), dy = R * 1.5;
+    const cells = [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[3,1],[1,2],[2,2],[3,2]];
+    const nodes = new Map();
+    cells.forEach(([col, row], idx) => {
+      const cx = 138 + col * dx + (row % 2 ? dx / 2 : 0);
+      const cy = 112 + row * dy;
+      const pts = hexPts(cx, cy, R);
+      const pulse = 0.25 + 0.16 * Math.sin(s * 1.8 + idx * 0.7);
+      h += `<polygon points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="#99e9f2" fill-opacity="${(pulse * 0.35).toFixed(2)}" stroke="#c5f6fa" stroke-width="2" stroke-opacity="${(0.55 + pulse).toFixed(2)}"/>`;
+      pts.forEach(p => {
+        const key = Math.round(p[0]) + ',' + Math.round(p[1]);
+        if (!nodes.has(key)) nodes.set(key, p);
+      });
+    });
+    // Carbon atoms on lattice vertices
+    let ni = 0;
+    nodes.forEach(([x, y]) => {
+      const glow = 3.5 + 1.1 * Math.sin(s * 2.4 + ni * 0.6);
+      h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${glow.toFixed(1)}" fill="#e3fafc" opacity=".92"/>`;
+      ni++;
+    });
+    // Delocalised electron spark gliding along the honeycomb
+    const ex = 215 + Math.cos(s * 1.5) * 62, ey = 172 + Math.sin(s * 2.1) * 42;
+    h += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="10" fill="#66d9e8" opacity=".35"/>`;
+    h += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="4.5" fill="#fff"/>`;
+
+    // Glowing polymer chain wave across lower right
+    let d1 = '', d2 = '';
+    for (let i = 0; i <= 14; i++) {
+      const x = 96 + i * 20;
+      const y1 = 292 + Math.sin(i * 0.65 + s * 1.8) * 18;
+      const y2 = 332 + Math.cos(i * 0.65 - s * 1.4) * 16;
+      d1 += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y1.toFixed(1);
+      d2 += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y2.toFixed(1);
+      if (i % 3 === 1) {
+        h += `<line x1="${x.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#66d9e8" stroke-width="2" stroke-dasharray="4 3" opacity=".65"/>`;
+      }
+    }
+    h += `<path d="${d1}" fill="none" stroke="#c5f6fa" stroke-width="4" stroke-linecap="round" opacity=".88"/>`;
+    h += `<path d="${d2}" fill="none" stroke="#3bc9db" stroke-width="4" stroke-linecap="round" opacity=".82"/>`;
+    for (let i = 0; i <= 14; i += 2) {
+      const x = 96 + i * 20;
+      const y1 = 292 + Math.sin(i * 0.65 + s * 1.8) * 18;
+      h += `<circle cx="${x.toFixed(1)}" cy="${y1.toFixed(1)}" r="5" fill="#fff" stroke="#0b7285" stroke-width="1.5"/>`;
+    }
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Novel materials gallery ---------- */
+(() => {
+  const hex = (cx, cy, r) => {
+    let pts = [];
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 - Math.PI / 6; pts.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1)); }
+    return pts.join(' ');
+  };
+  const DATA = [
+    {
+      e: '⬡', n: 'Graphene', title: 'Graphene (single-atom carbon sheet)',
+      badge: ['Ultra-strong conductor', 'n'],
+      struct: 'One-atom-thick flat sheet of carbon atoms in a hexagonal honeycomb lattice. Each carbon forms 3 strong covalent bonds, leaving 1 delocalised electron free to move.',
+      props: 'Around 200× stronger than steel for its weight, ultra-light, flexible, nearly transparent, and an exceptional conductor of electricity and heat.',
+      uses: 'Flexible touchscreens, fast-charging battery electrodes, ultra-light aerospace composites, and salt-filtering desalination membranes.',
+      art: () => {
+        let h = `<rect width="400" height="240" fill="${CL['surface-2']}"/>`;
+        const R = 24, dx = R * Math.sqrt(3), dy = R * 1.5;
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 6; c++) {
+            const cx = 78 + c * dx + (r % 2 ? dx / 2 : 0), cy = 62 + r * dy;
+            if (cx > 350) continue;
+            h += `<polygon points="${hex(cx, cy, R)}" fill="${CL['accent-soft']}" stroke="${CL.accent}" stroke-width="2.2"/>`;
+          }
+        }
+        // Highlight delocalised electrons
+        [[115, 76], [198, 98], [262, 134], [156, 148], [295, 76]].forEach(([x, y]) => {
+          h += `<circle cx="${x}" cy="${y}" r="8" fill="#15aabf" opacity=".28"/><circle cx="${x}" cy="${y}" r="4.5" fill="${CL.accent}"/><text x="${x + 7}" y="${y - 4}" font-size="9.5" font-weight="800" fill="${CL.accent}">e⁻</text>`;
+        });
+        h += `<rect x="16" y="198" width="368" height="28" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+        h += `<text x="200" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">1 atom thick · strong covalent C–C bonds + free electrons</text>`;
+        return h;
+      }
+    },
+    {
+      e: '💧', n: 'Hydrogels', title: 'Hydrogels (super-absorbent polymers)',
+      badge: ['Smart water absorber', 'g'],
+      struct: 'Long hydrophilic (water-loving) polymer chains tied together by chemical cross-links into a stretchy 3D mesh.',
+      props: 'Absorbs and locks in up to 300× its own dry mass of water without dissolving; stays soft, cool, moist and breathable.',
+      uses: 'Super-absorbent baby nappies, soft contact lenses, soothing burn & wound dressings, and water-retaining plant soil granules.',
+      art: () => {
+        let h = `<rect width="400" height="240" fill="${CL['surface-2']}"/>`;
+        // Swollen hydrogel network box
+        h += `<rect x="44" y="24" width="312" height="162" rx="18" fill="#e3fafc" stroke="#15aabf" stroke-width="2.5"/>`;
+        // Wavy polymer chains
+        for (let r = 0; r < 3; r++) {
+          const y = 58 + r * 46;
+          h += `<path d="M62,${y} Q112,${y - 18} 162,${y} T262,${y} T338,${y}" fill="none" stroke="#0b7285" stroke-width="3.2"/>`;
+        }
+        // Cross-links
+        [[112, 50, 96], [212, 58, 104], [292, 52, 98], [156, 104, 150], [258, 104, 150]].forEach(([x, y1, y2]) => {
+          h += `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#d97706" stroke-width="3.2" stroke-linecap="round"/>`;
+          h += `<circle cx="${x}" cy="${y1}" r="4" fill="#d97706"/><circle cx="${x}" cy="${y2}" r="4" fill="#d97706"/>`;
+        });
+        // Trapped water droplets
+        [[84, 78], [142, 74], [186, 126], [238, 76], [312, 128], [108, 134], [276, 124]].forEach(([x, y]) => {
+          h += `<circle cx="${x}" cy="${y}" r="9" fill="#228be6" opacity=".82"/><text x="${x}" y="${y + 3}" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">H₂O</text>`;
+        });
+        h += `<rect x="16" y="198" width="368" height="28" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+        h += `<text x="200" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Cross-linked hydrophilic mesh traps water without dissolving</text>`;
+        return h;
+      }
+    },
+    {
+      e: '🔄', n: 'Nitinol (SMA)', title: 'Nitinol (shape-memory alloy)',
+      badge: ['Heat-triggered smart alloy', 'w'],
+      struct: 'Metal alloy of roughly 50% nickel (Ni) and 50% titanium (Ti). Its atoms rearrange between a bendable cold lattice and a rigid warm memorised lattice.',
+      props: 'Can be bent or squashed while cool, then springs firmly back to its memorised shape when heated above its transition temperature (e.g. 37 °C). Corrosion-resistant and biocompatible.',
+      uses: 'Self-expanding heart artery stents, orthodontic dental braces that gently pull teeth into line, and bend-proof spectacle frames.',
+      art: () => {
+        let h = `<rect width="400" height="240" fill="${CL['surface-2']}"/>`;
+        // Cold deformed state (left)
+        h += `<rect x="20" y="24" width="150" height="160" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>`;
+        h += `<text x="95" y="45" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.blue}">Cool (below 37 °C)</text>`;
+        h += `<path d="M46,118 C65,78 96,155 116,95 C128,68 144,132 152,115" fill="none" stroke="${CL.blue}" stroke-width="6" stroke-linecap="round"/>`;
+        h += `<text x="95" y="168" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Easy to bend / fold</text>`;
+        // Arrow with heat
+        h += arrow(174, 102, 224, 102, 3.2, CL.accent);
+        h += `<text x="199" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">Heat</text>`;
+        h += `<text x="199" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.warn}">37 °C</text>`;
+        // Warm memorised state (right)
+        h += `<rect x="230" y="24" width="150" height="160" rx="12" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2"/>`;
+        h += `<text x="305" y="45" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.accent}">Warm (body temp)</text>`;
+        // Expanded stent mesh
+        h += `<path d="M254,84 L274,114 L294,84 L314,114 L334,84 L354,114 M254,114 L274,84 L294,114 L314,84 L334,114 L354,84" fill="none" stroke="${CL.accent}" stroke-width="3.2" stroke-linejoin="round"/>`;
+        h += `<line x1="252" y1="84" x2="356" y2="84" stroke="${CL.accent}" stroke-width="2.2"/><line x1="252" y1="114" x2="356" y2="114" stroke="${CL.accent}" stroke-width="2.2"/>`;
+        h += `<text x="305" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Ni–Ti atoms snap back</text>`;
+        h += `<text x="305" y="168" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Memorised open shape</text>`;
+        h += `<rect x="16" y="198" width="368" height="28" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+        h += `<text x="200" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Reversible crystal phase shift gives shape memory</text>`;
+        return h;
+      }
+    },
+    {
+      e: '🛡️', n: 'Kevlar / Carbon fibre', title: 'Kevlar & carbon fibre composites',
+      badge: ['High strength-to-weight', 'n'],
+      struct: 'Kevlar: aligned aramid polymer chains linked by strong hydrogen bonds. Carbon fibre composite: stiff carbon strands woven and locked inside a tough polymer resin.',
+      props: 'Extraordinary tensile strength and stiffness at a fraction of the weight of steel; resists stretching, impact and metal fatigue.',
+      uses: 'Stab- and bullet-resistant vests (Kevlar); offshore wind-turbine blades, aircraft wings, racing-car monocoques and lightweight bikes (carbon fibre).',
+      art: () => {
+        let h = `<rect width="400" height="240" fill="${CL['surface-2']}"/>`;
+        // Resin matrix backdrop
+        h += `<rect x="38" y="28" width="324" height="156" rx="14" fill="#1e293b" stroke="${CL.accent}" stroke-width="2"/>`;
+        // Woven fibre pattern
+        for (let i = 0; i < 6; i++) {
+          const x = 64 + i * 52;
+          h += `<rect x="${x}" y="34" width="22" height="144" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="1"/>`;
+        }
+        for (let j = 0; j < 4; j++) {
+          const y = 44 + j * 36;
+          h += `<rect x="44" y="${y}" width="312" height="18" rx="4" fill="#334155" stroke="#66d9e8" stroke-width="1.2" opacity=".9"/>`;
+          // Highlight weave over-under patches
+          for (let i = 0; i < 6; i++) {
+            if ((i + j) % 2 === 0) {
+              h += `<rect x="${64 + i * 52}" y="${y}" width="22" height="18" fill="#64748b" stroke="#cbd5e1" stroke-width="1"/>`;
+            }
+          }
+        }
+        h += `<rect x="96" y="88" width="208" height="32" rx="8" fill="rgba(5,37,44,.88)" stroke="#66d9e8" stroke-width="1.5"/>`;
+        h += `<text x="200" y="108" text-anchor="middle" font-size="11.5" font-weight="800" fill="#e3fafc">Woven fibres + polymer resin</text>`;
+        h += `<rect x="16" y="198" width="368" height="28" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+        h += `<text x="200" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Fibres take huge tension; resin binds and shares the load</text>`;
+        return h;
+      }
+    },
+    {
+      e: '🌈', n: 'Chromic pigments', title: 'Thermochromic & photochromic pigments',
+      badge: ['Colour-changing smart dyes', 'w'],
+      struct: 'Special dye molecules whose shape or crystal spacing shifts when heated (thermochromic) or struck by UV light (photochromic), altering which wavelengths of light they absorb.',
+      props: 'Reversible, instant colour or tint change with zero batteries or wiring required.',
+      uses: 'Thermochromic: forehead fever strips, baby spoons & mugs showing hot liquids. Photochromic: self-tinting Transitions spectacles and UV-alert wristbands.',
+      art: () => {
+        let h = `<rect width="400" height="240" fill="${CL['surface-2']}"/>`;
+        // Left: Thermochromic
+        h += `<rect x="18" y="22" width="174" height="164" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>`;
+        h += `<text x="105" y="42" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.warn}">Thermochromic (Heat)</text>`;
+        h += `<rect x="38" y="60" width="52" height="68" rx="10" fill="#1864ab"/><text x="64" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Cool</text>`;
+        h += arrow(94, 94, 118, 94, 2.5, CL.warn);
+        h += `<rect x="122" y="60" width="52" height="68" rx="10" fill="#ff922b"/><text x="148" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Hot!</text>`;
+        h += `<text x="105" y="152" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Fever strips &amp; baby spoons</text>`;
+        h += `<text x="105" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.warn}">Stimulus: temperature</text>`;
+        // Right: Photochromic
+        h += `<rect x="208" y="22" width="174" height="164" rx="12" fill="${CL.surface}" stroke="${CL.line}"/>`;
+        h += `<text x="295" y="42" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.accent}">Photochromic (UV)</text>`;
+        h += `<circle cx="256" cy="94" r="26" fill="#e3fafc" stroke="${CL.ink}" stroke-width="2.5"/><text x="256" y="98" text-anchor="middle" font-size="10" font-weight="800" fill="#05252c">Clear</text>`;
+        h += arrow(284, 94, 306, 94, 2.5, CL.accent);
+        h += `<circle cx="336" cy="94" r="26" fill="#343a40" stroke="${CL.ink}" stroke-width="2.5"/><text x="336" y="98" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Tinted</text>`;
+        h += `<text x="295" y="152" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Self-darkening spectacles</text>`;
+        h += `<text x="295" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.accent}">Stimulus: UV sunlight</text>`;
+        h += `<rect x="16" y="198" width="368" height="28" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+        h += `<text x="200" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Reversible molecular rearrangement shifts colour or darkness</text>`;
+        return h;
+      }
+    },
+    {
+      e: '🌱', n: 'Bioplastics (PLA)', title: 'Biodegradable bioplastics (PLA)',
+      badge: ['Renewable plant polymer', 'g'],
+      struct: 'Polylactic acid (PLA) — long ester-linked polymer chains made by fermenting renewable plant starch (maize or sugarcane) into lactic acid monomers.',
+      props: 'Clear, stiff and printable like oil-based plastics, biocompatible inside the body, and breaks down via microbes in warm industrial composting (~60 °C).',
+      uses: 'Compostable cold-drink cups and food trays, 3D-printer filament, and dissolvable surgical stitches that disappear safely as wounds heal.',
+      art: () => {
+        let h = `<rect width="400" height="240" fill="${CL['surface-2']}"/>`;
+        const boxes = [
+          [66, 95, '🌽', 'Plant starch', '#e6f6e9', '#2b8a3e'],
+          [200, 95, '⛓️', 'PLA polymer', '#e3fafc', '#0b7285'],
+          [334, 95, '♻️', '60 °C compost', '#fef3c7', '#d97706']
+        ];
+        boxes.forEach(([x, y, em, lbl, bg, bd]) => {
+          h += `<circle cx="${x}" cy="${y}" r="46" fill="${bg}" stroke="${bd}" stroke-width="2.5"/>`;
+          h += `<text x="${x}" y="${y - 4}" text-anchor="middle" font-size="28">${em}</text>`;
+          h += `<text x="${x}" y="${y + 22}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1f1c18">${lbl}</text>`;
+        });
+        h += arrow(114, 95, 150, 95, 2.8, '#2b8a3e');
+        h += arrow(248, 95, 284, 95, 2.8, '#0b7285');
+        h += `<path d="M334,146 Q200,186 66,146" fill="none" stroke="#2b8a3e" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+        h += `<text x="200" y="177" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.good}">CO₂ &amp; water return to grow new crops</text>`;
+        h += `<rect x="16" y="198" width="368" height="28" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+        h += `<text x="200" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Renewable feedstock — needs warm industrial composting</text>`;
+        return h;
+      }
+    }
+  ];
+
+  let cur = 0;
+  $('#matCards').innerHTML = DATA.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const draw = () => {
+    $$('#matCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = DATA[cur];
+    $('#matSvg').innerHTML = d.art();
+    $('#matInfo').innerHTML = `<h3>${d.e} ${d.title}</h3><span class="badge ${d.badge[1]}">${d.badge[0]}</span><dl class="kv"><dt>Structure</dt><dd>${d.struct}</dd><dt>Properties</dt><dd>${d.props}</dd><dt>Real uses</dt><dd>${d.uses}</dd></dl>`;
+  };
+  $('#matCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 2. Smart material simulator ---------- */
+(() => {
+  let mode = 0;
+  const slT = $('#smTemp'), slW = $('#smWater'), slU = $('#smUv');
+  const svg = $('#smSvg'), info = $('#smInfo');
+
+  const syncSliders = () => {
+    $('#smSl0').style.display = mode === 0 ? '' : 'none';
+    $('#smSl1').style.display = mode === 1 ? '' : 'none';
+    $('#smSl2').style.display = mode === 2 ? '' : 'none';
+  };
+
+  const drawNitinol = () => {
+    const T = +slT.value;
+    $('#smTempV').textContent = T + ' °C' + (T === 37 ? ' (body temp)' : '');
+    // Smooth expansion between 31 °C and 38 °C, reaching full open at 37–38 °C
+    const prog = clamp((T - 30) / 7, 0, 1);
+    const halfH = 11 + prog * 36; // stent half-height from 11px (folded) to 47px (open)
+    const plaqueH = 38 - prog * 28; // pushed back against artery wall as stent expands
+    const flowPct = Math.round(18 + prog * 82);
+    const phase = T < 32 ? 'Martensite (folded)' : T < 37 ? 'Transitioning…' : 'Austenite (memorised)';
+
+    let h = `<rect width="420" height="260" fill="${CL['surface-2']}"/>`;
+    // Artery outer tissue
+    h += `<rect x="20" y="34" width="380" height="172" rx="16" fill="#ffccd5" stroke="#c92a2a" stroke-width="2.5"/>`;
+    // Inner blood lumen
+    h += `<rect x="20" y="54" width="380" height="132" fill="#e03131" opacity=".88"/>`;
+    // Yellow fatty plaque narrowing the artery (pushed back as stent opens)
+    h += `<path d="M100,54 Q210,${54 + plaqueH * 1.45} 320,54 Z" fill="#fcc419" stroke="#e67700" stroke-width="1.5"/>`;
+    h += `<path d="M100,186 Q210,${186 - plaqueH * 1.45} 320,186 Z" fill="#fcc419" stroke="#e67700" stroke-width="1.5"/>`;
+    // Blood flow arrows scaling with opening
+    const flowW = 1.5 + prog * 3;
+    h += arrow(34, 120, 96, 120, flowW, '#fff', .9);
+    h += arrow(324, 120, 386, 120, flowW, '#fff', .9);
+    // Nitinol stent diamond mesh centred at y = 120
+    const x0 = 125, x1 = 295, cols = 5, step = (x1 - x0) / cols;
+    let mesh = '';
+    for (let i = 0; i < cols; i++) {
+      const a = x0 + i * step, b = a + step, m = (a + b) / 2;
+      mesh += `M${a},120 L${m},${120 - halfH} L${b},120 L${m},${120 + halfH} Z `;
+    }
+    h += `<path d="${mesh}" fill="rgba(102,217,232,.22)" stroke="#e3fafc" stroke-width="3" stroke-linejoin="round"/>`;
+    h += `<line x1="${x0}" y1="${120 - halfH}" x2="${x1}" y2="${120 - halfH}" stroke="#66d9e8" stroke-width="2.5"/>`;
+    h += `<line x1="${x0}" y1="${120 + halfH}" x2="${x1}" y2="${120 + halfH}" stroke="#66d9e8" stroke-width="2.5"/>`;
+    // Labels
+    h += `<text x="210" y="24" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Artery cross-section · Nitinol stent (${T} °C)</text>`;
+    h += `<rect x="20" y="216" width="380" height="32" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    h += `<text x="210" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="${T >= 37 ? CL.good : CL.accent}">${T >= 37 ? '✓ Expanded at 37 °C body temp — artery propped open!' : T >= 32 ? 'Warming toward transition temperature — stent starting to open…' : 'Cool & folded thin so a surgeon can guide it through a blood vessel'}</text>`;
+    svg.innerHTML = h;
+
+    const badge = T >= 37 ? ['Fully expanded', 'g'] : T >= 32 ? ['Transforming', 'w'] : ['Compressed (cool)', 'n'];
+    info.innerHTML = `<h3>🔄 Nitinol artery stent</h3><span class="badge ${badge[1]}">${badge[0]}</span>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${T} °C</div><div class="l">Temperature</div></div>
+        <div class="stat"><div class="n">${flowPct}%</div><div class="l">Blood flow</div></div>
+        <div class="stat"><div class="n">${Math.round(prog * 100)}%</div><div class="l">Expansion</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em"><b>Crystal phase:</b> ${phase}</p>
+      <p class="small" style="margin:0">${T >= 37 ? 'At <b>37 °C</b> (body temperature), Nitinol’s nickel and titanium atoms snap back into their rigid memorised lattice, pushing plaque back against the artery wall.' : 'Raise the temperature to <b>37 °C</b> to trigger Nitinol’s shape-memory effect inside the body!'}</p>`;
+  };
+
+  const drawHydrogel = () => {
+    const W = +slW.value;
+    $('#smWaterV').textContent = W + '%';
+    const mult = Math.round(1 + W * 2.99); // 1× dry up to 300× mass!
+    const gelW = 54 + W * 2.15;
+    const gelH = 26 + W * 1.15;
+    const gx = 210 - gelW / 2, gy = 198 - gelH;
+
+    let h = `<rect width="420" height="260" fill="${CL['surface-2']}"/>`;
+    // Dish / container
+    h += `<path d="M52,44 L52,204 Q52,212 60,212 L360,212 Q368,212 368,204 L368,44" fill="${CL.surface}" stroke="${CL['ink-2']}" stroke-width="3"/>`;
+    // Water drops falling from top if W > 0
+    if (W > 0) {
+      const drops = Math.max(2, Math.round(W / 15));
+      for (let i = 0; i < drops; i++) {
+        const dx = 120 + (i * 42) % 180, dy = 30 + (i * 11) % 24;
+        h += `<circle cx="${dx}" cy="${dy}" r="4.5" fill="#228be6" opacity=".8"/>`;
+      }
+    }
+    // Swelling hydrogel pad
+    h += `<rect x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" width="${gelW.toFixed(1)}" height="${gelH.toFixed(1)}" rx="${(10 + W * 0.14).toFixed(1)}" fill="#66d9e8" fill-opacity="${(0.35 + W * 0.004).toFixed(2)}" stroke="#0b7285" stroke-width="2.5"/>`;
+    // Cross-linked mesh lines inside pad expanding with W
+    const rows = 3, cols = 4;
+    for (let r = 1; r <= rows; r++) {
+      const y = gy + (gelH * r) / (rows + 1);
+      h += `<line x1="${(gx + 10).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(gx + gelW - 10).toFixed(1)}" y2="${y.toFixed(1)}" stroke="#0b7285" stroke-width="1.8" opacity=".75"/>`;
+    }
+    for (let c = 1; c <= cols; c++) {
+      const x = gx + (gelW * c) / (cols + 1);
+      h += `<line x1="${x.toFixed(1)}" y1="${(gy + 8).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(gy + gelH - 8).toFixed(1)}" stroke="#d97706" stroke-width="1.6" stroke-dasharray="3 2" opacity=".85"/>`;
+    }
+    // Trapped water bubbles proportional to W
+    const bubbles = Math.round(W / 8);
+    for (let i = 0; i < bubbles; i++) {
+      const bx = gx + 16 + ((i * 53) % Math.max(12, gelW - 32));
+      const by = gy + 14 + ((i * 29) % Math.max(10, gelH - 28));
+      h += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="#1864ab" opacity=".7"/>`;
+    }
+    h += `<text x="210" y="24" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Hydrogel swelling · 1 g dry polymer → ${mult} g wet gel</text>`;
+    h += `<rect x="20" y="220" width="380" height="30" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    h += `<text x="210" y="239" text-anchor="middle" font-size="11.5" font-weight="700" fill="${W >= 70 ? CL.good : CL.accent}">${W === 0 ? 'Dry granules: tightly coiled polymer chains' : W < 60 ? 'Water drawn into the hydrophilic mesh — chains stretching out' : 'Fully swollen gel: holding up to 300× its mass without dissolving!'}</text>`;
+    svg.innerHTML = h;
+
+    const badge = W >= 80 ? ['Super-swollen gel', 'g'] : W >= 25 ? ['Absorbing water', 'n'] : ['Dry granules', 'w'];
+    info.innerHTML = `<h3>💧 Hydrogel polymer</h3><span class="badge ${badge[1]}">${badge[0]}</span>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${W}%</div><div class="l">Water exposure</div></div>
+        <div class="stat"><div class="n">${mult}×</div><div class="l">Mass vs dry</div></div>
+        <div class="stat"><div class="n">${mult} g</div><div class="l">Per 1 g dry gel</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em"><b>Why it stays intact:</b> Orange cross-links tie the hydrophilic chains into one giant 3D network so the gel swells instead of dissolving.</p>
+      <p class="small" style="margin:0">Used inside <b>baby nappies</b>, <b>soft contact lenses</b> and cooling <b>burn dressings</b> — and it shrinks back if dried out!</p>`;
+  };
+
+  const drawPhoto = () => {
+    const U = +slU.value;
+    $('#smUvV').textContent = U + '% UV' + (U === 0 ? ' (indoors)' : U >= 80 ? ' (bright midday sun)' : '');
+    const tint = 0.08 + (U / 100) * 0.78;
+    const trans = Math.round(92 - (U / 100) * 77); // 92% clear down to 15% dark sunglasses
+
+    let h = `<rect width="420" height="260" fill="${CL['surface-2']}"/>`;
+    // Sun & UV rays when U > 0
+    h += `<circle cx="64" cy="48" r="${16 + U * 0.1}" fill="#fcc419" opacity="${(0.25 + U * 0.0075).toFixed(2)}"/>`;
+    if (U > 5) {
+      for (let i = 0; i < 4; i++) {
+        h += arrow(92 + i * 16, 56 + i * 2, 134 + i * 26, 98, 2.2, '#7950f2', 0.25 + U * 0.007, '4 3');
+      }
+      h += `<text x="155" y="44" font-size="11" font-weight="800" fill="#7950f2">UV rays (${U}%)</text>`;
+    } else {
+      h += `<text x="148" y="44" font-size="11" font-weight="700" fill="${CL['ink-2']}">Indoors — negligible UV light</text>`;
+    }
+    // Spectacles frame & live-tinting lenses
+    h += `<rect x="86" y="102" width="106" height="68" rx="22" fill="#1f1c18" fill-opacity="${tint.toFixed(2)}" stroke="${CL.ink}" stroke-width="4"/>`;
+    h += `<rect x="228" y="102" width="106" height="68" rx="22" fill="#1f1c18" fill-opacity="${tint.toFixed(2)}" stroke="${CL.ink}" stroke-width="4"/>`;
+    h += `<path d="M192,126 Q210,114 228,126" fill="none" stroke="${CL.ink}" stroke-width="4"/>`;
+    h += `<line x1="60" y1="122" x2="86" y2="122" stroke="${CL.ink}" stroke-width="4" stroke-linecap="round"/>`;
+    h += `<line x1="334" y1="122" x2="360" y2="122" stroke="${CL.ink}" stroke-width="4" stroke-linecap="round"/>`;
+    h += `<text x="139" y="140" text-anchor="middle" font-size="12" font-weight="800" fill="${U > 45 ? '#fff' : CL.ink}">${trans}% light</text>`;
+    h += `<text x="281" y="140" text-anchor="middle" font-size="12" font-weight="800" fill="${U > 45 ? '#fff' : CL.ink}">${U > 50 ? 'Tinted' : U > 15 ? 'Dimming' : 'Clear'}</text>`;
+
+    // Molecular state inset (top right)
+    h += `<rect x="272" y="18" width="132" height="66" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    h += `<text x="338" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="${CL['ink-2']}">Dye molecule</text>`;
+    if (U < 35) {
+      h += `<polygon points="316,52 332,44 348,52 348,66 332,74 316,66" fill="none" stroke="${CL.accent}" stroke-width="2.5"/>`;
+      h += `<text x="378" y="61" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL.accent}">Closed</text>`;
+    } else {
+      h += `<path d="M294,64 L312,48 L334,64 L354,48 L374,64" fill="none" stroke="#7950f2" stroke-width="3" stroke-linecap="round"/>`;
+      h += `<text x="338" y="77" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7950f2">Open (absorbs light)</text>`;
+    }
+
+    h += `<rect x="20" y="216" width="380" height="32" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    h += `<text x="210" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="${U >= 50 ? CL.accent : CL.good}">${U < 20 ? 'Indoors: dye rings stay closed → clear glasses' : U < 65 ? 'Moderate UV: dye bonds opening → lenses darkening' : 'Bright sunlight: open dye molecules absorb glare → dark sunglasses!'}</text>`;
+    svg.innerHTML = h;
+
+    const badge = U >= 60 ? ['Dark sunglasses tint', 'n'] : U >= 20 ? ['Partially tinted', 'w'] : ['Clear lenses', 'g'];
+    info.innerHTML = `<h3>🕶️ Photochromic lens</h3><span class="badge ${badge[1]}">${badge[0]}</span>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${U}%</div><div class="l">UV intensity</div></div>
+        <div class="stat"><div class="n">${trans}%</div><div class="l">Visible light</div></div>
+        <div class="stat"><div class="n">${U < 35 ? 'Closed' : 'Open'}</div><div class="l">Dye shape</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em"><b>How it works:</b> High-energy <b>UV photons</b> break a weak bond in the photochromic dye, opening the molecule so it absorbs visible light and looks dark.</p>
+      <p class="small" style="margin:0">Step back indoors (0% UV) and the bond reforms automatically — completely reversible!</p>`;
+  };
+
+  const draw = () => {
+    syncSliders();
+    if (mode === 0) drawNitinol();
+    else if (mode === 1) drawHydrogel();
+    else drawPhoto();
+  };
+
+  segOpts('#smPick', ['🔄 Nitinol stent', '💧 Hydrogel polymer', '🕶️ Photochromic lens'], 0, i => { mode = i; draw(); });
+  [slT, slW, slU].forEach(s => s.addEventListener('input', draw));
+  onTheme(draw);
+
+  quiz($('#smQuiz'), [
+    qz('What defines a smart material?', 'Its properties change reversibly in response to an external stimulus such as heat, UV or water', ['It contains a built-in microchip and battery', 'It can never be bent or heated'], 'Smart materials respond directly through their chemistry or crystal structure — no battery needed.'),
+    qz('Why does a Nitinol stent expand automatically after a doctor places it inside an artery?', 'Body temperature (37 °C) warms it past its transition temperature so it snaps back to its memorised shape', ['Blood dissolves the metal', 'Electricity from the heart melts it'], 'Chemists tune Nitinol’s Ni–Ti ratio so its transition sits right at human body temperature.'),
+    qz('Why does a hydrogel swell up to 300× its dry mass without dissolving into a puddle?', 'Cross-links tie its water-loving polymer chains together into a 3D network', ['It turns water into solid ice', 'It is coated in steel foil'], 'Hydrophilic groups pull water in while cross-links stop the chains drifting apart.'),
+    qz('Which pigment changes colour when food on a baby spoon is too hot?', 'Thermochromic pigment', ['Photochromic pigment', 'Graphene pigment'], 'Thermo = heat; photo = light (UV).')
+  ]);
+})();
+
+/* ---------- 3. Matching properties to engineering challenges ---------- */
+(() => {
+  const PROBS = [
+    {
+      n: '💨 Wind-turbine blade',
+      title: 'Lightweight wind-turbine blade',
+      brief: 'An offshore Scottish wind turbine needs 80-metre blades that stay rigid in gale-force winds yet are light enough to spin smoothly and resist years of fatigue.',
+      needs: ['Very high stiffness & tensile strength', 'Low density (lightweight)', 'Fatigue & weather resistance'],
+      opts: ['Carbon fibre composite', 'Hydrogel', 'Bioplastic (PLA)', 'Thermochromic pigment'],
+      ans: 0,
+      why: [
+        'Carbon fibres bonded in a tough resin give huge strength and stiffness at a fraction of the weight of steel — letting giant blades harvest far more renewable electricity.',
+        'Hydrogels are soft, squishy and absorb rainwater — completely unsuitable for rigid 80 m blades!',
+        'PLA bioplastic is too brittle and weakens in warm sun and damp outdoor conditions over decades.',
+        'Thermochromic pigments only change colour with heat; they provide no structural strength.'
+      ],
+      art: solved => `<rect width="400" height="245" fill="${CL['surface-2']}"/>
+        <rect x="0" y="185" width="400" height="60" fill="#1864ab" opacity=".32"/>
+        <rect x="193" y="102" width="14" height="92" rx="4" fill="#adb5bd"/>
+        <g transform="translate(200,100)">
+          <path d="M0,-6 L-7,-78 L7,-78 Z" fill="${solved ? CL.accent : '#868e96'}"/>
+          <path d="M5,3 L70,38 L62,50 Z" fill="${solved ? CL.accent : '#868e96'}"/>
+          <path d="M-5,3 L-70,38 L-62,50 Z" fill="${solved ? CL.accent : '#868e96'}"/>
+          <circle cx="0" cy="0" r="10" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2.5"/>
+        </g>
+        <text x="200" y="230" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">${solved ? '✓ Carbon fibre composite blades: stiff, strong & ultra-light' : 'Challenge 1: 80 m offshore wind-turbine blades'}</text>`
+    },
+    {
+      n: '❤️ Artery stent',
+      title: 'Self-expanding artery stent',
+      brief: 'Surgeons need a tiny metal mesh tube that can be squashed narrow to travel through a blood vessel, then expand automatically at 37 °C body temperature without rusting.',
+      needs: ['Shape-memory expansion at 37 °C', 'Flexible when cool, firm when warm', 'Biocompatible & corrosion-resistant'],
+      opts: ['Kevlar', 'Nitinol (shape-memory alloy)', 'Graphene sheet', 'Conventional PET plastic'],
+      ans: 1,
+      why: [
+        'Kevlar is a woven polymer fibre — it has no heat-triggered shape-memory effect.',
+        'Nitinol (nickel–titanium alloy) folds compactly while cool, then snaps open automatically at 37 °C body temperature to prop the narrowed artery open safely.',
+        'Graphene is a one-atom carbon sheet, not a heat-activated self-expanding metal scaffold.',
+        'Standard PET plastic cannot remember and spring back into a rigid mesh at 37 °C.'
+      ],
+      art: solved => `<rect width="400" height="245" fill="${CL['surface-2']}"/>
+        <rect x="36" y="54" width="328" height="122" rx="18" fill="#ffccd5" stroke="#c92a2a" stroke-width="2.5"/>
+        <rect x="36" y="72" width="328" height="86" fill="#e03131" opacity=".82"/>
+        <path d="M120,72 Q200,${solved ? 84 : 112} 280,72 Z" fill="#fcc419"/>
+        <path d="M120,158 Q200,${solved ? 146 : 118} 280,158 Z" fill="#fcc419"/>
+        ${solved ? `<path d="M124,115 L146,84 L168,115 L190,84 L212,115 L234,84 L256,115 L278,84 M124,115 L146,146 L168,115 L190,146 L212,115 L234,146 L256,115 L278,146" fill="none" stroke="#e3fafc" stroke-width="3.2"/>` : `<text x="200" y="119" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Blocked artery — needs 37 °C stent</text>`}
+        <text x="200" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">${solved ? '✓ Nitinol stent snaps open at 37 °C body temperature' : 'Challenge 2: Minimally invasive heart stent'}</text>`
+    },
+    {
+      n: '🩹 Burn dressing',
+      title: 'Burn wound dressing',
+      brief: 'Hospital burn units need a sterile pad that cools damaged skin, absorbs weeping fluid, keeps the wound moist for faster healing, and peels off painlessly without sticking.',
+      needs: ['Absorbs huge volumes of water/fluid', 'Soft, cooling and non-stick', 'Breathable & biocompatible'],
+      opts: ['Carbon fibre composite', 'Nitinol wire', 'Hydrogel polymer', 'Photochromic dye'],
+      ans: 2,
+      why: [
+        'Carbon fibre is stiff and sharp — totally unsuitable for delicate healing skin.',
+        'Nitinol is a metal alloy and cannot absorb wound fluid or keep a burn cool and moist.',
+        'Hydrogels trap up to 300× their dry mass of water inside a soft cross-linked mesh, cooling the burn, absorbing fluid and preventing painful sticking.',
+        'Photochromic dyes only react to UV light and cannot absorb fluid.'
+      ],
+      art: solved => `<rect width="400" height="245" fill="${CL['surface-2']}"/>
+        <rect x="44" y="116" width="312" height="68" rx="16" fill="#f3d2b3" stroke="#c68b59" stroke-width="2"/>
+        <ellipse cx="200" cy="120" rx="68" ry="12" fill="${solved ? '#ff8787' : '#e03131'}" opacity=".7"/>
+        ${solved ? `<rect x="116" y="72" width="168" height="48" rx="16" fill="#66d9e8" fill-opacity=".68" stroke="#0b7285" stroke-width="2.5"/><text x="200" y="101" text-anchor="middle" font-size="12" font-weight="800" fill="#05252c">💧 Cool hydrogel pad</text>` : `<rect x="132" y="76" width="136" height="36" rx="10" fill="${CL.surface}" stroke="${CL.line}" stroke-dasharray="5 3"/><text x="200" y="99" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Needs soft moist pad</text>`}
+        <text x="200" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">${solved ? '✓ Hydrogel absorbs fluid and keeps the burn cool & moist' : 'Challenge 3: Soothing non-stick burn dressing'}</text>`
+    },
+    {
+      n: '🎪 Festival cup',
+      title: 'Compostable festival cup',
+      brief: 'An outdoor Scottish music festival serving 50,000 cold drinks wants rigid, clear cups made from renewable crops that can go straight into the venue’s commercial composting bins.',
+      needs: ['Made from renewable plant feedstock', 'Waterproof & rigid for cold drinks', 'Breaks down in 60 °C industrial composting'],
+      opts: ['Kevlar', 'Graphene', 'Hydrogel', 'Bioplastic (PLA)'],
+      ans: 3,
+      why: [
+        'Kevlar is an expensive, non-biodegradable synthetic armour fibre.',
+        'Graphene is far too costly and cannot be composted in commercial food-waste bins.',
+        'Hydrogels would soak up the drink and turn into jelly instead of holding it!',
+        'PLA bioplastic is made from fermented plant starch, holds cold drinks cleanly, and breaks down in the festival’s 60 °C industrial composting stream.'
+      ],
+      art: solved => `<rect width="400" height="245" fill="${CL['surface-2']}"/>
+        <polygon points="150,58 250,58 232,174 168,174" fill="${solved ? '#d3f9d8' : CL.surface}" stroke="${solved ? '#2b8a3e' : CL['ink-2']}" stroke-width="3"/>
+        <ellipse cx="200" cy="58" rx="50" ry="10" fill="${solved ? '#b2f2bb' : CL['surface-2']}" stroke="${solved ? '#2b8a3e' : CL['ink-2']}" stroke-width="2.5"/>
+        <text x="200" y="124" text-anchor="middle" font-size="28">${solved ? '🌱' : '🥤'}</text>
+        ${solved ? `<text x="200" y="152" text-anchor="middle" font-size="11" font-weight="800" fill="#2b8a3e">PLA · 60 °C compost</text>` : ''}
+        <text x="200" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">${solved ? '✓ PLA bioplastic cup: renewable starch → industrial compost' : 'Challenge 4: 50,000 cold-drink cups for a green festival'}</text>`
+    }
+  ];
+
+  let cur = 0;
+  const solved = new Set();
+  const pickMap = {};
+
+  const draw = () => {
+    const p = PROBS[cur], isDone = solved.has(cur), chosen = pickMap[cur];
+    $('#chCount').textContent = `${solved.size} of ${PROBS.length} solved${solved.size === PROBS.length ? ' 🎉' : ''}`;
+    $('#chSvg').innerHTML = p.art(isDone);
+    $('#chInfo').innerHTML = `<h3>${p.title}</h3><p class="small" style="margin:0 0 .55em">${p.brief}</p><p class="small" style="margin:0 0 .25em"><b>Required properties:</b></p><ul class="clean small">${p.needs.map(x => `<li>${x}</li>`).join('')}</ul>`;
+    $('#chChoices').innerHTML = p.opts.map((o, k) => {
+      let cls = '';
+      if (chosen === k) cls = k === p.ans ? 'good' : 'bad';
+      else if (isDone && k === p.ans) cls = 'good';
+      return `<button type="button" data-k="${k}" class="${cls}">${o}</button>`;
+    }).join('');
+    const fb = $('#chFb');
+    if (chosen == null) { fb.className = 'fb small'; fb.textContent = ''; }
+    else if (chosen === p.ans) { fb.className = 'fb small good'; fb.textContent = '✓ Best match! ' + p.why[chosen]; }
+    else { fb.className = 'fb small bad'; fb.textContent = '✗ Not ideal: ' + p.why[chosen]; }
+  };
+
+  segOpts('#chProb', PROBS.map(p => p.n), 0, i => { cur = i; draw(); });
+  $('#chChoices').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const k = +b.dataset.k;
+    pickMap[cur] = k;
+    if (k === PROBS[cur].ans) solved.add(cur);
+    draw();
+  });
+  onTheme(draw);
+})();
+
+/* ---------- 4. Lifecycle & environmental impact ---------- */
+(() => {
+  const MATS = [
+    {
+      n: '🛢️ Conventional plastic (PET)',
+      badge: ['Fossil feedstock · widely recycled', 'w'],
+      scores: [18, 62, 72, 68], // Raw renewability, Low mfg energy, Performance/life, End-of-life circularity
+      raw: 'Made from finite <b>crude oil</b> and natural gas (non-renewable fossil hydrocarbons).',
+      energy: 'Moderate manufacturing energy thanks to mature, efficient factories — keeps unit cost very low.',
+      life: 'Light, waterproof, shatter-resistant and food-safe; keeps drinks fresh with low transport fuel.',
+      eol: 'Kerbside <b>recycling</b> works well in the UK (bottles turn into new bottles or fleece), <i>but</i> littered PET takes hundreds of years to break down and sheds microplastics.',
+      verdict: 'Cheap and recyclable if collected cleanly, but relies on fossil fuels and creates lasting plastic pollution when littered.'
+    },
+    {
+      n: '🌱 Bioplastic (PLA)',
+      badge: ['Renewable crops · industrial compost', 'g'],
+      scores: [86, 68, 56, 74],
+      raw: 'Made from fermented <b>plant starch</b> (maize or sugarcane) — renewable, though growing crops still uses farmland, water and fertiliser.',
+      energy: 'Lower greenhouse-gas footprint than oil-based plastics, though fermentation and purifying still use energy.',
+      life: 'Good for cold-drink cups, food trays, 3D printing and dissolvable medical stitches — softens in hot drinks above ~55 °C.',
+      eol: 'Breaks down into CO₂, water and compost within months in <b>60 °C industrial composting</b>. Does <b>not</b> vanish quickly in cold seawater or home compost heaps, and contaminates standard PET recycling.',
+      verdict: 'Great renewable alternative when paired with dedicated industrial composting — not a licence to litter!'
+    },
+    {
+      n: '💨 Carbon fibre composite',
+      badge: ['High energy to make · huge in-use savings', 'n'],
+      scores: [25, 22, 96, 24],
+      raw: 'Usually spun from oil-based polymer (PAN) precursor fibres combined with thermosetting epoxy resin.',
+      energy: 'Very <b>high manufacturing energy</b> (furnaces over 1,000 °C) and high cost per kilogram.',
+      life: 'Exceptional durability and ultra-low weight — slashes aircraft fuel burn and enables huge offshore wind turbines that generate clean electricity for 20+ years.',
+      eol: '<b>Very hard to recycle:</b> the cured resin locks fibres tightly together. Most old blades and parts are still landfilled or shredded, though chemical recycling is developing.',
+      verdict: 'High upfront energy and recycling challenge, often outweighed by huge energy savings during a long working life.'
+    }
+  ];
+
+  const LABELS = ['Renewable raw material', 'Low production energy', 'In-use durability & benefit', 'End-of-life recycling / compost'];
+  let cur = 0;
+
+  const draw = () => {
+    const m = MATS[cur];
+    const cols = ['#d97706', '#2b8a3e', '#0b7285'];
+    let h = `<rect width="420" height="265" fill="${CL['surface-2']}"/>`;
+    h += `<text x="16" y="24" font-size="12" font-weight="800" fill="${CL.ink}">Lifecycle comparison (higher bar = stronger sustainability / benefit)</text>`;
+    // Legend
+    const leg = [['PET plastic', cols[0], 16], ['PLA bioplastic', cols[1], 132], ['Carbon fibre', cols[2], 266]];
+    leg.forEach(([t, c, x], i) => {
+      h += `<rect x="${x}" y="34" width="11" height="11" rx="3" fill="${c}" opacity="${i === cur ? 1 : .42}"/>`;
+      h += `<text x="${x + 16}" y="44" font-size="10.5" font-weight="${i === cur ? 800 : 600}" fill="${i === cur ? CL.ink : CL['ink-2']}">${t}</text>`;
+    });
+
+    // 4 grouped horizontal bar rows
+    LABELS.forEach((lab, ri) => {
+      const y0 = 64 + ri * 49;
+      h += `<text x="16" y="${y0 + 10}" font-size="10.5" font-weight="700" fill="${CL.ink}">${lab}</text>`;
+      MATS.forEach((mat, mi) => {
+        const val = mat.scores[ri], bw = val * 3.25;
+        const y = y0 + 15 + mi * 9;
+        const active = mi === cur;
+        h += `<rect x="16" y="${y}" width="325" height="7" rx="3.5" fill="${CL.line}" opacity=".45"/>`;
+        h += `<rect x="16" y="${y}" width="${bw.toFixed(1)}" height="7" rx="3.5" fill="${cols[mi]}" opacity="${active ? 1 : .35}"/>`;
+        if (active) h += `<text x="${(22 + bw).toFixed(1)}" y="${y + 7}" font-size="9.5" font-weight="800" fill="${cols[mi]}">${val}/100</text>`;
+      });
+    });
+    $('#lcSvg').innerHTML = h;
+
+    $('#lcInfo').innerHTML = `<h3>${m.n}</h3><span class="badge ${m.badge[1]}">${m.badge[0]}</span>
+      <dl class="kv">
+        <dt>Raw material</dt><dd>${m.raw}</dd>
+        <dt>Mfg. energy</dt><dd>${m.energy}</dd>
+        <dt>Useful life</dt><dd>${m.life}</dd>
+        <dt>End of life</dt><dd>${m.eol}</dd>
+      </dl>
+      <p class="small" style="margin:.6em 0 0"><b>Overall balance:</b> ${m.verdict}</p>`;
+  };
+
+  segOpts('#lcMat', MATS.map(m => m.n), 0, i => { cur = i; draw(); });
+  onTheme(draw);
+
+  quiz($('#lcQuiz'), [
+    qz('What condition does PLA bioplastic usually need to break down quickly?', 'Industrial composting at around 60 °C with microbes and moisture', ['Cold Scottish seawater', 'Being sealed inside an airtight freezer'], 'Labelled “biodegradable” bioplastics still cause litter if tossed into the sea or hedgerows.'),
+    qz('Why is carbon fibre composite still considered worthwhile for aeroplanes despite its high manufacturing energy?', 'Its very low weight cuts fuel use and CO₂ emissions over decades of flying', ['It is cheaper than cardboard', 'It dissolves automatically in rainwater'], 'A full lifecycle assessment weighs upfront manufacturing energy against savings during use.'),
+    qz('What is the main end-of-life drawback of carbon fibre composites today?', 'The cured polymer resin locks the fibres together, making recycling very difficult', ['They rust within two days', 'They evaporate into the air'], 'Chemists are actively researching new recyclable resins so old turbine blades can be reused.'),
+    qz('Why must chemists investigate nanoparticle safety before releasing nanomaterials into everyday products?', 'Ultra-tiny particles could enter human lungs or aquatic food webs with unknown toxicity', ['Nanoparticles are too heavy to lift', 'Nanoparticles are always visible to the naked eye'], 'Responsible chemistry evaluates health, environmental and economic impacts together.')
+  ]);
+})();
+
+/* ---------- 5. Novel materials sorter & pulling-it-together quiz ---------- */
+(() => {
+  sorter($('#matSort'), [
+    { id: 'smart', label: '⚡ Smart stimulus-responsive' },
+    { id: 'strong', label: '🛡️ Ultra-strong lightweight' },
+    { id: 'eco', label: '🌱 Eco & medical polymers' }
+  ], [
+    { t: 'Nitinol stent expanding at 37 °C body temperature', b: 'smart' },
+    { t: 'Photochromic lenses darkening in bright UV sunlight', b: 'smart' },
+    { t: 'Thermochromic baby spoon changing colour when too hot', b: 'smart' },
+    { t: 'Graphene single-atom carbon sheet conducting electricity', b: 'strong' },
+    { t: 'Kevlar fibres woven into stab- and bullet-resistant vests', b: 'strong' },
+    { t: 'Carbon fibre composite blades on offshore wind turbines', b: 'strong' },
+    { t: 'Hydrogel mesh absorbing 300× its mass in burn dressings', b: 'eco' },
+    { t: 'PLA bioplastic made from fermented plant starch for cups', b: 'eco' },
+    { t: 'Dissolvable PLA surgical stitches breaking down in the body', b: 'eco' }
+  ]);
+
+  quiz($('#sortQuiz'), [
+    qz('Which structural feature explains why graphene conducts electricity while diamond does not?', 'Each carbon in graphene has 1 delocalised electron free to move across the sheet', ['Graphene is made of copper atoms', 'Graphene has ionic bonds'], 'In graphene each carbon forms 3 covalent bonds (leaving 1 free electron); in diamond all 4 outer electrons are locked in bonds.'),
+    qz('Why is Kevlar used instead of thick steel plates in flexible protective body armour?', 'Its aligned, hydrogen-bonded polymer chains give huge impact resistance at very low weight', ['Kevlar melts at body temperature', 'Steel cannot stop any impacts'], 'High strength-to-weight ratio lets wearers stay mobile while staying protected.'),
+    qz('A pair of spectacles turns dark outdoors in July and clear again inside a classroom. What kind of smart material is in the lenses?', 'Photochromic pigment responding to UV light', ['Thermochromic pigment responding to water', 'Nitinol responding to magnetism'], 'UV photons open the photochromic dye molecules into a dark light-absorbing form.'),
+    qz('Which statement best reflects Fourth Level evaluation of a novel material?', 'Balance its useful properties against raw materials, manufacturing energy, cost, recycling and safety', ['Only look at whether it is stronger than steel', 'Assume any new material has zero environmental impact'], 'Real materials science always weighs social, economic and environmental trade-offs.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

@@ -1,0 +1,1691 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correlation, Averages, Charts and Probability Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f8f5f6; --surface:#ffffff; --surface-2:#f4edf0; --ink:#1f191c; --ink-2:#61535a; --line:#e4d6dc;
+  --accent:#c2255c; --accent-soft:#fff0f6; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(70,18,40,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#171114; --surface:#21181c; --surface-2:#2c2026; --ink:#f6edf1; --ink-2:#c2adb7; --line:#423039;
+    --accent:#f783ac; --accent-soft:#3d1122; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#171114; --surface:#21181c; --surface-2:#2c2026; --ink:#f6edf1; --ink-2:#c2adb7; --line:#423039;
+  --accent:#f783ac; --accent-soft:#3d1122; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#fff0f6 0%,#faa2c1 18%,#e64980 45%,#a61e4d 72%,#360718 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(2.15rem,6.3vw,4rem);margin:0 0 .18em;letter-spacing:-.03em;text-shadow:0 2px 16px rgba(54,7,24,.4)}
+.hero .sub{font-size:1.08rem;opacity:.96;max-width:650px;text-shadow:0 1px 12px rgba(54,7,24,.38)}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.92;text-shadow:0 1px 8px rgba(54,7,24,.35)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(54,7,24,.36);border:1px solid rgba(255,255,255,.34);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.04rem}
+.hero-art{position:absolute;right:-36px;bottom:-54px;width:415px;opacity:.92;pointer-events:none;z-index:0}
+@media (max-width:760px){.hero-art{opacity:.14;right:-150px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(54,7,24,.56);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem;backdrop-filter:blur(4px)}
+@keyframes spinPointer{0%{transform:rotate(0deg)}40%{transform:rotate(250deg)}65%{transform:rotate(235deg)}100%{transform:rotate(360deg)}}
+@keyframes dotPulse{0%,100%{opacity:.78;transform:scale(1)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero-needle{transform-origin:292px 112px;animation:spinPointer 11s ease-in-out infinite}
+.hero-dot{transform-box:fill-box;transform-origin:center;animation:dotPulse 3.8s ease-in-out infinite}
+.hero-dot:nth-of-type(2n){animation-delay:.9s}
+.hero-dot:nth-of-type(3n){animation-delay:1.8s}
+.hero-float{animation:heroFloat 5s ease-in-out infinite}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:760px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+@media (max-width:480px){.card{padding:14px}}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+.grid2>*{min-width:0}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.sm{padding:5px 10px;font-size:.84rem;border-radius:8px}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+:root[data-theme="dark"] .btn.primary{color:#360718}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#360718}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Separated bordered .seg buttons */
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap;background:transparent;border:0;padding:0;max-width:100%}
+.seg button{border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);transition:background .15s,border-color .15s,color .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.seg button.good,.scen-item .seg button.good,.mq-opts button.good{background:var(--good);border-color:var(--good);color:#fff}
+.seg button.bad,.scen-item .seg button.bad,.mq-opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.4em;font-size:1rem}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.stat .n{font-size:1.4rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.78rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean,ol.clean{margin:0;padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.25em 0}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:6px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-weight:600}
+label.tog input{accent-color:var(--accent);width:16px;height:16px}
+
+/* Quick check rows */
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.row{margin-top:6px}
+.scen-item p{margin:0;flex:1 1 240px;font-size:.95rem;min-width:0}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- Lab kit & sliders ---- */
+.slider{margin:6px 0 2px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.num-in{font:inherit;width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* ---- Maths Lab additions ---- */
+:root{--x:#1c7ed6;--one:#e67700;--x2:#7048e8;--muted:var(--ink-2);--sunk:var(--surface-2);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--x:#74c0fc;--one:#ffc078;--x2:#b197fc}}
+:root[data-theme="dark"]{--x:#74c0fc;--one:#ffc078;--x2:#b197fc}
+.alg{font-family:var(--mono);font-weight:700;overflow-wrap:anywhere}
+.v{color:var(--x)}.v2{color:var(--x2)}.k{color:var(--one)}
+.model{background:var(--surface-2);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+@media (max-width:480px){.model{padding:12px}}
+.model h3{margin:0;font-size:1.02rem}
+.notes{display:grid;gap:12px;align-content:start;min-width:0}
+.notes p{margin:0}
+.watch{border-left:4px solid var(--bad);padding:10px 14px;background:var(--bad-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.watch b:first-child{color:var(--bad)}
+.tip{border-left:4px solid var(--good);padding:10px 14px;background:var(--good-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.scroll{overflow-x:auto;max-width:100%}
+.steps{display:grid;gap:6px;font-family:var(--mono);font-size:.96rem;font-variant-numeric:tabular-nums;overflow-x:auto}
+.steps div{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:3px 0;border-bottom:1px dashed color-mix(in srgb,var(--line) 75%,transparent)}
+.steps div:last-child{border-bottom:0}
+.steps .why{font-family:system-ui,-apple-system,sans-serif;color:var(--ink-2);font-size:.85rem}
+.result{font-family:var(--mono);font-size:1.12rem;font-weight:700;color:var(--accent)}
+table.mt{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.mt td,table.mt th{border:1px solid var(--line);padding:6px 9px;text-align:center;vertical-align:middle}
+table.mt th{background:var(--surface-2);font-weight:700;font-size:.84rem;color:var(--ink-2)}
+table.mt tr.tot td{font-weight:800;background:var(--accent-soft);color:var(--accent)}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+
+/* Practice & Mastery */
+.pq-list{display:grid;gap:10px}
+.pq{display:grid;grid-template-columns:minmax(0,1fr) 150px 28px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media (max-width:560px){.pq{grid-template-columns:minmax(0,1fr) 28px}.pq label{grid-column:1/-1}}
+.pq input{font-family:var(--mono);font-size:1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.mark{font-weight:800;text-align:center}.mark.ok{color:var(--good)}.mark.no{color:var(--bad)}
+
+.pr-box{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
+.pr-q{font-size:1.1rem;font-weight:600;margin:6px 0 4px;line-height:1.5;overflow-wrap:break-word}
+.pr-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pr-sk{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.85rem;cursor:pointer}
+.pr-sk span{margin-left:6px;color:var(--ink-2);font-family:var(--mono);font-size:.78rem}
+.pr-sk.sec{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface));font-weight:600}
+.mq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.mq-h{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.mq-n{font-family:var(--mono);font-weight:800;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:2px 8px}
+.mq-l{font-size:.8rem;color:var(--ink-2);flex:1;min-width:120px}
+.mq-q{line-height:1.5;overflow-wrap:break-word}
+.mq-a{margin-top:8px}
+.mq-in{width:min(220px,100%)}
+.mq-sol .steps,#prSol .steps{margin-top:8px}
+.svg-frame{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;display:block;width:100%;height:auto}
+
+/* Compact inline data displays for questions */
+.sl-mini{display:inline-grid;grid-template-columns:auto auto;gap:2px 0;font-family:var(--mono);font-size:.9rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0 4px;line-height:1.5;max-width:100%;overflow-x:auto}
+.sl-mini .st{padding-right:10px;border-right:2px solid var(--accent);text-align:right;font-weight:800;color:var(--accent)}
+.sl-mini .lf{padding-left:10px;letter-spacing:.14em;white-space:nowrap}
+.sl-key{font-size:.82rem;color:var(--ink-2);font-family:var(--mono);margin:2px 0 4px}
+.ft-wrap{overflow-x:auto;margin:8px 0 4px;max-width:100%}
+.ft-mini{border-collapse:collapse;font-family:var(--mono);font-size:.88rem;background:var(--surface);min-width:220px}
+.ft-mini th,.ft-mini td{border:1px solid var(--line);padding:4px 10px;text-align:center}
+.ft-mini th{background:var(--surface-2);color:var(--ink-2);font-family:system-ui,sans-serif;font-weight:700;font-size:.8rem}
+.val-pills{display:flex;flex-wrap:wrap;gap:6px}
+.val-pill{font-family:var(--mono);font-weight:700;font-size:.9rem;padding:4px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.val-pill.med{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.val-pill.out{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Maths · Data &amp; Analysis · Fourth Level</div>
+    <h1>Correlation, Averages, Charts &amp; Probability</h1>
+    <p class="sub">Spot trends on scatter graphs, test how outliers pull the mean away from the median, build ordered stem-and-leaf diagrams and run live probability simulations to compare theory with reality.</p>
+    <div class="chips">
+      <span class="chip"><b>Line of best fit</b> predictions</span>
+      <span class="chip"><b>Mean vs Median</b> outlier lab</span>
+      <span class="chip"><b>3 | 4 = 34</b> stem-and-leaf</span>
+      <span class="chip"><b>E = P × N</b> expected frequency</span>
+      <span class="chip"><b id="chipCards"></b> practice skills</span>
+      <span class="chip"><b>10</b>-question mastery test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 420 420" aria-hidden="true">
+    <!-- Probability spinner -->
+    <g>
+      <circle cx="292" cy="112" r="70" fill="rgba(54,7,24,.32)" stroke="rgba(255,255,255,.35)" stroke-width="4"/>
+      <path d="M292,112 L292,46 A66,66 0 0,1 349,79 Z" fill="rgba(255,240,246,.32)"/>
+      <path d="M292,112 L349,79 A66,66 0 0,1 349,145 Z" fill="rgba(250,162,193,.28)"/>
+      <path d="M292,112 L349,145 A66,66 0 0,1 292,178 Z" fill="rgba(255,240,246,.16)"/>
+      <path d="M292,112 L292,178 A66,66 0 0,1 235,145 Z" fill="rgba(250,162,193,.24)"/>
+      <path d="M292,112 L235,145 A66,66 0 0,1 235,79 Z" fill="rgba(255,240,246,.22)"/>
+      <path d="M292,112 L235,79 A66,66 0 0,1 292,46 Z" fill="rgba(250,162,193,.15)"/>
+      <g stroke="rgba(255,255,255,.55)" stroke-width="1.5">
+        <line x1="292" y1="46" x2="292" y2="178"/>
+        <line x1="235" y1="79" x2="349" y2="145"/>
+        <line x1="235" y1="145" x2="349" y2="79"/>
+      </g>
+      <g class="hero-needle">
+        <line x1="292" y1="112" x2="292" y2="56" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="292,48 285,62 299,62" fill="#fff"/>
+        <circle cx="292" cy="112" r="7" fill="#fff"/>
+      </g>
+      <text x="292" y="202" text-anchor="middle" fill="#fff0f6" font-family="ui-monospace,Menlo,monospace" font-weight="800" font-size="16">E = P × N</text>
+    </g>
+    <!-- Scatter graph with line of best fit -->
+    <g transform="translate(32,188)">
+      <line x1="16" y1="165" x2="245" y2="165" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round"/>
+      <line x1="16" y1="165" x2="16" y2="12" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round"/>
+      <line x1="28" y1="146" x2="232" y2="24" stroke="#fff0f6" stroke-width="3.5" stroke-dasharray="8 6" stroke-linecap="round"/>
+      <circle class="hero-dot" cx="44" cy="140" r="6" fill="#fff"/>
+      <circle class="hero-dot" cx="68" cy="118" r="6" fill="#fff"/>
+      <circle class="hero-dot" cx="96" cy="112" r="6" fill="#fff"/>
+      <circle class="hero-dot" cx="122" cy="88" r="6" fill="#fff"/>
+      <circle class="hero-dot" cx="150" cy="76" r="6" fill="#fff"/>
+      <circle class="hero-dot" cx="178" cy="54" r="6" fill="#fff"/>
+      <circle class="hero-dot" cx="206" cy="44" r="6" fill="#fff"/>
+      <circle class="hero-dot" cx="226" cy="28" r="6" fill="#fff"/>
+      <!-- Highlighted outlier -->
+      <circle cx="164" cy="138" r="11" fill="none" stroke="#fff0f6" stroke-width="2" stroke-dasharray="3 3"/>
+      <circle cx="164" cy="138" r="5" fill="#faa2c1"/>
+      <text x="26" y="30" class="hero-float" fill="#fff0f6" font-family="ui-monospace,Menlo,monospace" font-weight="800" font-size="15">strong positive</text>
+    </g>
+  </svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#scatter">1 · Scatter &amp; correlation</a>
+    <a href="#averages">2 · Averages &amp; outliers</a>
+    <a href="#charts">3 · Stem-and-leaf &amp; charts</a>
+    <a href="#prob">4 · Probability &amp; risk</a>
+    <a href="#practice">5 · Check yourself</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#pract">7 · Practice</a>
+    <a href="#mastery">8 · Mastery test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 SCATTER GRAPHS & CORRELATION -->
+<section class="topic" id="scatter">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Scatter graphs, correlation &amp; line of best fit</h2></div>
+  <div class="tags"><span class="tag">MNU 4-20a</span></div>
+  <p class="lead">A <b>scatter graph</b> plots pairs of numerical measurements to test whether two variables are linked. When points follow a straight-line trend, a <b>line of best fit</b> lets you estimate missing values.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="seg" id="scMode" role="group" aria-label="Scatter dataset">
+          <button type="button" data-k="pos" class="on">Strong positive</button>
+          <button type="button" data-k="neg">Strong negative</button>
+          <button type="button" data-k="none">No correlation</button>
+          <button type="button" data-k="out">Positive with outlier</button>
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <label class="tog"><input type="checkbox" id="scLobf" checked> Show line of best fit</label>
+          <span class="small muted" id="scSub"></span>
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span id="scXL">Read off x</span><b id="scXV"></b></div>
+          <input type="range" id="scX" min="1" max="10" step="0.5" value="6">
+        </div>
+        <div class="scroll"><svg id="scSvg" class="svg-frame" viewBox="0 0 460 285" role="img" aria-label="Interactive scatter graph with line of best fit"></svg></div>
+        <div class="steps" id="scSteps"></div>
+      </div>
+      <div class="notes">
+        <p class="result">Positive: both rise · Negative: one rises, one falls</p>
+        <ul class="clean">
+          <li><b>Line of best fit:</b> draw a straight line with a ruler through the middle of the cluster — roughly equal numbers of points above and below — and <b>ignore outliers</b>.</li>
+          <li><b>Interpolation</b> (estimating <i>inside</i> the plotted x-range) is usually reliable when correlation is strong.</li>
+          <li><b>Extrapolation</b> (predicting far <i>outside</i> the data) is risky because the trend may bend or stop.</li>
+        </ul>
+        <div class="watch"><b>Watch out:</b> <b>correlation does NOT always mean causation!</b> Ice-cream sales and sunburn cases have a strong positive correlation — not because ice cream causes sunburn, but because hot sunny weather drives both. Always check for a hidden third factor.</div>
+        <div class="tip"><b>No correlation?</b> Never force a line of best fit through a random cloud of points — predictions from it are meaningless.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="scQuiz"></div>
+  </div>
+</section>
+
+<!-- 2 AVERAGES & OUTLIERS -->
+<section class="topic" id="averages">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Mean, median, mode &amp; range — choosing the best average</h2></div>
+  <div class="tags"><span class="tag">MTH 4-20b</span></div>
+  <p class="lead">Different averages tell different stories. Drag the <b>Top value / Outlier</b> slider below to watch the <b>mean</b> rocket upwards while the <b>median</b> stays completely steady.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row" style="justify-content:space-between">
+          <span class="small muted"><b>Outlier Lab:</b> 7 company salaries (£ thousands)</span>
+          <div class="row" id="avPresets">
+            <button type="button" class="btn sm" data-v="34">Typical (£34k)</button>
+            <button type="button" class="btn sm" data-v="90">Director (£90k)</button>
+            <button type="button" class="btn sm" data-v="180">CEO outlier (£180k)</button>
+          </div>
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Top value / Outlier</span><b id="avOutV"></b></div>
+          <input type="range" id="avOut" min="20" max="200" step="2" value="34">
+        </div>
+        <div class="val-pills" id="avPills" aria-label="Sorted dataset values"></div>
+        <div class="scroll"><svg id="avSvg" class="svg-frame" viewBox="0 0 460 175" role="img" aria-label="Number line showing mean pulled by outlier while median stays fixed"></svg></div>
+        <div class="stat-grid" id="avStats"></div>
+        <div class="steps" id="avSteps"></div>
+      </div>
+      <div class="notes">
+        <p class="result">Mean = Σx ÷ n · Range = max − min</p>
+        <ul class="clean">
+          <li><b>Mean:</b> uses every value — best for clean, symmetric data with <b>no extreme outliers</b>.</li>
+          <li><b>Median:</b> middle value in order — <b>best when there are outliers</b> (e.g. salaries, house prices).</li>
+          <li><b>Mode:</b> most frequent value — best for <b>categories</b> or stock sizes (e.g. most popular shoe size).</li>
+          <li><b>Range:</b> spread, not an average — a <b>smaller range</b> means more consistent results.</li>
+        </ul>
+        <div class="info">
+          <h3>Mean from a frequency table</h3>
+          <div class="scroll">
+            <table class="mt" aria-label="Frequency table worked example">
+              <thead><tr><th>Goals (x)</th><th>Frequency (f)</th><th>f × x</th></tr></thead>
+              <tbody>
+                <tr><td>0</td><td>4</td><td>0</td></tr>
+                <tr><td>1</td><td>7</td><td>7</td></tr>
+                <tr><td>2</td><td>5</td><td>10</td></tr>
+                <tr><td>3</td><td>4</td><td>12</td></tr>
+                <tr class="tot"><td>Total</td><td>Σf = 20</td><td>Σ(f × x) = 29</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="steps" style="margin-top:8px">
+            <div><span>Mean = 29 ÷ 20 = <strong>1.45 goals</strong></span><span class="why">Σ(f × x) ÷ Σf</span></div>
+          </div>
+        </div>
+        <div class="watch"><b>Watch out:</b> in a frequency table, always divide by the <b>total frequency (Σf = 20)</b>, NOT the number of rows (4)!</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="avQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 CHOOSING CHARTS & STEM-AND-LEAF -->
+<section class="topic" id="charts">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Stem-and-leaf diagrams &amp; choosing the right chart</h2></div>
+  <div class="tags"><span class="tag">MTH 4-21a</span></div>
+  <p class="lead">An <b>ordered stem-and-leaf diagram</b> displays the shape of a numerical dataset while keeping every original data value visible — making it fast to read off the <b>median</b> and <b>range</b>.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="seg" id="slDs" role="group" aria-label="Stem and leaf dataset">
+          <button type="button" data-k="scores" class="on">Test scores (%)</button>
+          <button type="button" data-k="heights">Plant heights (mm)</button>
+          <button type="button" data-k="times">Bus times (mins)</button>
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <div class="seg" id="slOrder" role="group" aria-label="Leaf order">
+            <button type="button" data-o="0">Unordered</button>
+            <button type="button" data-o="1" class="on">Ordered</button>
+          </div>
+          <div class="row">
+            <label class="tog"><input type="checkbox" id="slKey" checked> Key</label>
+            <label class="tog"><input type="checkbox" id="slMed" checked> Median</label>
+            <label class="tog"><input type="checkbox" id="slRng" checked> Range</label>
+          </div>
+        </div>
+        <div class="scroll"><svg id="slSvg" class="svg-frame" viewBox="0 0 460 240" role="img" aria-label="Interactive ordered stem-and-leaf diagram"></svg></div>
+        <div class="steps" id="slSteps"></div>
+      </div>
+      <div class="notes">
+        <p class="result">Key: 3 | 4 = 34 (never omit the key!)</p>
+        <ul class="clean">
+          <li>Split each number into a <b>stem</b> (tens) and a single-digit <b>leaf</b> (units), or whole numbers and tenths for decimals.</li>
+          <li>Always write leaves in <b>ascending order</b> and align them neatly in columns so row lengths act like a sideways bar chart.</li>
+        </ul>
+        <div class="info">
+          <h3>Chart chooser: match the data type</h3>
+          <div class="seg" id="chSeg" role="group" aria-label="Data type chooser" style="margin-bottom:10px">
+            <button type="button" data-c="disc" class="on">Discrete</button>
+            <button type="button" data-c="cont">Continuous / grouped</button>
+            <button type="button" data-c="cat">Categorical / shares</button>
+          </div>
+          <div class="scroll"><svg id="chSvg" class="svg-frame" viewBox="0 0 360 120" role="img" aria-label="Preview of recommended chart type"></svg></div>
+          <p class="small" id="chDesc" style="margin:8px 0 0"></p>
+        </div>
+        <div class="watch"><b>Watch out:</b> bar charts for <b>discrete</b> data have <b>gaps</b> between bars; histograms for <b>continuous</b> grouped data have <b>touching bars</b> with no gaps.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="chQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 PROBABILITY, EXPECTED FREQUENCY & RISK -->
+<section class="topic" id="prob">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Probability, expected frequency &amp; risk</h2></div>
+  <div class="tags"><span class="tag">MNU 4-22a</span></div>
+  <p class="lead">If an event has probability <span class="alg">P</span>, then in <span class="alg">N</span> trials its <b>expected frequency</b> is <span class="alg">E = P × N</span>. Run the simulator to see how real random trials bounce around <span class="alg">E</span> — and settle closer as <span class="alg">N</span> grows.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="seg" id="simExp" role="group" aria-label="Probability experiment">
+          <button type="button" data-e="die" class="on">Fair die</button>
+          <button type="button" data-e="spin">Spinner</button>
+          <button type="button" data-e="bag">Coloured bag</button>
+          <button type="button" data-e="coins">Two coins</button>
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Number of trials N</span><b id="simNV"></b></div>
+          <input type="range" id="simN" min="10" max="500" step="10" value="120">
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary" id="simRun">🎲 Simulate!</button>
+          <button type="button" class="btn" id="simReset">Reset counts</button>
+          <span class="small muted" id="simHint"></span>
+        </div>
+        <div class="scroll"><svg id="simSvg" class="svg-frame" viewBox="0 0 460 235" role="img" aria-label="Expected frequency versus simulated frequency chart"></svg></div>
+        <div class="steps" id="simSteps"></div>
+      </div>
+      <div class="notes">
+        <p class="result">E = P × N · P(not A) = 1 − P(A)</p>
+        <ul class="clean">
+          <li><b>Theoretical probability:</b> <span class="alg">P(A) = favourable outcomes ÷ total equally likely outcomes</span>.</li>
+          <li><b>Relative frequency</b> (experimental probability): <span class="alg">number of successes ÷ total trials</span>. Larger samples give more reliable estimates.</li>
+          <li><b>Mutually exclusive events:</b> probabilities of all possible outcomes always add up to <b>1</b>.</li>
+        </ul>
+        <div class="callout"><b>Assessing risk:</b> smart decisions weigh <b>both</b> probability and consequence. A 1-in-1000 chance of a severe injury is treated far more seriously than a 1-in-4 chance of light drizzle.</div>
+        <div class="watch"><b>Watch out:</b> expected frequency is a <b>long-run average</b>, not a guarantee! Flipping a fair coin 20 times has <span class="alg">E = 10</span> heads, yet getting 8 or 12 heads is completely normal.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="probQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 CHECK YOURSELF -->
+<section class="topic" id="practice">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Check yourself</h2></div>
+  <p class="lead">Twelve mixed Fourth-level questions covering correlation, averages, charts and probability. Write fractions like <span class="alg">3/8</span> or decimals where asked, then press <b>Mark my answers</b>.</p>
+  <div class="card" id="qz"></div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">Based on the Education Scotland Fourth-level numeracy and mathematics benchmarks. Tick each one when you can do it confidently. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 ENDLESS PRACTICE -->
+<section class="topic" id="pract">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Practice: endless questions</h2></div>
+  <p class="lead">Every question has fresh numbers, so you can practise as long as you like. Pick a skill (or leave it on mixed) and a level. Get <b>3 right in a row</b> at Core or Exam style and that skill is marked <b>secure ✓</b>. Get one wrong and you'll see a worked solution.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;gap:10px">
+      <select id="prSkill" aria-label="Skill"></select>
+      <div class="seg" id="prLevel" role="group" aria-label="Level"><button type="button" data-l="1">Starter</button><button type="button" data-l="2" class="on">Core</button><button type="button" data-l="3">Exam style</button></div>
+    </div>
+    <div class="pr-box">
+      <div class="small muted" id="prTopic"></div>
+      <div class="pr-q" id="prQ" aria-live="polite"></div>
+      <div class="row" style="margin-top:8px"><div id="prA"></div><button class="btn primary" type="button" id="prCheck">Check</button><button class="btn" type="button" id="prNext">Next question ▶</button></div>
+      <div class="fb" id="prFb" aria-live="polite"></div>
+      <div id="prSol"></div>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="prBar" style="width:0"></i></div>
+    <div class="small muted" id="prStat" style="margin-top:6px"></div>
+    <div class="pr-skills" id="prSkills"></div>
+  </div>
+</section>
+
+<!-- 8 MASTERY TEST -->
+<section class="topic" id="mastery">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Mastery test</h2></div>
+  <p class="lead">Ten exam-style questions that get harder as you go, mixing every skill on this page. Work them out on paper, type or pick your answers, then press <b>Mark my test</b>. Your best score is saved. <b>New test</b> gives you fresh numbers.</p>
+  <div class="card" id="mList"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="mProg" style="width:0"></i></div>
+    <span class="small" id="mCount"></span>
+    <button class="btn primary" id="mCheck" type="button">Mark my test</button>
+    <button class="btn" id="mNew" type="button">🔄 New test</button>
+    <span class="small muted" id="mBest"></span>
+  </div>
+  <div class="card" id="mResult" style="display:none"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> MNU 4-20a: evaluating data, scatter graphs, correlation and line of best fit · MTH 4-20b: comparing datasets using mean, median, mode, range and frequency tables · MTH 4-21a: selecting and constructing charts including ordered stem-and-leaf diagrams · MNU 4-22a: theoretical probability, relative frequency, expected frequency and assessing risk.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Numeracy and Mathematics</i>.</p>
+    <p>S2 / S3 Maths · Data &amp; Analysis · Fourth Level · Related pages: <a href="MNU 3-20a, 3-22a, MTH 3-20b, 3-21a - Data - Data, Charts and Probability Lab.html" class="otherlink" data-file="MNU 3-20a, 3-22a, MTH 3-20b, 3-21a - Data - Data, Charts and Probability Lab.html">Data, Charts and Probability (Third Level)</a> · <a href="MTH 4-13b, 4-13c, 4-13d - Algebra - Gradient and Straight Lines Lab.html" class="otherlink" data-file="MTH 4-13b, 4-13c, 4-13d - Algebra - Gradient and Straight Lines Lab.html">Gradient and Straight Lines (Fourth Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Maths helpers ---------- */
+const byId = id => document.getElementById(id);
+const mcss = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const neg = n => n < 0 ? '−' + Math.abs(n) : String(n);
+const rnd = (x, dp) => { const f = Math.pow(10, dp); return Math.round((x + Number.EPSILON) * f) / f; };
+const mnf = (x, dp) => (dp === undefined ? String(rnd(x, 6)) : x.toFixed(dp)).replace('-', '−');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+function onDraw(fn) { onTheme(fn); }
+
+const _norm = s => s.toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/×|\*/g, 'x').replace(/\^(\d)/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).replace(/£/g, '').replace(/,(?=\d{3}\b)/g, '').replace(/^[a-z]=(?=-?[\d.]+$)/, '').replace(/\.00$/, '');
+const _units = s => s.replace(/(%|cm²|cm³|m²|m³|mm²|km\/h|mph|cm|mm|km|kg|miles|mins|minutes|min|hours|hrs|hr|h|°|degrees|ml|litres|l|g|m|p|k|times|marks|goals|pupils|people)$/, '');
+
+function practice(id, qs) {
+  const el = byId(id);
+  el.innerHTML = `<div class="pq-list">${qs.map((q, i) => `<div class="pq"><label for="${id}q${i}">${i + 1}. ${q[0]}</label><input id="${id}q${i}" autocomplete="off" spellcheck="false" autocapitalize="off"><span class="mark" id="${id}m${i}"></span></div>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="${id}mark">Mark my answers</button><button class="btn" type="button" id="${id}show">Show answers</button><button class="btn" type="button" id="${id}clr">Clear</button><span class="fb" id="${id}score" aria-live="polite"></span></div>`;
+  const accept = qs.map(q => q[1].map(_norm));
+  byId(id + 'mark').onclick = () => {
+    let s = 0;
+    qs.forEach((q, i) => {
+      const v = _norm(byId(id + 'q' + i).value);
+      const ok = !!v && (accept[i].includes(v) || accept[i].includes(_units(v)));
+      if (ok) s++;
+      const m = byId(id + 'm' + i); m.textContent = v ? (ok ? '✓' : '✗') : ''; m.className = 'mark ' + (ok ? 'ok' : 'no');
+    });
+    const n = qs.length, sc = byId(id + 'score'); sc.className = 'fb ' + (s >= n * 0.6 ? 'good' : 'bad');
+    sc.textContent = `${s} / ${n} · ` + (s >= n * 0.9 ? 'Secure: well done!' : s >= n * 0.6 ? 'Nearly there: revisit the ones you missed.' : 'Work back through the models above.');
+  };
+  byId(id + 'show').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = q[1][0].replace(/-/g, '−'); });
+  byId(id + 'clr').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = ''; byId(id + 'score').textContent = ''; });
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+quiz = (function (orig) {
+  const seed = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const mix = it => {
+    let h = seed(it.q), idx = it.opts.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    if (idx[0] === it.a && idx.length > 1) idx.push(idx.shift());
+    return Object.assign({}, it, { opts: idx.map(i => it.opts[i]), a: idx.indexOf(it.a) });
+  };
+  return function (el, items) { return orig(el, items.every(it => it.a === 0) ? items.map(mix) : items); };
+})(quiz);
+
+const PAGE = {"key": "maths-4-data", "name": "S2/S3 Maths Fourth Level Data and Probability Lab", "file": "maths-4-data-progress.json", "topic": "correlation, averages, charts and probability", "emoji": "📊", "codes": ["MNU 4-20a", "MTH 4-20b", "MTH 4-21a", "MNU 4-22a"], "links": {}};
+const PAGE_CHECK = [
+  ['I can plot and interpret scatter graphs, describing positive, negative or no correlation and spotting outliers.', 'MNU 4-20a'],
+  ['I can draw a line of best fit to estimate values and explain why correlation does not always mean causation.', 'MNU 4-20a'],
+  ['I can calculate mean, median, mode and range (including from a frequency table) and compare data sets.', 'MTH 4-20b'],
+  ['I can choose the most appropriate average and explain how outliers affect the mean and median.', 'MTH 4-20b'],
+  ['I can construct and interpret an ordered stem-and-leaf diagram with a key, finding the median and range.', 'MTH 4-21a'],
+  ['I can choose and interpret suitable charts (bar charts, histograms, pie charts and frequency polygons) for discrete, continuous or categorical data.', 'MTH 4-21a'],
+  ['I can calculate theoretical probabilities, complementary probabilities and relative frequencies from experiments.', 'MNU 4-22a'],
+  ['I can calculate expected frequency (E = P × N) and weigh up probability and consequences when assessing risk.', 'MNU 4-22a']
+];
+
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Question generators ---------- */
+const GEN = {};
+let _rand = Math.random;
+const ri = (a, b) => a + Math.floor(_rand() * (b - a + 1));
+const pick = arr => arr[Math.floor(_rand() * arr.length)];
+const shuf = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(_rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const seeded = (seed, fn) => { let s = (seed >>> 0) || 1; const old = _rand; _rand = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; try { return fn(); } finally { _rand = old; } };
+const ns = x => mnf(rnd(x, 6));
+const dp = (x, d) => rnd(x, d).toFixed(d);
+const choice = (q, right, wrong, sol) => { const o = shuf([right, ...wrong]); return { q, opts: o, a: o.indexOf(right), sol }; };
+const _num = s => { s = String(s).replace(/[−–]/g, '-').replace(/[£,\s]/g, ''); const f = s.match(/^(-?\d+)\/(\d+)$/); if (f) return +f[1] / +f[2]; return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; };
+function gcheck(Q, raw) {
+  if (Q.opts) return +raw === Q.a;
+  if (Q.check) { try { return !!Q.check(String(raw)); } catch (e) { return false; } }
+  if (Q.tol != null) { const n = _num(_units(_norm(String(raw)))); return !isNaN(n) && Q.a.some(x => Math.abs(_num(String(x)) - n) <= Q.tol); }
+  const v = _norm(String(raw)); if (!v) return false;
+  const acc = Q.a.map(x => _norm(String(x)));
+  if (acc.includes(v) || acc.includes(_units(v))) return true;
+  if (Q.exact) return false;
+  const n = _num(_units(v)); if (isNaN(n)) return false;
+  return acc.some(x => { const m = _num(_units(x)); return !isNaN(m) && Math.abs(m - n) < 1e-9 * Math.max(1, Math.abs(m)); });
+}
+const shownAns = Q => { if (Q.opts) return Q.opts[Q.a]; return String(Q.a[0]).replace(/-/g, '−'); };
+
+const fparse = s => { s = String(s).trim().replace(/[−–]/g, '-'); let m = s.match(/^(-?\d+)\s*\/\s*(\d+)$/); if (m) return { n: +m[1], d: +m[2] }; m = s.match(/^-?\d+$/); if (m) return { n: +s, d: 1 }; return null; };
+const fsimp = (n, d) => { const g = gcd(n, d) || 1; return [n / g, d / g]; };
+const fr = (n, d) => { [n, d] = fsimp(n, d); return d === 1 ? String(n) : `${n}/${d}`; };
+const fracQ = (q, n, d, sol) => ({ q, a: [fr(n, d)], sol, check: raw => { const p = fparse(raw); if (!p || !p.d) return false; return p.n * d === n * p.d && gcd(p.n, p.d) === 1; } });
+
+const miniStem = (vals, dec) => {
+  const sorted = vals.slice().sort((a, b) => a - b);
+  const map = new Map();
+  sorted.forEach(v => { const st = Math.floor(v / 10), lf = v % 10; if (!map.has(st)) map.set(st, []); map.get(st).push(lf); });
+  const rows = [...map.entries()].map(([st, lfs]) => `<div class="st">${st}</div><div class="lf">${lfs.join(' ')}</div>`).join('');
+  const ex = sorted[0], exSt = Math.floor(ex / 10), exLf = ex % 10;
+  const key = dec ? `Key: ${exSt} | ${exLf} = ${(ex / 10).toFixed(1)}` : `Key: ${exSt} | ${exLf} = ${ex}`;
+  return `<div class="sl-mini">${rows}</div><div class="sl-key">${key}</div>`;
+};
+const miniFreq = (xs, fs, xLab, fLab = 'Frequency') =>
+  `<div class="ft-wrap"><table class="ft-mini"><thead><tr><th>${xLab}</th>${xs.map(x => `<td>${x}</td>`).join('')}</tr></thead><tbody><tr><th>${fLab}</th>${fs.map(f => `<td>${f}</td>`).join('')}</tr></tbody></table></div>`;
+
+/* ==================== 16 GEN SKILLS (4 per code) ==================== */
+
+const _corrL1 = [
+  ['Hours spent revising and maths test score', 'Positive correlation', ['Negative correlation', 'No correlation', 'Zero causation'], 'More revision is linked with higher test scores.'],
+  ['Age of a used car and its resale price', 'Negative correlation', ['Positive correlation', 'No correlation', 'Constant correlation'], 'Older cars generally sell for less.'],
+  ['Outdoor temperature and cold-drink sales', 'Positive correlation', ['Negative correlation', 'No correlation', 'Inverse correlation'], 'Warmer days bring higher cold-drink sales.'],
+  ['Shoe size and score on a spelling test (adults)', 'No correlation', ['Strong positive correlation', 'Strong negative correlation', 'Linear correlation'], 'Foot size has no connection to spelling ability.'],
+  ['Distance driven and petrol left in the tank', 'Negative correlation', ['Positive correlation', 'No correlation', 'Perfect causation'], 'The further you drive, the less fuel remains.'],
+  ['Day of the month someone was born and their height', 'No correlation', ['Strong positive correlation', 'Strong negative correlation', 'Direct proportion'], 'Birth date has no relationship with height.']
+];
+const _corrCaus = [
+  ['A study finds a strong positive correlation between ice-cream sales and sunburn cases. What is the best conclusion?', 'A third factor (hot sunny weather) drives both', ['Eating ice cream causes sunburn', 'Sunburn makes people buy ice cream', 'There is no correlation between them'], 'Correlation does not prove causation — sunny weather increases both.'],
+  ['Towns with more fire engines tend to have more house fires each year. Why?', 'Larger populations lead to both more fires and more fire engines', ['Fire engines cause house fires', 'Banning fire engines would stop fires', 'The data must have negative correlation'], 'Town size is a hidden lurking variable driving both counts.'],
+  ['Pupils who own more books at home often score higher in reading tests. Does buying extra books automatically guarantee top marks?', 'No — other factors like reading time and support also matter', ['Yes — correlation always proves causation', 'No — there is negative correlation', 'Yes — books directly raise test scores by a fixed amount'], 'Correlation shows a link, not guaranteed cause and effect.'],
+  ['Number of umbrella sales correlates negatively with outdoor pool visitors. What explains this?', 'Rainy weather increases umbrella sales and reduces pool visits', ['Buying umbrellas closes swimming pools', 'Swimming stops it raining', 'There is no link between the two'], 'Weather is the underlying factor affecting both variables.']
+];
+
+GEN['MNU 4-20a'] = [
+  { t: 'Correlation & causation', f: L => {
+    if (L === 1) {
+      const [pair, r, w, why] = pick(_corrL1);
+      return choice(`What type of correlation would you expect between: <b>${pair}</b>?`, r, w, [[why, '']]);
+    }
+    if (L === 2) {
+      const dir = pick([1, -1, 0]);
+      const xs = [2, 4, 6, 8, 10];
+      let ys;
+      if (dir === 1) { const m = ri(3, 7), c = ri(10, 25); ys = xs.map(x => m * x + c + ri(-2, 2)); }
+      else if (dir === -1) { const m = ri(3, 6), c = ri(75, 95); ys = xs.map(x => c - m * x + ri(-2, 2)); }
+      else { ys = shuf([18, 64, 29, 77, 42]); }
+      const tbl = miniFreq(xs, ys, 'x', 'y');
+      const r = dir === 1 ? 'Positive correlation' : dir === -1 ? 'Negative correlation' : 'No clear correlation';
+      const w = ['Positive correlation', 'Negative correlation', 'No clear correlation', 'Exact inverse proportion'].filter(x => x !== r).slice(0, 3);
+      return choice(`Look at the paired values below:${tbl}Which best describes the correlation between x and y?`, r, w, [[`As x goes up (2 to 10), y ${dir === 1 ? 'steadily rises' : dir === -1 ? 'steadily falls' : 'jumps up and down with no trend'}`, '']]);
+    }
+    const [q, r, w, why] = pick(_corrCaus);
+    return choice(q, r, w, [[why, '']]);
+  } },
+
+  { t: 'Line of best fit estimates', f: L => {
+    if (L === 1) {
+      const m = ri(2, 8), c = ri(10, 35), x = ri(3, 9), y = m * x + c;
+      return { q: `A scatter graph of revision hours (x) against test score (y) has line of best fit <span class="alg">y = ${m}x + ${c}</span>. Estimate the test score for <b>${x} hours</b> of revision.`, a: [y], sol: [[`y = ${m} × ${x} + ${c}`, 'substitute x = ' + x], [`= ${m * x} + ${c} = ${y}`, '']] };
+    }
+    if (L === 2) {
+      const m = pick([1.5, 2.5, 3, 4]), c = ri(40, 80), x = ri(4, 10), y = rnd(c - m * x, 1);
+      return { q: `A line of best fit linking car age in years (x) to value in £ thousands (y) is <span class="alg">y = ${c} − ${m}x</span>. Estimate the value of a <b>${x}-year-old</b> car (in £ thousands).`, a: [y], tol: 0.051, sol: [[`y = ${c} − ${m} × ${x}`, 'substitute x = ' + x], [`= ${c} − ${ns(m * x)} = ${ns(y)}`, '£ thousands']] };
+    }
+    if (_rand() < 0.5) {
+      const m = ri(3, 7), c = ri(12, 30), x = ri(4, 12), y = m * x + c;
+      return { q: `A scatter graph (plotted for x from 1 to 14) has line of best fit <span class="alg">y = ${m}x + ${c}</span>. Estimate the value of <b>x</b> when <b>y = ${y}</b>.`, a: [x], sol: [[`${m}x + ${c} = ${y}`, 'rearrange to find x'], [`${m}x = ${y - c}`, 'subtract ' + c], [`x = ${y - c} ÷ ${m} = ${x}`, 'inside the plotted range (interpolation)']] };
+    }
+    const maxX = ri(8, 12), farX = maxX + ri(15, 25);
+    return choice(`A scatter graph plots revision time from <b>1 to ${maxX} hours</b> against exam score. A student uses the line of best fit to predict a score for <b>${farX} hours</b>. Why is this unreliable?`,
+      'It is extrapolation far outside the plotted data range',
+      ['It is interpolation inside the plotted range', 'Lines of best fit only work for negative correlation', 'Revision time is categorical data'],
+      [[`${farX} hours is well beyond the data (1 to ${maxX} hours)`, 'extrapolation may fail (e.g. scores cap at 100%)']]);
+  } },
+
+  { t: 'Outliers & anomalies', f: L => {
+    const m = ri(4, 7), c = ri(10, 20), xs = [2, 4, 6, 8, 10];
+    const outIdx = ri(1, 3);
+    const pts = xs.map((x, i) => [x, i === outIdx ? m * x + c - ri(28, 38) : m * x + c + ri(-1, 1)]);
+    const ptStr = pts.map(p => `(${p[0]}, ${p[1]})`).join(', ');
+    const outPt = `(${pts[outIdx][0]}, ${pts[outIdx][1]})`;
+    if (L === 1) {
+      const wrongs = pts.filter((_, i) => i !== outIdx).slice(0, 3).map(p => `(${p[0]}, ${p[1]})`);
+      return choice(`Five points on a scatter graph are: <b>${ptStr}</b>. Which point is the <b>outlier</b>?`, outPt, wrongs,
+        [[`The trend follows y ≈ ${m}x + ${c}`, ''], [`At x = ${pts[outIdx][0]}, expected y ≈ ${m * pts[outIdx][0] + c}, so ${outPt} lies far off the line`, '']]);
+    }
+    if (L === 2) {
+      return choice(`A scatter graph shows 14 points tightly along a straight upward line and 1 extreme outlier far below it. How should you draw the <b>line of best fit</b>?`,
+        'Ignore the outlier and draw the line through the main cluster',
+        ['Bend the line down to pass through the outlier', 'Draw the line halfway between the cluster and the outlier', 'Stop — you can never draw a line of best fit if an outlier exists'],
+        [['Outliers are ignored when positioning a line of best fit', 'so one freak result does not distort every prediction']]);
+    }
+    const xPred = pts[outIdx][0], expY = m * xPred + c;
+    return { q: `Four typical points follow <span class="alg">y = ${m}x + ${c}</span> exactly, while an outlier is recorded at <b>${outPt}</b>. How far below the trend line is the outlier's y-value?`, a: [expY - pts[outIdx][1]], sol: [[`Expected y = ${m} × ${xPred} + ${c} = ${expY}`, 'from the trend'], [`Difference = ${expY} − ${pts[outIdx][1]} = ${expY - pts[outIdx][1]}`, '']] };
+  } },
+
+  { t: 'Evaluate trends & claims', f: L => {
+    if (L === 1) {
+      const x1 = ri(2, 4), dx = ri(3, 6), x2 = x1 + dx, rate = ri(3, 9), y1 = ri(10, 30), y2 = y1 + dx * rate;
+      return { q: `A line of best fit passes through <b>(${x1}, ${y1})</b> and <b>(${x2}, ${y2})</b>. By how much does y increase for every <b>1-unit</b> increase in x?`, a: [rate], sol: [[`Change in y = ${y2} − ${y1} = ${y2 - y1}`, ''], [`Change in x = ${x2} − ${x1} = ${dx}`, ''], [`Rate = ${y2 - y1} ÷ ${dx} = ${rate} per unit`, 'gradient of the trend line']] };
+    }
+    if (L === 2) {
+      const items = [
+        ['A graph comparing two schools starts its vertical axis at 88% instead of 0%, making 92% look three times taller than 89%.', 'Misleading: the truncated vertical axis exaggerates a small gap', ['Robust: the percentages are accurate so the visual is fair', 'Strong positive correlation', 'Good use of extrapolation']],
+        ['A fitness app surveys 8 of its own paid ambassadors and claims "100% of users run faster with our app."', 'Biased & tiny sample: not representative of typical users', ['Robust: 100% proves the app works', 'Misleading only because no pie chart was used', 'Valid because 8 is an even number']],
+        ['A headline claims "Phone use causes poor sleep" based only on a scatter graph of 200 teenagers.', 'Overstated: scatter graphs show correlation, not proof of causation', ['Proven: 200 teenagers is enough to prove causation', 'Invalid: scatter graphs cannot show negative correlation', 'Misleading: sleep time is categorical data']]
+      ];
+      const [q, r, w] = pick(items);
+      return choice(q + ' What is the best evaluation?', r, w, [['Check sample size, bias, axis scale and correlation vs causation', '']]);
+    }
+    const rA = ri(4, 8), rB = rA + ri(2, 4), hrs = ri(3, 6);
+    const diff = (rB - rA) * hrs;
+    return { q: `Trend line A rises by <b>${rA} marks per hour</b> of study. Trend line B rises by <b>${rB} marks per hour</b>. Both start at 30 marks for 0 hours. After <b>${hrs} hours</b>, how many more marks does line B predict than line A?`, a: [diff], sol: [[`Line A: 30 + ${rA} × ${hrs} = ${30 + rA * hrs}`, ''], [`Line B: 30 + ${rB} × ${hrs} = ${30 + rB * hrs}`, ''], [`Difference = ${diff} marks`, `or (${rB} − ${rA}) × ${hrs}`]] };
+  } }
+];
+
+GEN['MTH 4-20b'] = [
+  { t: 'Mean, median, mode & range', f: L => {
+    if (L === 1) {
+      const base = ri(6, 18), m = ri(0, 2);
+      const xs = [base - 3, base - 1, base, base + 2, base + 7]; // sum = 5*base + 5 -> mean = base+1 exact!
+      const s = xs.slice().sort((a, b) => a - b), sh = shuf(xs);
+      if (m === 0) return { q: `Find the <b>mean</b> of: <b>${sh.join(', ')}</b>.`, a: [base + 1], sol: [[`Total = ${xs.reduce((a, b) => a + b, 0)}`, 'add all 5 values'], [`Mean = ${xs.reduce((a, b) => a + b, 0)} ÷ 5 = ${base + 1}`, '']] };
+      if (m === 1) return { q: `Find the <b>median</b> of: <b>${sh.join(', ')}</b>.`, a: [s[2]], sol: [[`In order: ${s.join(', ')}`, 'smallest to largest'], [`Middle (3rd) value = ${s[2]}`, '']] };
+      return { q: `Find the <b>range</b> of: <b>${sh.join(', ')}</b>.`, a: [s[4] - s[0]], sol: [[`Highest = ${s[4]}, lowest = ${s[0]}`, ''], [`Range = ${s[4]} − ${s[0]} = ${s[4] - s[0]}`, '']] };
+    }
+    if (L === 2) {
+      const xs = Array.from({ length: 6 }, () => ri(8, 35)), s = xs.slice().sort((a, b) => a - b);
+      if (_rand() < 0.55) {
+        const med = (s[2] + s[3]) / 2;
+        return { q: `Find the <b>median</b> of these 6 numbers: <b>${xs.join(', ')}</b>.`, a: [med], sol: [[`In order: ${s.join(', ')}`, ''], [`Middle two: ${s[2]} and ${s[3]}`, 'even number of values'], [`Median = (${s[2]} + ${s[3]}) ÷ 2 = ${ns(med)}`, 'halfway between']] };
+      }
+      const tot = xs.reduce((a, b) => a + b, 0), mn = rnd(tot / 6, 1);
+      return { q: `Find the <b>mean</b> of <b>${xs.join(', ')}</b>, to 1 decimal place.`, a: [mn], tol: 0.051, sol: [[`Total = ${tot}`, ''], [`Mean = ${tot} ÷ 6 = ${dp(tot / 6, 1)}`, 'to 1 dp']] };
+    }
+    const n = pick([5, 6]), mean = ri(12, 24), known = Array.from({ length: n - 1 }, () => ri(mean - 6, mean + 6));
+    const miss = mean * n - known.reduce((a, b) => a + b, 0);
+    if (miss < 1) {
+      const k2 = [mean - 2, mean + 1, mean - 3, mean + 2];
+      const m2 = mean * 5 - k2.reduce((a, b) => a + b, 0);
+      return { q: `The mean of <b>5</b> numbers is <b>${mean}</b>. Four of the numbers are <b>${k2.join(', ')}</b>. Find the fifth number.`, a: [m2], sol: [[`Total of all 5 = ${mean} × 5 = ${mean * 5}`, 'mean × count'], [`Sum of known 4 = ${k2.reduce((a, b) => a + b, 0)}`, ''], [`Fifth number = ${mean * 5} − ${k2.reduce((a, b) => a + b, 0)} = ${m2}`, '']] };
+    }
+    return { q: `The mean of <b>${n}</b> numbers is <b>${mean}</b>. ${n - 1} of the numbers are <b>${known.join(', ')}</b>. Find the missing number.`, a: [miss], sol: [[`Total of all ${n} = ${mean} × ${n} = ${mean * n}`, 'mean × count'], [`Sum of known ${n - 1} = ${known.reduce((a, b) => a + b, 0)}`, ''], [`Missing number = ${mean * n} − ${known.reduce((a, b) => a + b, 0)} = ${miss}`, '']] };
+  } },
+
+  { t: 'Outliers & best average', f: L => {
+    if (L === 1) {
+      const sc = pick([
+        ['Six staff earn £24k–£32k and the owner earns £190k. Which average best represents a typical salary?', 'Median', ['Mean', 'Range', 'Mode'], 'The extreme outlier (£190k) inflates the mean, while the median stays typical.'],
+        ['A shoe shop wants to know which UK shoe size to order most of next month. Which average is best?', 'Mode', ['Mean', 'Median', 'Range'], 'Mode identifies the single most popular size (mean could give 7.4!).'],
+        ['A teacher records 30 closely clustered test scores with no outliers and wants an average using every mark.', 'Mean', ['Mode', 'Range', 'Outlier'], 'With no extreme outliers, the mean uses all 30 values fairly.'],
+        ['House prices on a street are £160k, £170k, £175k, £180k and a mansion at £950k. Which average is best?', 'Median', ['Mean', 'Range', 'Mode'], 'The £950k mansion is an outlier that pulls the mean far too high.']
+      ]);
+      return choice(sc[0], sc[1], sc[2], [[sc[3], '']]);
+    }
+    if (L === 2) {
+      const base = ri(18, 30), extra = ri(5, 10) * 6; // divisible by 6
+      const vals = [base - 2, base, base, base + 2, base + 4]; // mean = base + 0.8? Let's make exact!
+      const v5 = [base - 4, base - 2, base, base + 2, base + 4]; // mean = base, median = base
+      const out = base + extra; // 6 values sum = 6*base + extra => new mean = base + extra/6 exact!
+      const rise = extra / 6;
+      return { q: `Five scores are <b>${v5.join(', ')}</b> (mean = ${base}). An outlier score of <b>${out}</b> is added. By how much does the <b>mean</b> increase?`, a: [rise], sol: [[`Old total = 5 × ${base} = ${5 * base}`, ''], [`New total = ${5 * base} + ${out} = ${5 * base + out}`, '6 scores now'], [`New mean = ${5 * base + out} ÷ 6 = ${base + rise}`, `up by ${rise}`]] };
+    }
+    const mA = ri(68, 76), mB = mA, rA = ri(8, 14), rB = rA + ri(14, 24);
+    return choice(`Runner A has mean time <b>${mA} s</b> and range <b>${rA} s</b>. Runner B has mean time <b>${mB} s</b> and range <b>${rB} s</b>. Which statement is correct?`,
+      'Both are equally fast on average, but Runner A is more consistent',
+      ['Runner B is more consistent because their range is larger', 'Runner A is faster on average', 'Range tells you who had the fastest single lap'],
+      [[`Same mean (${mA} s) → same average speed`, ''], [`Smaller range (${rA} s < ${rB} s) → more consistent`, '']]);
+  } },
+
+  { t: 'Mean from a frequency table', f: L => {
+    if (L === 1) {
+      const xs = [1, 2, 3], mult = ri(2, 4);
+      const fs = [mult, mult * 2, mult]; // sum f = 4*mult, sum fx = mult*(1+4+3) = 8*mult => mean = 2 exact! Wait let's vary it!
+      const presets = [
+        [[1, 2, 3], [3, 4, 3], 2],
+        [[0, 1, 2, 3], [2, 3, 3, 2], 1.5],
+        [[1, 2, 3, 4], [2, 3, 2, 3], 2.5],
+        [[2, 3, 4], [4, 2, 4], 3]
+      ];
+      const [xv, fv, ans] = pick(presets), k = ri(1, 3);
+      const fScaled = fv.map(v => v * k);
+      const sf = fScaled.reduce((a, b) => a + b, 0);
+      const sfx = xv.reduce((a, x, i) => a + x * fScaled[i], 0);
+      return { q: `Find the <b>mean</b> from this frequency table:${miniFreq(xv, fScaled, 'Score (x)')}`, a: [ans], sol: [[`Σ(f × x) = ${xv.map((x, i) => `${x}×${fScaled[i]}`).join(' + ')} = ${sfx}`, 'multiply each value by its frequency'], [`Total frequency Σf = ${fScaled.join(' + ')} = ${sf}`, ''], [`Mean = ${sfx} ÷ ${sf} = ${ns(ans)}`, 'divide by Σf, not the number of columns']] };
+    }
+    const xs = L === 2 ? [0, 1, 2, 3] : [1, 2, 3, 4, 5];
+    const fs = xs.map(() => ri(L === 2 ? 2 : 3, L === 2 ? 7 : 10));
+    const sf = fs.reduce((a, b) => a + b, 0);
+    const sfx = xs.reduce((a, x, i) => a + x * fs[i], 0);
+    const mn = rnd(sfx / sf, 1);
+    return { q: `Calculate the <b>mean</b> from this frequency table (to 1 decimal place):${miniFreq(xs, fs, 'Value (x)')}`, a: [mn], tol: 0.051, sol: [[`Σ(f × x) = ${xs.map((x, i) => `${x}×${fs[i]}`).join(' + ')} = ${sfx}`, ''], [`Σf = ${sf}`, 'add all frequencies'], [`Mean = ${sfx} ÷ ${sf} = ${dp(sfx / sf, 1)}`, 'to 1 dp']] };
+  } },
+
+  { t: 'Combined & reverse mean', f: L => {
+    if (L === 1) {
+      const n = ri(4, 9), m = ri(11, 28);
+      return { q: `The mean of <b>${n}</b> numbers is <b>${m}</b>. What is the <b>total sum</b> of all ${n} numbers?`, a: [n * m], sol: [[`Total = mean × how many`, ''], [`= ${m} × ${n} = ${n * m}`, '']] };
+    }
+    if (L === 2) {
+      const n = ri(4, 7), m = ri(12, 22), step = ri(1, 4);
+      const extra = m + step * (n + 1); // new mean = m + step exact!
+      return { q: `A group of <b>${n}</b> pupils has a mean score of <b>${m}</b>. One more pupil joins with a score of <b>${extra}</b>. Find the <b>new mean</b> of all ${n + 1} pupils.`, a: [m + step], sol: [[`Old total = ${n} × ${m} = ${n * m}`, ''], [`New total = ${n * m} + ${extra} = ${n * m + extra}`, ''], [`New mean = ${n * m + extra} ÷ ${n + 1} = ${m + step}`, '']] };
+    }
+    const n1 = pick([10, 12, 15, 20]), n2 = pick([10, 15, 20, 25]);
+    const m1 = ri(60, 74), m2 = ri(76, 90);
+    const tot = n1 * m1 + n2 * m2, N = n1 + n2, cm = rnd(tot / N, 1);
+    return { q: `Class A has <b>${n1}</b> pupils with mean mark <b>${m1}</b>. Class B has <b>${n2}</b> pupils with mean mark <b>${m2}</b>. Find the <b>combined mean</b> of all ${N} pupils (to 1 decimal place).`, a: [cm], tol: 0.051, sol: [[`Class A total = ${n1} × ${m1} = ${n1 * m1}`, ''], [`Class B total = ${n2} × ${m2} = ${n2 * m2}`, ''], [`Combined mean = (${n1 * m1} + ${n2 * m2}) ÷ ${N} = ${tot} ÷ ${N} = ${dp(tot / N, 1)}`, 'weighted by class size']] };
+  } }
+];
+
+GEN['MTH 4-21a'] = [
+  { t: 'Read a stem-and-leaf diagram', f: L => {
+    const base = pick([20, 30, 40]);
+    const vals = Array.from({ length: L === 1 ? 9 : 11 }, () => base + ri(1, 29)).sort((a, b) => a - b);
+    if (L === 1) {
+      const askMax = _rand() < 0.5;
+      const ans = askMax ? vals[vals.length - 1] : vals[0];
+      return { q: `Use the stem-and-leaf diagram below to find the <b>${askMax ? 'highest' : 'lowest'}</b> value:${miniStem(vals, false)}`, a: [ans], sol: [[askMax ? 'Read the last stem and its last leaf' : 'Read the first stem and its first leaf', ''], [`Value = ${ans}`, 'using the key']] };
+    }
+    if (L === 2) {
+      const rng = vals[vals.length - 1] - vals[0];
+      return { q: `Find the <b>range</b> of the data in this ordered stem-and-leaf diagram:${miniStem(vals, false)}`, a: [rng], sol: [[`Highest = ${vals[vals.length - 1]}, lowest = ${vals[0]}`, 'read using the key'], [`Range = ${vals[vals.length - 1]} − ${vals[0]} = ${rng}`, '']] };
+    }
+    const dVals = Array.from({ length: 10 }, () => ri(12, 48)).sort((a, b) => a - b);
+    const rng = rnd((dVals[dVals.length - 1] - dVals[0]) / 10, 1);
+    return { q: `This stem-and-leaf diagram uses a <b>decimal key</b>. Find the <b>range</b>:${miniStem(dVals, true)}`, a: [rng], tol: 0.01, sol: [[`Highest = ${(dVals[dVals.length - 1] / 10).toFixed(1)}, lowest = ${(dVals[0] / 10).toFixed(1)}`, 'check the decimal key'], [`Range = ${dp(rng, 1)}`, '']] };
+  } },
+
+  { t: 'Median from stem-and-leaf', f: L => {
+    const n = L === 1 ? 7 : L === 2 ? 11 : 10;
+    const base = pick([10, 20, 30]);
+    const vals = Array.from({ length: n }, () => base + ri(1, 28)).sort((a, b) => a - b);
+    const med = n % 2 ? vals[(n - 1) / 2] : (vals[n / 2 - 1] + vals[n / 2]) / 2;
+    return { q: `Find the <b>median</b> of these <b>${n}</b> values from the ordered stem-and-leaf diagram:${miniStem(vals, false)}`, a: [med],
+      sol: n % 2
+        ? [[`Position = (${n} + 1) ÷ 2 = ${(n + 1) / 2}th value`, 'count leaves in order'], [`Median = ${med}`, '']]
+        : [[`${n} values → halfway between the ${n / 2}th (${vals[n / 2 - 1]}) and ${n / 2 + 1}th (${vals[n / 2]})`, ''], [`Median = (${vals[n / 2 - 1]} + ${vals[n / 2]}) ÷ 2 = ${ns(med)}`, '']] };
+  } },
+
+  { t: 'Choose the best chart', f: L => {
+    const pool = L === 1 ? [
+      ['Showing the heights of 100 pupils grouped into intervals (140–150 cm, 150–160 cm, …)', 'Histogram (bars touching)', ['Bar chart with gaps', 'Pie chart', 'Pictogram'], 'Height is continuous grouped data, so bars must touch.'],
+      ['Comparing the number of pupils choosing Football, Rugby, Hockey or Swimming', 'Bar chart (bars with gaps)', ['Histogram', 'Scatter graph', 'Line graph'], 'Sports are discrete categories, best shown with separate bars.'],
+      ['Showing what proportion of a monthly budget goes on rent, food, bills and savings', 'Pie chart', ['Scatter graph', 'Stem-and-leaf diagram', 'Histogram'], 'Pie charts show parts/proportions of a whole out of 360°.']
+    ] : L === 2 ? [
+      ['Displaying 25 exam marks so every individual score stays readable and the median is easy to spot', 'Ordered stem-and-leaf diagram', ['Pie chart', 'Histogram', 'Scatter graph'], 'Stem-and-leaf diagrams preserve every exact value while showing shape.'],
+      ['Investigating whether heavier cars use more fuel per kilometre', 'Scatter graph', ['Bar chart', 'Pie chart', 'Stem-and-leaf diagram'], 'Two paired numerical variables are compared on a scatter graph.'],
+      ['Comparing the distribution shapes of two classes’ continuous sprint times on the same axes', 'Frequency polygons', ['Pie charts', 'Pictograms', 'Scatter graph'], 'Two frequency polygons can be drawn cleanly over each other to compare shapes.']
+    ] : [
+      ['A student draws a stem-and-leaf diagram of 15 ages with sorted leaves, but forgets one essential feature. What is missing?', 'A key (e.g. 2 | 4 = 24)', ['Touching bars', 'A line of best fit', 'A 360° angle'], 'Without a key, 2 | 4 could mean 24, 2.4 or 240.'],
+      ['Why is a standard bar chart with gaps unsuitable for continuous time data grouped as 0–10 s, 10–20 s, 20–30 s?', 'Continuous intervals meet with no break, so bars must touch (histogram)', ['Time cannot be measured', 'Bar charts can only show 3 categories', 'Pie charts must always be used for time'], 'Touching bars visually show a continuous scale.'],
+      ['A pie chart shows four slices labelled 110°, 95°, 85° and 90°. What is wrong?', 'The angles add up to 380° instead of 360°', ['Pie charts cannot have four slices', '90° is too big for a pie slice', 'Angles must add to 100°'], 'A full circle must sum to exactly 360°.']
+    ];
+    const [q, r, w, why] = pick(pool);
+    return choice(q, r, w, [[why, '']]);
+  } },
+
+  { t: 'Pie chart angles & intervals', f: L => {
+    if (L === 1) {
+      const tot = pick([36, 40, 60, 72, 90, 120]), per = 360 / tot, cnt = ri(4, Math.floor(tot / 3)), ang = cnt * per;
+      return { q: `In a survey of <b>${tot}</b> people, <b>${cnt}</b> chose cycling. Find the <b>pie chart angle</b> (in degrees) for cycling.`, a: [ang], sol: [[`360° ÷ ${tot} = ${per}° per person`, ''], [`${cnt} × ${per}° = ${ang}°`, '']] };
+    }
+    if (L === 2) {
+      const tot = pick([36, 60, 72, 90, 120, 180]), per = 360 / tot, cnt = ri(5, Math.floor(tot / 2)), ang = cnt * per;
+      return { q: `A pie chart represents <b>${tot}</b> pupils. The sector for Art has an angle of <b>${ang}°</b>. How many pupils chose Art?`, a: [cnt], sol: [[`Fraction of circle = ${ang} ÷ 360`, ''], [`${ang} ÷ 360 × ${tot} = ${cnt} pupils`, '']] };
+    }
+    if (_rand() < 0.5) {
+      const tot = pick([40, 60, 72, 90, 120]), per = 360 / tot, cnt = ri(6, Math.floor(tot / 3)), ang = cnt * per;
+      return { q: `On a pie chart, a sector of <b>${ang}°</b> represents <b>${cnt}</b> people. How many people were surveyed <b>in total</b>?`, a: [tot], sol: [[`${cnt} people = ${ang}°`, ''], [`1° = ${cnt} ÷ ${ang}, so 360° = ${cnt} × 360 ÷ ${ang} = ${tot}`, 'scale up to 360°']] };
+    }
+    const lo = ri(10, 50) * 2, w = pick([10, 20, 30]), hi = lo + w, mid = lo + w / 2;
+    return { q: `A grouped frequency table has a class interval <b>${lo} ≤ t &lt; ${hi}</b>. What is the <b>midpoint</b> of this class (used for frequency polygons and estimating the mean)?`, a: [mid], sol: [[`(${lo} + ${hi}) ÷ 2 = ${mid}`, 'halfway between the endpoints']] };
+  } }
+];
+
+GEN['MNU 4-22a'] = [
+  { t: 'Theoretical probability', f: L => {
+    if (L === 1) {
+      const r = ri(2, 7), b = ri(3, 8), g = ri(1, 5), tot = r + b + g;
+      return fracQ(`A bag contains <b>${r} red</b>, <b>${b} blue</b> and <b>${g} green</b> counters. One is picked at random. Find <b>P(red)</b> as a fraction in simplest form.`, r, tot,
+        [[`Total counters = ${r} + ${b} + ${g} = ${tot}`, ''], [`P(red) = ${r}/${tot}${gcd(r, tot) > 1 ? ' = ' + fr(r, tot) : ''}`, 'simplify if possible']]);
+    }
+    if (L === 2) {
+      const r = ri(2, 6), b = ri(3, 7), g = ri(2, 6), tot = r + b + g;
+      if (_rand() < 0.5) {
+        return fracQ(`A bag holds <b>${r} red</b>, <b>${b} blue</b> and <b>${g} green</b> counters. Find <b>P(not red)</b> in simplest form.`, tot - r, tot,
+          [[`Total = ${tot}; not red = ${b} + ${g} = ${tot - r}`, 'or 1 − ' + fr(r, tot)], [`P(not red) = ${tot - r}/${tot}${gcd(tot - r, tot) > 1 ? ' = ' + fr(tot - r, tot) : ''}`, '']]);
+      }
+      return fracQ(`A fair spinner has <b>${tot}</b> equal sections: ${r} red, ${b} blue and ${g} green. Find <b>P(red or green)</b> in simplest form.`, r + g, tot,
+        [[`Red or green = ${r} + ${g} = ${r + g}`, 'mutually exclusive'], [`P = ${r + g}/${tot}${gcd(r + g, tot) > 1 ? ' = ' + fr(r + g, tot) : ''}`, '']]);
+    }
+    const sc = pick([
+      ['Two fair coins are flipped together. Find the probability of getting <b>at least one head</b> as a simplest fraction.', 3, 4, [['Sample space: HH, HT, TH, TT (4 outcomes)', ''], ['At least one head: HH, HT, TH → 3/4', '']]],
+      ['A fair coin is flipped and a fair 6-sided die is rolled. Find the probability of getting a <b>Head and an even number</b> as a simplest fraction.', 1, 4, [['Total outcomes = 2 × 6 = 12', ''], ['Favourable: H2, H4, H6 (3 outcomes)', '3/12 = 1/4']]],
+      ['Two fair 4-sided dice (numbered 1 to 4) are rolled and their scores added. Find the probability of a <b>total of 5</b> as a simplest fraction.', 1, 4, [['Total outcomes = 4 × 4 = 16', ''], ['Pairs summing to 5: (1,4), (2,3), (3,2), (4,1) → 4/16 = 1/4', '']]],
+      ['Two fair 6-sided dice are rolled. Find the probability of rolling a <b>double</b> (both numbers the same) as a simplest fraction.', 1, 6, [['Total outcomes = 6 × 6 = 36', ''], ['Doubles: (1,1) to (6,6) → 6/36 = 1/6', '']]]
+    ]);
+    return fracQ(sc[0], sc[1], sc[2], sc[3]);
+  } },
+
+  { t: 'Expected frequency (E = P × N)', f: L => {
+    if (L === 1) {
+      const [den, mult] = pick([[6, ri(5, 25)], [4, ri(8, 30)], [5, ri(6, 24)], [8, ri(4, 20)]]);
+      const N = den * mult, num = ri(1, den - 1), E = num * mult;
+      return { q: `An event has probability <b>${fr(num, den)}</b>. In <b>${N}</b> trials, what is its <b>expected frequency</b>?`, a: [E], sol: [[`E = P × N = ${fr(num, den)} × ${N}`, ''], [`= ${E}`, '']] };
+    }
+    if (L === 2) {
+      const p = pick([0.15, 0.25, 0.3, 0.35, 0.4, 0.45, 0.6, 0.65, 0.75, 0.8]), N = pick([40, 60, 80, 120, 200, 300, 400]);
+      const E = rnd(p * N, 2);
+      return { q: `The probability that a bus arrives on time is <b>${p}</b>. Over <b>${N}</b> journeys, how many times is it <b>expected</b> to arrive on time?`, a: [E], sol: [[`E = P × N = ${p} × ${N}`, ''], [`= ${ns(E)}`, '']] };
+    }
+    const p = pick([0.2, 0.25, 0.4, 0.5]), N = pick([80, 100, 120, 200, 240, 300]), E = rnd(p * N, 2);
+    return { q: `A spinner lands on Gold with probability <b>${p}</b>. It is spun <b>N</b> times and is expected to land on Gold <b>${E} times</b>. Find <b>N</b>.`, a: [N], sol: [[`E = P × N → ${E} = ${p} × N`, 'rearrange for N'], [`N = ${E} ÷ ${p} = ${N}`, '']] };
+  } },
+
+  { t: 'Relative frequency & trials', f: L => {
+    if (L === 1) {
+      const N = pick([20, 25, 40, 50, 100]), hits = ri(3, N - 3), rf = rnd(hits / N, 3);
+      return { q: `A drawing pin is dropped <b>${N}</b> times and lands point-up <b>${hits}</b> times. Write the <b>relative frequency</b> as a decimal.`, a: [rf, fr(hits, N)], sol: [[`Relative frequency = ${hits} ÷ ${N}`, 'successes ÷ total trials'], [`= ${ns(rf)}`, '']] };
+    }
+    if (L === 2) {
+      const N1 = pick([25, 40, 50, 100]), hits = ri(6, Math.floor(N1 * 0.7)), k = ri(4, 10), N2 = N1 * k, exp = hits * k;
+      return { q: `In <b>${N1}</b> penalty kicks, a player scores <b>${hits}</b> times. Using this relative frequency, estimate how many goals they would score in <b>${N2}</b> penalties.`, a: [exp], sol: [[`Relative frequency = ${hits}/${N1} = ${ns(rnd(hits / N1, 3))}`, ''], [`Expected in ${N2} = (${hits}/${N1}) × ${N2} = ${exp}`, '']] };
+    }
+    const aN = ri(15, 30), bN = ri(80, 150), cN = ri(400, 800);
+    return choice(`Three pupils test the same biased coin to estimate P(Heads). Ali does <b>${aN}</b> flips, Ben does <b>${bN}</b> flips, and Cara does <b>${cN}</b> flips. Whose estimate is the <b>most reliable</b>?`,
+      `Cara (${cN} flips) — larger sample sizes give more reliable estimates`,
+      [`Ali (${aN} flips) — fewer flips mean less error`, `Ben (${bN} flips) — middle sample size is always safest`, 'All three are equally reliable because it is the same coin'],
+      [['As the number of trials increases, relative frequency settles closer to the true probability', '']]);
+  } },
+
+  { t: 'Completing probabilities & risk', f: L => {
+    if (L === 1) {
+      const a = ri(15, 35) / 100, b = ri(20, 40) / 100, c = rnd(1 - a - b, 2);
+      return { q: `A spinner can land on Red, Blue or Green only. <b>P(Red) = ${a.toFixed(2)}</b> and <b>P(Blue) = ${b.toFixed(2)}</b>. Find <b>P(Green)</b>.`, a: [c], tol: 0.005, sol: [[`Probabilities sum to 1`, 'mutually exclusive'], [`P(Green) = 1 − (${a.toFixed(2)} + ${b.toFixed(2)}) = 1 − ${(a + b).toFixed(2)} = ${c.toFixed(2)}`, '']] };
+    }
+    if (L === 2) {
+      const opts = [
+        ['3/8', 0.375], ['2/5', 0.4], ['42%', 0.42], ['0.39', 0.39], ['7/20', 0.35], ['5/12', 0.4167]
+      ];
+      const pick4 = shuf(opts).slice(0, 4);
+      pick4.sort((a, b) => b[1] - a[1]);
+      const best = pick4[0][0], wrongs = pick4.slice(1).map(x => x[0]);
+      return choice(`Which probability represents the <b>most likely</b> event?`, best, wrongs,
+        [pick4.map(x => `${x[0]} = ${rnd(x[1], 3)}`).join(', ')]);
+    }
+    const cost = pick([2, 3, 4]), prize = pick([10, 12, 15]), den = pick([5, 6, 8]);
+    const trials = den * 10, spent = trials * cost, wins = 10, won = wins * prize;
+    const profit = spent - won; // positive = stall makes profit, negative = player profits
+    const q = `A school fair game costs <b>£${cost}</b> to play. The probability of winning a <b>£${prize}</b> prize is <b>1/${den}</b>. If <b>${trials}</b> people play, how much money does the stall expect to <b>${profit >= 0 ? 'make in profit' : 'lose'}</b> (in £)?`;
+    return { q, a: [Math.abs(profit)], sol: [[`Money taken in = ${trials} × £${cost} = £${spent}`, ''], [`Expected wins = (1/${den}) × ${trials} = ${wins}`, 'E = P × N'], [`Expected prizes paid = ${wins} × £${prize} = £${won}`, ''], [`Expected ${profit >= 0 ? 'profit' : 'loss'} = £${Math.abs(profit)}`, '']] };
+  } }
+];
+
+/* ==================== 1 SCATTER GRAPH WORKBENCH ==================== */
+const SC_DATA = {
+  pos: {
+    name: 'Revision time vs Test score', xLab: 'Revision (hours)', yLab: 'Test score (%)',
+    xMin: 0, xMax: 10, yMin: 20, yMax: 100, unitX: 'hrs', unitY: '%',
+    pts: [[1,38],[2,45],[2.5,43],[3.5,55],[4.5,58],[5.5,67],[6.5,69],[7,76],[8,80],[9,88],[9.5,91]],
+    m: 6, c: 32, corr: 'Strong positive correlation', desc: 'As revision time increases, test scores steadily increase.', hasLine: true, dataMinX: 1, dataMaxX: 9.5
+  },
+  neg: {
+    name: 'Car age vs Resale value', xLab: 'Car age (years)', yLab: 'Value (£ thousands)',
+    xMin: 0, xMax: 10, yMin: 0, yMax: 24, unitX: 'yrs', unitY: 'k', prefixY: '£',
+    pts: [[1,20.5],[1.5,19],[2.5,17.5],[3,16],[4,14.8],[5,12.2],[6,10.8],[7,8.5],[8,6.8],[9,5.1],[9.5,3.8]],
+    m: -1.9, c: 22.1, corr: 'Strong negative correlation', desc: 'As car age increases, resale value steadily falls.', hasLine: true, dataMinX: 1, dataMaxX: 9.5
+  },
+  none: {
+    name: 'Shoe size vs Maths score', xLab: 'Shoe size (UK)', yLab: 'Maths score (%)',
+    xMin: 3, xMax: 12, yMin: 20, yMax: 100, unitX: '', unitY: '%',
+    pts: [[4,78],[4.5,42],[5.5,86],[6,51],[6.5,68],[7,35],[7.5,89],[8,60],[9,44],[9.5,81],[10.5,54],[11,72]],
+    m: 0, c: 63, corr: 'No correlation', desc: 'Points are scattered randomly — shoe size does not predict maths scores.', hasLine: false, dataMinX: 4, dataMaxX: 11
+  },
+  out: {
+    name: 'Daily steps vs Calories burned', xLab: 'Steps (thousands)', yLab: 'Active kcal',
+    xMin: 0, xMax: 12, yMin: 100, yMax: 700, unitX: 'k', unitY: ' kcal',
+    pts: [[2,215],[3,255],[4,295],[5,345],[6,380],[7,430],[8,470],[9,515],[10,565],[11,600],[8.5,205]],
+    outlierIdx: 10,
+    m: 44, c: 124, corr: 'Strong positive correlation (with 1 outlier)', desc: 'One freak outlier at (8.5k, 205 kcal) is ignored when fitting the trend line.', hasLine: true, dataMinX: 2, dataMaxX: 11
+  }
+};
+let scKey = 'pos';
+function syncScSlider() {
+  const d = SC_DATA[scKey], sl = byId('scX');
+  sl.min = d.xMin + 0.5; sl.max = d.xMax; sl.step = 0.5;
+  sl.value = rnd((d.xMin + d.xMax) / 2, 1);
+  byId('scXL').textContent = 'Predict at ' + d.xLab;
+}
+onDraw(function drawScatter() {
+  const d = SC_DATA[scKey], showL = byId('scLobf').checked, xVal = +byId('scX').value;
+  byId('scXV').textContent = `${ns(xVal)} ${d.unitX}`.trim();
+  byId('scSub').textContent = d.name;
+  const ink = mcss('--ink'), mut = mcss('--muted'), line = mcss('--line'), acc = mcss('--accent'), blu = mcss('--x'), bad = mcss('--bad'), one = mcss('--one');
+  const W = 460, H = 285, L = 58, R = 20, T = 20, B = 44, pw = W - L - R, ph = H - T - B;
+  const sx = x => L + (x - d.xMin) / (d.xMax - d.xMin) * pw;
+  const sy = y => T + ph - (y - d.yMin) / (d.yMax - d.yMin) * ph;
+  let g = '';
+  // Grid & axes
+  for (let i = 0; i <= 5; i++) {
+    const gy = T + ph * i / 5, valY = rnd(d.yMax - (d.yMax - d.yMin) * i / 5, 1);
+    g += `<line x1="${L}" y1="${gy}" x2="${W - R}" y2="${gy}" stroke="${line}" stroke-width="1"/>`;
+    g += `<text x="${L - 8}" y="${gy + 4}" text-anchor="end" font-size="11" fill="${mut}">${ns(valY)}</text>`;
+  }
+  const xTicks = 5;
+  for (let i = 0; i <= xTicks; i++) {
+    const gx = L + pw * i / xTicks, valX = rnd(d.xMin + (d.xMax - d.xMin) * i / xTicks, 1);
+    g += `<line x1="${gx}" y1="${T}" x2="${gx}" y2="${T + ph}" stroke="${line}" stroke-width="1"/>`;
+    g += `<text x="${gx}" y="${T + ph + 16}" text-anchor="middle" font-size="11" fill="${mut}">${ns(valX)}</text>`;
+  }
+  g += `<line x1="${L}" y1="${T + ph}" x2="${W - R}" y2="${T + ph}" stroke="${ink}" stroke-width="2"/>`;
+  g += `<line x1="${L}" y1="${T}" x2="${L}" y2="${T + ph}" stroke="${ink}" stroke-width="2"/>`;
+  g += `<text x="${L + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">${d.xLab}</text>`;
+  g += `<text x="15" y="${T + ph / 2}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}" transform="rotate(-90 15 ${T + ph / 2})">${d.yLab}</text>`;
+
+  // Line of best fit
+  const yPred = d.m * xVal + d.c;
+  if (showL && d.hasLine) {
+    const x1 = d.xMin + 0.3, x2 = d.xMax - 0.2;
+    const y1 = clamp(d.m * x1 + d.c, d.yMin, d.yMax), y2 = clamp(d.m * x2 + d.c, d.yMin, d.yMax);
+    g += `<line x1="${sx(x1)}" y1="${sy(y1)}" x2="${sx(x2)}" y2="${sy(y2)}" stroke="${acc}" stroke-width="3" stroke-linecap="round"/>`;
+    // Prediction crosshair
+    const cy = sy(clamp(yPred, d.yMin, d.yMax)), cx = sx(xVal);
+    g += `<line x1="${cx}" y1="${T + ph}" x2="${cx}" y2="${cy}" stroke="${blu}" stroke-width="2" stroke-dasharray="5 4"/>`;
+    g += `<line x1="${L}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="${blu}" stroke-width="2" stroke-dasharray="5 4"/>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="6" fill="${blu}" stroke="#fff" stroke-width="2"/>`;
+  } else if (showL && !d.hasLine) {
+    g += `<rect x="${L + 24}" y="${T + 14}" width="${pw - 48}" height="32" rx="8" fill="${mcss('--bad-soft')}" stroke="${bad}" stroke-width="1.5"/>`;
+    g += `<text x="${L + pw / 2}" y="${T + 34}" text-anchor="middle" font-size="12" font-weight="700" fill="${bad}">No trend — do NOT draw a line of best fit!</text>`;
+  }
+
+  // Points
+  d.pts.forEach((p, idx) => {
+    const cx = sx(p[0]), cy = sy(p[1]);
+    if (d.outlierIdx === idx) {
+      g += `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="${one}" stroke-width="2" stroke-dasharray="3 3"/>`;
+      g += `<circle cx="${cx}" cy="${cy}" r="5" fill="${one}" stroke="#fff" stroke-width="1.5"/>`;
+      g += `<text x="${cx}" y="${cy + 22}" text-anchor="middle" font-size="11" font-weight="700" fill="${one}">Outlier</text>`;
+    } else {
+      g += `<circle cx="${cx}" cy="${cy}" r="4.8" fill="${ink}" opacity=".85"/>`;
+    }
+  });
+  byId('scSvg').innerHTML = g;
+
+  const isExtrap = xVal < d.dataMinX || xVal > d.dataMaxX;
+  const rows = [[`<b>${d.corr}</b>`, d.desc]];
+  if (d.hasLine) {
+    if (showL) {
+      const pTxt = `${d.prefixY || ''}${ns(rnd(yPred, 1))}${d.unitY}`;
+      rows.push([`At x = ${ns(xVal)} ${d.unitX} → predicted y ≈ <strong>${pTxt}</strong>`, isExtrap ? '⚠ Extrapolation (outside data range)' : 'Interpolation (inside data range)']);
+    } else {
+      rows.push([`Tick <b>Show line of best fit</b> to read off a prediction`, '']);
+    }
+  } else {
+    rows.push([`Prediction at x = ${ns(xVal)}: <span class="no">Not valid</span>`, 'no correlation between variables']);
+  }
+  byId('scSteps').innerHTML = steps(rows);
+});
+$('#scMode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  scKey = b.dataset.k;
+  $$('#scMode button').forEach(x => x.classList.toggle('on', x === b));
+  syncScSlider(); redrawAll();
+});
+byId('scLobf').addEventListener('change', redrawAll);
+byId('scX').addEventListener('input', redrawAll);
+syncScSlider();
+
+/* ==================== 2 OUTLIER LAB (AVERAGES) ==================== */
+const AV_BASE = [24, 26, 28, 28, 30, 32];
+onDraw(function drawAverages() {
+  const out = +byId('avOut').value;
+  byId('avOutV').textContent = `£${out}k`;
+  const arr = [...AV_BASE, out].sort((a, b) => a - b);
+  const sum = arr.reduce((a, b) => a + b, 0);
+  const mean = sum / arr.length;
+  const med = arr[3]; // 4th of 7 — always 28!
+  const mode = 28;
+  const rng = arr[6] - arr[0];
+
+  // Pills
+  let outMarked = false;
+  byId('avPills').innerHTML = arr.map((v, i) => {
+    const isOut = !outMarked && v === out && (out > 36 || out < 24 || i === 6);
+    if (isOut) outMarked = true;
+    const isMed = i === 3;
+    const cls = isOut ? 'val-pill out' : isMed ? 'val-pill med' : 'val-pill';
+    return `<span class="${cls}">£${v}k${isMed ? ' (med)' : ''}</span>`;
+  }).join('');
+
+  // Stats
+  byId('avStats').innerHTML = [
+    [`£${dp(mean, 1)}k`, 'Mean (shifts with outlier)'],
+    [`£${med}k`, 'Median (rock-steady!)'],
+    [`£${mode}k`, 'Mode (most frequent)'],
+    [`£${rng}k`, 'Range (max − min)']
+  ].map(([n, l]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+
+  // Number line SVG
+  const ink = mcss('--ink'), mut = mcss('--muted'), line = mcss('--line'), acc = mcss('--accent'), blu = mcss('--x'), good = mcss('--good');
+  const W = 460, H = 175, L = 26, R = 26, pw = W - L - R;
+  const sx = v => L + (v - 15) / (205 - 15) * pw;
+  const yAxis = 112;
+  let g = `<line x1="${L}" y1="${yAxis}" x2="${W - R}" y2="${yAxis}" stroke="${ink}" stroke-width="2"/>`;
+  [20, 40, 60, 80, 100, 120, 140, 160, 180, 200].forEach(t => {
+    const x = sx(t);
+    g += `<line x1="${x}" y1="${yAxis - 5}" x2="${x}" y2="${yAxis + 5}" stroke="${ink}" stroke-width="1.5"/>`;
+    g += `<text x="${x}" y="${yAxis + 20}" text-anchor="middle" font-size="10.5" fill="${mut}">£${t}k</text>`;
+  });
+  // Range bar
+  g += `<line x1="${sx(arr[0])}" y1="148" x2="${sx(arr[6])}" y2="148" stroke="${good}" stroke-width="3" stroke-linecap="round"/>`;
+  g += `<text x="${(sx(arr[0]) + sx(arr[6])) / 2}" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="${good}">Range = £${rng}k</text>`;
+
+  // Dots (stack duplicates slightly)
+  const seen = {};
+  arr.forEach(v => {
+    seen[v] = (seen[v] || 0) + 1;
+    const cx = sx(v), cy = yAxis - 10 - (seen[v] - 1) * 14;
+    const isTop = v === out && out >= 40;
+    g += `<circle cx="${cx}" cy="${cy}" r="${isTop ? 6.5 : 5}" fill="${isTop ? acc : ink}" stroke="#fff" stroke-width="1.5"/>`;
+  });
+
+  // Median marker
+  const mx = sx(med);
+  g += `<line x1="${mx}" y1="26" x2="${mx}" y2="${yAxis}" stroke="${blu}" stroke-width="2.5"/>`;
+  g += `<rect x="${mx - 42}" y="8" width="84" height="20" rx="6" fill="${blu}"/>`;
+  g += `<text x="${mx}" y="22" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Median £${med}k</text>`;
+
+  // Mean marker
+  const ax = sx(mean);
+  const labelShift = Math.abs(ax - mx) < 76 ? 34 : 0;
+  const meanY = 34 + labelShift;
+  g += `<line x1="${ax}" y1="${meanY + 18}" x2="${ax}" y2="${yAxis}" stroke="${acc}" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+  g += `<rect x="${clamp(ax - 44, 6, W - 94)}" y="${meanY}" width="88" height="20" rx="6" fill="${acc}"/>`;
+  g += `<text x="${clamp(ax, 50, W - 50)}" y="${meanY + 14}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Mean £${dp(mean, 1)}k</text>`;
+
+  byId('avSvg').innerHTML = g;
+
+  const belowMean = arr.filter(v => v < mean).length;
+  const verdict = Math.abs(mean - med) > 8
+    ? `<strong>Median (£${med}k) wins!</strong> ${belowMean} of 7 staff earn less than the mean (£${dp(mean, 1)}k).`
+    : `No extreme outlier — mean (£${dp(mean, 1)}k) and median (£${med}k) agree closely.`;
+  byId('avSteps').innerHTML = steps([
+    [`Total = ${sum} → Mean = ${sum} ÷ 7 = <strong>£${dp(mean, 1)}k</strong>`, 'pulled by top value'],
+    [`Middle (4th) value = <strong>£${med}k</strong>`, 'unchanged across £20k–£200k'],
+    [verdict, '']
+  ]);
+});
+byId('avOut').addEventListener('input', redrawAll);
+$('#avPresets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  byId('avOut').value = b.dataset.v; redrawAll();
+});
+
+/* ==================== 3 STEM-AND-LEAF & CHART CHOOSER ==================== */
+const SL_DATA = {
+  scores: { title: 'Maths test scores (%)', unit: '%', raw: [42, 34, 58, 31, 47, 52, 39, 44, 61, 47, 36, 55, 48] },
+  heights: { title: 'Seedling heights (mm)', unit: ' mm', raw: [28, 19, 34, 22, 41, 25, 31, 17, 29, 36, 24] },
+  times: { title: 'Bus journey times (mins)', unit: ' mins', raw: [33, 27, 45, 22, 38, 31, 29, 41, 35, 26, 39, 31] }
+};
+let slKey = 'scores', slOrdered = true;
+onDraw(function drawStemLeaf() {
+  const ds = SL_DATA[slKey];
+  const ordered = ds.raw.slice().sort((a, b) => a - b);
+  const n = ordered.length;
+  const minV = ordered[0], maxV = ordered[n - 1];
+  const medIdx1 = n % 2 ? (n - 1) / 2 : n / 2 - 1;
+  const medIdx2 = n % 2 ? medIdx1 : n / 2;
+  const medVal = n % 2 ? ordered[medIdx1] : (ordered[medIdx1] + ordered[medIdx2]) / 2;
+
+  const showKey = byId('slKey').checked, showMed = byId('slMed').checked, showRng = byId('slRng').checked;
+  const stemsMap = new Map();
+  const listToUse = slOrdered ? ordered : ds.raw;
+  const stemsSet = [...new Set(ordered.map(v => Math.floor(v / 10)))].sort((a, b) => a - b);
+  stemsSet.forEach(s => stemsMap.set(s, []));
+  listToUse.forEach((v, idx) => stemsMap.get(Math.floor(v / 10)).push({ v, ordPos: slOrdered ? idx : -1 }));
+
+  const ink = mcss('--ink'), mut = mcss('--muted'), acc = mcss('--accent'), accSoft = mcss('--accent-soft'), blu = mcss('--x'), bluSoft = mcss('--blue-soft'), good = mcss('--good'), goodSoft = mcss('--good-soft'), line = mcss('--line');
+  const rowH = 34, topY = 44, stemX = 78;
+  const H = topY + stemsSet.length * rowH + 54;
+  let g = `<text x="16" y="24" font-size="13" font-weight="800" fill="${ink}">${ds.title} (${slOrdered ? 'Ordered' : 'Unordered'}, n = ${n})</text>`;
+  g += `<text x="${stemX - 14}" y="${topY - 6}" text-anchor="end" font-size="11" font-weight="700" fill="${mut}">Stem</text>`;
+  g += `<text x="${stemX + 14}" y="${topY - 6}" font-size="11" font-weight="700" fill="${mut}">Leaf</text>`;
+  g += `<line x1="${stemX}" y1="${topY}" x2="${stemX}" y2="${topY + stemsSet.length * rowH - 4}" stroke="${acc}" stroke-width="2.5"/>`;
+
+  // Pick example leaf for key (first stem, first leaf)
+  const keyStem = stemsSet[0], keyLeaf = stemsMap.get(keyStem)[0].v % 10;
+
+  stemsSet.forEach((st, r) => {
+    const y = topY + r * rowH + 22;
+    g += `<text x="${stemX - 16}" y="${y}" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="800" fill="${acc}">${st}</text>`;
+    const items = stemsMap.get(st);
+    items.forEach((it, c) => {
+      const lx = stemX + 24 + c * 32;
+      const lf = it.v % 10;
+      const isMed = slOrdered && showMed && (it.ordPos === medIdx1 || it.ordPos === medIdx2);
+      const isEnd = slOrdered && showRng && (it.ordPos === 0 || it.ordPos === n - 1);
+      if (isMed) {
+        g += `<rect x="${lx - 12}" y="${y - 17}" width="24" height="23" rx="6" fill="${bluSoft}" stroke="${blu}" stroke-width="1.8"/>`;
+      } else if (isEnd) {
+        g += `<rect x="${lx - 12}" y="${y - 17}" width="24" height="23" rx="6" fill="${goodSoft}" stroke="${good}" stroke-width="1.8"/>`;
+      }
+      const col = isMed ? blu : isEnd ? good : ink;
+      g += `<text x="${lx}" y="${y}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="700" fill="${col}">${lf}</text>`;
+    });
+  });
+
+  // Key box
+  const ky = topY + stemsSet.length * rowH + 10;
+  if (showKey) {
+    g += `<rect x="16" y="${ky}" width="205" height="30" rx="8" fill="${accSoft}" stroke="${acc}" stroke-width="1.5"/>`;
+    g += `<text x="28" y="${ky + 20}" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="800" fill="${acc}">Key: ${keyStem} | ${keyLeaf} = ${keyStem * 10 + keyLeaf}${ds.unit}</text>`;
+  } else {
+    g += `<rect x="16" y="${ky}" width="240" height="30" rx="8" fill="${mcss('--bad-soft')}" stroke="${mcss('--bad')}" stroke-width="1.5"/>`;
+    g += `<text x="28" y="${ky + 20}" font-size="12" font-weight="700" fill="${mcss('--bad')}">⚠ Missing key! Always include one.</text>`;
+  }
+  // Legend badges on right
+  if (slOrdered && showMed) {
+    g += `<rect x="240" y="${ky}" width="92" height="30" rx="8" fill="${bluSoft}" stroke="${blu}" stroke-width="1.2"/>`;
+    g += `<text x="286" y="${ky + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="${blu}">Median: ${ns(medVal)}</text>`;
+  }
+  if (slOrdered && showRng) {
+    g += `<rect x="342" y="${ky}" width="102" height="30" rx="8" fill="${goodSoft}" stroke="${good}" stroke-width="1.2"/>`;
+    g += `<text x="393" y="${ky + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="${good}">Range: ${maxV - minV}</text>`;
+  }
+
+  byId('slSvg').setAttribute('viewBox', `0 0 460 ${H}`);
+  byId('slSvg').innerHTML = g;
+
+  const rows = slOrdered ? [
+    [`Lowest = ${minV}${ds.unit}, Highest = ${maxV}${ds.unit}`, `Range = ${maxV} − ${minV} = <strong>${maxV - minV}${ds.unit}</strong>`],
+    [`n = ${n} → ${n % 2 ? `${(n + 1) / 2}th value` : `${n / 2}th & ${n / 2 + 1}th values`} = <strong>${ns(medVal)}${ds.unit}</strong>`, 'count leaves from the top row']
+  ] : [
+    [`Unordered leaves are only a rough draft`, 'switch to Ordered to find the median & range cleanly!']
+  ];
+  byId('slSteps').innerHTML = steps(rows);
+});
+$('#slDs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; slKey = b.dataset.k; $$('#slDs button').forEach(x => x.classList.toggle('on', x === b)); redrawAll(); });
+$('#slOrder').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; slOrdered = b.dataset.o === '1'; $$('#slOrder button').forEach(x => x.classList.toggle('on', x === b)); redrawAll(); });
+['slKey', 'slMed', 'slRng'].forEach(id => byId(id).addEventListener('change', redrawAll));
+
+/* Chart chooser mini-SVG */
+let chKey = 'disc';
+const CH_INFO = {
+  disc: '<b>Discrete data</b> (counted values like pets, shoe sizes, goals) → use a <b>Bar chart</b> with <b>gaps</b> between the bars.',
+  cont: '<b>Continuous / grouped data</b> (measured values like height, time, mass in intervals 10–20, 20–30…) → use a <b>Histogram</b> (bars <b>touching</b>, no gaps) or a <b>Frequency polygon</b> (joining class midpoints).',
+  cat: '<b>Categorical proportions</b> (shares of a total budget or favourite subjects) → use a <b>Pie chart</b> where each sector angle is <span class="alg">(frequency ÷ total) × 360°</span>.'
+};
+onDraw(function drawChartChooser() {
+  const ink = mcss('--ink'), mut = mcss('--muted'), acc = mcss('--accent'), blu = mcss('--x'), one = mcss('--one'), x2 = mcss('--x2');
+  let g = '';
+  if (chKey === 'disc') {
+    g += `<line x1="36" y1="96" x2="330" y2="96" stroke="${ink}" stroke-width="2"/><line x1="36" y1="16" x2="36" y2="96" stroke="${ink}" stroke-width="2"/>`;
+    [[54, 48, '0'], [118, 72, '1'], [182, 58, '2'], [246, 30, '3']].forEach(([x, h, lb]) => {
+      g += `<rect x="${x}" y="${96 - h}" width="40" height="${h}" rx="4" fill="${acc}" opacity=".85"/>`;
+      g += `<text x="${x + 20}" y="112" text-anchor="middle" font-size="11" fill="${mut}">${lb}</text>`;
+    });
+    g += `<text x="296" y="34" font-size="11" font-weight="700" fill="${blu}">Gaps between</text><text x="296" y="48" font-size="11" font-weight="700" fill="${blu}">discrete bars</text>`;
+  } else if (chKey === 'cont') {
+    g += `<line x1="36" y1="96" x2="330" y2="96" stroke="${ink}" stroke-width="2"/><line x1="36" y1="16" x2="36" y2="96" stroke="${ink}" stroke-width="2"/>`;
+    const hs = [34, 68, 76, 46, 22], bw = 48;
+    hs.forEach((h, i) => {
+      const x = 44 + i * bw;
+      g += `<rect x="${x}" y="${96 - h}" width="${bw}" height="${h}" fill="${blu}" fill-opacity=".35" stroke="${blu}" stroke-width="1.8"/>`;
+      g += `<text x="${x}" y="112" text-anchor="middle" font-size="10" fill="${mut}">${i * 10}</text>`;
+    });
+    g += `<text x="${44 + 5 * bw}" y="112" text-anchor="middle" font-size="10" fill="${mut}">50</text>`;
+    const pts = hs.map((h, i) => `${44 + i * bw + bw / 2},${96 - h}`).join(' ');
+    g += `<polyline points="${pts}" fill="none" stroke="${acc}" stroke-width="2.5"/>`;
+    hs.forEach((h, i) => { g += `<circle cx="${44 + i * bw + bw / 2}" cy="${96 - h}" r="3.5" fill="${acc}"/>`; });
+    g += `<text x="296" y="32" font-size="10.5" font-weight="700" fill="${acc}">Touching bars</text><text x="296" y="46" font-size="10.5" font-weight="700" fill="${acc}">+ freq polygon</text>`;
+  } else {
+    const cx = 110, cy = 60, r = 46;
+    const slices = [
+      { a1: 0, a2: 150, c: acc, t: 'Rent (150°)' },
+      { a1: 150, a2: 245, c: blu, t: 'Food (95°)' },
+      { a1: 245, a2: 315, c: one, t: 'Bills (70°)' },
+      { a1: 315, a2: 360, c: x2, t: 'Save (45°)' }
+    ];
+    slices.forEach((s, i) => {
+      const r1 = (s.a1 - 90) * Math.PI / 180, r2 = (s.a2 - 90) * Math.PI / 180;
+      const x1 = cx + r * Math.cos(r1), y1 = cy + r * Math.sin(r1), x2p = cx + r * Math.cos(r2), y2p = cy + r * Math.sin(r2);
+      const lg = s.a2 - s.a1 > 180 ? 1 : 0;
+      g += `<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${lg},1 ${x2p},${y2p} Z" fill="${s.c}" stroke="${mcss('--surface')}" stroke-width="2"/>`;
+      g += `<rect x="190" y="${20 + i * 23}" width="12" height="12" rx="3" fill="${s.c}"/><text x="208" y="${30 + i * 23}" font-size="11.5" font-weight="600" fill="${ink}">${s.t}</text>`;
+    });
+  }
+  byId('chSvg').innerHTML = g;
+  byId('chDesc').innerHTML = CH_INFO[chKey];
+});
+$('#chSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; chKey = b.dataset.c; $$('#chSeg button').forEach(x => x.classList.toggle('on', x === b)); redrawAll(); });
+
+/* ==================== 4 PROBABILITY & EXPECTED FREQUENCY SIMULATOR ==================== */
+const SIM_EXP = {
+  die: {
+    name: 'Fair 6-sided die', target: 5, targetName: 'Roll a 6',
+    labels: ['1', '2', '3', '4', '5', '6'], probs: [1/6, 1/6, 1/6, 1/6, 1/6, 1/6], pStr: '1/6',
+    note: 'Each face has P = 1/6 ≈ 0.167'
+  },
+  spin: {
+    name: '5-section spinner (2 Red, 2 Blue, 1 Gold)', target: 0, targetName: 'Red',
+    labels: ['Red', 'Blue', 'Gold'], probs: [2/5, 2/5, 1/5], pStr: '2/5',
+    note: 'Red has 2 of 5 equal sectors → P = 2/5 = 0.4'
+  },
+  bag: {
+    name: 'Bag of 10 counters (3 Crimson, 5 Blue, 2 Amber)', target: 0, targetName: 'Crimson',
+    labels: ['Crimson', 'Blue', 'Amber'], probs: [3/10, 5/10, 2/10], pStr: '3/10',
+    note: 'Replaced after each pick → P(Crimson) = 3/10 = 0.3'
+  },
+  coins: {
+    name: 'Two fair coins flipped together', target: 0, targetName: 'Two heads (HH)',
+    labels: ['HH', 'HT / TH', 'TT'], probs: [1/4, 2/4, 1/4], pStr: '1/4',
+    note: 'Sample space {HH, HT, TH, TT} → P(HH) = 1/4 = 0.25'
+  }
+};
+let simKey = 'die', simCounts = null, simRanN = 0;
+function runSim() {
+  const ex = SIM_EXP[simKey], N = +byId('simN').value;
+  const counts = ex.probs.map(() => 0);
+  for (let i = 0; i < N; i++) {
+    let r = Math.random(), acc = 0;
+    for (let k = 0; k < ex.probs.length; k++) { acc += ex.probs[k]; if (r < acc || k === ex.probs.length - 1) { counts[k]++; break; } }
+  }
+  simCounts = counts; simRanN = N;
+  redrawAll();
+}
+onDraw(function drawSim() {
+  const ex = SIM_EXP[simKey], N = +byId('simN').value;
+  byId('simNV').textContent = N;
+  byId('simHint').textContent = ex.note;
+  const expCounts = ex.probs.map(p => p * N);
+  const actual = (simCounts && simRanN === N) ? simCounts : null;
+  const ink = mcss('--ink'), mut = mcss('--muted'), line = mcss('--line'), acc = mcss('--accent'), blu = mcss('--x'), good = mcss('--good');
+  const W = 460, H = 235, L = 48, R = 18, T = 36, B = 42, pw = W - L - R, ph = H - T - B;
+  const maxY = Math.max(...expCounts, ...(actual || [0]), 5) * 1.18;
+  let g = '';
+  // Legend
+  g += `<rect x="${L}" y="10" width="14" height="10" rx="2" fill="${blu}" opacity=".45" stroke="${blu}" stroke-width="1.5"/><text x="${L + 20}" y="19" font-size="11.5" font-weight="700" fill="${ink}">Expected (P × N)</text>`;
+  g += `<rect x="${L + 150}" y="10" width="14" height="10" rx="2" fill="${acc}"/><text x="${L + 170}" y="19" font-size="11.5" font-weight="700" fill="${ink}">Simulated actual</text>`;
+  // Grid
+  for (let i = 0; i <= 4; i++) {
+    const y = T + ph * i / 4, val = Math.round(maxY * (4 - i) / 4);
+    g += `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="${line}" stroke-width="1"/>`;
+    g += `<text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="${mut}">${val}</text>`;
+  }
+  g += `<line x1="${L}" y1="${T + ph}" x2="${W - R}" y2="${T + ph}" stroke="${ink}" stroke-width="2"/>`;
+  g += `<line x1="${L}" y1="${T}" x2="${L}" y2="${T + ph}" stroke="${ink}" stroke-width="2"/>`;
+
+  const nCols = ex.labels.length, slotW = pw / nCols, bw = Math.min(30, slotW * 0.34);
+  ex.labels.forEach((lb, i) => {
+    const cx = L + slotW * (i + 0.5);
+    const eh = expCounts[i] / maxY * ph;
+    g += `<rect x="${cx - bw - 2}" y="${T + ph - eh}" width="${bw}" height="${eh}" rx="4" fill="${blu}" fill-opacity=".35" stroke="${blu}" stroke-width="1.8"/>`;
+    g += `<text x="${cx - bw / 2 - 2}" y="${T + ph - eh - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${blu}">${ns(rnd(expCounts[i], 1))}</text>`;
+    if (actual) {
+      const ah = actual[i] / maxY * ph;
+      g += `<rect x="${cx + 2}" y="${T + ph - ah}" width="${bw}" height="${ah}" rx="4" fill="${acc}"/>`;
+      g += `<text x="${cx + bw / 2 + 2}" y="${T + ph - ah - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${acc}">${actual[i]}</text>`;
+    }
+    const isT = i === ex.target;
+    g += `<text x="${cx}" y="${T + ph + 18}" text-anchor="middle" font-size="12" font-weight="${isT ? '800' : '600'}" fill="${isT ? acc : ink}">${lb}</text>`;
+    g += `<text x="${cx}" y="${T + ph + 33}" text-anchor="middle" font-size="10" fill="${mut}">P=${ns(rnd(ex.probs[i], 2))}</text>`;
+  });
+  byId('simSvg').innerHTML = g;
+
+  const tP = ex.probs[ex.target], tE = tP * N;
+  const rows = [
+    [`Target: <b>${ex.targetName}</b> → P = ${ex.pStr} (${ns(rnd(tP, 3))})`, ex.name],
+    [`Expected frequency: E = ${ex.pStr} × ${N} = <strong>${ns(rnd(tE, 1))}</strong>`, 'E = P × N']
+  ];
+  if (actual) {
+    const act = actual[ex.target], rf = act / N;
+    rows.push([`Simulated actual: <strong>${act}</strong> (relative frequency = ${act}/${N} = <strong>${dp(rf, 3)}</strong>)`, `difference from E: ${neg(rnd(act - tE, 1))}`]);
+  } else {
+    rows.push([`Press <b>Simulate!</b> to run ${N} random trials`, 'compare theory vs reality']);
+  }
+  byId('simSteps').innerHTML = steps(rows);
+});
+$('#simExp').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  simKey = b.dataset.e; simCounts = null;
+  $$('#simExp button').forEach(x => x.classList.toggle('on', x === b));
+  runSim();
+});
+byId('simN').addEventListener('input', () => { simCounts = null; redrawAll(); });
+byId('simRun').onclick = runSim;
+byId('simReset').onclick = () => { simCounts = null; redrawAll(); };
+runSim();
+
+/* ==================== 5 CHECK YOURSELF (12 typed questions) ==================== */
+practice('qz', [
+  ['A line of best fit is y = 5x + 18. Estimate y when x = 6.', ['48']],
+  ['A line of best fit for car value (£k) after x years is y = 24 − 2x. Estimate the value after 7 years (£k).', ['10', '10k']],
+  ['Find the mean of 12, 15, 18, 20, 25.', ['18']],
+  ['Find the median of 14, 9, 22, 18, 11, 20.', ['16']],
+  ['Salaries (£k) are 24, 26, 28, 28, 30, 32, 182. Find the median (£k).', ['28', '28k']],
+  ['The mean of 5 numbers is 14. Four of them are 10, 12, 15, 17. Find the fifth number.', ['16']],
+  ['Scores 1, 2, 3 have frequencies 4, 6, 10. Find the mean score.', ['2.3']],
+  ['In a stem-and-leaf diagram (Key: 2 | 5 = 25), the lowest leaf is 1 | 8 and highest is 5 | 3. Find the range.', ['35']],
+  ['In a survey of 60 people, 15 chose swimming. Find the pie chart angle (in degrees).', ['90', '90°']],
+  ['A bag has 4 red, 5 blue and 3 green counters. Write P(red) as a simplest fraction.', ['1/3']],
+  ['A spinner has P(Red) = 0.35 and P(Blue) = 0.40, with only Green left. Find P(Green).', ['0.25', '1/4']],
+  ['A fair 6-sided die is rolled 180 times. What is the expected number of sixes?', ['30']]
+]);
+
+/* ==================== QUICK CHECKS ==================== */
+quiz($('#scQuiz'), [
+  { q: 'As car age increases, its resale value decreases. What type of correlation is this?', opts: ['Negative correlation', 'Positive correlation', 'No correlation', 'Causation'], a: 0, why: 'One variable rises while the other falls → negative correlation.' },
+  { q: 'Ice-cream sales and sunburn cases show a strong positive correlation. Does eating ice cream cause sunburn?', opts: ['No — hot weather is a third factor driving both', 'Yes — strong correlation proves causation', 'No — the correlation must be negative', 'Yes — if the sample has over 100 people'], a: 0, why: 'Correlation does not prove causation; always look for a lurking variable.' },
+  { q: 'When drawing a line of best fit on a scatter graph with one extreme outlier, you should…', opts: ['Ignore the outlier and fit the line through the main cluster', 'Force the line to pass through the outlier', 'Join every point dot-to-dot', 'Always start the line at (0, 0)'], a: 0, why: 'One outlier would tilt the line and ruin predictions for normal values.' }
+]);
+
+quiz($('#avQuiz'), [
+  { q: 'Six salaries are £24k–£32k and the CEO earns £190k. Which average best represents a typical worker?', opts: ['Median', 'Mean', 'Range', 'Sum'], a: 0, why: 'The extreme outlier (£190k) pulls the mean way up, while the median stays unaffected.' },
+  { q: 'In a frequency table with 4 rows and total frequency 25, what do you divide Σ(f × x) by to find the mean?', opts: ['25 (the total frequency Σf)', '4 (the number of rows)', 'The highest frequency', 'The range'], a: 0, why: 'Mean = Σ(f × x) ÷ Σf — always divide by the total frequency.' },
+  { q: 'Class A has mean 72% (range 10%). Class B has mean 72% (range 34%). Which class is more consistent?', opts: ['Class A (smaller range)', 'Class B (larger range)', 'Both are equally consistent', 'You cannot tell without the mode'], a: 0, why: 'A smaller range means the marks are clustered more closely together.' }
+]);
+
+quiz($('#chQuiz'), [
+  { q: 'In an ordered stem-and-leaf diagram with Key: 4 | 3 = 4.3, what value does 6 | 8 represent?', opts: ['6.8', '68', '680', '0.68'], a: 0, why: 'Follow the key: the stem is units and the leaf is tenths, so 6 | 8 = 6.8.' },
+  { q: 'Heights of 80 trees are grouped into 0–2 m, 2–4 m, 4–6 m. Which chart is most suitable?', opts: ['Histogram (bars touching)', 'Bar chart with gaps', 'Scatter graph', 'Pictogram'], a: 0, why: 'Height is continuous grouped data, so touching bars show there are no gaps between intervals.' },
+  { q: 'What is a key advantage of a stem-and-leaf diagram over a grouped histogram?', opts: ['Every individual data value remains visible', 'It never needs a key', 'It shows correlation between two variables', 'Angles always add to 360°'], a: 0, why: 'You keep all raw values, so you can find the exact median and range.' }
+]);
+
+quiz($('#probQuiz'), [
+  { q: 'A spinner has P(Win) = 0.25. If 200 people spin it, what is the expected number of winners?', opts: ['50', '25', '800', '100'], a: 0, why: 'E = P × N = 0.25 × 200 = 50.' },
+  { q: 'A biased die is rolled 500 times instead of 20 times to estimate P(6). Why is 500 better?', opts: ['More trials make the relative frequency closer to the true probability', 'It guarantees P(6) will equal 1/6', 'Expected frequency only works above 100', 'It removes all randomness completely'], a: 0, why: 'Larger sample sizes reduce random variation and give a more reliable estimate.' },
+  { q: 'If P(rain tomorrow) = 0.32, what is P(no rain tomorrow)?', opts: ['0.68', '0.32', '1.32', '0.78'], a: 0, why: 'Complementary events sum to 1: 1 − 0.32 = 0.68.' }
+]);
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', prac: PAGE.key + '-prac', mast: PAGE.key + '-mast' };
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), prac: store.get(KEYS.prac, { sec: [], st: {} }), mast: store.get(KEYS.mast, {}) };
+  if (!MEM.prac.sec) MEM.prac = { sec: [], st: {} };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Endless Practice ---------- */
+const SKILLS = PAGE.codes.flatMap(c => (GEN[c] || []).map((s, i) => ({ t: s.t, f: s.f, id: c + '#' + i, code: c })));
+const qHTML = (Q, name) => Q.opts ? `<div class="seg mq-opts" role="group" data-name="${name}">${Q.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div>` : `<input class="num-in mq-in" id="${name}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Your answer">`;
+const solHTML = Q => `<div class="steps">${steps((Q.sol || []).map(s => Array.isArray(s) ? s : [s, '']))}</div><p class="small" style="margin:.4em 0 0">Answer: <b>${shownAns(Q)}</b></p>`;
+(() => {
+  if (!SKILLS.length) return;
+  let level = 2, cur = null, done = false, pickVal = null;
+  const P = () => PROG.MEM.prac, st = id => (P().st[id] = P().st[id] || [0, 0, 0]);
+  const sel = $('#prSkill');
+  sel.innerHTML = `<option value="">All skills, mixed</option>` + SKILLS.map((s, i) => `<option value="${i}">${s.t}</option>`).join('');
+  const drawSkills = () => {
+    const sec = new Set(P().sec);
+    $('#prSkills').innerHTML = SKILLS.map((s, i) => { const [r, t] = st(s.id); return `<button type="button" class="pr-sk${sec.has(s.id) ? ' sec' : ''}" data-i="${i}">${sec.has(s.id) ? '✓ ' : ''}${s.t}<span>${r}/${t}</span></button>`; }).join('');
+    const n = SKILLS.filter(s => sec.has(s.id)).length;
+    $('#prBar').style.width = (n / SKILLS.length * 100) + '%'; $('#prStat').textContent = `${n} of ${SKILLS.length} skills secure`;
+  };
+  const next = () => {
+    const sec = new Set(P().sec);
+    let i = sel.value === '' ? null : +sel.value;
+    if (i === null) { const open = SKILLS.map((s, k) => k).filter(k => !sec.has(SKILLS[k].id)); i = open.length && Math.random() < .75 ? pick(open) : ri(0, SKILLS.length - 1); }
+    const s = SKILLS[i]; cur = { s, Q: s.f(level) }; done = false; pickVal = null;
+    $('#prTopic').textContent = s.t + ' · ' + ['', 'Starter', 'Core', 'Exam style'][level];
+    $('#prQ').innerHTML = cur.Q.q; $('#prA').innerHTML = qHTML(cur.Q, 'prIn');
+    $('#prFb').textContent = ''; $('#prFb').className = 'fb'; $('#prSol').innerHTML = ''; $('#prCheck').disabled = false;
+    const inp = $('#prIn'); if (inp) { inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done ? next() : check(); } }); }
+  };
+  const check = () => {
+    if (done || !cur) return;
+    const raw = cur.Q.opts ? pickVal : $('#prIn').value; if (raw === null || raw === '') return;
+    const ok = gcheck(cur.Q, raw), a = st(cur.s.id); done = true;
+    a[1]++; if (ok) { a[0]++; a[2]++; } else a[2] = 0;
+    const sec = new Set(P().sec); let newly = false;
+    if (ok && level >= 2 && a[2] >= 3 && !sec.has(cur.s.id)) { sec.add(cur.s.id); newly = true; }
+    PROG.put('prac', { sec: [...sec], st: P().st });
+    const fb = $('#prFb'); fb.className = 'fb ' + (ok ? 'good' : 'bad');
+    fb.textContent = ok ? (newly ? '✓ Correct! Three in a row: skill secure 🎉' : `✓ Correct!${a[2] > 1 ? ' ' + a[2] + ' in a row.' : ''}`) : '✗ Not quite. Here is a worked solution:';
+    if (!ok) $('#prSol').innerHTML = solHTML(cur.Q);
+    if (cur.Q.opts) $$('#prA .mq-opts button').forEach((b, k) => { b.classList.toggle('good', k === cur.Q.a); b.classList.toggle('bad', k === +raw && !ok); });
+    drawSkills(); $('#prNext').focus();
+  };
+  $('#prA').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || done) return; pickVal = b.dataset.k; $$('#prA .mq-opts button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#prCheck').onclick = check; $('#prNext').onclick = next;
+  $('#prLevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; level = +b.dataset.l; $$('#prLevel button').forEach(x => x.classList.toggle('on', x === b)); next(); });
+  sel.onchange = next;
+  $('#prSkills').addEventListener('click', e => { const b = e.target.closest('.pr-sk'); if (!b) return; sel.value = b.dataset.i; next(); $('#prQ').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  window.PRQ = () => cur && cur.Q;
+  PROG.onLoad(drawSkills); drawSkills(); next();
+})();
+
+/* ---------- 8. Mastery test: 10 questions, getting harder ---------- */
+(() => {
+  if (!SKILLS.length) return;
+  const LV = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
+  let QS = [], marked = false;
+  const M = () => PROG.MEM.mast;
+  const make = seed => seeded(seed, () => { let order = []; while (order.length < 10) order = order.concat(shuf(SKILLS.map((s, i) => i))); return LV.map((l, k) => ({ s: SKILLS[order[k]], Q: SKILLS[order[k]].f(l), l })); });
+  const render = () => {
+    if (!M().seed) PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} }));
+    QS = make(M().seed); marked = false; const ans = M().ans || {};
+    $('#mList').innerHTML = QS.map((x, i) => `<div class="mq" data-i="${i}"><div class="mq-h"><span class="mq-n">${i + 1}</span><span class="mq-l">${x.s.t} · ${['', 'Starter', 'Core', 'Exam style'][x.l]}</span><span class="mark" id="mMark${i}"></span></div><div class="mq-q">${x.Q.q}</div><div class="mq-a">${qHTML(x.Q, 'mIn' + i)}</div><div class="mq-sol" id="mSol${i}"></div></div>`).join('');
+    QS.forEach((x, i) => { const v = ans[i]; if (v == null) return; if (x.Q.opts) { const b = $(`#mList .mq[data-i="${i}"] .mq-opts button[data-k="${v}"]`); if (b) b.classList.add('on'); } else $('#mIn' + i).value = v; });
+    $('#mResult').style.display = 'none'; count();
+    $('#mBest').textContent = M().best != null ? `Best so far: ${M().best}%` : 'Not taken yet';
+  };
+  const count = () => { const a = M().ans || {}, n = QS.filter((x, i) => a[i] != null && a[i] !== '').length; $('#mProg').style.width = n * 10 + '%'; $('#mCount').textContent = `${n} / 10 answered`; };
+  const setAns = (i, v) => { const a = Object.assign({}, M().ans || {}); a[i] = v; PROG.put('mast', Object.assign({}, M(), { ans: a })); count(); };
+  $('#mList').addEventListener('input', e => { const m = e.target.id.match(/^mIn(\d+)$/); if (m) setAns(+m[1], e.target.value); });
+  $('#mList').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || marked) return; const i = +b.closest('.mq').dataset.i; $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b)); setAns(i, b.dataset.k); });
+  const mark = () => {
+    marked = true; const a = M().ans || {}; let ok = 0;
+    QS.forEach((x, i) => {
+      const v = a[i], good = v != null && v !== '' && gcheck(x.Q, v); if (good) ok++;
+      const mk = $('#mMark' + i); mk.textContent = good ? '✓' : '✗'; mk.className = 'mark ' + (good ? 'ok' : 'no');
+      $('#mSol' + i).innerHTML = good ? '' : solHTML(x.Q);
+      if (x.Q.opts) $$(`#mList .mq[data-i="${i}"] .mq-opts button`).forEach((b, k) => { b.classList.toggle('good', k === x.Q.a); b.classList.toggle('bad', String(k) === String(v) && !good); });
+    });
+    const pct = ok * 10, best = Math.max(pct, M().best || 0);
+    PROG.put('mast', Object.assign({}, M(), { last: pct, best }));
+    const msg = pct >= 90 ? 'Outstanding: you have mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 70 ? 'Great work. Study the worked solutions for the ones you missed, then try a new test.' : pct >= 50 ? 'Good effort. Use Practice on the skills you dropped, then try a new test.' : 'Keep going! Work through the models and Practice above, then try again.';
+    const R2 = $('#mResult'); R2.style.display = ''; R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / 10 (${pct}%)</h3><p style="margin:.4em 0 0">${msg}</p>`;
+    $('#mBest').textContent = `Best so far: ${best}%`; R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  window.MQ = () => QS.map(x => x.Q);
+  $('#mCheck').onclick = mark;
+  $('#mNew').onclick = () => { PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} })); render(); $('#mastery').scrollIntoView({ behavior: 'smooth' }); };
+  PROG.onLoad(render); render();
+})();
+
+$('#chipCards').textContent = SKILLS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

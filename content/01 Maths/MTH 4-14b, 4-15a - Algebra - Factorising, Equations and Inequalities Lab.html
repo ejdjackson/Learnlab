@@ -1,0 +1,2061 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factorising, Equations and Inequalities Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#ae3ec9; --accent-soft:#f8f0fc; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --x:#1c7ed6; --one:#e67700; --x2:#ae3ec9; --muted:var(--ink-2); --sunk:var(--surface-2);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(70,20,90,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#e599f7; --accent-soft:#341240; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --x:#74c0fc; --one:#ffc078; --x2:#e599f7;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#e599f7; --accent-soft:#341240; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --x:#74c0fc; --one:#ffc078; --x2:#e599f7;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#f8f0fc 0%,#eebefa 18%,#be4bdb 45%,#862e9c 72%,#2b0836 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(2rem,5.5vw,3.7rem);margin:0 0 .18em;letter-spacing:-.03em;max-width:780px}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:640px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.02rem}
+.hero-art{position:absolute;right:-35px;bottom:-55px;width:410px;opacity:.92;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.14;right:-150px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+@keyframes heroBeam{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
+@keyframes heroBox{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes heroPulse{0%,100%{opacity:.35}50%{opacity:.85}}
+.hero-beam{transform-origin:225px 262px;animation:heroBeam 5.4s ease-in-out infinite}
+.hero-box{animation:heroBox 4.6s ease-in-out infinite}
+.hero-pulse{animation:heroPulse 3.6s ease-in-out infinite}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+@media (max-width:520px){.card{padding:15px}}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+.grid2>*{min-width:0}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+:root[data-theme="dark"] .btn.primary{color:#2b0836}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#2b0836}}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Separated bordered .seg buttons */
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap;max-width:100%}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.35em}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean,ol.clean{margin:0;padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.25em 0}
+
+/* Sliders & Steppers */
+input[type=range]{width:100%;accent-color:var(--accent)}
+.slider{margin:6px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:3px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Maths Lab components */
+.alg{font-family:var(--mono);font-weight:700;overflow-wrap:anywhere}
+.v{color:var(--x)} .v2{color:var(--x2)} .k{color:var(--one)}
+.model{background:var(--surface-2);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.model h3{margin:0;font-size:1.02rem}
+.notes{display:grid;gap:12px;align-content:start;min-width:0}
+.notes p{margin:0}
+.watch{border-left:4px solid var(--bad);padding:10px 14px;background:var(--bad-soft);border-radius:0 12px 12px 0;font-size:.94rem}
+.watch b:first-child{color:var(--bad)}
+.tip{border-left:4px solid var(--good);padding:10px 14px;background:var(--good-soft);border-radius:0 12px 12px 0;font-size:.94rem}
+.tip b:first-child{color:var(--good)}
+.scroll{overflow-x:auto;max-width:100%}
+.scroll svg{display:block;max-width:100%;height:auto}
+.steps{display:grid;gap:6px;font-family:var(--mono);font-size:.98rem;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
+.steps .why{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink-2);font-size:.84rem}
+.big{font-family:var(--mono);font-size:clamp(1.3rem,4.6vw,1.95rem);font-weight:750;letter-spacing:.01em;overflow-wrap:anywhere}
+.result{font-family:var(--mono);font-size:1.18rem;font-weight:700;overflow-wrap:anywhere}
+.num-in{font:inherit;width:140px;max-width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.model select,.model input[type=text],.model input[type=number]{font:inherit;font-family:var(--mono);padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-width:0}
+.stat .n{font-size:1.25rem;font-weight:800;color:var(--accent);line-height:1.15;font-family:var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat .l{font-size:.8rem;color:var(--ink-2);margin-top:2px}
+.badge{display:inline-block;font-size:.76rem;font-weight:800;border-radius:6px;padding:3px 9px}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.ok{color:var(--good);font-weight:700}
+.no{color:var(--bad);font-weight:700}
+
+/* Factor chips & step walkthrough cards */
+.fac-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fac-chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 12px;font-family:var(--mono);font-weight:700;font-size:.9rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.fac-chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.fac-chip.hcf{border-color:var(--good)}
+.fac-chip.hcf.on{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.fac-chip small{font-family:system-ui,sans-serif;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+
+.ms-pills{display:flex;gap:6px;flex-wrap:wrap}
+.ms-pill{border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:5px 11px;font-size:.82rem;font-weight:700;cursor:pointer}
+.ms-pill.done{border-color:var(--good);color:var(--good);background:var(--good-soft)}
+.ms-pill.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.ms-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.ms-step{padding:8px 11px;border-radius:9px;background:var(--surface-2);border-left:3px solid var(--accent)}
+.ms-step.good{border-left-color:var(--good);background:var(--good-soft)}
+.ms-step.warn{border-left-color:var(--bad);background:var(--bad-soft)}
+.ms-step .st-title{font-size:.78rem;font-weight:800;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em}
+.ms-step .st-math{font-family:var(--mono);font-size:1rem;font-weight:700;margin-top:2px;overflow-wrap:anywhere}
+.ms-step .st-note{font-size:.86rem;color:var(--ink-2);margin-top:2px}
+
+table.kw{width:100%;border-collapse:collapse;font-size:.9rem}
+table.kw th,table.kw td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.kw th{color:var(--ink-2);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+table.kw tr:last-child td{border-bottom:0}
+
+/* Quick check rows */
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item p{margin:0;flex:1 1 250px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Typed practice list */
+.pq-list{display:grid;gap:10px}
+.pq{display:grid;grid-template-columns:minmax(0,1fr) 170px 28px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media (max-width:560px){.pq{grid-template-columns:minmax(0,1fr) 28px}.pq label{grid-column:1/-1}}
+.pq input{font-family:var(--mono);font-size:1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.mark{font-weight:800;text-align:center}
+.mark.ok{color:var(--good)} .mark.no{color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Endless Practice & Mastery */
+.pr-box{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
+.pr-q{font-size:1.1rem;font-weight:600;margin:6px 0 4px;line-height:1.5;overflow-wrap:anywhere}
+.pr-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pr-sk{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.84rem;cursor:pointer}
+.pr-sk span{margin-left:6px;color:var(--ink-2);font-family:var(--mono);font-size:.78rem}
+.pr-sk.sec{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface));font-weight:600}
+.mq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.mq-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mq-n{font-family:var(--mono);font-weight:800;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:2px 8px}
+.mq-l{font-size:.8rem;color:var(--ink-2);flex:1;min-width:0}
+.mq-q{line-height:1.5;overflow-wrap:anywhere}
+.mq-a{margin-top:8px}
+.mq-in{width:min(240px,100%)}
+.mq-opts button.good{background:var(--good);border-color:var(--good);color:#fff}
+.mq-opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.mq-sol .steps,#prSol .steps{margin-top:8px}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2/S3 Maths · Fourth Level · Algebra</div>
+    <h1>Factorising, Equations and Inequalities</h1>
+    <p class="sub">Factorise expressions completely by pulling out the highest common factor, balance equations with unknowns on both sides, solve and plot linear inequalities on a number line, and translate real-life word problems into algebra.</p>
+    <div class="chips">
+      <span class="chip"><b>12x + 18</b> = 6(2x + 3)</span>
+      <span class="chip"><b>5x + 3 = 2x + 15</b></span>
+      <span class="chip"><b>x &lt; 5</b> ○ vs <b>x ≤ 5</b> ●</span>
+      <span class="chip"><b id="chipCards"></b> practice skills</span>
+      <span class="chip"><b>10</b>-question mastery test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 420 400" aria-hidden="true">
+    <!-- Factorising area box (top) -->
+    <g class="hero-box" fill="none" stroke="#fff">
+      <rect x="148" y="64" width="128" height="72" rx="6" fill="#fff" fill-opacity=".14" stroke-width="2.5" opacity=".85"/>
+      <rect x="276" y="64" width="92" height="72" rx="6" fill="#fff" fill-opacity=".09" stroke-width="2.5" opacity=".85"/>
+      <g fill="#fff" stroke="none" font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="800" text-anchor="middle">
+        <text x="128" y="106" font-size="22" opacity=".92">6</text>
+        <text x="212" y="54" font-size="18" opacity=".88">2x</text>
+        <text x="322" y="54" font-size="18" opacity=".88">+ 3</text>
+        <text x="212" y="108" font-size="22" opacity=".95">12x</text>
+        <text x="322" y="108" font-size="22" opacity=".95">+ 18</text>
+      </g>
+    </g>
+    <!-- Balance scale (middle/bottom) -->
+    <g fill="none" stroke="#fff">
+      <polygon points="225,268 196,336 254,336" fill="#fff" fill-opacity=".16" stroke-width="2.5" opacity=".82"/>
+      <line x1="168" y1="336" x2="282" y2="336" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+      <g class="hero-beam">
+        <line x1="108" y1="262" x2="342" y2="262" stroke-width="4.5" stroke-linecap="round" opacity=".92"/>
+        <circle cx="225" cy="262" r="7" fill="#f8f0fc" stroke="#2b0836" stroke-width="2.5"/>
+        <!-- Left pan -->
+        <line x1="126" y1="262" x2="126" y2="232" stroke-width="2" opacity=".7"/>
+        <rect x="76" y="198" width="100" height="34" rx="9" fill="#fff" fill-opacity=".18" stroke-width="2.2" opacity=".9"/>
+        <text x="126" y="221" fill="#fff" stroke="none" font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="800" font-size="18" text-anchor="middle">5x + 3</text>
+        <!-- Right pan -->
+        <line x1="324" y1="262" x2="324" y2="232" stroke-width="2" opacity=".7"/>
+        <rect x="274" y="198" width="100" height="34" rx="9" fill="#fff" fill-opacity=".18" stroke-width="2.2" opacity=".9"/>
+        <text x="324" y="221" fill="#fff" stroke="none" font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="800" font-size="18" text-anchor="middle">2x + 15</text>
+      </g>
+      <!-- Number line accent -->
+      <line x1="90" y1="368" x2="360" y2="368" stroke-width="2.2" opacity=".4"/>
+      <line class="hero-pulse" x1="215" y1="368" x2="346" y2="368" stroke-width="5" stroke-linecap="round"/>
+      <polygon class="hero-pulse" points="354,368 340,360 340,376" fill="#fff" stroke="none"/>
+      <circle cx="215" cy="368" r="7" fill="#fff" stroke="#2b0836" stroke-width="2.5"/>
+    </g>
+  </svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#factorising">1 · Factorising</a>
+    <a href="#equations">2 · Equations</a>
+    <a href="#inequalities">3 · Inequalities</a>
+    <a href="#wordprobs">4 · Word problems</a>
+    <a href="#practice">5 · Check yourself</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#pract">7 · Practice</a>
+    <a href="#mastery">8 · Mastery test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 FACTORISING -->
+<section class="topic" id="factorising">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Common factors and factorising</h2></div>
+  <div class="tags"><span class="tag">MTH 4-14b</span></div>
+  <p class="lead"><b>Factorising</b> is the exact opposite of expanding brackets: we put brackets <em>back in</em> by taking out the <b>highest common factor (HCF)</b> of every term. Think of it as finding the greatest possible height of a rectangle made from two area pieces.</p>
+
+  <div class="card">
+    <h3>Area-model factoriser</h3>
+    <div class="grid2">
+      <div class="model">
+        <div class="row" style="justify-content:space-between">
+          <div class="seg" id="facPresets" role="group" aria-label="Example expressions">
+            <button type="button" data-a="12" data-b="18" data-s="1" class="on">12x + 18</button>
+            <button type="button" data-a="15" data-b="20" data-s="-1">15x − 20</button>
+            <button type="button" data-a="8" data-b="12" data-s="1">8x + 12</button>
+            <button type="button" data-a="4" data-b="4" data-s="1">4x + 4</button>
+            <button type="button" data-a="7" data-b="11" data-s="1">7x + 11</button>
+          </div>
+          <div class="seg" id="facSign" role="group" aria-label="Sign between terms">
+            <button type="button" data-s="1" class="on">Ax + B</button>
+            <button type="button" data-s="-1">Ax − B</button>
+          </div>
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Coefficient of x (A)</span><b id="facAv">12</b></div>
+          <input type="range" id="facA" min="2" max="24" step="1" value="12">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Constant term (B)</span><b id="facBv">18</b></div>
+          <input type="range" id="facB" min="2" max="36" step="1" value="18">
+        </div>
+        <div>
+          <div class="small muted" style="margin-bottom:6px">Common factors of <span class="alg" id="facPair">12 and 18</span> — click any factor to compare partial vs complete factorising:</div>
+          <div class="fac-chips" id="facChips"></div>
+        </div>
+        <div class="scroll"><svg id="facSvg" viewBox="0 0 480 185" width="100%" role="img" aria-label="Area model showing factorising into height times width"></svg></div>
+        <div id="facBadge"></div>
+        <div class="steps" id="facSteps"></div>
+      </div>
+      <div class="notes">
+        <div class="info">
+          <h3>How to factorise completely</h3>
+          <ol class="clean">
+            <li>Find the <b>HCF</b> of the numbers (e.g. for <span class="alg">12x + 18</span>, common factors are 1, 2, 3, <b>6</b> → HCF is <b>6</b>).</li>
+            <li>Check if every term also shares a <b>common letter</b> (e.g. in <span class="alg">6x² + 9x</span>, both terms have an <span class="alg">x</span>, so HCF = <span class="alg">3x</span>).</li>
+            <li>Write the HCF outside the bracket and divide each term by it to get what goes inside.</li>
+            <li><b>Always check by expanding back!</b></li>
+          </ol>
+        </div>
+        <div class="info">
+          <h3>Taking out a letter factor</h3>
+          <ul class="clean">
+            <li><span class="alg">x² + 5x = x(x + 5)</span> <span class="muted small">(common factor is x)</span></li>
+            <li><span class="alg">6x² − 9x = 3x(2x − 3)</span> <span class="muted small">(number HCF 3 and letter x)</span></li>
+            <li><span class="alg">4ab + 6a = 2a(2b + 3)</span> <span class="muted small">(both terms contain 2a)</span></li>
+          </ul>
+        </div>
+        <div class="watch"><b>Watch out — factorise completely!</b> Writing <span class="alg">12x + 18 = 2(6x + 9)</span> is only <em>partially</em> factorised because 6 and 9 still share a factor of 3. Always take out the <b>HCF</b>: <span class="alg">6(2x + 3)</span>. Also never drop a <span class="alg">1</span>: <span class="alg">4x + 4 = 4(x + 1)</span>, <b>not</b> <span class="alg">4(x)</span>!</div>
+        <div class="tip"><b>Quick self-check:</b> Look at the terms left inside your bracket. If they still share any factor bigger than 1 (or any letter), you haven't finished yet!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="facQuiz"></div>
+  </div>
+</section>
+
+<!-- 2 EQUATIONS WITH LETTERS ON BOTH SIDES -->
+<section class="topic" id="equations">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Solving equations with letters on both sides</h2></div>
+  <div class="tags"><span class="tag">MTH 4-15a</span></div>
+  <p class="lead">An equation is a <b>balanced scale</b>: whatever you do to one side, you must do to the exact same amount on the other side. When the letter appears on both sides, collect all the <span class="alg">x</span> terms onto one side first — removing the <b>smaller</b> <span class="alg">x</span> term keeps things positive and tidy.</p>
+
+  <div class="card">
+    <h3>Stepped balance-scale solver</h3>
+    <div class="grid2">
+      <div class="model">
+        <div class="seg" id="eqMode" role="group" aria-label="Equation type">
+          <button type="button" data-m="both" class="on">Letters on both sides (ax + b = cx + d)</button>
+          <button type="button" data-m="br">With brackets (a(x + b) = c)</button>
+        </div>
+
+        <div id="eqControlsBoth">
+          <div class="slider">
+            <div class="sl-head"><span>Left x-term (a)</span><b id="eqAv">5x</b></div>
+            <input type="range" id="eqA" min="1" max="9" step="1" value="5">
+          </div>
+          <div class="slider">
+            <div class="sl-head"><span>Left constant (b)</span><b id="eqBv">+3</b></div>
+            <input type="range" id="eqB" min="-12" max="15" step="1" value="3">
+          </div>
+          <div class="slider">
+            <div class="sl-head"><span>Right x-term (c)</span><b id="eqCv">2x</b></div>
+            <input type="range" id="eqC" min="1" max="8" step="1" value="2">
+          </div>
+          <div class="slider">
+            <div class="sl-head"><span>Right constant (d)</span><b id="eqDv">+15</b></div>
+            <input type="range" id="eqD" min="-12" max="24" step="1" value="15">
+          </div>
+        </div>
+
+        <div id="eqControlsBr" style="display:none">
+          <div class="slider">
+            <div class="sl-head"><span>Multiplier outside bracket (a)</span><b id="eqBrAv">3</b></div>
+            <input type="range" id="eqBrA" min="2" max="8" step="1" value="3">
+          </div>
+          <div class="slider">
+            <div class="sl-head"><span>Constant inside bracket (b)</span><b id="eqBrBv">+4</b></div>
+            <input type="range" id="eqBrB" min="-8" max="10" step="1" value="4">
+          </div>
+          <div class="slider">
+            <div class="sl-head"><span>Right-hand side (c)</span><b id="eqBrCv">27</b></div>
+            <input type="range" id="eqBrC" min="-18" max="48" step="1" value="27">
+          </div>
+        </div>
+
+        <div class="scroll"><svg id="eqSvg" viewBox="0 0 500 220" width="100%" role="img" aria-label="Balance scale showing each step of solving the equation"></svg></div>
+        <div class="ms-pills" id="eqPills"></div>
+        <div class="ms-card" id="eqCard"></div>
+        <div class="row">
+          <button type="button" class="btn" id="eqPrev">◀ Previous</button>
+          <button type="button" class="btn primary" id="eqNext">Next step ▶</button>
+          <button type="button" class="btn" id="eqAll">Show all steps</button>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="info">
+          <h3>Four-step balance strategy</h3>
+          <ol class="clean">
+            <li><b>Expand</b> any brackets first (e.g. <span class="alg">3(x + 4) = 3x + 12</span>).</li>
+            <li><b>Remove the smaller x-term</b> from both sides so <span class="alg">x</span> appears on only one side.</li>
+            <li><b>Undo the constant</b> (add or subtract) to isolate the <span class="alg">x</span> term.</li>
+            <li><b>Divide</b> by the coefficient of <span class="alg">x</span>, then <b>check</b> by substituting back into the original equation!</li>
+          </ol>
+        </div>
+        <div class="watch"><b>Watch out — subtracting a negative:</b> If your equation is <span class="alg">6x − 5 = 2x + 11</span>, after taking <span class="alg">2x</span> from both sides you have <span class="alg">4x − 5 = 11</span>. To undo <span class="alg">− 5</span>, <b>add 5</b> to both sides (<span class="alg">4x = 16</span>), don't subtract!</div>
+        <div class="tip"><b>Always check!</b> Substitute your answer back into both sides of the original equation. For <span class="alg">5x + 3 = 2x + 15</span> with <span class="alg">x = 4</span>: LHS = <span class="alg">5(4) + 3 = 23</span>, RHS = <span class="alg">2(4) + 15 = 23</span>. Both sides match ✓</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="eqQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 INEQUALITIES -->
+<section class="topic" id="inequalities">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Solving linear inequalities</h2></div>
+  <div class="tags"><span class="tag">MTH 4-15a</span></div>
+  <p class="lead">An <b>inequality</b> compares two expressions using <span class="alg">&lt;</span> (less than), <span class="alg">≤</span> (less than or equal to), <span class="alg">&gt;</span> (greater than) or <span class="alg">≥</span> (greater than or equal to). Instead of a single solution, an inequality has a <b>whole range of solutions</b> that we can plot on a number line.</p>
+
+  <div class="card">
+    <h3>Inequality solver &amp; number-line plotter</h3>
+    <div class="grid2">
+      <div class="model">
+        <div class="row" style="justify-content:space-between">
+          <div class="seg" id="inqSign" role="group" aria-label="Inequality symbol">
+            <button type="button" data-op="<" class="on">&lt; less than</button>
+            <button type="button" data-op="≤">≤ at most</button>
+            <button type="button" data-op=">">&gt; greater than</button>
+            <button type="button" data-op="≥">≥ at least</button>
+          </div>
+          <button type="button" class="btn" id="inqNegPreset">⚠ Try negative x (−2x + 3 ≤ 11)</button>
+        </div>
+
+        <div class="slider">
+          <div class="sl-head"><span>Coefficient of x (a)</span><b id="inqAv">3</b></div>
+          <input type="range" id="inqA" min="-6" max="6" step="1" value="3">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Constant added (b)</span><b id="inqBv">−4</b></div>
+          <input type="range" id="inqB" min="-12" max="12" step="1" value="-4">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Right-hand side (c)</span><b id="inqCv">11</b></div>
+          <input type="range" id="inqC" min="-12" max="20" step="1" value="11">
+        </div>
+
+        <div class="scroll"><svg id="inqSvg" viewBox="0 0 500 135" width="100%" role="img" aria-label="Number line plotting the inequality solution"></svg></div>
+        <div id="inqBadge"></div>
+        <div class="steps" id="inqSteps"></div>
+        <div id="inqNegAlert" style="display:none"></div>
+      </div>
+
+      <div class="notes">
+        <div class="info">
+          <h3>Reading circles on a number line</h3>
+          <ul class="clean">
+            <li><b>Open circle ○</b> means <b>strictly</b> <span class="alg">&lt;</span> or <span class="alg">&gt;</span> — the boundary number is <b>NOT</b> included.</li>
+            <li><b>Filled circle ●</b> means <span class="alg">≤</span> or <span class="alg">≥</span> — the boundary number <b>IS</b> included.</li>
+            <li>Arrow pointing <b>left ←</b> means smaller values (<span class="alg">&lt;</span>, <span class="alg">≤</span>); arrow pointing <b>right →</b> means larger values (<span class="alg">&gt;</span>, <span class="alg">≥</span>).</li>
+          </ul>
+        </div>
+        <div class="watch"><b>Golden watch-out — dividing by a negative!</b> Whenever you multiply or divide both sides of an inequality by a <b>negative number</b>, you <b>must reverse the inequality sign</b>!<br>
+        Why? We know <span class="alg">2 &lt; 5</span>. Multiply both sides by <span class="alg">−1</span>: <span class="alg">−2</span> is <em>greater</em> than <span class="alg">−5</span>, so <span class="alg">−2 &gt; −5</span>!</div>
+        <div class="tip"><b>Alternative safe route:</b> If you have <span class="alg">−2x + 3 ≤ 11</span>, add <span class="alg">2x</span> to both sides to make <span class="alg">x</span> positive: <span class="alg">3 ≤ 11 + 2x</span> → <span class="alg">−8 ≤ 2x</span> → <span class="alg">−4 ≤ x</span>, which is the exact same as <span class="alg">x ≥ −4</span>!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="ineqQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 FORMING EQUATIONS & INEQUALITIES FROM WORD PROBLEMS -->
+<section class="topic" id="wordprobs">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Forming equations and inequalities from word problems</h2></div>
+  <div class="tags"><span class="tag">MTH 4-15a</span></div>
+  <p class="lead">In exam questions, you rarely start with a ready-made equation. You need to choose a letter for the unknown, translate the English clues into an equation or inequality, solve it, and then answer in context.</p>
+
+  <div class="card">
+    <h3>4-scenario algebra translator</h3>
+    <div class="grid2">
+      <div class="model">
+        <div class="seg" id="wpScen" role="group" aria-label="Choose a word problem scenario">
+          <button type="button" data-i="0" class="on">📐 Rectangle perimeter</button>
+          <button type="button" data-i="1">🔢 Consecutive numbers</button>
+          <button type="button" data-i="2">🎂 Age puzzle</button>
+          <button type="button" data-i="3">💷 Budget inequality</button>
+        </div>
+        <div class="info" id="wpBrief"></div>
+        <div class="scroll"><svg id="wpSvg" viewBox="0 0 500 185" width="100%" role="img" aria-label="Diagram illustrating the word problem"></svg></div>
+        <div class="ms-pills" id="wpPills"></div>
+        <div class="ms-card" id="wpCard"></div>
+        <div class="row">
+          <button type="button" class="btn" id="wpPrev">◀ Previous</button>
+          <button type="button" class="btn primary" id="wpNext">Next step ▶</button>
+          <button type="button" class="btn" id="wpAll">Show all steps</button>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="info">
+          <h3>English → Algebra dictionary</h3>
+          <table class="kw">
+            <thead><tr><th>English phrase</th><th>Symbol</th></tr></thead>
+            <tbody>
+              <tr><td>is, equals, gives, total of</td><td class="alg">=</td></tr>
+              <tr><td>less than, fewer than, under</td><td class="alg">&lt;</td></tr>
+              <tr><td>at most, no more than, up to, budget of</td><td class="alg">≤</td></tr>
+              <tr><td>more than, greater than, over, exceeds</td><td class="alg">&gt;</td></tr>
+              <tr><td>at least, minimum of, no fewer than</td><td class="alg">≥</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="watch"><b>Watch out — whole-number answers!</b> If a budget inequality gives <span class="alg">t ≤ 7.166…</span> tickets, you cannot buy 0.166 of a ticket and 8 tickets would go <em>over</em> budget. So the maximum is <b>7 tickets</b> (round down). Conversely, if you need <span class="alg">n ≥ 4.2</span> boxes, you must buy <b>5 boxes</b> (round up)!</div>
+        <div class="tip"><b>Answer the question asked:</b> If the problem asks for the <em>length</em> of the rectangle and you found <span class="alg">x = 6</span>, don't stop there — substitute into <span class="alg">2x + 3</span> to give <span class="alg">15 cm</span>!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="wpQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 CHECK YOURSELF -->
+<section class="topic" id="practice">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Check yourself</h2></div>
+  <p class="lead">Twelve mixed questions covering factorising, solving equations, inequalities and word problems. For inequalities you can type <span class="alg">&lt;=</span> for <span class="alg">≤</span> and <span class="alg">&gt;=</span> for <span class="alg">≥</span>. Type your answers and press <b>Mark my answers</b>.</p>
+  <div class="card" id="qz"></div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level numeracy and mathematics benchmarks. Tick each one when you can do it confidently. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 ENDLESS PRACTICE -->
+<section class="topic" id="pract">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Practice: endless questions</h2></div>
+  <p class="lead">Every question generates fresh numbers, so you can practise as long as you like. Pick a skill (or leave it on mixed) and choose a level. Get <b>3 right in a row</b> at Core or Exam style level and that skill is marked <b>secure ✓</b>. Get one wrong and you'll see a full worked solution.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;gap:10px">
+      <select id="prSkill" aria-label="Skill"></select>
+      <div class="seg" id="prLevel" role="group" aria-label="Level"><button type="button" data-l="1">Starter</button><button type="button" data-l="2" class="on">Core</button><button type="button" data-l="3">Exam style</button></div>
+    </div>
+    <div class="pr-box">
+      <div class="small muted" id="prTopic"></div>
+      <div class="pr-q" id="prQ" aria-live="polite"></div>
+      <div class="row" style="margin-top:8px"><div id="prA"></div><button class="btn primary" type="button" id="prCheck">Check</button><button class="btn" type="button" id="prNext">Next question ▶</button></div>
+      <div class="fb" id="prFb" aria-live="polite"></div>
+      <div id="prSol"></div>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="prBar" style="width:0"></i></div>
+    <div class="small muted" id="prStat" style="margin-top:6px"></div>
+    <div class="pr-skills" id="prSkills"></div>
+  </div>
+</section>
+
+<!-- 8 MASTERY TEST -->
+<section class="topic" id="mastery">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Mastery test</h2></div>
+  <p class="lead">Ten exam-style questions that get harder as you go, mixing every skill on this page. Work them out on paper, type or select your answers, then press <b>Mark my test</b>. Your best score is saved. <b>New test</b> gives you fresh numbers.</p>
+  <div class="card" id="mList"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="mProg" style="width:0"></i></div>
+    <span class="small" id="mCount"></span>
+    <button class="btn primary" id="mCheck" type="button">Mark my test</button>
+    <button class="btn" id="mNew" type="button">🔄 New test</button>
+    <span class="small muted" id="mBest"></span>
+  </div>
+  <div class="card" id="mResult" style="display:none"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> MTH 4-14b: factorising algebraic expressions using a common factor · MTH 4-15a: solving linear equations (including unknowns on both sides and brackets), solving and representing linear inequalities, and forming equations/inequalities from context.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Numeracy and Mathematics</i> (Fourth Level).</p>
+    <p>S2/S3 Maths · Fourth Level Algebra · Related pages: <a href="MTH 3-13a, 3-14a, 3-15a, 3-15b - Algebra - Sequences, Expressions and Equations Lab.html" class="otherlink" data-file="MTH 3-13a, 3-14a, 3-15a, 3-15b - Algebra - Sequences, Expressions and Equations Lab.html">Sequences, Expressions and Equations</a> · <a href="MTH 4-13b, 4-13c, 4-13d - Algebra - Gradient and Straight Lines Lab.html" class="otherlink" data-file="MTH 4-13b, 4-13c, 4-13d - Algebra - Gradient and Straight Lines Lab.html">Gradient and Straight Lines</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Maths helpers ---------- */
+const byId = id => document.getElementById(id);
+const mcss = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const neg = n => n < 0 ? '−' + Math.abs(n) : String(n);
+const br = n => n < 0 ? '(' + neg(n) + ')' : String(n);
+const rnd = (x, dp) => { const f = Math.pow(10, dp); return Math.round((x + Number.EPSILON) * f) / f; };
+const mnf = (x, dp) => (dp === undefined ? String(rnd(x, 6)) : x.toFixed(dp)).replace('-', '−');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const onDraw = fn => onTheme(fn);
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+/* Typed practice normaliser (supports <=, >=, fractions, x = val) */
+const _norm = s => s.toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/×|\*/g, 'x').replace(/\^(\d)/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).replace(/£/g, '').replace(/,(?=\d{3}\b)/g, '').replace(/^[a-z]=(?=-?[\d./]+$)/, '').replace(/\.00$/, '');
+const _units = s => s.replace(/(%|cm²|cm³|m²|m³|mm²|km\/h|mph|cm|mm|km|kg|miles|mins|minutes|min|hours|hrs|hr|h|°|degrees|ml|litres|l|g|m|p|tickets|boxes|years)$/, '');
+
+function practice(id, qs) {
+  const el = byId(id);
+  el.innerHTML = `<div class="pq-list">${qs.map((q, i) => `<div class="pq"><label for="${id}q${i}">${i + 1}. ${q[0]}</label><input id="${id}q${i}" autocomplete="off" spellcheck="false" autocapitalize="off"><span class="mark" id="${id}m${i}"></span></div>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="${id}mark">Mark my answers</button><button class="btn" type="button" id="${id}show">Show answers</button><button class="btn" type="button" id="${id}clr">Clear</button><span class="fb" id="${id}score" aria-live="polite"></span></div>`;
+  const accept = qs.map(q => q[1].map(_norm));
+  byId(id + 'mark').onclick = () => {
+    let s = 0;
+    qs.forEach((q, i) => {
+      const v = _norm(byId(id + 'q' + i).value);
+      const ok = !!v && (accept[i].includes(v) || accept[i].includes(_units(v)));
+      if (ok) s++;
+      const m = byId(id + 'm' + i);
+      m.textContent = v ? (ok ? '✓' : '✗') : '';
+      m.className = 'mark ' + (ok ? 'ok' : 'no');
+    });
+    const n = qs.length, sc = byId(id + 'score');
+    sc.className = 'fb ' + (s >= n * 0.6 ? 'good' : 'bad');
+    sc.textContent = `${s} / ${n} · ` + (s >= n * 0.9 ? 'Secure: well done!' : s >= n * 0.6 ? 'Nearly there: revisit the ones you missed.' : 'Work back through the models above.');
+  };
+  byId(id + 'show').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = q[1][0].replace(/-/g, '−'); });
+  byId(id + 'clr').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = ''; byId(id + 'score').textContent = ''; });
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+quiz = (function (orig) {
+  const seed = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const mix = it => {
+    let h = seed(it.q), idx = it.opts.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    if (idx[0] === it.a && idx.length > 1) idx.push(idx.shift());
+    return Object.assign({}, it, { opts: idx.map(i => it.opts[i]), a: idx.indexOf(it.a) });
+  };
+  return function (el, items) { return orig(el, items.every(it => it.a === 0) ? items.map(mix) : items); };
+})(quiz);
+
+const PAGE = {"key": "maths-4-eq", "name": "S2/S3 Maths Factorising, Equations and Inequalities Lab", "file": "maths-4-eq-progress.json", "topic": "factorising, equations and inequalities", "emoji": "⚖️", "codes": ["MTH 4-14b", "MTH 4-15a"], "links": {}};
+const PAGE_CHECK = [
+  ['I can find the highest common factor (HCF) of numerical and algebraic terms.', 'MTH 4-14b'],
+  ['I can factorise linear expressions completely by taking out the highest common factor (e.g. 12x + 18 = 6(2x + 3)).', 'MTH 4-14b'],
+  ['I can factorise expressions with a common letter factor (e.g. x² + 5x = x(x + 5) and 6x² − 9x = 3x(2x − 3)).', 'MTH 4-14b'],
+  ['I can solve linear equations with the unknown on both sides (e.g. 5x + 3 = 2x + 15).', 'MTH 4-15a'],
+  ['I can solve linear equations involving brackets and fractions.', 'MTH 4-15a'],
+  ['I can solve linear inequalities and reverse the sign when multiplying or dividing by a negative.', 'MTH 4-15a'],
+  ['I can represent and read inequalities on a number line using open (○) and filled (●) circles.', 'MTH 4-15a'],
+  ['I can form and solve equations and inequalities from real-life and geometric word problems.', 'MTH 4-15a']
+];
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Expression & Question Generator Engine ---------- */
+const GEN = {};
+let _rand = Math.random;
+const ri = (a, b) => a + Math.floor(_rand() * (b - a + 1));
+const pick = arr => arr[Math.floor(_rand() * arr.length)];
+const shuf = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(_rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const seeded = (seed, fn) => { let s = (seed >>> 0) || 1; const old = _rand; _rand = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; try { return fn(); } finally { _rand = old; } };
+const ns = x => mnf(rnd(x, 6));
+const choice = (q, right, wrong, sol) => { const o = shuf([right, ...wrong]); return { q, opts: o, a: o.indexOf(right), sol }; };
+const _num = s => { s = String(s).replace(/[−–]/g, '-').replace(/[£,\s]/g, ''); const f = s.match(/^(-?\d+)\/(\d+)$/); if (f) return +f[1] / +f[2]; return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; };
+
+const term = (c, v, first) => { if (c === 0) return ''; const m = Math.abs(c), cs = v ? (m === 1 ? '' : m) + v : String(m); return first ? (c < 0 ? '−' : '') + cs : (c < 0 ? ' − ' : ' + ') + cs; };
+const expr = list => { let out = '', f = true; list.forEach(([c, v]) => { const t = term(c, v, f); if (t) { out += t; f = false; } }); return out || '0'; };
+
+function algFn(str, vars) {
+  let s = String(str).toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3');
+  if (!s || !/^[0-9a-z+\-*/^().]+$/.test(s)) return null;
+  if ([...s].some(c => /[a-z]/.test(c) && !vars.includes(c))) return null;
+  s = s.replace(/(\d|[a-z]|\))(?=[a-z(])/g, '$1*').replace(/\)(?=\d)/g, ')*');
+  s = s.replace(/([a-z]|\d+(?:\.\d+)?)\^(\d)/g, '($1**$2)');
+  if (s.includes('^')) return null;
+  s = s.replace(/[a-z]/g, c => `V.${c}`);
+  try { const f = new Function('V', `return (${s});`); f(Object.fromEntries([...vars].map(c => [c, 1.3]))); return f; } catch (e) { return null; }
+}
+const algTerms = s => { s = String(s).replace(/\s+/g, '').replace(/[−–]/g, '-'); let d = 0, n = 1; [...s].forEach((c, i) => { if (c === '(') d++; else if (c === ')') d--; else if ((c === '+' || c === '-') && d === 0 && i > 0 && !/[(*/^+\-]/.test(s[i - 1])) n++; }); return n; };
+function algSame(raw, ans, o) {
+  const v = (o && o.vars) || 'x', f = algFn(raw, v), g = algFn(ans, v); if (!f || !g) return false;
+  if (o && o.nob && /[()]/.test(raw)) return false;
+  if (o && o.terms && algTerms(raw) > o.terms) return false;
+  for (let k = 0; k < 4; k++) { const V = Object.fromEntries([...v].map(c => [c, Math.round((Math.random() * 6 - 3) * 1000) / 1000 + 0.17 * (k + 1)])); const a = f(V), b = g(V); if (!isFinite(a) || Math.abs(a - b) > 1e-6 * Math.max(1, Math.abs(b))) return false; }
+  return true;
+}
+
+/* Complete-factorisation checker: checks algebraic equivalence AND exact HCF outside bracket */
+function parseMonomial(m) {
+  const r = m.match(/^([+-]?)(\d*)([a-z]*)$/);
+  if (!r || (!r[2] && !r[3])) return null;
+  return { num: r[2] ? parseInt(r[2], 10) : 1, v: r[3].split('').sort().join('') };
+}
+function facCheck(fullExpr, vars, hcfNum, hcfVar) {
+  const expectVar = hcfVar.split('').sort().join('');
+  return raw => {
+    if (!algSame(raw, fullExpr, { vars })) return false;
+    const s = String(raw).toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*');
+    let m = s.match(/^([+-]?[0-9a-z]+)\*?\(([^()]+)\)$/);
+    let outStr = m ? m[1] : null;
+    if (!outStr) {
+      m = s.match(/^\(([^()]+)\)\*?([+-]?[0-9a-z]+)$/);
+      outStr = m ? m[2] : null;
+    }
+    if (!outStr) return false;
+    const mo = parseMonomial(outStr);
+    return !!mo && mo.num === hcfNum && mo.v === expectVar;
+  };
+}
+
+/* Inequality answer checker: accepts x < 5, x <= 5, x ≤ 5, 5 >= x, 5 ≥ x, fractions/decimals */
+const FLIP_OP = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' };
+function ineqCheck(vName, op, val) {
+  return raw => {
+    const s = String(raw).toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/<=/g, '≤').replace(/>=/g, '≥');
+    let m = s.match(/^([a-z])([<>≤≥])(-?\d+(?:\.\d+)?(?:\/\d+)?)$/);
+    if (m) {
+      const n = _num(m[3]);
+      return m[1] === vName && m[2] === op && !isNaN(n) && Math.abs(n - val) < 1e-9;
+    }
+    m = s.match(/^(-?\d+(?:\.\d+)?(?:\/\d+)?)([<>≤≥])([a-z])$/);
+    if (m) {
+      const n = _num(m[1]);
+      return m[3] === vName && FLIP_OP[m[2]] === op && !isNaN(n) && Math.abs(n - val) < 1e-9;
+    }
+    return false;
+  };
+}
+
+/* Inline SVG number line for Practice / Mastery questions (uses CSS vars so theme switches work live) */
+function miniNumLineSvg(val, op) {
+  const closed = op === '≤' || op === '≥';
+  const right = op === '>' || op === '≥';
+  const min = val - 4, max = val + 4;
+  const xOf = n => 28 + (n - min) / (max - min) * 304;
+  const xv = xOf(val);
+  let s = `<svg viewBox="0 0 360 72" style="max-width:360px;width:100%;height:auto;display:block;margin-top:8px" role="img" aria-label="Number line with ${closed ? 'filled' : 'open'} circle at ${neg(val)} and arrow pointing ${right ? 'right' : 'left'}">`;
+  s += `<line x1="16" y1="42" x2="344" y2="42" stroke="var(--ink-2)" stroke-width="2"/>`;
+  for (let n = min; n <= max; n++) {
+    const x = xOf(n);
+    s += `<line x1="${x}" y1="36" x2="${x}" y2="48" stroke="var(--ink-2)" stroke-width="${n === 0 ? 2.4 : 1.4}"/>`;
+    s += `<text x="${x}" y="65" text-anchor="middle" font-size="12" font-family="ui-monospace,Menlo,monospace" font-weight="${n === val ? 800 : 500}" fill="${n === val ? 'var(--accent)' : 'var(--ink)'}">${neg(n)}</text>`;
+  }
+  const endX = right ? 344 : 16;
+  s += `<line x1="${xv}" y1="22" x2="${endX}" y2="22" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>`;
+  s += right
+    ? `<polygon points="352,22 338,14 338,30" fill="var(--accent)"/>`
+    : `<polygon points="8,22 22,14 22,30" fill="var(--accent)"/>`;
+  s += `<line x1="${xv}" y1="22" x2="${xv}" y2="42" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  s += `<circle cx="${xv}" cy="22" r="7" fill="${closed ? 'var(--accent)' : 'var(--surface)'}" stroke="var(--accent)" stroke-width="3"/>`;
+  return s + '</svg>';
+}
+
+function gcheck(Q, raw) {
+  if (Q.opts) return +raw === Q.a;
+  if (Q.check) { try { return !!Q.check(String(raw)); } catch (e) { return false; } }
+  if (Q.alg) return algSame(raw, Q.a[0], Q.alg);
+  if (Q.tol != null) { const n = _num(_units(_norm(String(raw)))); return !isNaN(n) && Q.a.some(x => Math.abs(_num(String(x)) - n) <= Q.tol); }
+  const v = _norm(String(raw)); if (!v) return false;
+  const acc = Q.a.map(x => _norm(String(x)));
+  if (acc.includes(v) || acc.includes(_units(v))) return true;
+  if (Q.exact) return false;
+  const n = _num(_units(v)); if (isNaN(n)) return false;
+  return acc.some(x => { const m = _num(_units(x)); return !isNaN(m) && Math.abs(m - n) < 1e-9 * Math.max(1, Math.abs(m)); });
+}
+const shownAns = Q => {
+  if (Q.opts) return Q.opts[Q.a];
+  let s = String(Q.a[0]);
+  if (Q.alg) s = s.replace(/\s+/g, '').replace(/(^|[+\-])1(?=[a-z])/g, '$1').replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/(.)([+\-])/g, '$1 $2 ');
+  return s.replace(/-/g, '−');
+};
+
+/* =====================================================================
+   MODEL 1: AREA-MODEL FACTORISER (MTH 4-14b)
+   ===================================================================== */
+let facSignVal = 1, facSelected = 6;
+function getCommonFactors(a, b) {
+  const out = [];
+  const lim = Math.min(Math.abs(a), Math.abs(b));
+  for (let i = 1; i <= lim; i++) if (a % i === 0 && b % i === 0) out.push(i);
+  return out;
+}
+function syncFacPresets() {
+  const a = +byId('facA').value, b = +byId('facB').value;
+  $$('#facPresets button').forEach(btn => {
+    btn.classList.toggle('on', +btn.dataset.a === a && +btn.dataset.b === b && +btn.dataset.s === facSignVal);
+  });
+  $$('#facSign button').forEach(btn => btn.classList.toggle('on', +btn.dataset.s === facSignVal));
+}
+function drawFactoriser(resetToHcf) {
+  const a = +byId('facA').value, b = +byId('facB').value;
+  const s = facSignVal;
+  const hcf = gcd(a, b);
+  const cfs = getCommonFactors(a, b);
+  if (resetToHcf || !cfs.includes(facSelected)) facSelected = hcf;
+
+  byId('facAv').textContent = a;
+  byId('facBv').textContent = b;
+  byId('facPair').textContent = `${a} and ${b}`;
+  syncFacPresets();
+
+  byId('facChips').innerHTML = cfs.map(f => {
+    const isHcf = f === hcf && hcf > 1;
+    const isOn = f === facSelected;
+    return `<button type="button" class="fac-chip${isHcf ? ' hcf' : ''}${isOn ? ' on' : ''}" data-f="${f}">${f}${isHcf ? ' <small>HCF ✓</small>' : ''}</button>`;
+  }).join('');
+
+  const f = facSelected;
+  const qa = a / f, qb = b / f;
+  const signStr = s > 0 ? '+' : '−';
+  const origExpr = `${a}x ${signStr} ${b}`;
+  const inX = qa === 1 ? 'x' : `${qa}x`;
+  const insideStr = `${inX} ${signStr} ${qb}`;
+  const facStr = f === 1 ? origExpr : `${f}(${insideStr})`;
+
+  // SVG area model
+  const ink = mcss('--ink'), mut = mcss('--ink-2'), cx = mcss('--x'), co = mcss('--one'), cb = mcss('--bad'), cg = mcss('--good'), ca = mcss('--accent');
+  const totalW = 350;
+  const w1 = clamp(Math.round(totalW * (a / (a + b))), 110, 240);
+  const w2 = totalW - w1;
+  const h = clamp(56 + f * 7, 68, 108);
+  const x0 = 92, y0 = 46;
+  const col2 = s < 0 ? cb : co;
+  const isComplete = hcf > 1 && f === hcf;
+  const heightCol = isComplete ? cg : (f === 1 ? mut : ca);
+
+  let g = '';
+  // Left height brace/label (common factor)
+  g += `<line x1="${x0 - 14}" y1="${y0}" x2="${x0 - 14}" y2="${y0 + h}" stroke="${heightCol}" stroke-width="3" stroke-linecap="round"/>`;
+  g += `<line x1="${x0 - 20}" y1="${y0}" x2="${x0 - 8}" y2="${y0}" stroke="${heightCol}" stroke-width="2"/>`;
+  g += `<line x1="${x0 - 20}" y1="${y0 + h}" x2="${x0 - 8}" y2="${y0 + h}" stroke="${heightCol}" stroke-width="2"/>`;
+  g += `<rect x="14" y="${y0 + h / 2 - 18}" width="54" height="36" rx="9" fill="${heightCol}" fill-opacity=".16" stroke="${heightCol}" stroke-width="2"/>`;
+  g += `<text x="41" y="${y0 + h / 2 + 6}" text-anchor="middle" font-size="18" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${heightCol}">${f}</text>`;
+  g += `<text x="41" y="${y0 + h + 22}" text-anchor="middle" font-size="11" font-weight="700" fill="${heightCol}">${isComplete ? 'HCF' : (hcf === 1 ? 'no CF > 1' : 'partial CF')}</text>`;
+
+  // Two area rectangles
+  g += `<rect x="${x0}" y="${y0}" width="${w1}" height="${h}" fill="${cx}" fill-opacity=".2" stroke="${ink}" stroke-width="2.2"/>`;
+  g += `<rect x="${x0 + w1}" y="${y0}" width="${w2}" height="${h}" fill="${col2}" fill-opacity=".22" stroke="${ink}" stroke-width="2.2" ${s < 0 ? 'stroke-dasharray="6 4"' : ''}/>`;
+
+  // Top labels (inside bracket terms)
+  g += `<text x="${x0 + w1 / 2}" y="${y0 - 12}" text-anchor="middle" font-size="17" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${cx}">${inX}</text>`;
+  g += `<text x="${x0 + w1 + w2 / 2}" y="${y0 - 12}" text-anchor="middle" font-size="17" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${col2}">${signStr} ${qb}</text>`;
+
+  // Inside area labels (original terms)
+  g += `<text x="${x0 + w1 / 2}" y="${y0 + h / 2 + 6}" text-anchor="middle" font-size="19" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${ink}">${a}x</text>`;
+  g += `<text x="${x0 + w1 + w2 / 2}" y="${y0 + h / 2 + 6}" text-anchor="middle" font-size="19" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${ink}">${signStr} ${b}</text>`;
+
+  // Bottom result banner
+  g += `<text x="${x0 + totalW / 2}" y="${y0 + h + 28}" text-anchor="middle" font-size="16" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${ink}">${origExpr} = ${facStr}</text>`;
+
+  byId('facSvg').innerHTML = g;
+
+  // Status badge & steps
+  if (hcf === 1) {
+    byId('facBadge').innerHTML = `<span class="badge n">HCF = 1 — no common factor bigger than 1 (cannot be factorised with integers)</span>`;
+    byId('facSteps').innerHTML = steps([
+      [`Common factors of ${a} and ${b}: only 1`, 'co-prime'],
+      [`<strong>${origExpr}</strong> cannot be factorised further`, 'already simplest']
+    ]);
+  } else if (f === hcf) {
+    byId('facBadge').innerHTML = `<span class="badge g">✓ Completely factorised using HCF = ${hcf}</span>`;
+    byId('facSteps').innerHTML = steps([
+      [`HCF(${a}, ${b}) = <strong>${hcf}</strong>`, `common factors: ${cfs.join(', ')}`],
+      [`${a}x ÷ ${hcf} = ${inX},   ${signStr}${b} ÷ ${hcf} = ${signStr}${qb}`, 'divide each term by the HCF'],
+      [`${origExpr} = <strong>${facStr}</strong>`, `gcd(${qa}, ${qb}) = 1 ✓ fully factorised`],
+      [`Check: ${hcf} × ${inX} ${signStr} ${hcf} × ${qb} = ${origExpr} ✓`, 'expand to check']
+    ]);
+  } else {
+    const rem = gcd(qa, qb);
+    byId('facBadge').innerHTML = `<span class="badge b">⚠ Partially factorised! ${qa} and ${qb} still share a factor of ${rem} — use HCF = ${hcf} instead.</span>`;
+    byId('facSteps').innerHTML = steps([
+      [`Taking out ${f}: ${origExpr} = ${facStr}`, 'not finished yet!'],
+      [`Inside the bracket, ${qa} and ${qb} still divide by ${rem}`, `so ${facStr} is incomplete`],
+      [`Complete answer: <strong>${hcf}(${a / hcf === 1 ? 'x' : (a / hcf) + 'x'} ${signStr} ${b / hcf})</strong>`, `use HCF = ${hcf}`]
+    ]);
+  }
+}
+byId('facA').addEventListener('input', () => drawFactoriser(true));
+byId('facB').addEventListener('input', () => drawFactoriser(true));
+byId('facSign').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  facSignVal = +b.dataset.s;
+  drawFactoriser(true);
+});
+byId('facPresets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  byId('facA').value = b.dataset.a;
+  byId('facB').value = b.dataset.b;
+  facSignVal = +b.dataset.s;
+  drawFactoriser(true);
+});
+byId('facChips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  facSelected = +b.dataset.f;
+  drawFactoriser(false);
+});
+onTheme(() => drawFactoriser(false));
+
+/* =====================================================================
+   MODEL 2: STEPPED BALANCE-SCALE EQUATION SOLVER (MTH 4-15a)
+   ===================================================================== */
+let eqModeVal = 'both', eqStep = 0;
+
+function formatVal(num, den) {
+  const g = gcd(num, den);
+  num /= g; den /= g;
+  if (den < 0) { num = -num; den = -den; }
+  if (den === 1) return neg(num);
+  const dec = num / den;
+  if (Math.abs(dec * 100 - Math.round(dec * 100)) < 1e-9) return `${neg(num)}/${den} (= ${mnf(dec)})`;
+  return `${neg(num)}/${den} (≈ ${mnf(rnd(dec, 2))})`;
+}
+function buildEqSteps() {
+  if (eqModeVal === 'both') {
+    let a = +byId('eqA').value, b = +byId('eqB').value, c = +byId('eqC').value, d = +byId('eqD').value;
+    if (a === c) { c = a === 1 ? 2 : a - 1; byId('eqC').value = c; }
+    byId('eqAv').textContent = `${a}x`;
+    byId('eqBv').textContent = b >= 0 ? `+${b}` : neg(b);
+    byId('eqCv').textContent = `${c}x`;
+    byId('eqDv').textContent = d >= 0 ? `+${d}` : neg(d);
+
+    const lhs0 = expr([[a, 'x'], [b, '']]);
+    const rhs0 = expr([[c, 'x'], [d, '']]);
+    const bigLeft = a > c;
+    const smallX = Math.min(a, c);
+    const diffX = Math.abs(a - c);
+    const lhs1 = bigLeft ? expr([[diffX, 'x'], [b, '']]) : neg(b);
+    const rhs1 = bigLeft ? neg(d) : expr([[diffX, 'x'], [d, '']]);
+    const constToMove = bigLeft ? b : d;
+    const otherConst = bigLeft ? d : b;
+    const rhsNum = otherConst - constToMove;
+    const lhs2 = bigLeft ? expr([[diffX, 'x']]) : neg(rhsNum);
+    const rhs2 = bigLeft ? neg(rhsNum) : expr([[diffX, 'x']]);
+    const xVal = rhsNum / diffX;
+    const xStr = formatVal(rhsNum, diffX);
+    const checkVal = mnf(rnd(a * xVal + b, 3));
+
+    return [
+      {
+        pill: 'Start', title: 'Original equation',
+        lhs: lhs0, rhs: rhs0, op: '',
+        math: `${lhs0} = ${rhs0}`,
+        note: `The letter x is on both sides. The smaller x-term is ${smallX}x.`
+      },
+      {
+        pill: `− ${smallX}x`, title: 'Step 1 · Remove the smaller x-term',
+        lhs: lhs1, rhs: rhs1, op: `− ${smallX}x from both sides`,
+        math: `${lhs1} = ${rhs1}`,
+        note: `Subtract ${smallX}x from both pans so x is only on the ${bigLeft ? 'left' : 'right'} side.`
+      },
+      {
+        pill: constToMove === 0 ? 'No const' : (constToMove > 0 ? `− ${constToMove}` : `+ ${-constToMove}`),
+        title: 'Step 2 · Undo the constant',
+        lhs: lhs2, rhs: rhs2,
+        op: constToMove === 0 ? 'Constant is already 0' : `${constToMove > 0 ? '− ' + constToMove : '+ ' + (-constToMove)} on both sides`,
+        math: `${lhs2} = ${rhs2}`,
+        note: constToMove === 0 ? 'The x-term is already by itself!' : `Undo ${constToMove > 0 ? '+ ' + constToMove : '− ' + (-constToMove)} by doing the inverse to both sides.`
+      },
+      {
+        pill: `÷ ${diffX}`, title: 'Step 3 · Divide to find x',
+        lhs: 'x', rhs: xStr, op: diffX === 1 ? 'Already 1x!' : `÷ ${diffX} on both sides`,
+        math: `x = ${xStr}`,
+        note: diffX === 1 ? 'x is already isolated.' : `Divide both sides by ${diffX} to find the value of one x.`,
+        cls: 'good'
+      },
+      {
+        pill: 'Check ✓', title: 'Step 4 · Check by substituting back',
+        lhs: checkVal, rhs: checkVal, op: `Substitute x = ${mnf(rnd(xVal, 3))}`,
+        math: `LHS = ${a}(${mnf(rnd(xVal, 3))}) ${b >= 0 ? '+ ' + b : '− ' + (-b)} = ${checkVal}   |   RHS = ${c}(${mnf(rnd(xVal, 3))}) ${d >= 0 ? '+ ' + d : '− ' + (-d)} = ${checkVal} ✓`,
+        note: 'Both pans give the exact same value, so the scale is perfectly balanced!',
+        cls: 'good'
+      }
+    ];
+  } else {
+    const a = +byId('eqBrA').value, b = +byId('eqBrB').value, c = +byId('eqBrC').value;
+    byId('eqBrAv').textContent = a;
+    byId('eqBrBv').textContent = b >= 0 ? `+${b}` : neg(b);
+    byId('eqBrCv').textContent = neg(c);
+
+    const inside = expr([[1, 'x'], [b, '']]);
+    const lhs0 = `${a}(${inside})`;
+    const rhs0 = neg(c);
+    const ab = a * b;
+    const lhs1 = expr([[a, 'x'], [ab, '']]);
+    const rhs2Num = c - ab;
+    const xVal = rhs2Num / a;
+    const xStr = formatVal(rhs2Num, a);
+    const checkVal = mnf(rnd(a * (xVal + b), 3));
+
+    return [
+      {
+        pill: 'Start', title: 'Original equation with bracket',
+        lhs: lhs0, rhs: rhs0, op: '',
+        math: `${lhs0} = ${rhs0}`,
+        note: `Multiply everything inside (${inside}) by ${a} first.`
+      },
+      {
+        pill: 'Expand', title: 'Step 1 · Expand the bracket',
+        lhs: lhs1, rhs: rhs0, op: `Expand ${a}(${inside})`,
+        math: `${lhs1} = ${rhs0}`,
+        note: `${a} × x = ${a}x and ${a} × ${br(b)} = ${neg(ab)}.`
+      },
+      {
+        pill: ab === 0 ? 'No const' : (ab > 0 ? `− ${ab}` : `+ ${-ab}`),
+        title: 'Step 2 · Undo the constant',
+        lhs: `${a}x`, rhs: neg(rhs2Num),
+        op: ab === 0 ? 'Constant is 0' : `${ab > 0 ? '− ' + ab : '+ ' + (-ab)} on both sides`,
+        math: `${a}x = ${neg(rhs2Num)}`,
+        note: ab === 0 ? 'Nothing to add or subtract.' : `Do the inverse of ${ab > 0 ? '+ ' + ab : '− ' + (-ab)} to both sides.`
+      },
+      {
+        pill: `÷ ${a}`, title: 'Step 3 · Divide by ' + a,
+        lhs: 'x', rhs: xStr, op: `÷ ${a} on both sides`,
+        math: `x = ${xStr}`,
+        note: `Divide both sides by ${a} to isolate x.`,
+        cls: 'good'
+      },
+      {
+        pill: 'Check ✓', title: 'Step 4 · Check by substituting back',
+        lhs: checkVal, rhs: neg(c), op: `Substitute x = ${mnf(rnd(xVal, 3))}`,
+        math: `${a}(${mnf(rnd(xVal, 3))} ${b >= 0 ? '+ ' + b : '− ' + (-b)}) = ${a} × ${mnf(rnd(xVal + b, 3))} = ${checkVal} ✓`,
+        note: 'Matches the right-hand side — solution verified!',
+        cls: 'good'
+      }
+    ];
+  }
+}
+
+function drawEquation() {
+  const list = buildEqSteps();
+  eqStep = clamp(eqStep, 0, list.length - 1);
+  const cur = list[eqStep];
+
+  // Draw SVG balance scale
+  const ink = mcss('--ink'), mut = mcss('--ink-2'), surf = mcss('--surface'), acc = mcss('--accent'), cg = mcss('--good'), cx = mcss('--x'), co = mcss('--one');
+  const isCheck = eqStep === list.length - 1;
+  const panCol = isCheck ? cg : acc;
+
+  let g = '';
+  // Operation banner at top
+  if (cur.op) {
+    g += `<rect x="115" y="10" width="270" height="30" rx="15" fill="${panCol}" fill-opacity=".14" stroke="${panCol}" stroke-width="1.6"/>`;
+    g += `<text x="250" y="30" text-anchor="middle" font-size="13" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${panCol}">${cur.op}</text>`;
+  } else {
+    g += `<text x="250" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="${mut}">Both sides are equal — keep the scale level!</text>`;
+  }
+
+  // Fulcrum & base
+  g += `<polygon points="250,140 218,202 282,202" fill="${acc}" fill-opacity=".16" stroke="${acc}" stroke-width="2.5"/>`;
+  g += `<line x1="175" y1="202" x2="325" y2="202" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
+  g += `<text x="250" y="186" text-anchor="middle" font-size="18" font-weight="800" fill="${acc}">=</text>`;
+
+  // Horizontal beam
+  g += `<line x1="95" y1="138" x2="405" y2="138" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/>`;
+  g += `<circle cx="250" cy="138" r="6" fill="${surf}" stroke="${ink}" stroke-width="3"/>`;
+
+  // Left pan stem & box
+  g += `<line x1="125" y1="138" x2="125" y2="112" stroke="${mut}" stroke-width="2.5"/>`;
+  g += `<rect x="35" y="64" width="180" height="48" rx="12" fill="${surf}" stroke="${cx}" stroke-width="2.5"/>`;
+  g += `<text x="125" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="${mut}">LEFT-HAND SIDE</text>`;
+  g += `<text x="125" y="94" text-anchor="middle" font-size="${cur.lhs.length > 10 ? 15 : 20}" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${ink}">${cur.lhs}</text>`;
+
+  // Right pan stem & box
+  g += `<line x1="375" y1="138" x2="375" y2="112" stroke="${mut}" stroke-width="2.5"/>`;
+  g += `<rect x="285" y="64" width="180" height="48" rx="12" fill="${surf}" stroke="${co}" stroke-width="2.5"/>`;
+  g += `<text x="375" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="${mut}">RIGHT-HAND SIDE</text>`;
+  g += `<text x="375" y="94" text-anchor="middle" font-size="${cur.rhs.length > 10 ? 15 : 20}" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${ink}">${cur.rhs}</text>`;
+
+  byId('eqSvg').innerHTML = g;
+
+  // Step pills
+  byId('eqPills').innerHTML = list.map((s, i) => `<button type="button" class="ms-pill${i === eqStep ? ' on' : i < eqStep ? ' done' : ''}" data-i="${i}">${i < eqStep ? '✓ ' : ''}${s.pill}</button>`).join('');
+
+  // Step cards up to eqStep
+  byId('eqCard').innerHTML = list.slice(0, eqStep + 1).map(s => `<div class="ms-step${s.cls ? ' ' + s.cls : ''}"><div class="st-title">${s.title}</div><div class="st-math">${s.math}</div><div class="st-note">${s.note}</div></div>`).join('');
+
+  byId('eqPrev').disabled = eqStep === 0;
+  byId('eqNext').disabled = eqStep === list.length - 1;
+}
+
+byId('eqMode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  eqModeVal = b.dataset.m;
+  $$('#eqMode button').forEach(x => x.classList.toggle('on', x === b));
+  byId('eqControlsBoth').style.display = eqModeVal === 'both' ? '' : 'none';
+  byId('eqControlsBr').style.display = eqModeVal === 'br' ? '' : 'none';
+  eqStep = 0;
+  drawEquation();
+});
+['eqA', 'eqB', 'eqC', 'eqD', 'eqBrA', 'eqBrB', 'eqBrC'].forEach(id => byId(id).addEventListener('input', () => { eqStep = 0; drawEquation(); }));
+byId('eqPills').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; eqStep = +b.dataset.i; drawEquation(); });
+byId('eqPrev').onclick = () => { eqStep = Math.max(0, eqStep - 1); drawEquation(); };
+byId('eqNext').onclick = () => { eqStep = Math.min(4, eqStep + 1); drawEquation(); };
+byId('eqAll').onclick = () => { eqStep = 4; drawEquation(); };
+onTheme(drawEquation);
+
+/* =====================================================================
+   MODEL 3: INEQUALITY SOLVER & NUMBER-LINE PLOTTER (MTH 4-15a)
+   ===================================================================== */
+let inqOp = '<', lastInqA = 3;
+
+function drawInequality() {
+  let a = +byId('inqA').value;
+  if (a === 0) { a = lastInqA > 0 ? -1 : 1; byId('inqA').value = a; }
+  lastInqA = a;
+  const b = +byId('inqB').value, c = +byId('inqC').value;
+  byId('inqAv').textContent = neg(a);
+  byId('inqBv').textContent = b >= 0 ? `+${b}` : neg(b);
+  byId('inqCv').textContent = neg(c);
+
+  const rhs1 = c - b;
+  const val = rhs1 / a;
+  const flipped = a < 0;
+  const finalOp = flipped ? FLIP_OP[inqOp] : inqOp;
+  const closed = finalOp === '≤' || finalOp === '≥';
+  const right = finalOp === '>' || finalOp === '≥';
+  const valStr = formatVal(rhs1, a);
+  const shortVal = Number.isInteger(val) ? neg(val) : mnf(rnd(val, 2));
+
+  // Choose nice number line range around val
+  const centre = Math.round(val);
+  const min = centre - 5, max = centre + 5;
+  const xOf = n => 36 + (n - min) / (max - min) * 428;
+  const xv = xOf(clamp(val, min, max));
+
+  const ink = mcss('--ink'), mut = mcss('--ink-2'), surf = mcss('--surface'), acc = mcss('--accent'), bad = mcss('--bad');
+  const col = flipped ? bad : acc;
+
+  let g = '';
+  // Axis line
+  g += `<line x1="20" y1="86" x2="480" y2="86" stroke="${mut}" stroke-width="2.4"/>`;
+  for (let n = min; n <= max; n++) {
+    const x = xOf(n);
+    const isZero = n === 0;
+    g += `<line x1="${x}" y1="${isZero ? 77 : 80}" x2="${x}" y2="${isZero ? 95 : 92}" stroke="${isZero ? ink : mut}" stroke-width="${isZero ? 2.5 : 1.5}"/>`;
+    g += `<text x="${x}" y="114" text-anchor="middle" font-size="13" font-family="ui-monospace,Menlo,monospace" font-weight="${isZero ? 800 : 500}" fill="${isZero ? ink : mut}">${neg(n)}</text>`;
+  }
+
+  // Highlighted integer solutions along axis
+  const ints = [];
+  for (let n = min; n <= max; n++) {
+    const ok = finalOp === '<' ? n < val - 1e-9 : finalOp === '≤' ? n <= val + 1e-9 : finalOp === '>' ? n > val + 1e-9 : n >= val - 1e-9;
+    if (ok) {
+      ints.push(n);
+      g += `<circle cx="${xOf(n)}" cy="86" r="4" fill="${col}" opacity=".65"/>`;
+    }
+  }
+
+  // Ray above the number line
+  const endX = right ? 476 : 24;
+  g += `<line x1="${xv}" y1="46" x2="${endX}" y2="46" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+  g += right
+    ? `<polygon points="486,46 470,37 470,55" fill="${col}"/>`
+    : `<polygon points="14,46 30,37 30,55" fill="${col}"/>`;
+  g += `<line x1="${xv}" y1="46" x2="${xv}" y2="86" stroke="${col}" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+  g += `<circle cx="${xv}" cy="46" r="9" fill="${closed ? col : surf}" stroke="${col}" stroke-width="3.5"/>`;
+  g += `<text x="${xv}" y="26" text-anchor="middle" font-size="14" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${col}">x ${finalOp} ${shortVal}</text>`;
+
+  byId('inqSvg').innerHTML = g;
+
+  // Example integer solutions text
+  const sampleInts = right ? ints.slice(0, 4).map(neg).join(', ') + ', …' : '…, ' + ints.slice(-4).map(neg).join(', ');
+  byId('inqBadge').innerHTML = `<div class="row"><span class="badge ${closed ? 'g' : 'n'}">${closed ? '● Filled circle: ' + shortVal + ' IS included' : '○ Open circle: ' + shortVal + ' is NOT included'}</span><span class="badge ${flipped ? 'b' : 'n'}">${flipped ? '⇄ Sign reversed (divided by negative!)' : 'Integer solutions: ' + sampleInts}</span></div>`;
+
+  const orig = `${expr([[a, 'x'], [b, '']])} ${inqOp} ${neg(c)}`;
+  const stepRows = [[orig, 'original inequality']];
+  if (b !== 0) stepRows.push([`${expr([[a, 'x']])} ${inqOp} ${neg(rhs1)}`, b > 0 ? `subtract ${b} from both sides` : `add ${-b} to both sides`]);
+  stepRows.push([`<strong>x ${finalOp} ${valStr}</strong>`, flipped ? `divide by ${neg(a)} and REVERSE ${inqOp} → ${finalOp}!` : (a === 1 ? 'already solved' : `divide both sides by ${a}`)]);
+  byId('inqSteps').innerHTML = steps(stepRows);
+
+  const alertBox = byId('inqNegAlert');
+  if (flipped) {
+    alertBox.style.display = '';
+    alertBox.innerHTML = `<div class="watch"><b>Why did ${inqOp} flip to ${finalOp}?</b> Dividing by <b>${neg(a)}</b> reverses the order of numbers on the number line! Test it: pick <span class="alg">x = ${neg(right ? Math.ceil(val) + 1 : Math.floor(val) - 1)}</span> → <span class="alg">${a}(${neg(right ? Math.ceil(val) + 1 : Math.floor(val) - 1)}) ${b >= 0 ? '+ ' + b : '− ' + (-b)} = ${neg(a * (right ? Math.ceil(val) + 1 : Math.floor(val) - 1) + b)}</span>, which is indeed <span class="alg">${inqOp} ${neg(c)}</span> ✓</div>`;
+  } else {
+    alertBox.style.display = 'none';
+  }
+}
+
+byId('inqSign').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  inqOp = b.dataset.op;
+  $$('#inqSign button').forEach(x => x.classList.toggle('on', x === b));
+  drawInequality();
+});
+byId('inqNegPreset').onclick = () => {
+  byId('inqA').value = -2;
+  byId('inqB').value = 3;
+  byId('inqC').value = 11;
+  inqOp = '≤';
+  $$('#inqSign button').forEach(x => x.classList.toggle('on', x.dataset.op === '≤'));
+  drawInequality();
+};
+['inqA', 'inqB', 'inqC'].forEach(id => byId(id).addEventListener('input', drawInequality));
+onTheme(drawInequality);
+
+/* =====================================================================
+   MODEL 4: 4-SCENARIO WORD-PROBLEM TRANSLATOR (MTH 4-15a)
+   ===================================================================== */
+const WP_DATA = [
+  {
+    brief: '<b>Rectangle perimeter:</b> A rectangle has width <span class="alg">x</span> cm and length <span class="alg">(2x + 3)</span> cm. Its total perimeter is <b>42 cm</b>. Find <span class="alg">x</span> and the dimensions of the rectangle.',
+    steps: [
+      { pill: '1 · Define', title: 'Step 1 · Label the four sides', math: 'Width = x,  Length = 2x + 3', note: 'A rectangle has two widths and two lengths.' },
+      { pill: '2 · Form', title: 'Step 2 · Write the perimeter equation', math: 'x + (2x + 3) + x + (2x + 3) = 42   ⇒   6x + 6 = 42', note: 'Add all four sides and set equal to 42 cm.' },
+      { pill: '3 · Solve', title: 'Step 3 · Solve for x', math: '6x = 36   ⇒   x = 6', note: 'Subtract 6 from both sides, then divide by 6.' },
+      { pill: '4 · Context ✓', title: 'Step 4 · Answer in context & check', math: 'Width = 6 cm,  Length = 2(6) + 3 = 15 cm', note: 'Check perimeter: 6 + 15 + 6 + 15 = 42 cm ✓', cls: 'good' }
+    ],
+    draw: (step, c) => {
+      let g = `<rect x="115" y="42" width="270" height="104" rx="6" fill="${c.x}" fill-opacity=".14" stroke="${c.acc}" stroke-width="3"/>`;
+      g += `<text x="250" y="32" text-anchor="middle" font-size="16" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${c.x}">2x + 3${step >= 3 ? ' = 15 cm' : ' cm'}</text>`;
+      g += `<text x="250" y="168" text-anchor="middle" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,monospace" fill="${c.mut}">2x + 3</text>`;
+      g += `<text x="68" y="99" text-anchor="middle" font-size="16" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${c.o}">${step >= 3 ? '6 cm' : 'x cm'}</text>`;
+      g += `<text x="415" y="99" text-anchor="middle" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,monospace" fill="${c.mut}">x</text>`;
+      g += `<text x="250" y="99" text-anchor="middle" font-size="16" font-weight="800" fill="${c.ink}">${step >= 1 ? '6x + 6 = 42' : 'Perimeter = 42 cm'}</text>`;
+      return g;
+    }
+  },
+  {
+    brief: '<b>Consecutive numbers:</b> Three consecutive whole numbers add up to <b>72</b>. Form an equation and find all three numbers.',
+    steps: [
+      { pill: '1 · Define', title: 'Step 1 · Represent consecutive integers', math: '1st = n,   2nd = n + 1,   3rd = n + 2', note: 'Consecutive whole numbers go up by 1 each time.' },
+      { pill: '2 · Form', title: 'Step 2 · Add them to equal 72', math: 'n + (n + 1) + (n + 2) = 72   ⇒   3n + 3 = 72', note: 'Collect the three n terms and the numbers 1 + 2 = 3.' },
+      { pill: '3 · Solve', title: 'Step 3 · Solve for n', math: '3n = 69   ⇒   n = 23', note: 'Subtract 3 from both sides, then divide by 3.' },
+      { pill: '4 · Context ✓', title: 'Step 4 · State all three numbers', math: '23,  24,  25', note: 'Check: 23 + 24 + 25 = 72 ✓', cls: 'good' }
+    ],
+    draw: (step, c) => {
+      const labs = step >= 3 ? ['23', '24', '25'] : ['n', 'n + 1', 'n + 2'];
+      let g = '';
+      [0, 1, 2].forEach(i => {
+        const x = 48 + i * 144;
+        g += `<rect x="${x}" y="38" width="116" height="68" rx="14" fill="${i === 0 ? c.x : i === 1 ? c.acc : c.o}" fill-opacity=".16" stroke="${i === 0 ? c.x : i === 1 ? c.acc : c.o}" stroke-width="2.5"/>`;
+        g += `<text x="${x + 58}" y="79" text-anchor="middle" font-size="22" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${c.ink}">${labs[i]}</text>`;
+        if (i < 2) g += `<text x="${x + 130}" y="79" text-anchor="middle" font-size="22" font-weight="800" fill="${c.mut}">+</text>`;
+      });
+      g += `<rect x="115" y="128" width="270" height="38" rx="10" fill="${c.surf}" stroke="${step >= 3 ? c.g : c.acc}" stroke-width="2"/>`;
+      g += `<text x="250" y="153" text-anchor="middle" font-size="16" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${step >= 3 ? c.g : c.ink}">${step >= 3 ? '23 + 24 + 25 = 72 ✓' : step >= 1 ? '3n + 3 = 72' : 'Total sum = 72'}</text>`;
+      return g;
+    }
+  },
+  {
+    brief: '<b>Age puzzle:</b> Isla is <b>4 years older</b> than her brother Callum. In <b>5 years\' time</b>, the sum of their ages will be <b>38</b>. How old are they now?',
+    steps: [
+      { pill: '1 · Define', title: 'Step 1 · Write their ages now and in 5 years', math: 'Now: Callum = x, Isla = x + 4  |  In 5 yrs: x + 5 and x + 9', note: 'Remember to add 5 to BOTH ages!' },
+      { pill: '2 · Form', title: 'Step 2 · Sum of future ages = 38', math: '(x + 5) + (x + 9) = 38   ⇒   2x + 14 = 38', note: 'Collect x + x = 2x and 5 + 9 = 14.' },
+      { pill: '3 · Solve', title: 'Step 3 · Solve for x', math: '2x = 24   ⇒   x = 12', note: 'Subtract 14 from both sides, then divide by 2.' },
+      { pill: '4 · Context ✓', title: 'Step 4 · State both ages now', math: 'Callum is 12,  Isla is 16', note: 'Check in 5 years: 17 + 21 = 38 ✓', cls: 'good' }
+    ],
+    draw: (step, c) => {
+      let g = `<text x="90" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="${c.mut}">NOW</text>`;
+      g += `<text x="355" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="${c.acc}">IN 5 YEARS (+5 each)</text>`;
+      // Callum row
+      g += `<rect x="30" y="48" width="120" height="44" rx="10" fill="${c.x}" fill-opacity=".18" stroke="${c.x}" stroke-width="2"/>`;
+      g += `<text x="90" y="75" text-anchor="middle" font-size="15" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${c.ink}">Callum: ${step >= 3 ? '12' : 'x'}</text>`;
+      g += `<line x1="158" y1="70" x2="255" y2="70" stroke="${c.mut}" stroke-width="2" stroke-dasharray="5 4"/>`;
+      g += `<text x="206" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="${c.mut}">+ 5 yrs</text>`;
+      g += `<rect x="265" y="48" width="180" height="44" rx="10" fill="${c.x}" fill-opacity=".18" stroke="${c.x}" stroke-width="2"/>`;
+      g += `<text x="355" y="75" text-anchor="middle" font-size="15" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${c.ink}">${step >= 3 ? '12 + 5 = 17' : 'x + 5'}</text>`;
+      // Isla row
+      g += `<rect x="30" y="108" width="120" height="44" rx="10" fill="${c.acc}" fill-opacity=".18" stroke="${c.acc}" stroke-width="2"/>`;
+      g += `<text x="90" y="135" text-anchor="middle" font-size="15" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${c.ink}">Isla: ${step >= 3 ? '16' : 'x + 4'}</text>`;
+      g += `<line x1="158" y1="130" x2="255" y2="130" stroke="${c.mut}" stroke-width="2" stroke-dasharray="5 4"/>`;
+      g += `<text x="206" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="${c.mut}">+ 5 yrs</text>`;
+      g += `<rect x="265" y="108" width="180" height="44" rx="10" fill="${c.acc}" fill-opacity=".18" stroke="${c.acc}" stroke-width="2"/>`;
+      g += `<text x="355" y="135" text-anchor="middle" font-size="15" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${c.ink}">${step >= 3 ? '16 + 5 = 21' : 'x + 9'}</text>`;
+      g += `<text x="355" y="174" text-anchor="middle" font-size="14" font-weight="800" fill="${step >= 3 ? c.g : c.acc}">${step >= 3 ? '17 + 21 = 38 ✓' : step >= 1 ? 'Sum: 2x + 14 = 38' : 'Sum in 5 years = 38'}</text>`;
+      return g;
+    }
+  },
+  {
+    brief: '<b>Budget inequality:</b> A school cinema club has <b>at most £50</b> to spend. Tickets cost <b>£6 each</b> plus a fixed <b>£7 booking fee</b>. What is the maximum number of tickets they can buy?',
+    steps: [
+      { pill: '1 · Define', title: 'Step 1 · Identify the variable and symbol', math: 'Let t = number of tickets;  "at most £50" means ≤ 50', note: 'Total cost must be less than or equal to £50.' },
+      { pill: '2 · Form', title: 'Step 2 · Write the inequality', math: '6t + 7 ≤ 50', note: '£6 per ticket (6t) plus £7 booking fee.' },
+      { pill: '3 · Solve', title: 'Step 3 · Solve for t', math: '6t ≤ 43   ⇒   t ≤ 7.166…', note: 'Subtract 7, then divide by 6.' },
+      { pill: '4 · Context ✓', title: 'Step 4 · Round down to a whole number', math: 'Maximum = 7 tickets  (costs £49 ≤ £50)', note: '8 tickets would cost £55 (over budget!), so round DOWN to 7.', cls: 'good' }
+    ],
+    draw: (step, c) => {
+      const scale = 380 / 55;
+      const limitX = 50 + 50 * scale;
+      let g = `<text x="50" y="32" font-size="13" font-weight="700" fill="${c.mut}">£0</text>`;
+      g += `<text x="${limitX}" y="32" text-anchor="middle" font-size="13" font-weight="800" fill="${c.bad}">Budget limit: £50</text>`;
+      // Fixed £7 fee
+      g += `<rect x="50" y="48" width="${7 * scale}" height="46" rx="6" fill="${c.o}" fill-opacity=".28" stroke="${c.o}" stroke-width="2"/>`;
+      g += `<text x="${50 + 3.5 * scale}" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="${c.ink}">£7</text>`;
+      // 7 ticket blocks of £6
+      for (let i = 0; i < 7; i++) {
+        const bx = 50 + (7 + i * 6) * scale;
+        const bw = 6 * scale - 2;
+        g += `<rect x="${bx + 1}" y="48" width="${bw}" height="46" rx="5" fill="${c.x}" fill-opacity="${step >= 2 ? '.28' : '.16'}" stroke="${c.x}" stroke-width="1.8"/>`;
+        g += `<text x="${bx + bw / 2 + 1}" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="${c.ink}">£6</text>`;
+      }
+      // 8th ticket ghost overflowing £50
+      const bx8 = 50 + (7 + 42) * scale;
+      g += `<rect x="${bx8 + 1}" y="48" width="${6 * scale - 2}" height="46" rx="5" fill="${c.bad}" fill-opacity=".18" stroke="${c.bad}" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+      g += `<text x="${bx8 + 3 * scale}" y="76" text-anchor="middle" font-size="11" font-weight="800" fill="${c.bad}">#8 ✗</text>`;
+      // £50 cutoff line
+      g += `<line x1="${limitX}" y1="38" x2="${limitX}" y2="112" stroke="${c.bad}" stroke-width="3" stroke-dasharray="5 3"/>`;
+      g += `<text x="250" y="142" text-anchor="middle" font-size="15" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${step >= 3 ? c.g : c.ink}">${step >= 3 ? '7 tickets = £49 ≤ £50 ✓  (8 = £55 ✗)' : step >= 1 ? '6t + 7 ≤ 50' : 'Fee £7 + £6 per ticket ≤ £50'}</text>`;
+      g += `<text x="250" y="166" text-anchor="middle" font-size="12" fill="${c.mut}">£1 change left over after 7 tickets</text>`;
+      return g;
+    }
+  }
+];
+
+let wpIdx = 0, wpStep = 0;
+function drawWordProb() {
+  const sc = WP_DATA[wpIdx];
+  wpStep = clamp(wpStep, 0, sc.steps.length - 1);
+  byId('wpBrief').innerHTML = sc.brief;
+  const cols = { ink: mcss('--ink'), mut: mcss('--ink-2'), surf: mcss('--surface'), acc: mcss('--accent'), x: mcss('--x'), o: mcss('--one'), g: mcss('--good'), bad: mcss('--bad') };
+  byId('wpSvg').innerHTML = sc.draw(wpStep, cols);
+  byId('wpPills').innerHTML = sc.steps.map((s, i) => `<button type="button" class="ms-pill${i === wpStep ? ' on' : i < wpStep ? ' done' : ''}" data-i="${i}">${i < wpStep ? '✓ ' : ''}${s.pill}</button>`).join('');
+  byId('wpCard').innerHTML = sc.steps.slice(0, wpStep + 1).map(s => `<div class="ms-step${s.cls ? ' ' + s.cls : ''}"><div class="st-title">${s.title}</div><div class="st-math">${s.math}</div><div class="st-note">${s.note}</div></div>`).join('');
+  byId('wpPrev').disabled = wpStep === 0;
+  byId('wpNext').disabled = wpStep === sc.steps.length - 1;
+}
+byId('wpScen').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  wpIdx = +b.dataset.i; wpStep = 0;
+  $$('#wpScen button').forEach(x => x.classList.toggle('on', x === b));
+  drawWordProb();
+});
+byId('wpPills').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wpStep = +b.dataset.i; drawWordProb(); });
+byId('wpPrev').onclick = () => { wpStep = Math.max(0, wpStep - 1); drawWordProb(); };
+byId('wpNext').onclick = () => { wpStep = Math.min(3, wpStep + 1); drawWordProb(); };
+byId('wpAll').onclick = () => { wpStep = 3; drawWordProb(); };
+onTheme(drawWordProb);
+
+/* =====================================================================
+   QUICK CHECKS
+   ===================================================================== */
+quiz($('#facQuiz'), [
+  { q: 'Factorise <span class="alg">12x + 18</span> completely.', opts: ['6(2x + 3)', '2(6x + 9)', '3(4x + 6)', '6(2x + 18)'], a: 0, why: 'The HCF of 12 and 18 is 6, leaving 2x + 3 inside.' },
+  { q: 'Factorise <span class="alg">5x − 5</span> completely.', opts: ['5(x − 1)', '5(x)', '5(x − 5)', 'x(5 − 5)'], a: 0, why: '5 ÷ 5 = 1, so keep the − 1 inside the bracket! Check: 5(x − 1) = 5x − 5.' },
+  { q: 'Factorise <span class="alg">x² + 6x</span> completely.', opts: ['x(x + 6)', 'x(x + 6x)', '6(x² + x)', 'x²(1 + 6)'], a: 0, why: 'Both terms share a factor of x: x × x = x² and x × 6 = 6x.' },
+  { q: 'Factorise <span class="alg">8x² − 12x</span> completely.', opts: ['4x(2x − 3)', '4(2x² − 3x)', '2x(4x − 6)', '8x(x − 4)'], a: 0, why: 'The HCF of 8 and 12 is 4, and both terms contain x, so take out 4x.' }
+]);
+
+quiz($('#eqQuiz'), [
+  { q: 'Solve <span class="alg">6x + 2 = 2x + 18</span>.', opts: ['x = 4', 'x = 5', 'x = 2.5', 'x = 2'], a: 0, why: 'Subtract 2x: 4x + 2 = 18 → 4x = 16 → x = 4.' },
+  { q: 'Solve <span class="alg">5x − 7 = 3x + 9</span>.', opts: ['x = 8', 'x = 1', 'x = 4', 'x = 2'], a: 0, why: 'Subtract 3x: 2x − 7 = 9. Add 7: 2x = 16 → x = 8.' },
+  { q: 'Solve <span class="alg">3(x + 5) = 27</span>.', opts: ['x = 4', 'x = 7.3', 'x = 9', 'x = 14'], a: 0, why: 'Expand: 3x + 15 = 27 → 3x = 12 → x = 4 (or divide both sides by 3 first: x + 5 = 9).' },
+  { q: 'Which value of <span class="alg">x</span> satisfies <span class="alg">2(3x − 1) = 4x + 8</span>?', opts: ['x = 5', 'x = 4.5', 'x = 3', 'x = 7'], a: 0, why: '6x − 2 = 4x + 8 → 2x = 10 → x = 5. Check: 2(14) = 28 and 4(5) + 8 = 28.' }
+]);
+
+quiz($('#ineqQuiz'), [
+  { q: 'Solve <span class="alg">3x − 4 &lt; 11</span>.', opts: ['x < 5', 'x ≤ 5', 'x < 2.3', 'x > 5'], a: 0, why: 'Add 4: 3x < 15. Divide by 3: x < 5.' },
+  { q: 'How is <span class="alg">x ≥ −2</span> shown on a number line?', opts: ['Filled circle ● at −2, arrow right →', 'Open circle ○ at −2, arrow right →', 'Filled circle ● at −2, arrow left ←', 'Open circle ○ at −2, arrow left ←'], a: 0, why: '≥ includes −2 (filled circle ●) and values greater than −2 (arrow right).' },
+  { q: 'Solve <span class="alg">−3x ≤ 12</span>.', opts: ['x ≥ −4', 'x ≤ −4', 'x ≤ 4', 'x ≥ 4'], a: 0, why: 'Dividing by −3 reverses the inequality sign: ≤ becomes ≥, so x ≥ −4.' },
+  { q: 'What is the largest whole number satisfying <span class="alg">x &lt; 6</span>?', opts: ['5', '6', '4', '7'], a: 0, why: 'Strict inequality (<) means 6 is NOT included, so the largest whole number is 5.' }
+]);
+
+quiz($('#wpQuiz'), [
+  { q: 'A coach can carry "at most 48 passengers". Which inequality matches?', opts: ['p ≤ 48', 'p < 48', 'p ≥ 48', 'p > 48'], a: 0, why: '"At most 48" means 48 is allowed, so less than or equal to: p ≤ 48.' },
+  { q: 'A rectangle has width <span class="alg">x</span> and length <span class="alg">x + 4</span>. Its perimeter is 28. Which equation is correct?', opts: ['4x + 8 = 28', '2x + 4 = 28', 'x² + 4x = 28', '4x + 4 = 28'], a: 0, why: 'Perimeter = x + (x + 4) + x + (x + 4) = 4x + 8.' },
+  { q: 'Three consecutive integers have a sum of 36. What is the smallest?', opts: ['11', '12', '10', '13'], a: 0, why: 'n + (n + 1) + (n + 2) = 36 → 3n + 3 = 36 → 3n = 33 → n = 11.' },
+  { q: 'Solving a budget problem gives <span class="alg">t ≤ 6.8</span> tickets. What is the maximum number of tickets?', opts: ['6', '7', '6.8', '5'], a: 0, why: '7 tickets would exceed the budget, so round DOWN to 6.' }
+]);
+
+/* =====================================================================
+   SECTION 05: CHECK YOURSELF (12 typed-answer questions)
+   ===================================================================== */
+practice('qz', [
+  ['Factorise completely: <span class="alg">8x + 12</span>', ['4(2x+3)', '4(3+2x)']],
+  ['Factorise completely: <span class="alg">15y − 20</span>', ['5(3y-4)']],
+  ['Factorise completely: <span class="alg">12x + 18</span>', ['6(2x+3)', '6(3+2x)']],
+  ['Factorise completely: <span class="alg">x² + 7x</span>', ['x(x+7)', 'x(7+x)']],
+  ['Factorise completely: <span class="alg">6a² − 9a</span>', ['3a(2a-3)']],
+  ['Solve <span class="alg">5x + 3 = 2x + 15</span>', ['4', 'x=4']],
+  ['Solve <span class="alg">7x − 4 = 3x + 20</span>', ['6', 'x=6']],
+  ['Solve <span class="alg">4(x + 3) = 28</span>', ['4', 'x=4']],
+  ['Solve <span class="alg">3(2x − 1) = 4x + 9</span>', ['6', 'x=6']],
+  ['Solve the inequality <span class="alg">4x − 5 &lt; 19</span>', ['x<6', '6>x']],
+  ['Solve the inequality <span class="alg">−2x + 3 ≤ 11</span>', ['x≥-4', '-4≤x', 'x>=-4', '-4<=x']],
+  ['A rectangle is <span class="alg">x</span> cm wide and <span class="alg">(x + 5)</span> cm long. Its perimeter is 34 cm. Find <span class="alg">x</span>.', ['6', 'x=6', '6cm']]
+]);
+
+/* =====================================================================
+   ENDLESS PRACTICE GENERATORS (12 skills: 4 × MTH 4-14b, 8 × MTH 4-15a)
+   ===================================================================== */
+GEN['MTH 4-14b'] = [
+  // Skill 1: Common factor (HCF)
+  { t: 'Find the HCF', f: L => {
+    const g = ri(L === 1 ? 2 : 3, L === 1 ? 6 : 12);
+    let p, q;
+    do { p = ri(2, 7); q = ri(2, 9); } while (gcd(p, q) !== 1);
+    const a = g * p, b = g * q;
+    if (L === 1) {
+      return {
+        q: `Find the highest common factor (HCF) of <b>${a}</b> and <b>${b}</b>.`,
+        a: [g],
+        sol: [[`${a} = ${g} × ${p} and ${b} = ${g} × ${q}`, 'check common factors'], [`gcd(${p}, ${q}) = 1, so HCF = <b>${g}</b>`, '']]
+      };
+    }
+    if (L === 2) {
+      return {
+        q: `Find the highest common factor (HCF) of <b>${a}x</b> and <b>${b}</b>.`,
+        a: [g],
+        sol: [[`Only ${a}x has an x, so the HCF is a number only`, ''], [`HCF(${a}, ${b}) = <b>${g}</b>`, `${a} = ${g} × ${p}, ${b} = ${g} × ${q}`]]
+      };
+    }
+    const v = pick(['x', 'a', 'y']);
+    return {
+      q: `Find the highest common factor (HCF) of <b>${a}${v}²</b> and <b>${b}${v}</b>.`,
+      a: [`${g}${v}`],
+      exact: true,
+      sol: [[`Number HCF of ${a} and ${b} is ${g}`, `${a} = ${g} × ${p}, ${b} = ${g} × ${q}`], [`Both terms contain ${v}, so letter factor is ${v}`, ''], [`HCF = <b>${g}${v}</b>`, '']]
+    };
+  }},
+
+  // Skill 2: Factorise linear expressions completely
+  { t: 'Factorise linear expressions', f: L => {
+    const g = L === 1 ? pick([2, 3, 4, 5]) : pick([4, 6, 8, 9, 10, 12]);
+    let p, q;
+    do { p = ri(1, L === 1 ? 4 : 6); q = ri(1, L === 1 ? 5 : 7); } while (gcd(p, q) !== 1 || (p === 1 && q === 1));
+    const s = L === 1 ? 1 : pick([1, -1]);
+    const signStr = s > 0 ? '+' : '−';
+    const v = pick(['x', 'y', 'a', 'm']);
+    if (L === 3 && _rand() < 0.5) {
+      // Two variables: g*p*x ± g*q*y
+      const v2 = v === 'x' ? 'y' : 'b';
+      const A = g * p, B = g * q;
+      const full = `${A}${v}${s > 0 ? '+' : '-'}${B}${v2}`;
+      const inside = `${p === 1 ? '' : p}${v} ${signStr} ${q === 1 ? '' : q}${v2}`;
+      const ans = `${g}(${inside})`;
+      return {
+        q: `Factorise completely: <b>${A}${v} ${signStr} ${B}${v2}</b>`,
+        a: [ans],
+        check: facCheck(full, v + v2, g, ''),
+        sol: [[`HCF(${A}, ${B}) = ${g}`, 'no common letter'], [`Divide each term by ${g}: ${inside}`, ''], [`= <b>${ans}</b>`, 'check by expanding']]
+      };
+    }
+    const A = g * p, B = g * q;
+    const full = `${A}${v}${s > 0 ? '+' : '-'}${B}`;
+    const inside = `${p === 1 ? '' : p}${v} ${signStr} ${q}`;
+    const ans = `${g}(${inside})`;
+    return {
+      q: `Factorise completely: <b>${A}${v} ${signStr} ${B}</b>`,
+      a: [ans],
+      check: facCheck(full, v, g, ''),
+      sol: [[`HCF(${A}, ${B}) = ${g}`, `common factor outside`], [`${A}${v} ÷ ${g} = ${p === 1 ? '' : p}${v} and ${B} ÷ ${g} = ${q}`, 'divide both terms'], [`= <b>${ans}</b>`, 'check by expanding back']]
+    };
+  }},
+
+  // Skill 3: Factorise with a common letter
+  { t: 'Factorise with a letter', f: L => {
+    const v = pick(['x', 'a', 'y', 'n']);
+    const s = L === 1 ? 1 : pick([1, -1]);
+    const signStr = s > 0 ? '+' : '−';
+    if (L === 1) {
+      const b = ri(2, 12);
+      const full = `${v}^2+${b}${v}`;
+      const ans = `${v}(${v} + ${b})`;
+      return {
+        q: `Factorise completely: <b>${v}² + ${b}${v}</b>`,
+        a: [ans],
+        check: facCheck(full, v, 1, v),
+        sol: [[`Both terms share a factor of ${v}`, ''], [`${v}² ÷ ${v} = ${v} and ${b}${v} ÷ ${v} = ${b}`, ''], [`= <b>${ans}</b>`, 'check: expand to verify']]
+      };
+    }
+    const g = L === 2 ? pick([2, 3, 4, 5]) : pick([3, 4, 6, 8, 9]);
+    let p, q;
+    do { p = ri(1, 5); q = ri(1, 7); } while (gcd(p, q) !== 1);
+    const A = g * p, B = g * q;
+    if (L === 3 && _rand() < 0.45) {
+      const v2 = v === 'x' ? 'y' : 'b';
+      const full = `${A}${v}*${v2}${s > 0 ? '+' : '-'}${B}${v}`;
+      const inside = `${p === 1 ? '' : p}${v2} ${signStr} ${q}`;
+      const ans = `${g}${v}(${inside})`;
+      return {
+        q: `Factorise completely: <b>${A}${v}${v2} ${signStr} ${B}${v}</b>`,
+        a: [ans],
+        check: facCheck(full, v + v2, g, v),
+        sol: [[`HCF of ${A} and ${B} is ${g}; both terms have ${v}`, `HCF = ${g}${v}`], [`Divide each term by ${g}${v}: ${inside}`, ''], [`= <b>${ans}</b>`, '']]
+      };
+    }
+    const full = `${A}${v}^2${s > 0 ? '+' : '-'}${B}${v}`;
+    const inside = `${p === 1 ? '' : p}${v} ${signStr} ${q}`;
+    const ans = `${g}${v}(${inside})`;
+    return {
+      q: `Factorise completely: <b>${A}${v}² ${signStr} ${B}${v}</b>`,
+      a: [ans],
+      check: facCheck(full, v, g, v),
+      sol: [[`Number HCF(${A}, ${B}) = ${g} and both terms contain ${v}`, `HCF = ${g}${v}`], [`${A}${v}² ÷ ${g}${v} = ${p === 1 ? '' : p}${v} and ${B}${v} ÷ ${g}${v} = ${q}`, ''], [`= <b>${ans}</b>`, '']]
+    };
+  }},
+
+  // Skill 4: Spot complete factorising (multiple choice)
+  { t: 'Spot complete factorising', f: L => {
+    const k = pick([2, 3]);
+    const hcf = k * pick([2, 3, 4]);
+    let p, q;
+    do { p = ri(2, 5); q = ri(1, 5); } while (gcd(p, q) !== 1);
+    const A = hcf * p, B = hcf * q;
+    const s = L === 1 ? 1 : pick([1, -1]);
+    const sg = s > 0 ? '+' : '−';
+    if (L === 3) {
+      const right = `${hcf}x(${p}x ${sg} ${q})`;
+      const w1 = `${hcf}(${p}x² ${sg} ${q}x)`;
+      const w2 = `${k}x(${(hcf / k) * p}x ${sg} ${(hcf / k) * q})`;
+      const w3 = `${hcf}x(${p}x ${sg} ${B})`;
+      return choice(
+        `Which expression shows <b>${A}x² ${sg} ${B}x</b> factorised <b>completely</b>?`,
+        right, [w1, w2, w3],
+        [[`HCF of ${A}x² and ${B}x is ${hcf}x`, 'take out both number HCF and x'], [`= <b>${right}</b>`, 'the others are partial or wrong']]
+      );
+    }
+    const right = `${hcf}(${p}x ${sg} ${q})`;
+    const w1 = `${k}(${(hcf / k) * p}x ${sg} ${(hcf / k) * q})`;
+    const w2 = `${hcf}(${p}x ${sg} ${B})`;
+    const w3 = `${hcf}(${A}x ${sg} ${q})`;
+    return choice(
+      `Which expression shows <b>${A}x ${sg} ${B}</b> factorised <b>completely</b>?`,
+      right, [w1, w2, w3],
+      [[`HCF(${A}, ${B}) = ${hcf}`, `${w1} is only partially factorised`], [`= <b>${right}</b>`, 'check by expanding']]
+    );
+  }}
+];
+
+GEN['MTH 4-15a'] = [
+  // Skill 5: Equations with letters on both sides
+  { t: 'Equations: letters both sides', f: L => {
+    const x = L === 1 ? ri(1, 9) : ri(-6, 10);
+    let a, c;
+    if (L === 1) {
+      c = ri(1, 4); a = c + ri(2, 5);
+    } else if (L === 2) {
+      c = ri(2, 6); a = c + ri(2, 6);
+    } else {
+      // L === 3: allow c > a (smaller x on left!) or .5 solution
+      const half = _rand() < 0.4;
+      if (half) {
+        const diff = pick([2, 4]);
+        c = ri(2, 6); a = c + diff;
+        const b = ri(-8, 10);
+        const xh = ri(-5, 8) + 0.5;
+        const d = Math.round((a - c) * xh + b);
+        const lhs = expr([[a, 'x'], [b, '']]), rhs = expr([[c, 'x'], [d, '']]);
+        return {
+          q: `Solve <b>${lhs} = ${rhs}</b>`,
+          a: [xh, `${Math.round(xh * 2)}/2`],
+          sol: [[`${expr([[a - c, 'x'], [b, '']])} = ${neg(d)}`, `subtract ${c}x from both sides`], [`${a - c}x = ${neg(d - b)}`, b >= 0 ? `subtract ${b}` : `add ${-b}`], [`x = <b>${ns(xh)}</b>`, `divide by ${a - c}`]]
+        };
+      }
+      a = ri(2, 5); c = a + ri(2, 5);
+    }
+    const b = L === 1 ? ri(1, 12) : ri(-10, 14);
+    const d = (a - c) * x + b;
+    const lhs = expr([[a, 'x'], [b, '']]), rhs = expr([[c, 'x'], [d, '']]);
+    const sm = Math.min(a, c);
+    const sol = a > c
+      ? [[`${expr([[a - c, 'x'], [b, '']])} = ${neg(d)}`, `subtract ${sm}x from both sides`], [`${a - c}x = ${neg(d - b)}`, b >= 0 ? `subtract ${b}` : `add ${-b}`], [`x = <b>${neg(x)}</b>`, `divide by ${a - c}`]]
+      : [[`${neg(b)} = ${expr([[c - a, 'x'], [d, '']])}`, `subtract ${sm}x from both sides`], [`${neg(b - d)} = ${c - a}x`, d >= 0 ? `subtract ${d}` : `add ${-d}`], [`x = <b>${neg(x)}</b>`, `divide by ${c - a}`]];
+    return { q: `Solve <b>${lhs} = ${rhs}</b>`, a: [x], sol };
+  }},
+
+  // Skill 6: Equations with brackets
+  { t: 'Equations with brackets', f: L => {
+    const x = L === 1 ? ri(1, 9) : ri(-5, 9);
+    const a = ri(2, 6), b = L === 1 ? ri(1, 8) : ri(-7, 8) || 3;
+    const in1 = expr([[1, 'x'], [b, '']]);
+    if (L === 1) {
+      const c = a * (x + b);
+      return {
+        q: `Solve <b>${a}(${in1}) = ${neg(c)}</b>`,
+        a: [x],
+        sol: [[`${expr([[a, 'x'], [a * b, '']])} = ${neg(c)}`, 'expand the bracket'], [`${a}x = ${neg(c - a * b)}`, a * b > 0 ? `subtract ${a * b}` : `add ${-a * b}`], [`x = <b>${neg(x)}</b>`, `divide by ${a}`]]
+      };
+    }
+    if (L === 2) {
+      const c = ri(1, a - 1);
+      const d = a * (x + b) - c * x;
+      const rhs = expr([[c, 'x'], [d, '']]);
+      return {
+        q: `Solve <b>${a}(${in1}) = ${rhs}</b>`,
+        a: [x],
+        sol: [[`${expr([[a, 'x'], [a * b, '']])} = ${rhs}`, 'expand the bracket'], [`${expr([[a - c, 'x'], [a * b, '']])} = ${neg(d)}`, `subtract ${c}x`], [`${a - c}x = ${neg(d - a * b)}  ⇒  x = <b>${neg(x)}</b>`, `isolate x`]]
+      };
+    }
+    // L === 3: brackets on both sides a(x + b) = c(x + d) with integer solution x
+    let pA, pC, u, bb, dd;
+    do {
+      pA = ri(2, 6); pC = ri(2, 5);
+      u = pick([-2, -1, 1, 2]);
+      bb = pC * u - x; dd = pA * u - x;
+    } while (pA === pC || gcd(pA, pC) !== 1 || bb === 0 || dd === 0);
+    const inL = expr([[1, 'x'], [bb, '']]), inR = expr([[1, 'x'], [dd, '']]);
+    const expL = expr([[pA, 'x'], [pA * bb, '']]), expR = expr([[pC, 'x'], [pC * dd, '']]);
+    return {
+      q: `Solve <b>${pA}(${inL}) = ${pC}(${inR})</b>`,
+      a: [x],
+      sol: [
+        [`${expL} = ${expR}`, 'expand both brackets'],
+        [`${Math.abs(pA - pC)}x = ${neg(pA > pC ? pC * dd - pA * bb : pA * bb - pC * dd)}`, 'collect x terms and constants'],
+        [`x = <b>${neg(x)}</b>`, `divide by ${Math.abs(pA - pC)}`]
+      ]
+    };
+  }},
+
+  // Skill 7: Equations with fractions
+  { t: 'Equations with fractions', f: L => {
+    const den = ri(2, 6);
+    if (L === 1) {
+      const b = ri(1, 9) * pick([1, -1]), qv = ri(2, 9), x = den * qv - b;
+      const top = expr([[1, 'x'], [b, '']]);
+      return {
+        q: `Solve <b>(${top}) ÷ ${den} = ${qv}</b>`,
+        a: [x],
+        sol: [[`${top} = ${qv} × ${den} = ${qv * den}`, `multiply both sides by ${den}`], [`x = <b>${neg(x)}</b>`, b > 0 ? `subtract ${b}` : `add ${-b}`]]
+      };
+    }
+    if (L === 2) {
+      const a = ri(2, 5), x = ri(1, 9), qv = ri(2, 8);
+      const b = den * qv - a * x;
+      const top = expr([[a, 'x'], [b, '']]);
+      return {
+        q: `Solve <b>(${top}) ÷ ${den} = ${qv}</b>`,
+        a: [x],
+        sol: [[`${top} = ${qv} × ${den} = ${qv * den}`, `multiply both sides by ${den}`], [`${a}x = ${neg(qv * den - b)}`, b >= 0 ? `subtract ${b}` : `add ${-b}`], [`x = <b>${neg(x)}</b>`, `divide by ${a}`]]
+      };
+    }
+    // L === 3: x/den + b = c  or  (ax + b)/den = x + d
+    const a = den + ri(1, 3), x = ri(-4, 9), d = ri(-4, 8);
+    const b = den * (x + d) - a * x;
+    const top = expr([[a, 'x'], [b, '']]), rhs = expr([[1, 'x'], [d, '']]);
+    return {
+      q: `Solve <b>(${top}) ÷ ${den} = ${rhs}</b>`,
+      a: [x],
+      sol: [
+        [`${top} = ${den}(${rhs}) = ${expr([[den, 'x'], [den * d, '']])}`, `multiply both sides by ${den}`],
+        [`${a - den}x = ${neg(den * d - b)}`, 'collect x terms on left'],
+        [`x = <b>${neg(x)}</b>`, `divide by ${a - den}`]
+      ]
+    };
+  }},
+
+  // Skill 8: Solve linear inequalities
+  { t: 'Solve linear inequalities', f: L => {
+    const op = pick(['<', '≤', '>', '≥']);
+    if (L === 1) {
+      const a = ri(2, 6), x = ri(1, 9), b = ri(-8, 10) || 3, c = a * x + b;
+      const ans = `x ${op} ${neg(x)}`;
+      return {
+        q: `Solve the inequality <b>${expr([[a, 'x'], [b, '']])} ${op} ${neg(c)}</b> (type e.g. x &lt;= 5)`,
+        a: [ans],
+        check: ineqCheck('x', op, x),
+        sol: [[`${a}x ${op} ${neg(c - b)}`, b > 0 ? `subtract ${b}` : `add ${-b}`], [`<b>${ans}</b>`, `divide by ${a}`]]
+      };
+    }
+    if (L === 2) {
+      const c = ri(1, 4), a = c + ri(2, 5), x = ri(-5, 9), b = ri(-8, 10), d = (a - c) * x + b;
+      const ans = `x ${op} ${neg(x)}`;
+      return {
+        q: `Solve the inequality <b>${expr([[a, 'x'], [b, '']])} ${op} ${expr([[c, 'x'], [d, '']])}</b>`,
+        a: [ans],
+        check: ineqCheck('x', op, x),
+        sol: [[`${expr([[a - c, 'x'], [b, '']])} ${op} ${neg(d)}`, `subtract ${c}x`], [`${a - c}x ${op} ${neg(d - b)}`, b >= 0 ? `subtract ${b}` : `add ${-b}`], [`<b>${ans}</b>`, `divide by ${a - c}`]]
+      };
+    }
+    // L === 3: Negative coefficient — MUST reverse sign!
+    const a = -ri(2, 6), x = ri(-6, 7), b = ri(-8, 12) || 4, c = a * x + b;
+    const rev = FLIP_OP[op];
+    const ans = `x ${rev} ${neg(x)}`;
+    return {
+      q: `Solve the inequality <b>${expr([[a, 'x'], [b, '']])} ${op} ${neg(c)}</b> (watch the negative!)`,
+      a: [ans],
+      check: ineqCheck('x', rev, x),
+      sol: [[`${expr([[a, 'x']])} ${op} ${neg(c - b)}`, b > 0 ? `subtract ${b}` : `add ${-b}`], [`<b>${ans}</b>`, `divide by ${neg(a)} and REVERSE ${op} → ${rev}!`]]
+    };
+  }},
+
+  // Skill 9: Read a number line (inline SVG + multiple choice)
+  { t: 'Read a number line', f: L => {
+    const val = L === 1 ? ri(0, 6) : ri(-6, 6);
+    const op = pick(['<', '≤', '>', '≥']);
+    const ops = ['<', '≤', '>', '≥'];
+    const right = `x ${op} ${neg(val)}`;
+    const wrong = ops.filter(o => o !== op).map(o => `x ${o} ${neg(val)}`);
+    const closed = op === '≤' || op === '≥';
+    const isRight = op === '>' || op === '≥';
+    return choice(
+      `Which inequality is shown on this number line?${miniNumLineSvg(val, op)}`,
+      right, wrong,
+      [[`${closed ? 'Filled circle ●' : 'Open circle ○'} at ${neg(val)}`, closed ? 'includes boundary (≤ or ≥)' : 'excludes boundary (< or >)'], [`Arrow points ${isRight ? 'right (greater)' : 'left (less)'} ⇒ <b>${right}</b>`, '']]
+    );
+  }},
+
+  // Skill 10: Integer solutions of inequalities
+  { t: 'Integer solutions', f: L => {
+    if (L === 1) {
+      const k = ri(-3, 9), strict = _rand() < 0.5, wantMax = _rand() < 0.5;
+      const op = wantMax ? (strict ? '<' : '≤') : (strict ? '>' : '≥');
+      const ans = wantMax ? (strict ? k - 1 : k) : (strict ? k + 1 : k);
+      return {
+        q: `What is the <b>${wantMax ? 'largest' : 'smallest'}</b> whole number (integer) that satisfies <b>x ${op} ${neg(k)}</b>?`,
+        a: [ans],
+        sol: [[`x ${op} ${neg(k)} ${strict ? 'does NOT include' : 'INCLUDES'} ${neg(k)}`, ''], [`${wantMax ? 'Largest' : 'Smallest'} integer = <b>${neg(ans)}</b>`, '']]
+      };
+    }
+    if (L === 2) {
+      const a = ri(2, 5), x0 = ri(1, 8), b = ri(-7, 9) || 3, c = a * x0 + b;
+      const wantMax = _rand() < 0.5;
+      const op = wantMax ? '<' : '>';
+      const ans = wantMax ? x0 - 1 : x0 + 1;
+      return {
+        q: `What is the <b>${wantMax ? 'largest' : 'smallest'}</b> integer value of x that satisfies <b>${expr([[a, 'x'], [b, '']])} ${op} ${neg(c)}</b>?`,
+        a: [ans],
+        sol: [[`${a}x ${op} ${neg(c - b)} ⇒ x ${op} ${neg(x0)}`, 'solve the inequality'], [`Strict sign (${op}): ${neg(x0)} is not included ⇒ <b>${neg(ans)}</b>`, '']]
+      };
+    }
+    // L === 3: non-integer boundary e.g. 2x + 3 > 12 -> x > 4.5 -> smallest integer = 5
+    const a = pick([2, 3, 4]), b = ri(1, 9);
+    const num = ri(3, 25);
+    const wantMax = _rand() < 0.5;
+    const op = wantMax ? '≤' : '≥';
+    const c = num + b;
+    const val = num / a;
+    const ans = wantMax ? Math.floor(val) : Math.ceil(val);
+    return {
+      q: `Find the <b>${wantMax ? 'largest' : 'smallest'}</b> integer x that satisfies <b>${a}x + ${b} ${op} ${c}</b>.`,
+      a: [ans],
+      sol: [[`${a}x ${op} ${num}`, `subtract ${b}`], [`x ${op} ${ns(rnd(val, 2))}`, `divide by ${a}`], [`${wantMax ? 'Largest' : 'Smallest'} integer = <b>${ans}</b>`, '']]
+    };
+  }},
+
+  // Skill 11: Form & solve equations from context
+  { t: 'Form & solve equations', f: L => {
+    if (L === 1) {
+      // Consecutive integers
+      const n = ri(5, 30), sum = 3 * n + 3;
+      return {
+        q: `Three consecutive whole numbers add up to <b>${sum}</b>. Find the <b>smallest</b> of the three numbers.`,
+        a: [n],
+        sol: [[`n + (n + 1) + (n + 2) = ${sum}`, 'let smallest be n'], [`3n + 3 = ${sum} ⇒ 3n = ${sum - 3}`, 'subtract 3'], [`n = <b>${n}</b>`, `check: ${n} + ${n + 1} + ${n + 2} = ${sum}`]]
+      };
+    }
+    if (L === 2) {
+      // Rectangle perimeter
+      const x = ri(3, 12), k = ri(2, 9), P = 4 * x + 2 * k;
+      return {
+        q: `A rectangle has width <b>x cm</b> and length <b>(x + ${k}) cm</b>. Its perimeter is <b>${P} cm</b>. Find <b>x</b>.`,
+        a: [x],
+        sol: [[`2(x + x + ${k}) = ${P} ⇒ 4x + ${2 * k} = ${P}`, 'add all 4 sides'], [`4x = ${P - 2 * k}`, `subtract ${2 * k}`], [`x = <b>${x} cm</b>`, 'divide by 4']]
+      };
+    }
+    // L === 3: Age puzzle
+    const x = ri(6, 16), diff = ri(3, 8), yrs = ri(3, 7), sum = 2 * x + diff + 2 * yrs;
+    return {
+      q: `Maya is <b>${diff} years older</b> than Leo. In <b>${yrs} years' time</b>, the sum of their ages will be <b>${sum}</b>. How old is <b>Leo</b> now?`,
+      a: [x],
+      sol: [
+        [`Now: Leo = x, Maya = x + ${diff}`, ''],
+        [`In ${yrs} yrs: (x + ${yrs}) + (x + ${diff + yrs}) = ${sum}`, `add ${yrs} to both ages`],
+        [`2x + ${diff + 2 * yrs} = ${sum} ⇒ 2x = ${2 * x} ⇒ x = <b>${x}</b>`, `Leo is ${x} now`]
+      ]
+    };
+  }},
+
+  // Skill 12: Form & solve budget inequalities
+  { t: 'Budget inequalities', f: L => {
+    const unit = ri(L === 1 ? 3 : 4, L === 1 ? 8 : 12);
+    const fee = L === 1 ? 0 : ri(4, 15);
+    const maxN = ri(4, 14);
+    const extra = L === 1 ? 0 : ri(1, unit - 1);
+    const budget = unit * maxN + fee + extra;
+    const item = pick(['cinema tickets', 'train passes', 'books', 'bowling games', 'museum tickets']);
+    if (L === 1) {
+      return {
+        q: `${item[0].toUpperCase() + item.slice(1)} cost <b>£${unit} each</b>. You have at most <b>£${budget}</b>. What is the maximum number you can buy?`,
+        a: [maxN],
+        sol: [[`${unit}t ≤ ${budget}`, 'at most means ≤'], [`t ≤ ${ns(rnd(budget / unit, 2))}`, `divide by ${unit}`], [`Maximum = <b>${maxN}</b>`, '']]
+      };
+    }
+    if (L === 2) {
+      return {
+        q: `${item[0].toUpperCase() + item.slice(1)} cost <b>£${unit} each</b> plus a <b>£${fee}</b> booking fee. A club has at most <b>£${budget}</b> to spend. What is the maximum number they can buy?`,
+        a: [maxN],
+        sol: [[`${unit}t + ${fee} ≤ ${budget}`, 'form the inequality'], [`${unit}t ≤ ${budget - fee} ⇒ t ≤ ${ns(rnd((budget - fee) / unit, 2))}`, 'solve for t'], [`Maximum = <b>${maxN}</b>`, 'round down to a whole number']]
+      };
+    }
+    // L === 3: Minimum required ("at least £target")
+    const target = unit * maxN + fee - ri(1, unit - 1);
+    return {
+      q: `A charity raises <b>£${fee}</b> from a cake stall and sells raffle tickets at <b>£${unit} each</b>. They want to raise <b>at least £${target}</b> in total. What is the <b>minimum</b> number of raffle tickets they must sell?`,
+      a: [maxN],
+      sol: [[`${unit}t + ${fee} ≥ ${target}`, '"at least" means ≥'], [`${unit}t ≥ ${target - fee} ⇒ t ≥ ${ns(rnd((target - fee) / unit, 2))}`, 'solve for t'], [`Minimum = <b>${maxN}</b> tickets`, 'round UP so you reach the target']]
+    };
+  }}
+];
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', prac: PAGE.key + '-prac', mast: PAGE.key + '-mast' };
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), prac: store.get(KEYS.prac, { sec: [], st: {} }), mast: store.get(KEYS.mast, {}) };
+  if (!MEM.prac.sec) MEM.prac = { sec: [], st: {} };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%';
+    $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => {
+    const i = +e.target.dataset.i, d = PROG.MEM.check;
+    PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i));
+    draw();
+  });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Practice: endless questions ---------- */
+const SKILLS = PAGE.codes.flatMap(c => (GEN[c] || []).map((s, i) => ({ t: s.t, f: s.f, id: c + '#' + i, code: c })));
+const qHTML = (Q, name) => Q.opts ? `<div class="seg mq-opts" role="group" data-name="${name}">${Q.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div>` : `<input class="num-in mq-in" id="${name}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Your answer">`;
+const solHTML = Q => `<div class="steps">${steps((Q.sol || []).map(s => Array.isArray(s) ? s : [s, '']))}</div><p class="small" style="margin:.4em 0 0">Answer: <b>${shownAns(Q)}</b></p>`;
+
+(() => {
+  if (!SKILLS.length) return;
+  let level = 2, cur = null, done = false, pickVal = null;
+  const P = () => PROG.MEM.prac, st = id => (P().st[id] = P().st[id] || [0, 0, 0]);
+  const sel = $('#prSkill');
+  sel.innerHTML = `<option value="">All skills, mixed</option>` + SKILLS.map((s, i) => `<option value="${i}">${s.t}</option>`).join('');
+  const drawSkills = () => {
+    const sec = new Set(P().sec);
+    $('#prSkills').innerHTML = SKILLS.map((s, i) => { const [r, t] = st(s.id); return `<button type="button" class="pr-sk${sec.has(s.id) ? ' sec' : ''}" data-i="${i}">${sec.has(s.id) ? '✓ ' : ''}${s.t}<span>${r}/${t}</span></button>`; }).join('');
+    const n = SKILLS.filter(s => sec.has(s.id)).length;
+    $('#prBar').style.width = (n / SKILLS.length * 100) + '%';
+    $('#prStat').textContent = `${n} of ${SKILLS.length} skills secure`;
+  };
+  const next = () => {
+    const sec = new Set(P().sec);
+    let i = sel.value === '' ? null : +sel.value;
+    if (i === null) { const open = SKILLS.map((s, k) => k).filter(k => !sec.has(SKILLS[k].id)); i = open.length && Math.random() < .75 ? pick(open) : ri(0, SKILLS.length - 1); }
+    const s = SKILLS[i]; cur = { s, Q: s.f(level) }; done = false; pickVal = null;
+    $('#prTopic').textContent = s.t + ' · ' + ['', 'Starter', 'Core', 'Exam style'][level];
+    $('#prQ').innerHTML = cur.Q.q;
+    $('#prA').innerHTML = qHTML(cur.Q, 'prIn');
+    $('#prFb').textContent = ''; $('#prFb').className = 'fb'; $('#prSol').innerHTML = ''; $('#prCheck').disabled = false;
+    const inp = $('#prIn'); if (inp) { inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done ? next() : check(); } }); }
+  };
+  const check = () => {
+    if (done || !cur) return;
+    const raw = cur.Q.opts ? pickVal : $('#prIn').value; if (raw === null || raw === '') return;
+    const ok = gcheck(cur.Q, raw), a = st(cur.s.id); done = true;
+    a[1]++; if (ok) { a[0]++; a[2]++; } else a[2] = 0;
+    const sec = new Set(P().sec); let newly = false;
+    if (ok && level >= 2 && a[2] >= 3 && !sec.has(cur.s.id)) { sec.add(cur.s.id); newly = true; }
+    PROG.put('prac', { sec: [...sec], st: P().st });
+    const fb = $('#prFb'); fb.className = 'fb ' + (ok ? 'good' : 'bad');
+    fb.textContent = ok ? (newly ? '✓ Correct! Three in a row: skill secure 🎉' : `✓ Correct!${a[2] > 1 ? ' ' + a[2] + ' in a row.' : ''}`) : '✗ Not quite. Here is a worked solution:';
+    if (!ok) $('#prSol').innerHTML = solHTML(cur.Q);
+    if (cur.Q.opts) $$('#prA .mq-opts button').forEach((b, k) => { b.classList.toggle('good', k === cur.Q.a); b.classList.toggle('bad', k === +raw && !ok); });
+    drawSkills(); $('#prNext').focus();
+  };
+  $('#prA').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || done) return; pickVal = b.dataset.k; $$('#prA .mq-opts button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#prCheck').onclick = check; $('#prNext').onclick = next;
+  $('#prLevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; level = +b.dataset.l; $$('#prLevel button').forEach(x => x.classList.toggle('on', x === b)); next(); });
+  sel.onchange = next;
+  $('#prSkills').addEventListener('click', e => { const b = e.target.closest('.pr-sk'); if (!b) return; sel.value = b.dataset.i; next(); $('#prQ').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  window.PRQ = () => cur && cur.Q;
+  PROG.onLoad(drawSkills); drawSkills(); next();
+})();
+
+/* ---------- 8. Mastery test: 10 questions, getting harder ---------- */
+(() => {
+  if (!SKILLS.length) return;
+  const LV = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
+  let QS = [], marked = false;
+  const M = () => PROG.MEM.mast;
+  const make = seed => seeded(seed, () => { let order = []; while (order.length < 10) order = order.concat(shuf(SKILLS.map((s, i) => i))); return LV.map((l, k) => ({ s: SKILLS[order[k]], Q: SKILLS[order[k]].f(l), l })); });
+  const render = () => {
+    if (!M().seed) PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} }));
+    QS = make(M().seed); marked = false; const ans = M().ans || {};
+    $('#mList').innerHTML = QS.map((x, i) => `<div class="mq" data-i="${i}"><div class="mq-h"><span class="mq-n">${i + 1}</span><span class="mq-l">${x.s.t} · ${['', 'Starter', 'Core', 'Exam style'][x.l]}</span><span class="mark" id="mMark${i}"></span></div><div class="mq-q">${x.Q.q}</div><div class="mq-a">${qHTML(x.Q, 'mIn' + i)}</div><div class="mq-sol" id="mSol${i}"></div></div>`).join('');
+    QS.forEach((x, i) => { const v = ans[i]; if (v == null) return; if (x.Q.opts) { const b = $(`#mList .mq[data-i="${i}"] .mq-opts button[data-k="${v}"]`); if (b) b.classList.add('on'); } else $('#mIn' + i).value = v; });
+    $('#mResult').style.display = 'none'; count();
+    $('#mBest').textContent = M().best != null ? `Best so far: ${M().best}%` : 'Not taken yet';
+  };
+  const count = () => { const a = M().ans || {}, n = QS.filter((x, i) => a[i] != null && a[i] !== '').length; $('#mProg').style.width = n * 10 + '%'; $('#mCount').textContent = `${n} / 10 answered`; };
+  const setAns = (i, v) => { const a = Object.assign({}, M().ans || {}); a[i] = v; PROG.put('mast', Object.assign({}, M(), { ans: a })); count(); };
+  $('#mList').addEventListener('input', e => { const m = e.target.id.match(/^mIn(\d+)$/); if (m) setAns(+m[1], e.target.value); });
+  $('#mList').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || marked) return; const i = +b.closest('.mq').dataset.i; $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b)); setAns(i, b.dataset.k); });
+  const mark = () => {
+    marked = true; const a = M().ans || {}; let ok = 0;
+    QS.forEach((x, i) => {
+      const v = a[i], good = v != null && v !== '' && gcheck(x.Q, v); if (good) ok++;
+      const mk = $('#mMark' + i); mk.textContent = good ? '✓' : '✗'; mk.className = 'mark ' + (good ? 'ok' : 'no');
+      $('#mSol' + i).innerHTML = good ? '' : solHTML(x.Q);
+      if (x.Q.opts) $$(`#mList .mq[data-i="${i}"] .mq-opts button`).forEach((b, k) => { b.classList.toggle('good', k === x.Q.a); b.classList.toggle('bad', String(k) === String(v) && !good); });
+    });
+    const pct = ok * 10, best = Math.max(pct, M().best || 0);
+    PROG.put('mast', Object.assign({}, M(), { last: pct, best }));
+    const msg = pct >= 90 ? 'Outstanding: you have mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 70 ? 'Great work. Study the worked solutions for the ones you missed, then try a new test.' : pct >= 50 ? 'Good effort. Use Practice on the skills you dropped, then try a new test.' : 'Keep going! Work through the models and Practice above, then try again.';
+    const R2 = $('#mResult'); R2.style.display = ''; R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / 10 (${pct}%)</h3><p style="margin:.4em 0 0">${msg}</p>`;
+    $('#mBest').textContent = `Best so far: ${best}%`; R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  window.MQ = () => QS.map(x => x.Q);
+  $('#mCheck').onclick = mark;
+  $('#mNew').onclick = () => { PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} })); render(); $('#mastery').scrollIntoView({ behavior: 'smooth' }); };
+  PROG.onLoad(render); render();
+})();
+
+$('#chipCards').textContent = SKILLS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

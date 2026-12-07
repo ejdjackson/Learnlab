@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electromagnets and Super Magnets Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#364fc7; --accent-soft:#edf2ff; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#748ffc; --accent-soft:#1b2559; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#748ffc; --accent-soft:#1b2559; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#edf2ff 0%,#91a7ff 18%,#4c6ef5 45%,#364fc7 72%,#131b4a 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;max-width:740px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-55px;bottom:-55px;width:370px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.45rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.25rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Cobalt-indigo magnet Fourth Level accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+
+:root{--accent:#364fc7;--accent-soft:#edf2ff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--accent:#748ffc;--accent-soft:#1b2559}}
+:root[data-theme="dark"]{--accent:#748ffc;--accent-soft:#1b2559}
+:root[data-theme="dark"] .btn.primary{color:#131b4a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#131b4a}}
+@media (max-width:440px){
+  .card{padding:14px}
+  .kv{grid-template-columns:1fr;gap:2px 0}
+  .kv dt{margin-top:6px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Forces, electricity and waves: forces · Physics · Fourth Level</div>
+    <h1>Electromagnets &amp; Super Magnets</h1>
+    <p class="sub">Discover how an electric current in a coil creates a controllable magnetic field. Test how coil turns, current and core material change lifting strength, see magnetic forces drive motors and loudspeakers, and compare classroom coils with superconducting super magnets inside MRI scanners and maglev trains.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-08a</span>
+      <span class="chip"><b>3</b> strength factors</span>
+      <span class="chip"><b>−269 °C</b> superconducting MRI</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroMag"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#fields">1 · Magnetic fields</a>
+    <a href="#strength">2 · Strength factors</a>
+    <a href="#devices">3 · Motors &amp; speakers</a>
+    <a href="#uses">4 · Super magnets &amp; uses</a>
+    <a href="#sorter">5 · Magnet-type sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 MAGNETIC FIELDS -->
+<section class="topic" id="fields">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Magnetic fields &amp; permanent vs electromagnets</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-08a</span><span class="tag">Fourth Level</span><span class="tag">Solenoid</span></div>
+  <p class="lead">A <b>magnetic field</b> is the invisible region around a magnet where magnetic materials (<b>iron, steel, nickel and cobalt</b>) experience a force. Field lines always point out of the <b>North (N)</b> pole and into the <b>South (S)</b> pole, and are packed closest where the field is strongest. A <b>permanent magnet</b> is always on. An <b>electromagnet</b> is made by passing an electric current through a coil of wire (a <b>solenoid</b>) wrapped around a soft iron core: switch the current off and the magnetism vanishes; reverse the current and the N and S poles swap.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="fldMode" role="group" aria-label="Choose magnet state"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="fldSvg" viewBox="0 0 420 250" role="img" aria-label="Magnetic field lines around a bar magnet or electromagnet"></svg>
+      <div class="info" id="fldInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — soft iron vs steel core:</b> In physics, “soft” iron does not mean squishy — it means <b>magnetically soft</b>. A soft iron core magnetises strongly while current flows and loses its magnetism immediately when the current is switched off. <b>Steel</b> is magnetically hard: it stays magnetised after switching off, turning your electromagnet into a permanent magnet that refuses to drop its load!</div>
+  </div>
+</section>
+
+<!-- 2 STRENGTH FACTORS -->
+<section class="topic" id="strength">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Factors affecting electromagnet strength</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-08a</span><span class="tag">Fair testing</span><span class="tag">Variables</span></div>
+  <p class="lead">To design a fair investigation into electromagnet strength, you change <b>one independent variable</b> at a time and measure the <b>dependent variable</b> (such as the number of identical steel paperclips lifted), while keeping all other factors constant. Three key variables control how strong an electromagnet is: the <b>number of turns</b> in the coil, the <b>size of the electric current</b>, and the <b>core material</b> inside the coil.</p>
+
+  <div class="card">
+    <div class="grid2 even">
+      <div class="slider">
+        <div class="sl-head"><span>Number of turns in the coil</span><b id="stTurnsV"></b></div>
+        <input type="range" id="stTurns" min="10" max="100" step="10" value="40">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Electric current (A)</span><b id="stCurrV"></b></div>
+        <input type="range" id="stCurr" min="0" max="5" step="0.5" value="2">
+      </div>
+    </div>
+    <div class="row" style="margin:10px 0 12px">
+      <span class="small muted"><b>Core material:</b></span>
+      <div class="seg" id="stCore" role="group" aria-label="Choose core material"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="stSvg" viewBox="0 0 420 270" role="img" aria-label="Interactive electromagnet coil lifting paperclips"></svg>
+      <div class="info" id="stInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Fair-test tip:</b> Try setting <b>Soft iron</b>, 40 turns and 2.0 A (8 paperclips). Double the turns to 80 (keeping current at 2.0 A) — the paperclips double to 16! Then switch to <b>Copper</b>: copper is an excellent electrical conductor (great for the insulated wire), but it is <b>non-magnetic</b>, so it boosts the magnetic field no more than air.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: fields &amp; strength investigations</h3>
+    <div id="stQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 MOTORS & LOUDSPEAKERS -->
+<section class="topic" id="devices">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Electric motors &amp; loudspeakers</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-08a</span><span class="tag">Motor effect</span><span class="tag">Energy transfer</span></div>
+  <p class="lead">When a wire or coil carrying an electric current sits inside a permanent magnetic field, the two magnetic fields push and pull on each other — creating a mechanical force called the <b>motor effect</b>. This single principle powers both <b>electric motors</b> (continuous rotation) and <b>loudspeakers</b> (rapid back-and-forth vibration that creates sound waves).</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="devMode" role="group" aria-label="Choose device"></div>
+      <div class="seg" id="devCtrl" role="group" aria-label="Device operating mode"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="devSvg" viewBox="0 0 420 255" role="img" aria-label="Animated diagram of DC electric motor or loudspeaker"></svg>
+      <div class="info" id="devInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 SUPER MAGNETS & REAL-WORLD USES -->
+<section class="topic" id="uses">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Super magnets &amp; real-world uses</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-08a</span><span class="tag">Superconductors</span><span class="tag">Commercial tech</span></div>
+  <p class="lead">A classroom electromagnet has a few dozen turns and lifts a handful of paperclips before its copper wire gets hot from electrical resistance. Commercial and medical systems need far stronger fields, achieved in two ways: <b>superconducting electromagnets</b> (coils cooled with liquid helium to about <b>−269 °C</b> so electrical resistance drops to <b>zero</b>, allowing enormous currents to flow continuously without overheating) and <b>rare-earth permanent super magnets</b> (such as neodymium-iron-boron, which pack huge field strength into a tiny volume).</p>
+
+  <div class="card">
+    <h3>Explore five real-world magnetic technologies</h3>
+    <div class="src-cards" id="useCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="useSvg" viewBox="0 0 400 235" role="img" aria-label="Diagram of real-world magnet application"></svg>
+      <div class="info" id="useInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Safety around MRI super magnets:</b> Because an MRI scanner’s superconducting coil stays energised 24 hours a day, its field (1.5 to 3 tesla — tens of thousands of times stronger than Earth’s field) is <i>always</i> on. Steel oxygen cylinders, scissors or pacemakers can be violently pulled into the bore — which is why MRI rooms have strict metal screening!</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: motors, speakers &amp; super magnets</h3>
+    <div id="useQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 MAGNET-TYPE SORTER & APPLICATIONS -->
+<section class="topic" id="sorter">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Magnet-type sorter &amp; applications</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-08a</span><span class="tag">Compare &amp; apply</span></div>
+  <p class="lead">Engineers choose different magnets for different jobs depending on whether the field needs to switch on and off, stay compact with no power supply, or generate an ultra-strong steady field across a large space.</p>
+
+  <div class="card">
+    <h3>Sort the uses and properties</h3>
+    <p class="small muted">Click a chip (or drag it) into <b>Permanent magnet</b>, <b>Standard electromagnet</b> or <b>Superconducting magnet</b>, then press <b>Check</b>.</p>
+    <div id="magSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: comparing classroom &amp; commercial magnets</h3>
+    <div id="appQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-08a. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-08a: <i>I can help to design and carry out investigations into the strength of magnets and electromagnets. From investigations, I can compare the properties, uses and commercial applications of electromagnets and supermagnets.</i> · Benchmarks: relationships between electromagnet strength and number of turns, current and core material; comparing model electromagnets with commercial systems; practical uses of electromagnets and super magnets (MRI scanners, motors, loudspeakers, maglev trains, scrapyard cranes, relays and generators).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Institute of Physics (IoP) Spark electromagnetism and superconductivity teaching resources. Simulations simplify magnetic saturation to illustrate Fourth Level relationships clearly.</p>
+    <p>S2 / S3 Science · Forces, electricity and waves: forces · Physics · Fourth Level · Related pages: <a href="SCN 3-09a - Electricity - Series and Parallel Circuits Lab.html" class="otherlink" data-file="SCN 3-09a - Electricity - Series and Parallel Circuits Lab.html">Series and Parallel Circuits</a> · <a href="SCN 4-09b - Electricity - Electronic Input and Output Devices Lab.html" class="otherlink" data-file="SCN 4-09b - Electricity - Electronic Input and Output Devices Lab.html">Electronic Input and Output Devices</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "emag4", "name": "S2/S3 Electromagnets and Super Magnets Lab", "file": "emag4-progress.json", "topic": "electromagnets and super magnets", "emoji": "🧲", "links": {}};
+
+const FLASHCARDS = [
+  ['Magnetic fields', 'Which four metals are magnetic?', 'Iron, steel (an iron alloy), nickel and cobalt. (Copper and aluminium are non-magnetic.)'],
+  ['Magnetic fields', 'Which way do magnetic field lines always point?', 'Out of the North (N) pole and into the South (S) pole.'],
+  ['Magnetic fields', 'What does the spacing of magnetic field lines tell you?', 'Closer field lines mean a stronger magnetic field; wider spacing means a weaker field.'],
+  ['Magnetic fields', 'How does an electromagnet work?', 'An electric current flowing through a coil of wire (solenoid) produces a magnetic field, which is strengthened by a soft iron core inside.'],
+  ['Magnetic fields', 'Give three advantages of an electromagnet over a permanent magnet.', 'It can be switched on and off, its strength can be adjusted, and its N/S poles can be reversed by reversing the current.'],
+
+  ['Strength factors', 'State three ways to increase the strength of an electromagnet.', 'Increase the number of turns in the coil, increase the electric current, or insert a soft iron core.'],
+  ['Strength factors', 'What happens to an electromagnet’s strength if you double the current (keeping turns and core constant)?', 'Its magnetic field strength approximately doubles, so it lifts roughly twice as many paperclips.'],
+  ['Strength factors', 'Why is a soft iron core used inside an electromagnet instead of steel?', 'Soft iron is magnetically soft: it magnetises strongly when current flows and loses its magnetism immediately when switched off. Steel stays permanently magnetised.'],
+  ['Strength factors', 'Why does a copper rod inside the coil fail to boost the magnetic field?', 'Copper is non-magnetic. It is used for the insulated wire because it conducts electricity well, not as a magnetic core.'],
+  ['Strength factors', 'In a fair test investigating how number of turns affects electromagnet strength, what must be kept constant?', 'The electric current, the core material/size, the wire thickness and the identical paperclips used to test lifting strength.'],
+  ['Strength factors', 'What happens when you reverse the direction of the DC current in an electromagnet?', 'The magnetic field reverses direction, so the North and South poles swap ends.'],
+
+  ['Motors & speakers', 'What is the motor effect?', 'When a current-carrying wire or coil sits inside a magnetic field, the two fields interact to exert a force on the wire.'],
+  ['Motors & speakers', 'What energy transfer happens in a DC electric motor?', 'Electrical energy is transferred into kinetic (rotational movement) energy (with some wasted heat and sound).'],
+  ['Motors & speakers', 'What is the job of the split-ring commutator in a simple DC motor?', 'It reverses the current direction in the coil every half-turn so the coil keeps spinning continuously in the same direction.'],
+  ['Motors & speakers', 'How can you make a DC electric motor spin faster or in the opposite direction?', 'Increase the current (or use stronger magnets) to spin faster; reverse the current direction (or swap the magnet poles) to reverse rotation.'],
+  ['Motors & speakers', 'How does a loudspeaker turn an electrical signal into sound?', 'Alternating current (AC) in the voice coil creates a changing magnetic field that pushes and pulls against a permanent magnet, making the cone vibrate and create sound waves in air.'],
+
+  ['Super magnets', 'What is a superconductor?', 'A material cooled below its critical temperature so that its electrical resistance drops to exactly zero.'],
+  ['Super magnets', 'Why are MRI scanner coils cooled with liquid helium to about −269 °C (4 K)?', 'To keep the coil superconducting (zero electrical resistance), so huge currents can flow continuously without overheating and produce a very strong, steady magnetic field.'],
+  ['Super magnets', 'What is the main advantage of an MRI scan over an X-ray or CT scan?', 'MRI produces detailed images of soft tissues (like the brain, spine and ligaments) without using ionising radiation.'],
+  ['Super magnets', 'What are rare-earth permanent super magnets made from, and where are they used?', 'Alloys such as neodymium-iron-boron (NdFeB); used where huge strength is needed in a small space, e.g. headphones, hard drives, EV motors and wind turbines.'],
+  ['Super magnets', 'How does a classroom electromagnet differ from a commercial superconducting electromagnet?', 'A classroom coil has copper resistance (heats up at a few amps and needs constant power); a superconducting magnet has zero resistance at −269 °C and carries huge currents continuously.'],
+
+  ['Uses & comparison', 'Why is an electromagnet ideal for a scrapyard crane?', 'It lifts heavy iron and steel scrap when switched ON, leaves non-magnetic metals like aluminium behind, and drops the load cleanly when switched OFF.'],
+  ['Uses & comparison', 'How do electromagnets help a maglev train reach speeds over 430 km/h?', 'Powerful magnetic forces levitate the train off the track and propel it forward, eliminating rolling friction with the rails.'],
+  ['Uses & comparison', 'What is an electromagnetic relay used for?', 'Using a small, safe low-voltage current to energise an electromagnet that closes a switch in a separate high-current or high-voltage circuit (e.g. a car starter motor).'],
+  ['Uses & comparison', 'How does an electric bell ring continuously while the button is held down?', 'The electromagnet pulls an iron striker onto the gong, which breaks the circuit; the magnet turns off, a spring pulls the striker back, re-making the circuit so it repeats rapidly.'],
+  ['Uses & comparison', 'How do wind turbines use super magnets to generate electricity?', 'Spinning blades rotate strong permanent neodymium magnets (or electromagnets) past copper coils in the generator, inducing an electric current.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Magnetic fields & electromagnets', x: `Magnetic field lines always point out of the [[North|South|positive|negative]] pole and into the South pole. Only four common metals are magnetic: iron, steel, nickel and [[cobalt|copper|aluminium|zinc]]. Passing an electric current through a coil of wire (a [[solenoid|resistor|capacitor|diode]]) produces a magnetic field. Switching the current off makes the magnetism [[disappear|double|reverse|freeze]], and reversing the current direction causes the North and South poles to [[swap ends|grow stronger|melt|vanish]].` },
+  { h: 'Investigating electromagnet strength', x: `An electromagnet becomes stronger when you increase the number of [[turns|paperclips|plastic sleeves|switches]] in the coil or increase the electric [[current|length of bench|air gap|temperature]]. Inserting a [[soft iron|copper|wood|steel]] core concentrates the field strongly while still dropping its load when switched off. A [[steel|soft iron|glass|aluminium]] core is magnetically hard and remains magnetised after the current stops. In a fair test, only the [[independent|control|random|unmeasured]] variable should be changed at one time.` },
+  { h: 'Electric motors & loudspeakers', x: `When a current-carrying wire sits inside a permanent magnetic field, it experiences a force known as the [[motor effect|greenhouse effect|refraction effect|friction effect]]. In a simple DC motor, a [[split-ring commutator|soft iron nail|liquid helium tank|glass prism]] reverses the current every half-turn so the coil keeps spinning. Increasing the current makes the motor spin [[faster|slower|backwards|silently]]. Inside a loudspeaker, [[alternating current|static charge|direct heat|gravity]] flows through the voice coil so the attached [[cone|core|battery|switch]] vibrates back and forth to make sound waves.` },
+  { h: 'Superconducting & rare-earth super magnets', x: `Normal copper coils heat up at huge currents because of electrical [[resistance|magnetism|gravity|density]]. Cooling special coils with [[liquid helium|boiling water|warm air|motor oil]] to about −269 °C makes them [[superconducting|insulated|demagnetised|radioactive]], meaning their resistance drops to zero. Hospital [[MRI scanners|X-ray tubes|stethoscopes|microscopes]] rely on these huge steady fields to image soft body tissues safely. Tiny, ultra-strong permanent magnets in headphones and wind turbines are made from rare-earth [[neodymium|limestone|copper|plastic]] alloys.` },
+  { h: 'Choosing the right magnet in real life', x: `A scrapyard crane uses a standard [[electromagnet|permanent bar magnet|compass needle|copper rod]] so the operator can pick up steel and release it by switching off the current. Non-magnetic scrap such as [[aluminium|steel|cast iron|nickel]] is left behind. High-speed [[maglev|steam|diesel|cable]] trains float above the track using magnetic forces, removing rolling [[friction|gravity|current|mass]]. An electromagnetic [[relay|thermometer|resistor|fuse]] lets a small safe switch control a separate high-current circuit.` }
+];
+
+const PAGE_CHECK = [
+  ['I can explain how a current-carrying coil creates a magnetic field and compare permanent magnets with electromagnets.', 'SCN 4-08a'],
+  ['I can predict what happens to an electromagnet’s poles and field when the current is switched off or reversed.', 'SCN 4-08a'],
+  ['I can design a fair test to investigate how number of turns, current and core material affect electromagnet strength.', 'SCN 4-08a'],
+  ['I can interpret investigation data to explain why increasing turns or current increases strength, and why soft iron is used instead of steel or copper.', 'SCN 4-08a'],
+  ['I can explain how magnetic forces make a DC electric motor spin and a loudspeaker cone vibrate to produce sound.', 'SCN 4-08a'],
+  ['I can compare a classroom electromagnet with industrial electromagnets and superconducting magnets.', 'SCN 4-08a'],
+  ['I can explain why superconducting magnets need extreme cooling (e.g. liquid helium) to achieve zero electrical resistance.', 'SCN 4-08a'],
+  ['I can describe real-world uses of electromagnets and super magnets, including MRI scanners, maglev trains, scrapyard cranes, relays and generators.', 'SCN 4-08a']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: glowing solenoid coil & animated magnetic field loops ---------- */
+(() => {
+  const g = $('#heroMag'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000, pulse = 0.55 + 0.35 * Math.sin(s * 2.4), dash = -(s * 34) % 44;
+    let h = `<defs>
+      <radialGradient id="hgGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#dbe4ff" stop-opacity="${(0.55 + pulse * 0.25).toFixed(2)}"/><stop offset="100%" stop-color="#4c6ef5" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hgCore" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="48%" stop-color="#adb5bd"/><stop offset="52%" stop-color="#adb5bd"/><stop offset="100%" stop-color="#74c0fc"/></linearGradient>
+    </defs>`;
+    // Outer soft aura
+    h += `<ellipse cx="235" cy="215" rx="145" ry="118" fill="url(#hgGlow)"/>`;
+    // Animated magnetic field loops around solenoid
+    h += `<path d="M138,215 C95,120 375,120 332,215" fill="none" stroke="#dbe4ff" stroke-width="2.4" stroke-dasharray="10 8" stroke-dashoffset="${dash.toFixed(1)}" opacity=".78"/>`;
+    h += `<path d="M148,215 C112,150 358,150 322,215" fill="none" stroke="#bac8ff" stroke-width="2" stroke-dasharray="8 7" stroke-dashoffset="${dash.toFixed(1)}" opacity=".7"/>`;
+    h += `<path d="M138,215 C95,310 375,310 332,215" fill="none" stroke="#dbe4ff" stroke-width="2.4" stroke-dasharray="10 8" stroke-dashoffset="${dash.toFixed(1)}" opacity=".78"/>`;
+    h += `<path d="M148,215 C112,280 358,280 322,215" fill="none" stroke="#bac8ff" stroke-width="2" stroke-dasharray="8 7" stroke-dashoffset="${dash.toFixed(1)}" opacity=".7"/>`;
+    h += `<path d="M90,215 H140 M330,215 H380" stroke="#edf2ff" stroke-width="2.2" stroke-dasharray="7 6" stroke-dashoffset="${dash.toFixed(1)}" opacity=".75"/>`;
+    // Back copper coil turns
+    for (let i = 0; i < 8; i++) {
+      const x = 166 + i * 19;
+      h += `<path d="M${x},182 C${x - 6},182 ${x - 6},248 ${x},248" fill="none" stroke="#b45309" stroke-width="6" stroke-linecap="round"/>`;
+    }
+    // Glowing iron core
+    h += `<rect x="136" y="191" width="198" height="48" rx="10" fill="url(#hgCore)" stroke="#edf2ff" stroke-width="2"/>`;
+    h += `<text x="150" y="221" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">N</text>`;
+    h += `<text x="320" y="221" text-anchor="middle" font-size="16" font-weight="800" fill="#131b4a">S</text>`;
+    // Front copper coil turns
+    for (let i = 0; i < 8; i++) {
+      const x = 166 + i * 19;
+      h += `<path d="M${x},182 C${x + 10},196 ${x + 10},234 ${x},248" fill="none" stroke="#f59f00" stroke-width="7" stroke-linecap="round"/>`;
+      h += `<path d="M${x},184 C${x + 8},197 ${x + 8},233 ${x},246" fill="none" stroke="#ffe066" stroke-width="2" stroke-linecap="round" opacity=".85"/>`;
+    }
+    // Lead wires down into dark base
+    h += `<path d="M166,248 V292 H200 M299,248 V292 H268" fill="none" stroke="#ffd43b" stroke-width="4" stroke-linecap="round"/>`;
+    h += `<circle cx="200" cy="292" r="5" fill="#fff"/><circle cx="268" cy="292" r="5" fill="#fff"/>`;
+    // Orbiting energy spark dots along top & bottom loop
+    const p1 = (s * 0.45) % 1, p2 = (p1 + 0.5) % 1;
+    const pt = (u, sign) => {
+      const a = Math.PI * (1 - u);
+      return [235 + Math.cos(a) * 116, 215 + sign * Math.sin(a) * 86];
+    };
+    [[p1, -1], [p2, 1]].forEach(([u, sg]) => {
+      const [px, py] = pt(u, sg);
+      h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="#fff" opacity=".9"/>`;
+    });
+    g.innerHTML = `<g transform="translate(8,10)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Magnetic fields & permanent vs electromagnet ---------- */
+(() => {
+  const MODES = [
+    {
+      label: 'Bar magnet',
+      badge: ['Permanent magnet · always ON', 'n'],
+      title: 'Permanent bar magnet',
+      poles: 'Fixed — North (N) on the left, South (S) on the right.',
+      field: 'Magnetic field lines always emerge from N and enter S. Lines are closest near the poles, where the magnetic force is strongest.',
+      control: 'Cannot be switched off, adjusted or reversed without physically flipping the magnet.',
+      note: 'Made from magnetically hard materials such as steel, ferrite or neodymium alloys.'
+    },
+    {
+      label: 'Electromagnet ON',
+      badge: ['Current ON · controllable field', 'g'],
+      title: 'Electromagnet (current flowing)',
+      poles: 'North (N) on the left, South (S) on the right — identical field shape to a bar magnet!',
+      field: 'Electric current moving through the copper coil creates a magnetic field that magnetises the soft iron core strongly.',
+      control: 'Strong enough to pick up steel paperclips — and its strength can be tuned by changing turns or current.',
+      note: 'Current flows from the positive (+) terminal of the DC supply around the coil and back to negative (−).'
+    },
+    {
+      label: 'Reversed current',
+      badge: ['Current reversed · poles swapped', 'w'],
+      title: 'Electromagnet (reversed DC supply)',
+      poles: 'Swapped! South (S) is now on the left and North (N) is on the right.',
+      field: 'Reversing the current direction flips every field arrow so lines still leave N and enter S, now from right to left.',
+      control: 'This pole-flipping ability is what makes electric motors spin and loudspeakers vibrate!',
+      note: 'A plotting compass placed near either end swings 180° when the supply leads are swapped.'
+    },
+    {
+      label: 'Electromagnet OFF',
+      badge: ['Switch open · 0 A · no field', 'b'],
+      title: 'Electromagnet switched OFF',
+      poles: 'None — the soft iron core loses its magnetism almost instantly.',
+      field: 'With the switch open, current drops to 0 A and the magnetic field disappears completely.',
+      control: 'Any steel paperclips or scrap metal drop immediately — ideal for cranes, relays and door locks.',
+      note: 'Only works cleanly with a magnetically soft iron core; a steel core would stay magnetised.'
+    }
+  ];
+
+  let cur = 0;
+  const svg = $('#fldSvg');
+
+  const drawFieldLines = (rev, active) => {
+    if (!active) return '';
+    const col = CL.accent;
+    // Left is N when !rev, Right is N when rev
+    let s = '';
+    // Top & bottom curved field loops between x=118 and x=302
+    s += `<path d="M128,95 C100,20 320,20 292,95" fill="none" stroke="${col}" stroke-width="2" opacity=".75"/>`;
+    s += `<path d="M140,95 C124,46 296,46 280,95" fill="none" stroke="${col}" stroke-width="2" opacity=".88"/>`;
+    s += `<path d="M128,125 C100,200 320,200 292,125" fill="none" stroke="${col}" stroke-width="2" opacity=".75"/>`;
+    s += `<path d="M140,125 C124,174 296,174 280,125" fill="none" stroke="${col}" stroke-width="2" opacity=".88"/>`;
+    // Straight end lines
+    s += `<line x1="36" y1="110" x2="112" y2="110" stroke="${col}" stroke-width="2" opacity=".8"/>`;
+    s += `<line x1="308" y1="110" x2="384" y2="110" stroke="${col}" stroke-width="2" opacity=".8"/>`;
+    // Direction arrowheads (always N -> S outside magnet)
+    const dir = rev ? -1 : 1; // +1 means left-to-right across top/bottom loops (N left -> S right)
+    const tri = (x, y, d) => `<polygon points="${x + 6 * d},${y} ${x - 4 * d},${y - 4.5} ${x - 4 * d},${y + 4.5}" fill="${col}"/>`;
+    s += tri(210, 39, dir) + tri(210, 58, dir) + tri(210, 162, dir) + tri(210, 181, dir);
+    // End arrows: out of N, into S (so pointing LEFT at left end if N left, i.e. -dir; pointing LEFT at right end if S right, i.e. -dir)
+    s += tri(68, 110, -dir) + tri(352, 110, -dir);
+    // Mini plotting compasses at top and right
+    const compass = (cx, cy, ang) => `<g transform="translate(${cx},${cy})"><circle r="11" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.5"/><g transform="rotate(${ang})"><polygon points="8,0 0,-3 0,3" fill="#e03131"/><polygon points="-8,0 0,-3 0,3" fill="#1971c2"/></g></g>`;
+    s += compass(210, 18, rev ? 180 : 0);
+    s += compass(396, 110, rev ? 0 : 180);
+    return s;
+  };
+
+  const draw = () => {
+    const m = MODES[cur];
+    const isBar = cur === 0, isOn = cur === 1 || cur === 2, isRev = cur === 2, isOff = cur === 3;
+    let h = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+
+    h += drawFieldLines(isRev, isBar || isOn);
+
+    if (isBar) {
+      // Bar magnet
+      h += `<rect x="115" y="92" width="95" height="36" rx="4" fill="#e03131"/>`;
+      h += `<rect x="210" y="92" width="95" height="36" rx="4" fill="#1971c2"/>`;
+      h += `<rect x="115" y="92" width="190" height="36" rx="4" fill="none" stroke="${CL.ink}" stroke-width="1.5" opacity=".35"/>`;
+      h += `<text x="142" y="116" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">N</text>`;
+      h += `<text x="278" y="116" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">S</text>`;
+      h += `<text x="210" y="228" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Compass red tip always points away from N towards S</text>`;
+    } else {
+      // Soft iron core inside solenoid
+      const leftPole = isOn ? (isRev ? 'S' : 'N') : '';
+      const rightPole = isOn ? (isRev ? 'N' : 'S') : '';
+      const leftCol = isOn ? (isRev ? '#1971c2' : '#e03131') : '#868e96';
+      const rightCol = isOn ? (isRev ? '#e03131' : '#1971c2') : '#868e96';
+      // Back wire loops
+      for (let i = 0; i < 8; i++) {
+        const x = 148 + i * 18;
+        h += `<path d="M${x},86 C${x - 5},86 ${x - 5},134 ${x},134" fill="none" stroke="#9c4221" stroke-width="4.5" stroke-linecap="round"/>`;
+      }
+      // Core bar
+      h += `<rect x="115" y="94" width="95" height="32" rx="4" fill="${leftCol}" opacity="${isOn ? '.9' : '.7'}"/>`;
+      h += `<rect x="210" y="94" width="95" height="32" rx="4" fill="${rightCol}" opacity="${isOn ? '.9' : '.7'}"/>`;
+      h += `<rect x="115" y="94" width="190" height="32" rx="4" fill="none" stroke="${CL.ink}" stroke-width="1.4" opacity=".4"/>`;
+      if (isOn) {
+        h += `<text x="128" y="115" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${leftPole}</text>`;
+        h += `<text x="292" y="115" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${rightPole}</text>`;
+      } else {
+        h += `<text x="210" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Unmagnetised soft iron core</text>`;
+      }
+      // Front copper coil turns
+      for (let i = 0; i < 8; i++) {
+        const x = 148 + i * 18;
+        h += `<path d="M${x},86 C${x + 8},96 ${x + 8},124 ${x},134" fill="none" stroke="#e67700" stroke-width="5" stroke-linecap="round"/>`;
+      }
+      // Circuit wires to DC power supply & switch at bottom
+      h += `<path d="M148,134 V212 H178 M274,134 V212 H242" fill="none" stroke="${CL.ink}" stroke-width="2.5"/>`;
+      // Switch on left bottom wire
+      if (isOff) {
+        h += `<rect x="142" y="160" width="12" height="24" fill="${CL['surface-2']}"/>`;
+        h += `<circle cx="148" cy="160" r="3" fill="${CL.ink}"/><circle cx="148" cy="184" r="3" fill="${CL.ink}"/>`;
+        h += `<line x1="148" y1="184" x2="134" y2="162" stroke="${CL.bad}" stroke-width="2.5" stroke-linecap="round"/>`;
+        h += `<text x="112" y="176" text-anchor="end" font-size="11" font-weight="700" fill="${CL.bad}">Switch OPEN</text>`;
+      } else {
+        h += `<circle cx="148" cy="164" r="3" fill="${CL.good}"/><circle cx="148" cy="182" r="3" fill="${CL.good}"/>`;
+        h += `<line x1="148" y1="164" x2="148" y2="182" stroke="${CL.good}" stroke-width="3"/>`;
+        h += `<text x="134" y="177" text-anchor="end" font-size="11" font-weight="700" fill="${CL.good}">Switch CLOSED</text>`;
+      }
+      // DC supply box
+      h += `<rect x="178" y="196" width="64" height="32" rx="7" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2"/>`;
+      h += `<text x="210" y="216" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">DC</text>`;
+      h += `<text x="188" y="216" text-anchor="middle" font-size="13" font-weight="800" fill="${isRev ? '#1971c2' : '#e03131'}">${isRev ? '−' : '+'}</text>`;
+      h += `<text x="232" y="216" text-anchor="middle" font-size="13" font-weight="800" fill="${isRev ? '#e03131' : '#1971c2'}">${isRev ? '+' : '−'}</text>`;
+      // Current flow arrows when ON
+      if (isOn) {
+        if (!isRev) {
+          h += arrow(174, 212, 152, 212, 2.2, '#e03131');
+          h += arrow(274, 150, 274, 198, 2.2, '#e03131');
+        } else {
+          h += arrow(246, 212, 270, 212, 2.2, '#e03131');
+          h += arrow(148, 198, 148, 146, 2.2, '#e03131');
+        }
+        h += `<text x="336" y="177" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e03131">${isRev ? 'Current reversed' : 'Current flowing'}</text>`;
+      } else {
+        // Dropped paperclips on bench
+        h += `<g stroke="${CL['ink-2']}" stroke-width="2" fill="none"><rect x="318" y="214" width="16" height="6" rx="3" transform="rotate(14 326 217)"/><rect x="342" y="218" width="16" height="6" rx="3" transform="rotate(-12 350 221)"/><rect x="364" y="213" width="16" height="6" rx="3" transform="rotate(8 372 216)"/></g>`;
+        h += `<text x="350" y="204" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Paperclips drop</text>`;
+      }
+    }
+
+    svg.innerHTML = h;
+    $('#fldInfo').innerHTML = `<h3><span class="badge ${m.badge[1]}">${m.badge[0]}</span></h3>
+      <h3 style="margin-top:.1em">${m.title}</h3>
+      <dl class="kv">
+        <dt>Poles</dt><dd>${m.poles}</dd>
+        <dt>Field</dt><dd>${m.field}</dd>
+        <dt>Control</dt><dd>${m.control}</dd>
+        <dt>Key point</dt><dd>${m.note}</dd>
+      </dl>`;
+  };
+
+  segOpts('#fldMode', MODES.map(m => m.label), 0, i => { cur = i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 2. Strength factors simulator ---------- */
+(() => {
+  const CORES = [
+    { id: 'air', n: 'Air', mult: 0.10, col: 'none', stroke: '#868e96', dash: '4 3', desc: 'Hollow air-filled tube. The current-carrying coil still creates a magnetic field, but without a magnetic core it is very weak.', offTxt: 'Drops all (0)' },
+    { id: 'cu', n: 'Copper', mult: 0.10, col: '#d97706', stroke: '#9c4221', dash: '', desc: 'Copper conducts electricity brilliantly (ideal for the coil wire), but it is <b>non-magnetic</b> — so a copper core is no stronger than air!', offTxt: 'Drops all (0)' },
+    { id: 'iron', n: 'Soft iron', mult: 1.00, col: '#868e96', stroke: '#495057', dash: '', desc: '<b>Best electromagnet core.</b> Soft iron concentrates magnetic field lines strongly (10× air here) and drops its load immediately at 0.0 A.', offTxt: 'Drops all (0)' },
+    { id: 'steel', n: 'Steel', mult: 0.70, col: '#5c677d', stroke: '#343a40', dash: '', desc: 'Magnetically <b>hard</b>: magnetises well when ON, but keeps residual magnetism even when you lower current to 0.0 A — so paperclips stay stuck!', offTxt: 'Stays magnetised!' }
+  ];
+
+  const turnsEl = $('#stTurns'), currEl = $('#stCurr'), svg = $('#stSvg');
+  let coreIdx = 2; // Soft iron default
+  let steelResidual = 4; // Steel remembers being magnetised
+
+  const draw = () => {
+    const N = +turnsEl.value, I = +currEl.value, core = CORES[coreIdx];
+    $('#stTurnsV').textContent = N + ' turns';
+    $('#stCurrV').textContent = I.toFixed(1) + ' A';
+
+    let clips = 0, relField = 0, residualActive = false;
+    if (I > 0) {
+      relField = Math.round(N * I * core.mult);
+      clips = Math.round((N * I * core.mult) / 10);
+      if (core.id === 'steel') steelResidual = Math.max(3, Math.round(clips * 0.35));
+    } else if (core.id === 'steel') {
+      clips = steelResidual;
+      relField = steelResidual * 10;
+      residualActive = true;
+    }
+
+    // Draw electromagnet vertically hanging above a tray of paperclips
+    let h = `<rect width="420" height="270" fill="${CL['surface-2']}"/>`;
+
+    // Field loops around vertical core (x=155..205, y=38..154)
+    const loopCount = clips === 0 ? 0 : clips <= 4 ? 1 : clips <= 14 ? 2 : clips <= 30 ? 3 : 4;
+    for (let k = 1; k <= loopCount; k++) {
+      const dx = 36 + k * 24, op = clamp(0.28 + k * 0.14, 0.25, 0.85);
+      h += `<path d="M180,44 C${180 - dx},18 ${180 - dx},178 180,152" fill="none" stroke="${CL.accent}" stroke-width="${1.6 + (clips > 25 ? 0.6 : 0)}" opacity="${op.toFixed(2)}"/>`;
+      h += `<path d="M180,44 C${180 + dx},18 ${180 + dx},178 180,152" fill="none" stroke="${CL.accent}" stroke-width="${1.6 + (clips > 25 ? 0.6 : 0)}" opacity="${op.toFixed(2)}"/>`;
+    }
+
+    // Top support bar
+    h += `<rect x="115" y="14" width="130" height="10" rx="4" fill="${CL.line}"/>`;
+    h += `<rect x="174" y="24" width="12" height="14" fill="${CL['ink-2']}"/>`;
+
+    // Core cylinder (vertical)
+    h += `<rect x="163" y="38" width="34" height="118" rx="6" fill="${core.col === 'none' ? CL.surface : core.col}" stroke="${core.stroke}" stroke-width="2" ${core.dash ? `stroke-dasharray="${core.dash}"` : ''}/>`;
+    if (clips > 0) {
+      h += `<text x="180" y="54" text-anchor="middle" font-size="11" font-weight="800" fill="${core.id === 'air' ? CL.ink : '#fff'}">N</text>`;
+      h += `<text x="180" y="149" text-anchor="middle" font-size="11" font-weight="800" fill="${core.id === 'air' ? CL.ink : '#fff'}">S</text>`;
+    }
+
+    // Coil turns wrapped horizontally across the core (visual count proportional to N)
+    const visTurns = Math.max(4, Math.round(N / 5)); // 2 to 20 windings
+    const topY = 62, spanY = 74;
+    for (let i = 0; i < visTurns; i++) {
+      const y = topY + (i / Math.max(1, visTurns - 1)) * spanY;
+      h += `<path d="M158,${y.toFixed(1)} Q180,${(y + 5).toFixed(1)} 202,${y.toFixed(1)}" fill="none" stroke="${I > 0 ? '#e67700' : '#b08968'}" stroke-width="${visTurns > 14 ? 2.6 : 3.4}" stroke-linecap="round"/>`;
+    }
+
+    // Power supply + ammeter on right side
+    h += `<path d="M202,62 H318 V92 M202,136 H318 V126" fill="none" stroke="${CL.ink}" stroke-width="2.2"/>`;
+    h += `<rect x="282" y="92" width="118" height="36" rx="8" fill="${CL.surface}" stroke="${I > 0 ? CL.accent : CL.line}" stroke-width="2"/>`;
+    h += `<text x="341" y="108" text-anchor="middle" font-size="10" font-weight="700" fill="${CL['ink-2']}">AMMETER</text>`;
+    h += `<text x="341" y="122" text-anchor="middle" font-size="13" font-weight="800" fill="${I > 0 ? CL.accent : CL['ink-2']}">${I.toFixed(1)} A</text>`;
+    // Core label pill on left
+    h += `<rect x="14" y="88" width="96" height="42" rx="8" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.5"/>`;
+    h += `<text x="62" y="105" text-anchor="middle" font-size="10" font-weight="700" fill="${CL['ink-2']}">CORE</text>`;
+    h += `<text x="62" y="121" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">${core.n}</text>`;
+
+    // Bench & dish of paperclips at bottom
+    h += `<rect x="95" y="236" width="170" height="14" rx="5" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.5"/>`;
+    // Draw lifted steel paperclips clustered hanging from bottom of core (y=156..226)
+    const drawClip = (cx, cy, ang, col) => `<rect x="${(cx - 3).toFixed(1)}" y="${(cy - 6).toFixed(1)}" width="6" height="12" rx="3" fill="none" stroke="${col}" stroke-width="1.8" transform="rotate(${ang} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`;
+    for (let i = 0; i < clips; i++) {
+      const col = i % 5; // 5 hanging strands
+      const row = Math.floor(i / 5);
+      const sx = 160 + col * 10 + ((row % 2) ? 2 : -2);
+      const sy = 162 + row * 7.2;
+      h += drawClip(sx, sy, (col - 2) * 7, residualActive ? '#d97706' : CL.accent);
+    }
+    // Remaining clips resting in tray
+    const trayN = Math.max(0, 14 - Math.min(14, Math.floor(clips / 3)));
+    for (let i = 0; i < trayN; i++) {
+      const tx = 112 + (i * 11) % 136, ty = 231 - (i % 2) * 3;
+      h += drawClip(tx, ty, 78 + (i % 3) * 14, CL['ink-2']);
+    }
+
+    // Live badge bar at very bottom
+    h += `<rect x="0" y="250" width="420" height="20" fill="${CL.surface}" opacity=".9"/>`;
+    h += `<text x="210" y="264" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">${clips} steel paperclip${clips === 1 ? '' : 's'} lifted · ${N} turns · ${I.toFixed(1)} A · ${core.n} core${residualActive ? ' (residual magnetism!)' : ''}</text>`;
+    svg.innerHTML = h;
+
+    const status = residualActive ? ['Residual magnetism (stuck!)', 'w'] : clips >= 25 ? ['Very strong electromagnet', 'g'] : clips >= 6 ? ['Medium electromagnet', 'n'] : clips > 0 ? ['Weak magnetic field', 'w'] : ['No magnetic field', 'b'];
+    $('#stInfo').innerHTML = `<h3><span class="badge ${status[1]}">${status[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${clips}</div><div class="l">Paperclips lifted</div></div>
+        <div class="stat"><div class="n">${relField}</div><div class="l">Relative field</div></div>
+        <div class="stat"><div class="n" style="font-size:1.05rem">${core.offTxt}</div><div class="l">At 0.0 A</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em">${core.desc}</p>
+      <p class="small muted" style="margin:0">${I === 0 && core.id === 'steel' ? 'Even with <b>0.0 A</b> flowing, the magnetically hard steel core stays magnetised and refuses to release the clips!' : '<b>Fair-test rule:</b> Change only turns, current or core material at a time while keeping the others fixed.'}</p>`;
+  };
+
+  segOpts('#stCore', CORES.map(c => c.n), coreIdx, i => { coreIdx = i; draw(); });
+  turnsEl.addEventListener('input', draw);
+  currEl.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#stQuiz'), [
+    qz('A student tests how the number of turns affects electromagnet strength. Which variables must be kept the same for a fair test?', 'Current, core material and the type of paperclips', ['Only the room lighting', 'The number of turns and the number of paperclips lifted'], 'Change only the independent variable (turns); keep current, core and test objects constant.'),
+    qz('An electromagnet with 40 turns and 1.5 A lifts 6 paperclips. Roughly how many should it lift at 40 turns and 3.0 A?', '12 paperclips', ['3 paperclips', '6 paperclips'], 'Doubling the electric current doubles the magnetic field strength (before core saturation).'),
+    qz('Why is a soft iron core chosen instead of a steel core for a scrapyard electromagnet?', 'Soft iron loses its magnetism immediately when the current is switched off', ['Soft iron is heavier than steel', 'Steel cannot be magnetised at all'], 'Steel is magnetically hard and would keep holding onto the scrap after switching off.'),
+    qz('Replacing an air core with a solid copper rod gives almost no extra lifting force. Why?', 'Copper is non-magnetic even though it conducts electricity well', ['Copper blocks electric current in the wire', 'Copper melts at room temperature'], 'Only ferromagnetic materials (iron, steel, nickel, cobalt) concentrate magnetic field lines.')
+  ]);
+})();
+
+/* ---------- 3. Electric motors & loudspeakers ---------- */
+(() => {
+  const DEVS = [
+    {
+      name: '⚙️ DC electric motor',
+      ctrls: ['Forward', 'Reverse current', 'Higher current (faster)'],
+      info: ctrl => `<h3>⚙️ DC electric motor</h3>
+        <p class="small" style="margin:0 0 .5em"><b>Energy transfer:</b> Electrical → Kinetic (rotation)</p>
+        <dl class="kv">
+          <dt>How it works</dt><dd>Current flows into the coil on one side and out on the other. Because the coil sits between permanent <b>N</b> and <b>S</b> poles, the <b>motor effect</b> pushes one side <b>up</b> and the other side <b>down</b> — creating a turning force.</dd>
+          <dt>Commutator</dt><dd>Every half-turn, the <b>split-ring commutator</b> flips the current direction in the coil so it keeps spinning continuously instead of rocking back and forth.</dd>
+          <dt>Current mode</dt><dd>${ctrl === 0 ? 'Normal DC current — steady clockwise rotation.' : ctrl === 1 ? '<b>Supply reversed:</b> the magnetic force on each side flips, so the motor spins anticlockwise!' : '<b>Higher current:</b> stronger magnetic force on the coil produces faster rotation and greater torque.'}</dd>
+        </dl>`
+    },
+    {
+      name: '🔊 Loudspeaker',
+      ctrls: ['Low pitch (slow AC)', 'High pitch (fast AC)', 'Louder (larger AC)'],
+      info: ctrl => `<h3>🔊 Moving-coil loudspeaker</h3>
+        <p class="small" style="margin:0 0 .5em"><b>Energy transfer:</b> Electrical → Kinetic → Sound</p>
+        <dl class="kv">
+          <dt>How it works</dt><dd>A lightweight copper <b>voice coil</b> attached to a paper cone sits inside a strong permanent ring magnet. <b>Alternating current (AC)</b> from an amplifier reverses direction rapidly.</dd>
+          <dt>Making sound</dt><dd>As the current flips back and forth, the coil’s magnetic field is alternately attracted and repelled by the permanent magnet — pushing the cone in and out to create <b>sound waves</b> in air.</dd>
+          <dt>Current mode</dt><dd>${ctrl === 0 ? '<b>Low frequency AC:</b> cone vibrates slowly, creating a low-pitched sound wave.' : ctrl === 1 ? '<b>High frequency AC:</b> current flips much faster, vibrating the cone rapidly for a high-pitched note.' : '<b>Larger AC amplitude:</b> stronger magnetic force moves the cone further in and out, making a louder sound!'}</dd>
+        </dl>`
+    }
+  ];
+
+  let dev = 0, ctrl = 0, phase = 0;
+  const svg = $('#devSvg'), ctrlEl = $('#devCtrl');
+
+  const renderCtrls = () => {
+    ctrlEl.innerHTML = DEVS[dev].ctrls.map((c, i) => `<button type="button" data-i="${i}" class="${i === ctrl ? 'on' : ''}">${c}</button>`).join('');
+    $('#devInfo').innerHTML = DEVS[dev].info(ctrl);
+  };
+
+  const drawMotor = ang => {
+    const dir = ctrl === 1 ? -1 : 1;
+    const c = Math.cos(ang), s = Math.sin(ang);
+    // Perspective projection of spinning rectangular coil centred at (210, 118)
+    const rx = 56 * c, ry = 18 * s;
+    const xL = 210 - rx, yL = 118 - ry, xR = 210 + rx, yR = 118 + ry;
+    let h = `<rect width="420" height="255" fill="${CL['surface-2']}"/>`;
+    // Permanent magnet poles N (left) and S (right)
+    h += `<rect x="26" y="70" width="66" height="96" rx="8" fill="#e03131"/><text x="59" y="126" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">N</text>`;
+    h += `<rect x="328" y="70" width="66" height="96" rx="8" fill="#1971c2"/><text x="361" y="126" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">S</text>`;
+    // Background magnetic field arrows N -> S
+    [86, 118, 150].forEach(y => { h += arrow(96, y, 322, y, 1.5, CL.accent, .28, '5 4'); });
+    // Rotation axle line
+    h += `<line x1="210" y1="34" x2="210" y2="208" stroke="${CL.line}" stroke-width="2" stroke-dasharray="4 3"/>`;
+    // Rotating copper coil (front-back perspective loop)
+    h += `<polygon points="${xL.toFixed(1)},${(yL - 42).toFixed(1)} ${xR.toFixed(1)},${(yR - 42).toFixed(1)} ${xR.toFixed(1)},${(yR + 42).toFixed(1)} ${xL.toFixed(1)},${(yL + 42).toFixed(1)}" fill="${CL.accent}" fill-opacity=".12" stroke="#e67700" stroke-width="5" stroke-linejoin="round"/>`;
+    // Force arrows on left and right sides of coil
+    const fLen = ctrl === 2 ? 38 : 26;
+    h += arrow(132, 118, 132, 118 - fLen * dir, 3, CL.good);
+    h += `<text x="132" y="${dir > 0 ? 72 : 172}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.good}">Force ${dir > 0 ? 'UP' : 'DOWN'}</text>`;
+    h += arrow(288, 118, 288, 118 + fLen * dir, 3, CL.good);
+    h += `<text x="288" y="${dir > 0 ? 172 : 72}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.good}">Force ${dir > 0 ? 'DOWN' : 'UP'}</text>`;
+    // Split-ring commutator & carbon brushes at bottom
+    h += `<path d="M196,192 A14,14 0 0,1 208,178" fill="none" stroke="#f59f00" stroke-width="5"/>`;
+    h += `<path d="M212,178 A14,14 0 0,1 224,192" fill="none" stroke="#f59f00" stroke-width="5"/>`;
+    h += `<rect x="184" y="186" width="12" height="10" rx="2" fill="#343a40"/><rect x="224" y="186" width="12" height="10" rx="2" fill="#343a40"/>`;
+    h += `<path d="M184,191 H158 V224 H182 M236,191 H262 V224 H238" fill="none" stroke="${CL.ink}" stroke-width="2.2"/>`;
+    h += `<rect x="182" y="211" width="56" height="24" rx="6" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="1.8"/>`;
+    h += `<text x="210" y="227" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.ink}">${ctrl === 1 ? '−  DC  +' : '+  DC  −'}</text>`;
+    // Labels
+    h += `<text x="210" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Spinning coil (${dir > 0 ? 'clockwise' : 'anticlockwise'}${ctrl === 2 ? ' · fast!' : ''})</text>`;
+    h += `<text x="315" y="196" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Split-ring commutator</text>`;
+    h += `<text x="315" y="210" font-size="10" fill="${CL['ink-2']}">&amp; carbon brushes</text>`;
+    svg.innerHTML = h;
+  };
+
+  const drawSpeaker = ph => {
+    const amp = ctrl === 2 ? 14 : 7;
+    const dx = Math.sin(ph) * amp;
+    const acPos = Math.sin(ph) >= 0;
+    let h = `<rect width="420" height="255" fill="${CL['surface-2']}"/>`;
+    // Permanent magnet E-core cross-section on left
+    h += `<rect x="26" y="42" width="122" height="32" rx="4" fill="#e03131"/><text x="88" y="63" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">N (outer ring)</text>`;
+    h += `<rect x="26" y="100" width="122" height="44" rx="4" fill="#1971c2"/><text x="88" y="127" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">S (centre pole)</text>`;
+    h += `<rect x="26" y="170" width="122" height="32" rx="4" fill="#e03131"/><text x="88" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">N (outer ring)</text>`;
+    h += `<rect x="26" y="42" width="24" height="160" rx="4" fill="#495057"/>`;
+    // Moving voice coil wrapped around centre pole + paper cone
+    const cx = 148 + dx;
+    h += `<rect x="${(cx - 22).toFixed(1)}" y="88" width="32" height="68" rx="4" fill="none" stroke="#e67700" stroke-width="5"/>`;
+    for (let i = 0; i < 4; i++) {
+      const x = cx - 16 + i * 7;
+      h += `<line x1="${x.toFixed(1)}" y1="88" x2="${x.toFixed(1)}" y2="156" stroke="#f59f00" stroke-width="2.5"/>`;
+    }
+    // Paper cone attached to coil
+    h += `<path d="M${(cx + 10).toFixed(1)},88 L${(cx + 82).toFixed(1)},32 L${(cx + 82).toFixed(1)},212 L${(cx + 10).toFixed(1)},156 Z" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2" opacity=".9"/>`;
+    h += `<text x="${(cx + 46).toFixed(1)}" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">Cone</text>`;
+    // Radiating sound pressure waves
+    const waveN = ctrl === 1 ? 5 : 3;
+    for (let i = 0; i < waveN; i++) {
+      const u = ((ph / (Math.PI * 2)) + i / waveN) % 1;
+      const wx = 252 + u * 145, r = 34 + u * 52, op = (1 - u) * (ctrl === 2 ? 0.95 : 0.7);
+      h += `<path d="M${wx.toFixed(1)},${(122 - r * 0.72).toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 0,1 ${wx.toFixed(1)},${(122 + r * 0.72).toFixed(1)}" fill="none" stroke="${CL.accent}" stroke-width="${ctrl === 2 ? 3.5 : 2.3}" opacity="${op.toFixed(2)}"/>`;
+    }
+    // AC input indicator at bottom
+    h += `<rect x="26" y="216" width="166" height="28" rx="7" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="1.6"/>`;
+    h += `<text x="109" y="234" text-anchor="middle" font-size="11" font-weight="800" fill="${acPos ? CL.good : CL.bad}">AC input: ${acPos ? '→ pushes cone OUT' : '← pulls cone IN'}</text>`;
+    h += `<text x="322" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Sound waves in air</text>`;
+    svg.innerHTML = h;
+  };
+
+  const drawFrame = () => { dev === 0 ? drawMotor(phase) : drawSpeaker(phase); };
+
+  segOpts('#devMode', DEVS.map(d => d.name), 0, i => { dev = i; ctrl = 0; renderCtrls(); drawFrame(); });
+  ctrlEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ctrl = +b.dataset.i; renderCtrls(); drawFrame(); });
+  renderCtrls();
+  onTheme(drawFrame);
+
+  if (!reduceMotion.matches) {
+    visibleLoop(svg, dt => {
+      const s = dt / 1000;
+      if (dev === 0) {
+        const spd = ctrl === 2 ? 4.4 : 2.1;
+        phase += s * spd * (ctrl === 1 ? -1 : 1);
+      } else {
+        const freq = ctrl === 1 ? 8.5 : 3.2;
+        phase += s * freq;
+      }
+      drawFrame();
+    });
+  }
+})();
+
+/* ---------- 4. Super magnets & real-world uses explorer ---------- */
+(() => {
+  const USES = [
+    {
+      e: '🏥', n: 'MRI scanner', title: 'MRI scanner (superconducting electromagnet)',
+      type: 'Superconducting electromagnet',
+      how: 'Coils of niobium-titanium alloy are bathed in <b>liquid helium at −269 °C (4 K)</b>. At this temperature electrical resistance drops to <b>zero</b>, so a massive electric current circles continuously with zero heat loss.',
+      why: 'Generates a huge, ultra-steady field (1.5–3 T) to align hydrogen atoms in the body and map soft tissues (brain, heart, ligaments) with <b>no ionising radiation</b>.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <circle cx="200" cy="112" r="78" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="5"/>
+        <circle cx="200" cy="112" r="56" fill="none" stroke="#3bc9db" stroke-width="10" stroke-dasharray="14 4"/>
+        <circle cx="200" cy="112" r="36" fill="${CL['surface-2']}" stroke="${CL.line}" stroke-width="2"/>
+        <rect x="174" y="122" width="52" height="12" rx="4" fill="#868e96"/>
+        <circle cx="200" cy="112" r="9" fill="#fab005"/>
+        <text x="64" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1098ad">Liquid helium</text>
+        <text x="64" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">−269 °C (4 K)</text>
+        ${arrow(102, 62, 148, 86, 2, '#1098ad')}
+        <text x="336" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.accent}">Superconducting</text>
+        <text x="336" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">coil (0 Ω)</text>
+        ${arrow(294, 62, 250, 86, 2, CL.accent)}
+        <text x="200" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">1.5–3 T steady field · safe soft-tissue imaging</text>`
+    },
+    {
+      e: '🚄', n: 'Maglev train', title: 'Maglev train (levitation & propulsion)',
+      type: 'Superconducting + guideway electromagnets',
+      how: 'Superconducting magnets on the train interact with electromagnetic coils built into the guideway, lifting the train several centimetres off the track and pulling it forward in a travelling magnetic wave.',
+      why: '<b>No wheels touch the rail</b>, eliminating rolling friction and mechanical wear — allowing quiet, smooth travel at <b>430–600 km/h</b>.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="20" y="162" width="360" height="26" rx="4" fill="#495057"/>
+        <text x="200" y="179" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Electromagnetic guideway coils (N / S switching)</text>
+        <path d="M56,132 H305 Q352,132 364,116 Q348,88 296,84 H66 Q52,84 52,102 V124 Q52,132 56,132 Z" fill="${CL.accent}"/>
+        <rect x="86" y="96" width="44" height="16" rx="4" fill="#dbe4ff"/>
+        <rect x="142" y="96" width="44" height="16" rx="4" fill="#dbe4ff"/>
+        <rect x="198" y="96" width="44" height="16" rx="4" fill="#dbe4ff"/>
+        <rect x="254" y="96" width="44" height="16" rx="4" fill="#dbe4ff"/>
+        <path d="M306,96 L338,108 H306 Z" fill="#dbe4ff"/>
+        ${arrow(110, 158, 110, 136, 2.5, CL.good)}${arrow(200, 158, 200, 136, 2.5, CL.good)}${arrow(290, 158, 290, 136, 2.5, CL.good)}
+        <text x="200" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.good}">Air gap (zero rolling friction) → 430+ km/h</text>
+        <text x="200" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Magnetic repulsion &amp; attraction lift and propel the train</text>`
+    },
+    {
+      e: '🏗️', n: 'Scrapyard crane', title: 'Industrial scrapyard electromagnet',
+      type: 'Heavy-duty standard electromagnet',
+      how: 'A crane lowers a giant steel-housed electromagnet onto mixed scrap metal and switches on a large DC current. Iron and steel parts clamp tightly to the magnet.',
+      why: 'Automatically separates <b>magnetic metals (iron &amp; steel)</b> from non-magnetic scrap (aluminium, copper, plastic), and drops tonnes of metal the instant the operator switches the current <b>OFF</b>.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="194" y="12" width="12" height="44" fill="#495057"/>
+        <path d="M194,56 L154,84 M206,56 L246,84" stroke="#495057" stroke-width="3"/>
+        <rect x="136" y="84" width="128" height="32" rx="10" fill="${CL.accent}" stroke="${CL.ink}" stroke-width="1.5"/>
+        <text x="200" y="105" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">ELECTROMAGNET ON</text>
+        <rect x="148" y="118" width="44" height="16" rx="3" fill="#868e96" transform="rotate(-8 170 126)"/>
+        <rect x="196" y="118" width="50" height="18" rx="3" fill="#5c677d" transform="rotate(6 221 127)"/>
+        <rect x="172" y="132" width="48" height="14" rx="3" fill="#adb5bd"/>
+        <text x="82" y="130" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.good}">Steel &amp; iron</text>
+        <text x="82" y="143" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.good}">lifted up</text>
+        ${arrow(114, 134, 144, 128, 2, CL.good)}
+        <rect x="64" y="182" width="272" height="20" rx="4" fill="${CL.line}"/>
+        <rect x="108" y="170" width="38" height="12" rx="3" fill="#d97706"/>
+        <rect x="252" y="170" width="44" height="12" rx="3" fill="#ced4da" stroke="#868e96"/>
+        <text x="127" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#d97706">Copper</text>
+        <text x="274" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="${CL['ink-2']}">Aluminium</text>
+        <text x="200" y="222" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Switch OFF over the lorry to drop iron &amp; steel cleanly</text>`
+    },
+    {
+      e: '🔔', n: 'Bell & relay', title: 'Electric bell & electromagnetic relay',
+      type: 'Low-power standard electromagnet',
+      how: 'In a <b>relay</b>, closing a small safe switch energises an electromagnet, pulling an iron armature that closes contacts in a separate high-current circuit. In an <b>electric bell</b>, the moving striker breaks its own circuit so it springs back and hits the gong repeatedly.',
+      why: 'Relays protect users from dangerous high currents (such as car starter motors and hospital X-ray machines) while allowing electronic circuits to control heavy loads.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="22" y="42" width="166" height="148" rx="10" fill="${CL.surface}" stroke="${CL.good}" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="105" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.good}">Low-current control circuit</text>
+        <rect x="104" y="88" width="60" height="28" rx="5" fill="#868e96"/>
+        <path d="M112,84 V120 M124,84 V120 M136,84 V120 M148,84 V120 M158,84 V120" stroke="#e67700" stroke-width="4"/>
+        <text x="134" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.ink}">Electromagnet</text>
+        <rect x="40" y="92" width="38" height="22" rx="4" fill="${CL['surface-2']}" stroke="${CL.good}"/>
+        <text x="59" y="107" text-anchor="middle" font-size="10" font-weight="700" fill="${CL.ink}">Switch</text>
+        <line x1="78" y1="102" x2="104" y2="102" stroke="${CL.good}" stroke-width="2.2"/>
+        <rect x="212" y="42" width="166" height="148" rx="10" fill="${CL.surface}" stroke="${CL.bad}" stroke-width="2"/>
+        <text x="295" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.bad}">High-current motor circuit</text>
+        <rect x="224" y="76" width="10" height="62" rx="3" fill="#495057"/>
+        <text x="256" y="88" font-size="10" font-weight="700" fill="${CL.ink}">Iron pivot</text>
+        ${arrow(170, 102, 220, 102, 2.5, CL.accent)}
+        <circle cx="248" cy="128" r="5" fill="${CL.bad}"/><circle cx="264" cy="128" r="5" fill="${CL.bad}"/>
+        <line x1="248" y1="128" x2="264" y2="128" stroke="${CL.bad}" stroke-width="3"/>
+        <circle cx="326" cy="128" r="24" fill="${CL['surface-2']}" stroke="${CL.bad}" stroke-width="2.5"/>
+        <text x="326" y="133" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.bad}">M</text>
+        <line x1="269" y1="128" x2="302" y2="128" stroke="${CL.bad}" stroke-width="2.5"/>
+        <text x="200" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Relay: small safe current switches a large separate load</text>`
+    },
+    {
+      e: '💨', n: 'Wind turbine', title: 'Wind turbine generator (rare-earth super magnets)',
+      type: 'Neodymium permanent super magnets',
+      how: 'Wind spins the rotor blades, turning powerful <b>neodymium-iron-boron (NdFeB)</b> permanent super magnets past stationary copper coils inside the generator nacelle.',
+      why: 'Permanent super magnets produce a very strong magnetic field with <b>no external power supply or cooling needed</b>, making offshore Scottish wind turbines more compact, efficient and reliable.',
+      art: () => `<rect width="400" height="235" fill="${CL['surface-2']}"/>
+        <rect x="192" y="114" width="16" height="90" fill="#ced4da" stroke="#868e96"/>
+        <rect x="150" y="86" width="110" height="36" rx="12" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2"/>
+        <circle cx="150" cy="104" r="10" fill="${CL.accent}"/>
+        <path d="M150,94 L138,24 L156,94 Z M142,110 L82,146 L146,116 Z M156,112 L192,168 L148,116 Z" fill="#fff" stroke="${CL.line}" stroke-width="1.5"/>
+        <rect x="176" y="94" width="26" height="20" rx="3" fill="#e03131"/><text x="189" y="108" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">Nd</text>
+        <rect x="206" y="94" width="28" height="20" rx="3" fill="#e67700"/><text x="220" y="108" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">Coil</text>
+        ${arrow(266, 104, 332, 104, 3, CL.good)}
+        <text x="348" y="98" text-anchor="middle" font-size="22">⚡</text>
+        <text x="348" y="122" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.good}">Electricity</text>
+        <text x="348" y="135" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">to grid</text>
+        <text x="200" y="220" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Spinning neodymium super magnets induce current in copper coils</text>`
+    }
+  ];
+
+  let cur = 0;
+  $('#useCards').innerHTML = USES.map((u, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${u.e}</span>${u.n}</button>`).join('');
+  const draw = () => {
+    $$('#useCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const u = USES[cur];
+    $('#useSvg').innerHTML = u.art();
+    $('#useInfo').innerHTML = `<h3>${u.e} ${u.title}</h3>
+      <span class="badge n">${u.type}</span>
+      <dl class="kv" style="margin-top:.3em">
+        <dt>How it works</dt><dd>${u.how}</dd>
+        <dt>Why it matters</dt><dd>${u.why}</dd>
+      </dl>`;
+  };
+  $('#useCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+
+  quiz($('#useQuiz'), [
+    qz('Why are the coils of an MRI scanner cooled with liquid helium to −269 °C?', 'To reduce their electrical resistance to zero so huge currents flow without overheating', ['To freeze the patient’s bones during the scan', 'To make the magnets weaker and safer'], 'Zero resistance = superconductivity, producing a huge steady field continuously.'),
+    qz('Why must a loudspeaker receive alternating current (AC) rather than steady direct current (DC)?', 'The current must keep reversing so the cone vibrates back and forth to make sound waves', ['DC cannot flow through copper wire', 'AC is colder than DC'], 'Steady DC would just push the cone to one position and hold it still (no vibration, no sound).'),
+    qz('A scrapyard crane switches its electromagnet ON over a pile of steel girders, copper pipes and aluminium cans. What does it lift?', 'Only the steel girders', ['All three metals', 'Only the copper pipes'], 'Iron and steel are magnetic; copper and aluminium are non-magnetic.'),
+    qz('What is the main advantage of levitating a maglev train with powerful electromagnets?', 'It eliminates rolling friction with the rails, allowing very high speeds and low wear', ['It needs no electricity at all', 'It lets the train run underwater'], 'With no wheel-on-rail friction, energy goes into overcoming air resistance instead.')
+  ]);
+})();
+
+/* ---------- 5. Magnet-type sorter & applications quiz ---------- */
+(() => {
+  sorter($('#magSort'), [
+    { id: 'perm', label: '🧲 Permanent magnet' },
+    { id: 'emag', label: '⚡ Standard electromagnet' },
+    { id: 'super', label: '❄️ Superconducting magnet' }
+  ], [
+    { t: 'Fridge door seal & plotting compass needle', b: 'perm' },
+    { t: 'Compact neodymium magnet inside headphones', b: 'perm' },
+    { t: 'Always magnetised — needs no power supply', b: 'perm' },
+    { t: 'Scrapyard crane lifting and dropping steel', b: 'emag' },
+    { t: 'Relay switch closing a high-current car starter', b: 'emag' },
+    { t: 'Electric bell striker hitting a gong repeatedly', b: 'emag' },
+    { t: 'MRI hospital scanner cooled by liquid helium', b: 'super' },
+    { t: 'High-speed maglev train levitation coils', b: 'super' },
+    { t: 'Zero electrical resistance at −269 °C for huge fields', b: 'super' }
+  ]);
+
+  quiz($('#appQuiz'), [
+    qz('How does a classroom electromagnet mainly differ from a commercial superconducting electromagnet?', 'A classroom coil has resistance and heats up quickly; a superconducting coil has zero resistance when cooled', ['Classroom electromagnets have no poles', 'Commercial superconducting magnets do not use electric current'], 'Copper resistance limits classroom currents to a few amps.'),
+    qz('Which type of magnet is best for an electromagnetic door lock that unlocks automatically during a fire alarm?', 'Standard electromagnet with a soft iron core', ['Permanent steel bar magnet', 'Liquid-helium superconducting magnet'], 'Cutting the current immediately releases the soft iron door plate.'),
+    qz('Why are rare-earth neodymium magnets preferred over standard electromagnets inside tiny in-ear headphones?', 'They give a very strong magnetic field in a tiny space with no extra power needed for the magnet', ['They need liquid helium cooling', 'They can be switched off between songs'], 'Compact permanent super magnets work alongside the tiny AC voice coil.'),
+    qz('In a DC electric motor, what happens if you reverse the battery connections?', 'The motor spins in the opposite direction', ['The motor stops completely', 'The permanent magnets lose their magnetism'], 'Reversing the current reverses the magnetic force on each side of the coil.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

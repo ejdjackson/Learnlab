@@ -1,0 +1,1902 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Zones, Speed, Surface Area and Volume Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#0b7285; --accent-soft:#e3fafc; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#66d9e8; --accent-soft:#0c2f38; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#66d9e8; --accent-soft:#0c2f38; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e3fafc 0%,#66d9e8 18%,#1098ad 45%,#0b7285 72%,#05252c 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(2.2rem,6.5vw,4.1rem);margin:0 0 .15em;letter-spacing:-.03em;text-shadow:0 2px 18px rgba(5,37,44,.45)}
+.hero .sub{font-size:1.08rem;opacity:.95;max-width:650px;text-shadow:0 1px 10px rgba(5,37,44,.38)}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.9;text-shadow:0 1px 8px rgba(5,37,44,.35)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(5,37,44,.36);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero-art{position:absolute;right:-36px;bottom:-54px;width:420px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.14;right:-150px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(5,37,44,.42);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+@keyframes heroSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.hero-clock-min{transform-origin:310px 102px;animation:heroSpin 24s linear infinite}
+.hero-clock-hr{transform-origin:310px 102px;animation:heroSpin 144s linear infinite}
+.hero-wire{animation:heroFloat 6s ease-in-out infinite}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+@media (max-width:460px){.card{padding:14px}}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2>*{min-width:0}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Separated bordered .seg buttons */
+.seg{display:inline-flex;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;padding:4px;gap:5px;flex-wrap:wrap;max-width:100%}
+.seg button{border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));background:var(--surface);border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.88rem;color:var(--ink);transition:background .15s,border-color .15s,color .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-color:var(--accent)}}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+
+:root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .seg button.on{color:#05252c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary,:root:not([data-theme="light"]) .seg button.on{color:#05252c}}
+
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.3em}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .n{font-size:1.35rem;font-weight:800;color:var(--accent);line-height:1.15}
+.stat .l{font-size:.82rem;color:var(--ink-2);margin-top:2px}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean,ol.clean{margin:0;padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen>.scen-item+.scen-item{margin-top:0}
+.scen-item p{margin:0;flex:1 1 240px;font-size:.95rem}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- Lab kit additions ---- */
+.slider{margin:4px 0}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:3px;flex-wrap:wrap}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.steps{display:grid;gap:5px;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.steps .why{color:var(--ink-2);font-size:.85rem}
+.num-in{font:inherit;width:130px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+
+/* ---- Maths Lab additions ---- */
+:root{--x:#0b7285;--one:#e67700;--x2:#5f3dc4;--muted:var(--ink-2);--sunk:var(--surface-2);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--x:#66d9e8;--one:#ffc078;--x2:#b197fc}}
+:root[data-theme="dark"]{--x:#66d9e8;--one:#ffc078;--x2:#b197fc}
+.alg{font-family:var(--mono);font-weight:700;overflow-wrap:anywhere}
+.v{color:var(--x)}.v2{color:var(--x2)}.k{color:var(--one)}
+.model{background:var(--surface-2);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+@media (max-width:460px){.model{padding:12px}}
+.model h3{margin:0;font-size:1.02rem}
+.notes{display:grid;gap:12px;align-content:start;min-width:0}
+.notes p{margin:0}
+.watch{border-left:4px solid var(--bad);padding:9px 14px;background:var(--bad-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.watch b:first-child{color:var(--bad)}
+.tip{border-left:4px solid var(--good);padding:9px 14px;background:var(--good-soft);border-radius:0 12px 12px 0;font-size:.95rem}
+.scroll{overflow-x:auto;max-width:100%}
+.scroll svg{display:block;width:100%;height:auto}
+.steps{font-family:var(--mono);font-size:.96rem;gap:6px}
+.steps .why{font-family:system-ui,-apple-system,sans-serif}
+.result{font-family:var(--mono);font-size:1.18rem;font-weight:700}
+.model select,.model input[type=text],.model input[type=number]{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.model label{font-size:.9rem;color:var(--ink-2)}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+.pq-list{display:grid;gap:10px}
+.pq{display:grid;grid-template-columns:minmax(0,1fr) 160px 28px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media (max-width:560px){.pq{grid-template-columns:minmax(0,1fr) 28px}.pq label{grid-column:1/-1}}
+.pq input{font-family:var(--mono);font-size:1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.mark{font-weight:800;text-align:center}.mark.ok{color:var(--good)}.mark.no{color:var(--bad)}
+.stat .n.mono{font-family:var(--mono)}
+
+.pr-box{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
+.pr-q{font-size:1.12rem;font-weight:600;margin:6px 0 4px;line-height:1.5}
+.pr-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pr-sk{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.85rem;cursor:pointer}
+.pr-sk span{margin-left:6px;color:var(--ink-2);font-family:var(--mono);font-size:.78rem}
+.pr-sk.sec{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface));font-weight:600}
+.mq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.mq-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mq-n{font-family:var(--mono);font-weight:800;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:2px 8px}
+.mq-l{font-size:.8rem;color:var(--ink-2);flex:1}
+.mq-q{line-height:1.5}
+.mq-a{margin-top:8px}
+.mq-in{width:min(220px,100%)}
+.mq-opts button.good{background:var(--good);border-color:var(--good);color:#fff}
+.mq-opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.mq-sol .steps,#prSol .steps{margin-top:8px}
+
+.city-bar{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+@media (max-width:520px){.city-bar{grid-template-columns:1fr}}
+.city-field{display:grid;gap:4px;min-width:0}
+.city-field select{width:100%}
+.formula-pill{display:inline-block;font-family:var(--mono);font-weight:700;background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:8px;font-size:.92rem}
+table.mt{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.mt td,table.mt th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+table.mt th{background:var(--surface);font-weight:700;color:var(--ink-2)}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2/S3 Maths · Measure · Fourth Level</div>
+    <h1>Time Zones, Speed, Surface Area and Volume</h1>
+    <p class="sub">Plan flights across midnight and world time zones, convert minutes into decimal hours, avoid premature rounding, and master 2D areas, 3D surface-area nets and prism &amp; cylinder volumes.</p>
+    <div class="chips">
+      <span class="chip"><b>UTC±</b> across midnight</span>
+      <span class="chip"><b>D = S × T</b> · 2 h 15 min = 2.25 h</span>
+      <span class="chip"><b>SA</b> = 2πr² + 2πrh</span>
+      <span class="chip"><b>V = Ah</b> · 1000 cm³ = 1 L</span>
+      <span class="chip"><b id="chipCards"></b> practice skills</span>
+      <span class="chip"><b>10</b>-question mastery test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 420 380" aria-hidden="true">
+    <g class="hero-wire" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+      <!-- World clock -->
+      <circle cx="310" cy="102" r="58" stroke-width="3.2" opacity=".75"/>
+      <ellipse cx="310" cy="102" rx="26" ry="58" stroke-width="1.5" opacity=".32"/>
+      <line x1="252" y1="102" x2="368" y2="102" stroke-width="1.5" opacity=".32"/>
+      <path d="M310 49v8M310 147v8M257 102h8M355 102h8" stroke-width="2.5" opacity=".7"/>
+      <line class="hero-clock-hr" x1="310" y1="102" x2="310" y2="68" stroke-width="4" opacity=".9"/>
+      <line class="hero-clock-min" x1="310" y1="102" x2="310" y2="55" stroke-width="2.5" opacity=".85"/>
+      <circle cx="310" cy="102" r="4.5" fill="#ffffff" stroke="none" opacity=".9"/>
+      <!-- 3D Cylinder wireframe -->
+      <ellipse cx="122" cy="186" rx="58" ry="20" stroke-width="3" opacity=".78"/>
+      <path d="M64 186v126" stroke-width="3" opacity=".78"/>
+      <path d="M180 186v126" stroke-width="3" opacity=".78"/>
+      <path d="M64 312a58 20 0 0 0 116 0" stroke-width="3" opacity=".78"/>
+      <path d="M64 312a58 20 0 0 1 116 0" stroke-width="2" stroke-dasharray="6 5" opacity=".42"/>
+      <line x1="122" y1="186" x2="180" y2="186" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/>
+      <!-- 3D Triangular prism wireframe -->
+      <polygon points="232,330 330,330 280,234" stroke-width="3" opacity=".78"/>
+      <path d="M280 234l58-34 50 96-58 34" stroke-width="3" opacity=".68"/>
+      <path d="M232 330l58-34 98 0" stroke-width="2" stroke-dasharray="6 5" opacity=".42"/>
+      <path d="M290 296l48-96" stroke-width="2" stroke-dasharray="6 5" opacity=".42"/>
+    </g>
+    <g fill="#ffffff" font-family="ui-monospace,Menlo,monospace" font-weight="800" opacity=".88">
+      <text x="58" y="88" font-size="28">V = πr²h</text>
+      <text x="58" y="122" font-size="20" opacity=".75">D = S × T</text>
+    </g>
+  </svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#timezones">1 · Time zones</a>
+    <a href="#speed">2 · Speed &amp; rounding</a>
+    <a href="#area">3 · Area &amp; nets</a>
+    <a href="#volume">4 · Volume</a>
+    <a href="#practice">5 · Check yourself</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#pract">7 · Practice</a>
+    <a href="#mastery">8 · Mastery test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 TIME ZONES -->
+<section class="topic" id="timezones">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Time zones &amp; across-midnight journeys</h2></div>
+  <div class="tags"><span class="tag">MNU 4-10a</span></div>
+  <p class="lead">Travelling <b>east</b> moves clocks <b>forward</b> (add hours); travelling <b>west</b> moves clocks <b>back</b> (subtract hours). On long flights you often cross midnight — sometimes arriving on the next day, or even the previous day when flying far west.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <h3>World flight planner</h3>
+        <div class="city-bar">
+          <div class="city-field">
+            <label for="tzDep">Departure city</label>
+            <select id="tzDep"></select>
+          </div>
+          <button type="button" class="btn" id="tzSwap" title="Swap departure and arrival cities" aria-label="Swap departure and arrival cities">⇄ Swap</button>
+          <div class="city-field">
+            <label for="tzArr">Arrival city</label>
+            <select id="tzArr"></select>
+          </div>
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Departure local time (24 h)</span><b id="tzTimeV"></b></div>
+          <input type="range" id="tzTime" min="0" max="1425" step="15" value="1170">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span>Flight duration</span><b id="tzDurV"></b></div>
+          <input type="range" id="tzDur" min="60" max="1080" step="15" value="705">
+        </div>
+        <div class="scroll"><svg id="tzSvg" viewBox="0 0 560 228" width="100%" role="img" aria-label="24-hour world flight timeline showing departure and arrival local clocks and midnight crossings"></svg></div>
+        <div class="steps" id="tzSteps"></div>
+      </div>
+      <div class="notes">
+        <div class="info">
+          <h3>Three-step flight method</h3>
+          <ol class="clean">
+            <li>Find the <b>time difference</b>: Arrival UTC − Departure UTC.</li>
+            <li><b>Add the flight time</b> to the departure time (track any midnight crossings).</li>
+            <li><b>Add or subtract</b> the time difference to switch into the arrival city's clock.</li>
+          </ol>
+        </div>
+        <p><b>Check the other way round:</b> you can also convert the departure time to the arrival city's clock <em>first</em>, then add the flight duration. Both routes give the exact same answer.</p>
+        <div class="watch"><b>Watch out:</b> crossing <b>00:00</b> going forward adds a day (<b>+1 day</b>). Crossing <b>00:00</b> backwards when subtracting a large western time difference moves you back to the <b>previous day (−1 day)</b>!</div>
+        <div class="tip"><b>Tip:</b> Always work in <b>24-hour time</b> (00:00 to 23:59). Add hours first, then minutes — if minutes reach 60 or more, carry 1 hour and subtract 60.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="tzQuiz"></div>
+  </div>
+</section>
+
+<!-- 2 SPEED, DISTANCE, TIME & ROUNDING -->
+<section class="topic" id="speed">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Speed, distance &amp; time with decimal hours</h2></div>
+  <div class="tags"><span class="tag">MNU 4-10b</span><span class="tag">MNU 4-11a</span></div>
+  <p class="lead">To use <span class="alg">D = S × T</span>, <span class="alg">S = D ÷ T</span> or <span class="alg">T = D ÷ S</span>, time must be in <b>decimal hours</b>. Divide the minutes by <b>60</b> — never just put a decimal point between hours and minutes!</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row" style="justify-content:space-between">
+          <div class="seg" id="dstMode" role="group" aria-label="Quantity to find">
+            <button type="button" data-m="D" class="on">Find Distance</button>
+            <button type="button" data-m="S">Find Speed</button>
+            <button type="button" data-m="T">Find Time</button>
+          </div>
+          <div class="seg" id="dstUnit" role="group" aria-label="Units">
+            <button type="button" data-u="mph" class="on">mph / miles</button>
+            <button type="button" data-u="kmh">km/h / km</button>
+          </div>
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span id="dstS1L">Hours</span><b id="dstS1V"></b></div>
+          <input type="range" id="dstS1" min="0" max="8" step="1" value="2">
+        </div>
+        <div class="slider" id="dstWrap2">
+          <div class="sl-head"><span id="dstS2L">Minutes</span><b id="dstS2V"></b></div>
+          <input type="range" id="dstS2" min="0" max="55" step="5" value="15">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span id="dstS3L">Speed</span><b id="dstS3V"></b></div>
+          <input type="range" id="dstS3" min="10" max="120" step="5" value="60">
+        </div>
+        <div class="scroll"><svg id="dstSvg" viewBox="0 0 520 212" width="100%" role="img" aria-label="Distance Speed Time formula triangle and clock-fraction decimal hours visual"></svg></div>
+        <div class="steps" id="dstSteps"></div>
+      </div>
+      <div class="notes">
+        <div class="watch"><b>Watch out:</b> <b>2 h 15 min = 2.25 h, NOT 2.15 h!</b> An hour has 60 minutes, not 100. So 15 min = 15 ÷ 60 = 0.25 h.</div>
+        <div class="info">
+          <h3>Handy decimal hours</h3>
+          <table class="mt">
+            <tr><th>Minutes</th><th>Fraction of 1 h</th><th>Decimal hours</th></tr>
+            <tr><td>15 min</td><td>¼ h</td><td><b>0.25 h</b></td></tr>
+            <tr><td>30 min</td><td>½ h</td><td><b>0.5 h</b></td></tr>
+            <tr><td>45 min</td><td>¾ h</td><td><b>0.75 h</b></td></tr>
+            <tr><td>12 / 24 / 36 / 48 min</td><td>⅕, ⅖, ⅗, ⅘ h</td><td><b>0.2 / 0.4 / 0.6 / 0.8 h</b></td></tr>
+            <tr><td>20 / 40 min</td><td>⅓, ⅔ h</td><td><b>0.333… / 0.666… h</b></td></tr>
+          </table>
+        </div>
+        <p><b>Converting back:</b> to turn decimal hours into minutes, multiply the decimal part by <b>60</b>. For example, <b>2.4 h</b> → 0.4 × 60 = 24 min → <b>2 h 24 min</b>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <h3>Truncation &amp; premature rounding demo <span class="tag" style="margin-left:6px">MNU 4-11a</span></h3>
+        <div class="seg" id="rndScen" role="group" aria-label="Rounding scenario">
+          <button type="button" data-s="0" class="on">Speed (1 h 40 min)</button>
+          <button type="button" data-s="1">Cylinder volume</button>
+          <button type="button" data-s="2">Paint tins (context)</button>
+        </div>
+        <div class="seg" id="rndPrec" role="group" aria-label="Rounding method">
+          <button type="button" data-p="trunc">Truncate early</button>
+          <button type="button" data-p="early" class="on">Round early (1 dp)</button>
+          <button type="button" data-p="exact">Keep full display</button>
+        </div>
+        <div class="scroll"><svg id="rndSvg" viewBox="0 0 520 156" width="100%" role="img" aria-label="Comparison bar chart showing error caused by premature rounding or truncation"></svg></div>
+        <div class="steps" id="rndSteps"></div>
+      </div>
+      <div class="notes">
+        <div class="callout"><b>Golden rule of multi-step measure (MNU 4-11a):</b> Keep full calculator accuracy (or exact fractions like 5/3) through every intermediate step. Only round your <b>final</b> answer.</div>
+        <p><b>Truncation</b> means chopping off digits without rounding (e.g. 1.666… → 1.6). Sometimes you <em>must</em> truncate in real life — such as finding how many <b>complete</b> 250 ml cups can be filled from a jug.</p>
+        <p>Other times you <em>must</em> <b>round up</b> — such as buying whole tins of paint or booking coaches so nobody is left behind.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="dstQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 AREA & SURFACE AREA -->
+<section class="topic" id="area">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Area of 2D shapes &amp; Surface Area of 3D nets</h2></div>
+  <div class="tags"><span class="tag">MTH 4-11b</span></div>
+  <p class="lead">Every 2D area formula here connects back to rectangles and triangles. For a 3D solid, imagine unfolding it into a flat <b>net</b>: the <b>total surface area</b> is simply the sum of the areas of every face.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="row" style="justify-content:space-between">
+          <div class="seg" id="arMode" role="group" aria-label="2D or 3D mode">
+            <button type="button" data-m="2d" class="on">2D Shapes</button>
+            <button type="button" data-m="3d">3D Surface Area (Nets)</button>
+          </div>
+        </div>
+        <div class="seg" id="arShape" role="group" aria-label="Choose shape"></div>
+        <div class="slider">
+          <div class="sl-head"><span id="arS1L">Base b</span><b id="arS1V"></b></div>
+          <input type="range" id="arS1" min="3" max="14" step="1" value="9">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span id="arS2L">Height h</span><b id="arS2V"></b></div>
+          <input type="range" id="arS2" min="2" max="10" step="1" value="6">
+        </div>
+        <div class="slider" id="arWrap3">
+          <div class="sl-head"><span id="arS3L">Length L</span><b id="arS3V"></b></div>
+          <input type="range" id="arS3" min="2" max="14" step="1" value="10">
+        </div>
+        <div class="scroll"><svg id="arSvg" viewBox="0 0 540 290" width="100%" role="img" aria-label="Interactive 2D shape area or 3D unfolded net surface area diagram"></svg></div>
+        <div class="steps" id="arSteps"></div>
+      </div>
+      <div class="notes">
+        <div class="info" id="arNote"></div>
+        <div class="info">
+          <h3>Quick formula sheet</h3>
+          <ul class="clean">
+            <li><b>Parallelogram:</b> <span class="alg">A = b × h</span> (perpendicular height)</li>
+            <li><b>Trapezium:</b> <span class="alg">A = ½(a + b)h</span></li>
+            <li><b>Kite / Rhombus:</b> <span class="alg">A = ½ × d₁ × d₂</span></li>
+            <li><b>Cuboid SA:</b> <span class="alg">2(lb + lh + bh)</span></li>
+            <li><b>Triangular prism SA:</b> 2 triangles + 3 rectangles</li>
+            <li><b>Cylinder SA:</b> <span class="alg">2πr² + 2πrh</span> (curved face unrolls to width 2πr)</li>
+          </ul>
+        </div>
+        <div class="watch"><b>Watch out:</b> always use the <b>perpendicular height</b> (marked with a right angle ∟), never the slanting side. For a cylinder, read carefully whether it is <b>closed</b> (2πr² + 2πrh) or <b>open-topped</b> (πr² + 2πrh)!</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="arQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 VOLUME OF PRISMS & CYLINDERS -->
+<section class="topic" id="volume">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Volume of prisms &amp; cylinders</h2></div>
+  <div class="tags"><span class="tag">MTH 4-11c</span></div>
+  <p class="lead">Any uniform prism or cylinder has the same cross-section all the way through, so its volume is always <span class="alg">V = Area of cross-section × length (or height)</span>. Remember that <span class="alg">1 cm³ = 1 ml</span> and <span class="alg">1000 cm³ = 1 litre</span>.</p>
+  <div class="card">
+    <div class="grid2">
+      <div class="model">
+        <div class="seg" id="volShape" role="group" aria-label="Choose 3D solid">
+          <button type="button" data-s="prism" class="on">Triangular prism (V = ½bh × L)</button>
+          <button type="button" data-s="cyl">Cylinder (V = πr²h)</button>
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span id="volS1L">Triangle base b</span><b id="volS1V"></b></div>
+          <input type="range" id="volS1" min="2" max="16" step="1" value="8">
+        </div>
+        <div class="slider">
+          <div class="sl-head"><span id="volS2L">Triangle height h</span><b id="volS2V"></b></div>
+          <input type="range" id="volS2" min="2" max="14" step="1" value="6">
+        </div>
+        <div class="slider" id="volWrap3">
+          <div class="sl-head"><span id="volS3L">Prism length L</span><b id="volS3V"></b></div>
+          <input type="range" id="volS3" min="4" max="30" step="1" value="15">
+        </div>
+        <div class="scroll"><svg id="volSvg" viewBox="0 0 540 264" width="100%" role="img" aria-label="Interactive 3D triangular prism or cylinder volume explorer with litre capacity gauge"></svg></div>
+        <div class="steps" id="volSteps"></div>
+      </div>
+      <div class="notes">
+        <div class="info">
+          <h3>Two essential formulas</h3>
+          <ul class="clean">
+            <li><b>Triangular prism:</b> <span class="alg">V = ½ × b × h × L</span></li>
+            <li><b>Cylinder:</b> <span class="alg">V = πr²h</span></li>
+            <li><b>Capacity:</b> divide <b>cm³</b> by <b>1000</b> to get <b>litres</b> (1 cm³ = 1 ml).</li>
+          </ul>
+        </div>
+        <p><b>Working backwards:</b> to find the length or height when you know the volume, divide by the cross-section area: <span class="alg">h = V ÷ (πr²)</span> or <span class="alg">L = V ÷ (½bh)</span>.</p>
+        <div class="watch"><b>Watch out:</b> if a cylinder question gives the <b>diameter</b>, halve it to find the radius <b>r</b> before squaring! And check that all lengths are in the <b>same units</b> (e.g. convert metres to centimetres first).</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="volQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 CHECK YOURSELF -->
+<section class="topic" id="practice">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Check yourself</h2></div>
+  <p class="lead">Use a calculator where needed and keep full accuracy until your final step. For π questions, use your π button (or π = 3.14). Type your answers and press <b>Mark my answers</b>.</p>
+  <div class="card" id="qz"></div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland numeracy and mathematics benchmarks. Tick each one when you can do it. Your ticks are saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 ENDLESS PRACTICE -->
+<section class="topic" id="pract">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Practice: endless questions</h2></div>
+  <p class="lead">Every question has fresh numbers, so you can practise as long as you like. Pick a skill (or leave it on mixed) and a level. Get <b>3 right in a row</b> at Core or Exam level and that skill is marked <b>secure ✓</b>. Get one wrong and you'll see a worked solution.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;gap:10px">
+      <select id="prSkill" aria-label="Skill"></select>
+      <div class="seg" id="prLevel" role="group" aria-label="Level"><button type="button" data-l="1">Starter</button><button type="button" data-l="2" class="on">Core</button><button type="button" data-l="3">Exam style</button></div>
+    </div>
+    <div class="pr-box">
+      <div class="small muted" id="prTopic"></div>
+      <div class="pr-q" id="prQ" aria-live="polite"></div>
+      <div class="row" style="margin-top:8px"><div id="prA"></div><button class="btn primary" type="button" id="prCheck">Check</button><button class="btn" type="button" id="prNext">Next question ▶</button></div>
+      <div class="fb" id="prFb" aria-live="polite"></div>
+      <div id="prSol"></div>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="prBar" style="width:0"></i></div>
+    <div class="small muted" id="prStat" style="margin-top:6px"></div>
+    <div class="pr-skills" id="prSkills"></div>
+  </div>
+</section>
+
+<!-- 8 MASTERY TEST -->
+<section class="topic" id="mastery">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Mastery test</h2></div>
+  <p class="lead">Ten exam-style questions that get harder as you go, mixing every skill on this page. Work them out on paper, type your answers, then press <b>Mark my test</b>. Your best score is saved. <b>New test</b> gives you fresh numbers.</p>
+  <div class="card" id="mList"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="mProg" style="width:0"></i></div>
+    <span class="small" id="mCount"></span>
+    <button class="btn primary" id="mCheck" type="button">Mark my test</button>
+    <button class="btn" id="mNew" type="button">🔄 New test</button>
+    <span class="small muted" id="mBest"></span>
+  </div>
+  <div class="card" id="mResult" style="display:none"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> MNU 4-10a: time zones and across-midnight journeys · MNU 4-10b: speed, distance and time with decimal hours · MNU 4-11a: accuracy, truncation and rounding in measure contexts · MTH 4-11b: area of 2D shapes (parallelogram, trapezium, kite, rhombus) and surface area of 3D solids · MTH 4-11c: volume of prisms and cylinders and capacity in litres.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Numeracy and Mathematics</i>.</p>
+    <p>S2/S3 Maths · Measure · Fourth Level · Related pages: <a href="MNU 3-10a, 3-11a, MTH 3-11b - Measure - Area, Volume and Speed Lab.html" class="otherlink" data-file="MNU 3-10a, 3-11a, MTH 3-11b - Measure - Area, Volume and Speed Lab.html">Area, Volume and Speed (Third Level)</a> · <a href="MTH 4-13a, 4-14a, 4-16a, 4-16b - Fourth Level - Brackets, nth Term, Pythagoras and Circles Lab.html" class="otherlink" data-file="MTH 4-13a, 4-14a, 4-16a, 4-16b - Fourth Level - Brackets, nth Term, Pythagoras and Circles Lab.html">Brackets, nth Term, Pythagoras and Circles</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = n => n.toLocaleString('en-GB');
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Maths helpers (on top of the Lab kit) ---------- */
+const byId = id => document.getElementById(id);
+const mcss = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const neg = n => n < 0 ? '−' + Math.abs(n) : String(n);
+const rnd = (x, dp) => { const f = Math.pow(10, dp); return Math.round((x + Number.EPSILON) * f) / f; };
+const mnf = (x, dp) => (dp === undefined ? String(rnd(x, 6)) : rnd(x, dp).toFixed(dp)).replace('-', '−');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const onDraw = fn => onTheme(fn);
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+const pad2 = n => String(n).padStart(2, '0');
+const fmtTime = mins => { const m = ((mins % 1440) + 1440) % 1440; return `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`; };
+const fmtDur = mins => { const h = Math.floor(mins / 60), m = mins % 60; return m ? `${h} h ${m} min` : `${h} h`; };
+const fmtUtc = u => 'UTC' + (u >= 0 ? '+' + u : '−' + Math.abs(u));
+const parseClock = raw => {
+  const s = String(raw).trim().replace(/\s+/g, '');
+  let m = s.match(/^(\d{1,2})[:.](\d{2})$/);
+  if (m) { const h = +m[1], mm = +m[2]; if (h >= 0 && h <= 24 && mm >= 0 && mm < 60) return (h % 24) * 60 + mm; }
+  m = s.match(/^(\d{4})$/);
+  if (m) { const h = +m[1].slice(0, 2), mm = +m[1].slice(2); if (h >= 0 && h <= 24 && mm >= 0 && mm < 60) return (h % 24) * 60 + mm; }
+  return null;
+};
+
+/* Typed practice questions: [question, [accepted answers]] */
+const _norm = s => s.toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/×|\*/g, 'x').replace(/\^(\d)/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).replace(/£/g, '').replace(/,(?=\d{3}\b)/g, '').replace(/^[a-z]=(?=-?[\d.]+$)/, '').replace(/\.00$/, '');
+const _units = s => s.replace(/(%|cm²|cm³|m²|m³|mm²|mm³|cm2|cm3|m2|m3|km\/h|kmh|mph|cm|mm|km|kg|miles|mins|minutes|min|hours|hrs|hr|h|°|degrees|ml|litres|litre|l|g|m|p)$/, '');
+function practice(id, qs) {
+  const el = byId(id);
+  el.innerHTML = `<div class="pq-list">${qs.map((q, i) => `<div class="pq"><label for="${id}q${i}">${i + 1}. ${q[0]}</label><input id="${id}q${i}" autocomplete="off" spellcheck="false" autocapitalize="off"><span class="mark" id="${id}m${i}"></span></div>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="${id}mark">Mark my answers</button><button class="btn" type="button" id="${id}show">Show answers</button><button class="btn" type="button" id="${id}clr">Clear</button><span class="fb" id="${id}score" aria-live="polite"></span></div>`;
+  const accept = qs.map(q => q[1].map(_norm));
+  byId(id + 'mark').onclick = () => {
+    let s = 0;
+    qs.forEach((q, i) => {
+      const raw = byId(id + 'q' + i).value, v = _norm(raw);
+      let ok = !!v && (accept[i].includes(v) || accept[i].includes(_units(v)));
+      if (!ok && q[2]) { const n = parseFloat(_units(v)); if (!isNaN(n)) ok = q[1].some(a => Math.abs(parseFloat(a) - n) <= q[2]); }
+      if (ok) s++;
+      const m = byId(id + 'm' + i); m.textContent = v ? (ok ? '✓' : '✗') : ''; m.className = 'mark ' + (ok ? 'ok' : 'no');
+    });
+    const n = qs.length, sc = byId(id + 'score'); sc.className = 'fb ' + (s >= n * 0.6 ? 'good' : 'bad');
+    sc.textContent = `${s} / ${n} · ` + (s >= n * 0.9 ? 'Secure: well done!' : s >= n * 0.6 ? 'Nearly there: revisit the ones you missed.' : 'Work back through the models above.');
+  };
+  byId(id + 'show').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = q[1][0].replace(/-/g, '−'); });
+  byId(id + 'clr').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = ''; byId(id + 'score').textContent = ''; });
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+quiz = (function (orig) {
+  const seed = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const mix = it => {
+    let h = seed(it.q), idx = it.opts.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    if (idx[0] === it.a && idx.length > 1) idx.push(idx.shift());
+    return Object.assign({}, it, { opts: idx.map(i => it.opts[i]), a: idx.indexOf(it.a) });
+  };
+  return function (el, items) { return orig(el, items.every(it => it.a === 0) ? items.map(mix) : items); };
+})(quiz);
+
+const PAGE = {"key": "maths-4-measure", "name": "S2/S3 Maths Fourth Level Measure Lab", "file": "maths-4-measure-progress.json", "topic": "time zones, speed, surface area and volume", "emoji": "📐", "codes": ["MNU 4-10a", "MNU 4-10b", "MNU 4-11a", "MTH 4-11b", "MTH 4-11c"], "links": {}};
+const PAGE_CHECK = [
+  ['I can calculate local times and flight arrivals across world time zones, including across midnight.', 'MNU 4-10a'],
+  ['I can find journey durations across different time zones using the 24-hour clock.', 'MNU 4-10a'],
+  ['I can convert accurately between hours and minutes and decimal hours (e.g. 2 h 15 min = 2.25 h).', 'MNU 4-10b'],
+  ['I can calculate speed, distance and time using D = S × T, S = D ÷ T and T = D ÷ S.', 'MNU 4-10b'],
+  ['I can keep full calculator accuracy during intermediate steps and round or truncate sensibly in context.', 'MNU 4-11a'],
+  ['I can calculate the area of parallelograms, trapezia, kites and rhombuses.', 'MTH 4-11b'],
+  ['I can calculate the total surface area of cuboids, triangular prisms and cylinders.', 'MTH 4-11b'],
+  ['I can calculate the volume of triangular prisms and cylinders using V = Ah.', 'MTH 4-11c'],
+  ['I can convert volumes in cm³ into litres and millilitres, and work backwards to find a missing length or height.', 'MTH 4-11c']
+];
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Question generators ---------- */
+const GEN = {};
+let _rand = Math.random;
+const ri = (a, b) => a + Math.floor(_rand() * (b - a + 1));
+const pick = arr => arr[Math.floor(_rand() * arr.length)];
+const shuf = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(_rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const seeded = (seed, fn) => { let s = (seed >>> 0) || 1; const old = _rand; _rand = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; try { return fn(); } finally { _rand = old; } };
+const ns = x => mnf(rnd(x, 6));
+const dp = (x, d) => rnd(x, d).toFixed(d);
+const choice = (q, right, wrong, sol) => { const o = shuf([right, ...wrong]); return { q, opts: o, a: o.indexOf(right), sol }; };
+const _num = s => { s = String(s).replace(/[−–]/g, '-').replace(/[£,\s]/g, ''); const f = s.match(/^(-?\d+)\/(\d+)$/); if (f) return +f[1] / +f[2]; return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; };
+const timeQ = (q, mins, sol) => {
+  const target = ((mins % 1440) + 1440) % 1440;
+  return { q, a: [fmtTime(target)], sol, check: raw => parseClock(raw) === target };
+};
+function gcheck(Q, raw) {
+  if (Q.opts) return +raw === Q.a;
+  if (Q.check) { try { return !!Q.check(String(raw)); } catch (e) { return false; } }
+  if (Q.tol != null) { const n = _num(_units(_norm(String(raw)))); return !isNaN(n) && Q.a.some(x => Math.abs(_num(String(x)) - n) <= Q.tol); }
+  const v = _norm(String(raw)); if (!v) return false;
+  const acc = Q.a.map(x => _norm(String(x)));
+  if (acc.includes(v) || acc.includes(_units(v))) return true;
+  if (Q.exact) return false;
+  const n = _num(_units(v)); if (isNaN(n)) return false;
+  return acc.some(x => { const m = _num(_units(x)); return !isNaN(m) && Math.abs(m - n) < 1e-9 * Math.max(1, Math.abs(m)); });
+}
+const shownAns = Q => { if (Q.opts) return Q.opts[Q.a]; return String(Q.a[0]).replace(/-/g, '−'); };
+
+const CITIES = [
+  { id: 'EDI', name: 'Edinburgh', utc: 0 },
+  { id: 'NYC', name: 'New York', utc: -5 },
+  { id: 'DXB', name: 'Dubai', utc: 4 },
+  { id: 'TYO', name: 'Tokyo', utc: 9 },
+  { id: 'SYD', name: 'Sydney', utc: 10 }
+];
+const dayWord = d => d === 0 ? 'same day' : d === 1 ? 'next day' : d === -1 ? 'previous day' : (d > 0 ? `+${d} days` : `−${Math.abs(d)} days`);
+
+/* --- MNU 4-10a (3 skills) --- */
+GEN['MNU 4-10a'] = [
+  { t: 'Time zones: local time', f: L => {
+    let a = pick(CITIES), b = pick(CITIES.filter(c => c.id !== a.id));
+    if (L === 1) a = CITIES[0];
+    const diff = b.utc - a.utc;
+    const h = L === 1 ? ri(8, 15) : (diff > 0 ? ri(16, 23) : ri(0, 7));
+    const m = L === 1 ? 0 : pick([0, 15, 30, 45]);
+    const depM = h * 60 + m, arrM = depM + diff * 60, dd = Math.floor(arrM / 1440);
+    return timeQ(
+      `It is <b>${fmtTime(depM)}</b> in ${a.name} (${fmtUtc(a.utc)}). What is the local 24-hour time in ${b.name} (${fmtUtc(b.utc)})? (Type like 09:30)`,
+      arrM,
+      [[`Time difference = ${b.utc} − (${neg(a.utc)}) = ${diff >= 0 ? '+' + diff : neg(diff)} h`, diff >= 0 ? 'east: add hours' : 'west: subtract hours'],
+       [`${fmtTime(depM)} ${diff >= 0 ? '+' : '−'} ${Math.abs(diff)} h = ${fmtTime(arrM)}`, dayWord(dd)]]
+    );
+  } },
+  { t: 'Flight arrival across time zones', f: L => {
+    const pairs = L === 1
+      ? [[0, 2, 7, 0], [0, 1, 7, 30], [2, 0, 7, 30]]
+      : L === 2
+        ? [[0, 3, 11, 30], [0, 2, 7, 15], [1, 0, 6, 45], [2, 4, 13, 30]]
+        : [[0, 4, 16, 45], [3, 1, 13, 15], [4, 2, 14, 15], [1, 2, 12, 30]];
+    const [ai, bi, dh, dm] = pick(pairs);
+    const a = CITIES[ai], b = CITIES[bi], diff = b.utc - a.utc;
+    const depH = L === 1 ? ri(7, 12) : ri(17, 23), depMin = pick([0, 15, 30, 45]);
+    const depT = depH * 60 + depMin, dur = dh * 60 + dm;
+    const depClockArr = depT + dur, arrT = depClockArr + diff * 60, dd = Math.floor(arrT / 1440);
+    return timeQ(
+      `A flight leaves ${a.name} (${fmtUtc(a.utc)}) at <b>${fmtTime(depT)}</b> and takes <b>${fmtDur(dur)}</b> to reach ${b.name} (${fmtUtc(b.utc)}). Find the local arrival time (24-hour clock).`,
+      arrT,
+      [[`Add flight: ${fmtTime(depT)} + ${fmtDur(dur)} = ${fmtTime(depClockArr)} (${a.name} clock)`, depClockArr >= 1440 ? 'crosses midnight' : 'same day'],
+       [`Time difference = ${diff >= 0 ? '+' + diff : neg(diff)} h`, `${b.name} is ${Math.abs(diff)} h ${diff >= 0 ? 'ahead' : 'behind'}`],
+       [`Local arrival = ${fmtTime(arrT)} (${dayWord(dd)})`, '']]
+    );
+  } },
+  { t: 'Flight duration across time zones', f: L => {
+    const a = pick(CITIES), b = pick(CITIES.filter(c => c.id !== a.id));
+    const diff = b.utc - a.utc;
+    const durH = L === 1 ? ri(4, 9) : ri(6, 14), durM = L === 1 ? 0 : pick([15, 30, 45]);
+    const dur = durH * 60 + durM;
+    const depH = L === 3 ? ri(18, 23) : ri(7, 14), depM = pick([0, 15, 30, 45]);
+    const depT = depH * 60 + depM, arrT = depT + dur + diff * 60, dd = Math.floor(arrT / 1440);
+    const dayTxt = dd === 0 ? 'the same day' : dd === 1 ? 'the next day' : dd === -1 ? 'the previous day' : `${dd} days later`;
+    const decH = rnd(dur / 60, 2);
+    return {
+      q: `A flight departs ${a.name} (${fmtUtc(a.utc)}) at <b>${fmtTime(depT)}</b> and lands in ${b.name} (${fmtUtc(b.utc)}) at <b>${fmtTime(arrT)}</b> (${dayTxt}). How long is the flight in <b>hours</b> (as a decimal)?`,
+      a: [ns(decH)],
+      sol: [
+        [`Departure in ${b.name} time: ${fmtTime(depT)} ${diff >= 0 ? '+' : '−'} ${Math.abs(diff)} h = ${fmtTime(depT + diff * 60)}`, 'match both clocks first'],
+        [`Elapsed time to ${fmtTime(arrT)} (${dayTxt}) = ${fmtDur(dur)}`, ''],
+        [`= ${ns(decH)} hours`, `${durM} ÷ 60 = ${ns(rnd(durM / 60, 2))}`]
+      ]
+    };
+  } }
+];
+
+/* --- MNU 4-10b (3 skills) --- */
+GEN['MNU 4-10b'] = [
+  { t: 'Decimal hours & minutes', f: L => {
+    if (L === 3 && _rand() < .5) {
+      const h = ri(1, 5), dec = pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.6, 0.75, 0.8, 0.9]);
+      const mins = Math.round(dec * 60), tot = h * 60 + mins;
+      return {
+        q: `Convert <b>${ns(h + dec)} hours</b> into <b>minutes</b>.`,
+        a: [tot],
+        sol: [[`${ns(h + dec)} × 60 = ${tot} minutes`, '1 hour = 60 minutes'], [`(${h} h ${mins} min)`, '']]
+      };
+    }
+    const h = ri(1, 6), m = L === 1 ? pick([15, 30, 45]) : pick([6, 12, 18, 24, 36, 42, 48, 54, 15, 45]);
+    const ans = rnd(h + m / 60, 2);
+    return {
+      q: `Write <b>${h} h ${m} min</b> in <b>decimal hours</b>.`,
+      a: [ans],
+      sol: [[`${m} ÷ 60 = ${ns(rnd(m / 60, 2))}`, 'divide minutes by 60'], [`${h} + ${ns(rnd(m / 60, 2))} = ${ns(ans)} hours`, `not ${h}.${pad2(m)}`]]
+    };
+  } },
+  { t: 'Speed, distance & time', f: L => {
+    const mode = pick(['D', 'S', 'T']);
+    const u = pick([['miles', 'mph'], ['km', 'km/h']]);
+    if (mode === 'D') {
+      const h = ri(1, 4), m = L === 1 ? pick([0, 30]) : pick([15, 45, 12, 24, 36, 48]);
+      const t = h + m / 60, s = pick([40, 50, 60, 70, 80, 90, 100]);
+      const d = rnd(s * t, 2);
+      return {
+        q: `A train travels at <b>${s} ${u[1]}</b> for <b>${fmtDur(h * 60 + m)}</b>. Find the distance travelled in ${u[0]}.`,
+        a: [d],
+        sol: [[`T = ${h} + ${m}/60 = ${ns(t)} h`, 'convert to decimal hours'], [`D = S × T = ${s} × ${ns(t)} = ${ns(d)} ${u[0]}`, '']]
+      };
+    }
+    if (mode === 'S') {
+      const h = ri(1, 4), m = L === 1 ? pick([0, 30]) : pick([15, 45, 12, 24, 36]);
+      const t = h + m / 60, s = pick([32, 40, 48, 56, 60, 64, 72, 80]);
+      const d = rnd(s * t, 2);
+      return {
+        q: `A car covers <b>${ns(d)} ${u[0]}</b> in <b>${fmtDur(h * 60 + m)}</b>. Find its average speed in ${u[1]}.`,
+        a: [s],
+        sol: [[`T = ${h} + ${m}/60 = ${ns(t)} h`, 'convert to decimal hours'], [`S = D ÷ T = ${ns(d)} ÷ ${ns(t)} = ${s} ${u[1]}`, '']]
+      };
+    }
+    const s = pick([40, 50, 60, 80]), t = L === 1 ? pick([1.5, 2.5, 3.5]) : pick([1.25, 1.75, 2.25, 2.4, 2.75, 3.2]);
+    const d = rnd(s * t, 2), mins = Math.round(t * 60);
+    return {
+      q: `A coach travels <b>${ns(d)} ${u[0]}</b> at <b>${s} ${u[1]}</b>. How long does the journey take in <b>minutes</b>?`,
+      a: [mins],
+      sol: [[`T = D ÷ S = ${ns(d)} ÷ ${s} = ${ns(t)} h`, 'time in decimal hours'], [`${ns(t)} × 60 = ${mins} minutes`, `(${fmtDur(mins)})`]]
+    };
+  } },
+  { t: 'Multi-stage average speed', f: L => {
+    if (L === 1) {
+      const t1 = ri(8, 12) * 60, dur = pick([90, 150, 210]), s = pick([40, 50, 60, 70]), d = rnd(s * dur / 60, 1);
+      return {
+        q: `A bus leaves at <b>${fmtTime(t1)}</b> and arrives at <b>${fmtTime(t1 + dur)}</b> after travelling <b>${ns(d)} miles</b>. Find its average speed in mph.`,
+        a: [s],
+        sol: [[`Journey time = ${fmtDur(dur)} = ${ns(dur / 60)} h`, ''], [`S = ${ns(d)} ÷ ${ns(dur / 60)} = ${s} mph`, '']]
+      };
+    }
+    const t1 = pick([1, 1.5, 2]), s1 = pick([40, 50, 60]), t2 = pick([1, 1.5, 2, 2.5]), s2 = pick([60, 70, 80, 90]);
+    const d1 = s1 * t1, d2 = s2 * t2, totD = d1 + d2, totT = t1 + t2, avg = rnd(totD / totT, 1);
+    return {
+      q: `A driver travels <b>${ns(d1)} km</b> in <b>${fmtDur(Math.round(t1 * 60))}</b>, then <b>${ns(d2)} km</b> in <b>${fmtDur(Math.round(t2 * 60))}</b>. Find the average speed for the whole journey to 1 decimal place (km/h).`,
+      a: [avg], tol: 0.051,
+      sol: [
+        [`Total distance = ${ns(d1)} + ${ns(d2)} = ${ns(totD)} km`, ''],
+        [`Total time = ${ns(t1)} + ${ns(t2)} = ${ns(totT)} h`, ''],
+        [`Average speed = ${ns(totD)} ÷ ${ns(totT)} = ${dp(avg, 1)} km/h`, 'total D ÷ total T']
+      ]
+    };
+  } }
+];
+
+/* --- MNU 4-11a (2 skills) --- */
+GEN['MNU 4-11a'] = [
+  { t: 'Rounding & truncation in context', f: L => {
+    const up = _rand() < .5;
+    if (up) {
+      const cov = pick([12, 15, 18, 20]), need = cov * ri(2, 6) + ri(1, Math.floor(cov / 2) - 1);
+      const exact = need / cov, ans = Math.ceil(exact);
+      return {
+        q: `A wall has area <b>${need} m²</b>. One tin of paint covers <b>${cov} m²</b>. How many whole tins must be bought to paint the whole wall?`,
+        a: [ans], exact: true,
+        sol: [[`${need} ÷ ${cov} = ${dp(exact, 2)} tins`, ''], [`Round UP to ${ans} tins`, `${ans - 1} tins would leave part unpainted`]]
+      };
+    }
+    const cup = L === 1 ? pick([200, 250]) : pick([180, 220, 250, 330]);
+    const jug = cup * ri(4, 10) + ri(Math.ceil(cup * 0.6), cup - 10);
+    const exact = jug / cup, ans = Math.floor(exact);
+    return {
+      q: `A container holds <b>${jug} ml</b> of juice. How many <b>complete</b> ${cup} ml glasses can be filled?`,
+      a: [ans], exact: true,
+      sol: [[`${jug} ÷ ${cup} = ${dp(exact, 2)} glasses`, ''], [`Truncate DOWN to ${ans} complete glasses`, 'not enough left for another full glass']]
+    };
+  } },
+  { t: 'Avoid premature rounding', f: L => {
+    if (L === 1) {
+      const d = pick([70, 80, 100, 110, 140]), m = pick([20, 40]), h = 1, t = h + m / 60, h2 = pick([3, 6]);
+      const ans = rnd((d / t) * h2, 1);
+      return {
+        q: `A cyclist travels <b>${d} km</b> in <b>${h} h ${m} min</b>, then keeps that exact speed for <b>${h2} hours</b>. Keeping full accuracy throughout, how far do they travel in the ${h2} hours? (1 dp)`,
+        a: [ans], tol: 0.051,
+        sol: [
+          [`Exact time = ${h} + ${m}/60 = ${m === 20 ? '4/3' : '5/3'} h (${dp(t, 4)}…)`, 'do NOT round to 1 dp early'],
+          [`Speed = ${d} ÷ ${m === 20 ? '(4/3)' : '(5/3)'} = ${dp(d / t, 3)}… km/h`, 'keep full calculator display'],
+          [`Distance = speed × ${h2} = ${dp(ans, 1)} km`, 'round only at the end']
+        ]
+      };
+    }
+    const k = pick([3, 6, 7]), num = ri(10, 25), r = num / k, h = ri(6, 15);
+    const exact = Math.PI * r * r * h, ans = rnd(exact, 1), ans314 = rnd(3.14 * r * r * h, 1);
+    return {
+      q: `A cylinder has radius <b>${num}/${k} cm</b> (keep exact on your calculator) and height <b>${h} cm</b>. Find its volume to 1 decimal place (cm³).`,
+      a: [ans, ans314], tol: 0.06,
+      sol: [
+        [`Keep r = ${num} ÷ ${k} = ${dp(r, 5)}… in calculator`, 'avoid premature rounding'],
+        [`V = π × (${num}/${k})² × ${h}`, ''],
+        [`= ${dp(ans, 1)} cm³`, 'round only the final answer']
+      ]
+    };
+  } }
+];
+
+/* --- MTH 4-11b (4 skills) --- */
+GEN['MTH 4-11b'] = [
+  { t: 'Area of a parallelogram', f: L => {
+    const b = ri(4, 15), h = ri(3, 12), slant = h + ri(1, 4);
+    if (L === 3) {
+      const A = b * h;
+      return {
+        q: `A parallelogram has area <b>${A} cm²</b> and base <b>${b} cm</b>. Find its perpendicular height in cm.`,
+        a: [h],
+        sol: [[`A = b × h → ${A} = ${b} × h`, ''], [`h = ${A} ÷ ${b} = ${h} cm`, '']]
+      };
+    }
+    return {
+      q: L === 1
+        ? `Find the area of a parallelogram with base <b>${b} cm</b> and perpendicular height <b>${h} cm</b> (cm²).`
+        : `A parallelogram has base <b>${b} cm</b>, slanting side <b>${slant} cm</b> and perpendicular height <b>${h} cm</b>. Find its area in cm².`,
+      a: [b * h],
+      sol: [[`A = b × h = ${b} × ${h}`, 'use perpendicular height, not slant side'], [`= ${b * h} cm²`, '']]
+    };
+  } },
+  { t: 'Area of a trapezium', f: L => {
+    const a = ri(3, 10), b = a + ri(2, 10), h = L === 1 ? ri(2, 6) * 2 : ri(3, 11), A = rnd(0.5 * (a + b) * h, 1);
+    if (L === 3) {
+      return {
+        q: `A trapezium has parallel sides <b>${a} cm</b> and <b>${b} cm</b> and area <b>${ns(A)} cm²</b>. Find its perpendicular height in cm.`,
+        a: [h],
+        sol: [[`½(${a} + ${b}) × h = ${ns(A)}`, ''], [`${ns((a + b) / 2)} × h = ${ns(A)} → h = ${h} cm`, '']]
+      };
+    }
+    return {
+      q: `Find the area of a trapezium with parallel sides <b>${a} cm</b> and <b>${b} cm</b> and perpendicular height <b>${h} cm</b> (cm²).`,
+      a: [A],
+      sol: [[`A = ½(a + b)h = ½(${a} + ${b}) × ${h}`, ''], [`= ½ × ${a + b} × ${h} = ${ns(A)} cm²`, '']]
+    };
+  } },
+  { t: 'Area of a kite or rhombus', f: L => {
+    const sh = pick(['kite', 'rhombus']);
+    const d1 = ri(3, 10) * 2, d2 = ri(3, 11), A = rnd(0.5 * d1 * d2, 1);
+    if (L === 3) {
+      return {
+        q: `A ${sh} has area <b>${ns(A)} cm²</b> and one diagonal of length <b>${d1} cm</b>. Find the length of the other diagonal in cm.`,
+        a: [d2],
+        sol: [[`½ × ${d1} × d₂ = ${ns(A)}`, 'A = ½ × d₁ × d₂'], [`${d1 / 2} × d₂ = ${ns(A)} → d₂ = ${d2} cm`, '']]
+      };
+    }
+    return {
+      q: `Find the area of a ${sh} with diagonals <b>${d1} cm</b> and <b>${d2} cm</b> (cm²).`,
+      a: [A],
+      sol: [[`A = ½ × d₁ × d₂ = ½ × ${d1} × ${d2}`, ''], [`= ${ns(A)} cm²`, '']]
+    };
+  } },
+  { t: 'Surface area of 3D shapes', f: L => {
+    if (L === 1) {
+      const l = ri(4, 12), b = ri(3, 9), h = ri(2, 8), sa = 2 * (l * b + l * h + b * h);
+      return {
+        q: `Find the total surface area of a cuboid measuring <b>${l} cm × ${b} cm × ${h} cm</b> (cm²).`,
+        a: [sa],
+        sol: [[`Top & bottom: 2 × (${l} × ${b}) = ${2 * l * b}`, ''], [`Front & back: 2 × (${l} × ${h}) = ${2 * l * h}`, ''], [`Sides: 2 × (${b} × ${h}) = ${2 * b * h} → Total = ${sa} cm²`, '']]
+      };
+    }
+    if (L === 2) {
+      const [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15]]), len = ri(5, 16);
+      const tri = a * b, rect = (a + b + c) * len, sa = tri + rect;
+      return {
+        q: `A right-angled triangular prism has triangular ends with sides <b>${a} cm, ${b} cm and ${c} cm</b> (right angle between ${a} cm and ${b} cm) and length <b>${len} cm</b>. Find its total surface area (cm²).`,
+        a: [sa],
+        sol: [
+          [`2 triangular ends = 2 × (½ × ${a} × ${b}) = ${tri} cm²`, ''],
+          [`3 rectangular faces = (${a} + ${b} + ${c}) × ${len} = ${rect} cm²`, ''],
+          [`Total SA = ${tri} + ${rect} = ${sa} cm²`, '']
+        ]
+      };
+    }
+    const r = ri(3, 10), h = ri(5, 16), open = _rand() < .35;
+    const ends = open ? 1 : 2;
+    const sa = ends * Math.PI * r * r + 2 * Math.PI * r * h;
+    const sa314 = ends * 3.14 * r * r + 2 * 3.14 * r * h;
+    return {
+      q: `Find the total surface area of ${open ? 'an <b>open-topped</b>' : 'a <b>closed</b>'} cylinder with radius <b>${r} cm</b> and height <b>${h} cm</b>, to 1 decimal place (cm²).`,
+      a: [rnd(sa, 1), rnd(sa314, 1)], tol: 0.06,
+      sol: [
+        [open ? `Base circle = π × ${r}² = ${dp(Math.PI * r * r, 2)}` : `2 circular ends = 2 × π × ${r}² = ${dp(2 * Math.PI * r * r, 2)}`, open ? '1 circle (open top)' : '2 circles'],
+        [`Curved surface = 2 × π × ${r} × ${h} = ${dp(2 * Math.PI * r * h, 2)}`, 'circumference × height'],
+        [`Total SA = ${dp(sa, 1)} cm²`, `π = 3.14 gives ${dp(sa314, 1)}`]
+      ]
+    };
+  } }
+];
+
+/* --- MTH 4-11c (4 skills) --- */
+GEN['MTH 4-11c'] = [
+  { t: 'Volume of a triangular prism', f: L => {
+    const b = ri(3, 14), h = L === 1 ? ri(2, 6) * 2 : ri(3, 12), len = ri(5, 20), A = 0.5 * b * h, V = rnd(A * len, 1);
+    return {
+      q: `A triangular prism has a triangle cross-section of base <b>${b} cm</b> and height <b>${h} cm</b>, and length <b>${len} cm</b>. Find its volume in cm³.`,
+      a: [V],
+      sol: [[`Cross-section area A = ½ × ${b} × ${h} = ${ns(A)} cm²`, ''], [`Volume V = ${ns(A)} × ${len} = ${ns(V)} cm³`, 'V = A × L']]
+    };
+  } },
+  { t: 'Volume of a cylinder', f: L => {
+    const r = ri(2, 11), h = ri(5, 20), useD = L >= 2;
+    const V = Math.PI * r * r * h, V314 = 3.14 * r * r * h;
+    return {
+      q: `Find the volume of a cylinder with <b>${useD ? 'diameter ' + (2 * r) : 'radius ' + r} cm</b> and height <b>${h} cm</b>, to 1 decimal place (cm³).`,
+      a: [rnd(V, 1), rnd(V314, 1)], tol: 0.06,
+      sol: [
+        ...(useD ? [[`r = ${2 * r} ÷ 2 = ${r} cm`, 'halve the diameter']] : []),
+        [`V = πr²h = π × ${r}² × ${h}`, ''],
+        [`= ${dp(V, 1)} cm³`, `π = 3.14 gives ${dp(V314, 1)}`]
+      ]
+    };
+  } },
+  { t: 'Volume & capacity in litres', f: L => {
+    if (L === 1) {
+      const l = ri(10, 25), b = ri(10, 20), h = ri(10, 20), V = l * b * h, lit = rnd(V / 1000, 2);
+      return {
+        q: `A rectangular tank measures <b>${l} cm × ${b} cm × ${h} cm</b>. How many <b>litres</b> of water does it hold?`,
+        a: [lit],
+        sol: [[`V = ${l} × ${b} × ${h} = ${fmt(V)} cm³`, ''], [`${fmt(V)} ÷ 1000 = ${ns(lit)} litres`, '1000 cm³ = 1 litre']]
+      };
+    }
+    const r = ri(5, 14), h = ri(12, 30), V = Math.PI * r * r * h, lit = V / 1000, lit314 = 3.14 * r * r * h / 1000;
+    return {
+      q: `A cylindrical jug has radius <b>${r} cm</b> and height <b>${h} cm</b>. Find its capacity in <b>litres</b> to 2 decimal places.`,
+      a: [rnd(lit, 2), rnd(lit314, 2)], tol: 0.011,
+      sol: [
+        [`V = π × ${r}² × ${h} = ${dp(V, 1)} cm³`, ''],
+        [`Capacity = ${dp(V, 1)} ÷ 1000 = ${dp(lit, 2)} litres`, '1000 cm³ = 1 L']
+      ]
+    };
+  } },
+  { t: 'Working backwards from volume', f: L => {
+    if (L === 1) {
+      const l = ri(5, 12), b = ri(4, 10), h = ri(3, 12), V = l * b * h;
+      return {
+        q: `A cuboid has volume <b>${V} cm³</b>, length <b>${l} cm</b> and breadth <b>${b} cm</b>. Find its height in cm.`,
+        a: [h],
+        sol: [[`Base area = ${l} × ${b} = ${l * b} cm²`, ''], [`h = ${V} ÷ ${l * b} = ${h} cm`, '']]
+      };
+    }
+    if (L === 2) {
+      const b = ri(4, 12), h = ri(2, 6) * 2, len = ri(6, 20), A = 0.5 * b * h, V = A * len;
+      return {
+        q: `A triangular prism has volume <b>${V} cm³</b>. Its triangular face has base <b>${b} cm</b> and height <b>${h} cm</b>. Find the length of the prism in cm.`,
+        a: [len],
+        sol: [[`Cross-section area A = ½ × ${b} × ${h} = ${A} cm²`, ''], [`Length = ${V} ÷ ${A} = ${len} cm`, 'L = V ÷ A']]
+      };
+    }
+    const r = ri(3, 10), h = ri(6, 22), V = rnd(Math.PI * r * r * h, 1);
+    const ans = rnd(V / (Math.PI * r * r), 1), ans314 = rnd(V / (3.14 * r * r), 1);
+    return {
+      q: `A cylinder has volume <b>${ns(V)} cm³</b> and radius <b>${r} cm</b>. Find its height to the nearest whole cm.`,
+      a: [h, Math.round(ans314)], tol: 0.5,
+      sol: [
+        [`Base area = π × ${r}² = ${dp(Math.PI * r * r, 2)} cm²`, ''],
+        [`h = ${ns(V)} ÷ ${dp(Math.PI * r * r, 2)} = ${dp(ans, 1)} ≈ ${h} cm`, 'h = V ÷ (πr²)']
+      ]
+    };
+  } }
+];
+
+/* ================================================================
+   INTERACTIVE MODEL 1: WORLD FLIGHT PLANNER (MNU 4-10a)
+   ================================================================ */
+(() => {
+  const depSel = byId('tzDep'), arrSel = byId('tzArr');
+  const opts = CITIES.map((c, i) => `<option value="${i}">${c.name} (${fmtUtc(c.utc)})</option>`).join('');
+  depSel.innerHTML = opts; arrSel.innerHTML = opts;
+  depSel.value = '0'; arrSel.value = '3'; // Edinburgh -> Tokyo
+
+  byId('tzSwap').onclick = () => {
+    const t = depSel.value; depSel.value = arrSel.value; arrSel.value = t;
+    redrawAll();
+  };
+
+  onDraw(() => {
+    let di = +depSel.value, ai = +arrSel.value;
+    if (di === ai) { ai = (di + 1) % CITIES.length; arrSel.value = String(ai); }
+    const dep = CITIES[di], arr = CITIES[ai];
+    const depMin = +byId('tzTime').value, durMin = +byId('tzDur').value;
+    byId('tzTimeV').textContent = fmtTime(depMin);
+    byId('tzDurV').textContent = fmtDur(durMin);
+
+    const diffH = arr.utc - dep.utc, diffMin = diffH * 60;
+    const utcDep = depMin - dep.utc * 60;
+    const utcArr = utcDep + durMin;
+    const depClockArr = depMin + durMin;
+    const arrLocalDep = depMin + diffMin;
+    const arrLocalArr = depClockArr + diffMin;
+    const depDay = Math.floor(depClockArr / 1440);
+    const arrDay = Math.floor(arrLocalArr / 1440);
+
+    const ink = mcss('--ink'), mut = mcss('--ink-2'), acc = mcss('--accent'), one = mcss('--one'), line = mcss('--line'), surf = mcss('--surface'), bad = mcss('--bad');
+    const padL = 74, padR = 26, W = 560, trackW = W - padL - padR;
+    const winStart = utcDep - 120, winEnd = utcArr + 180, span = Math.max(360, winEnd - winStart);
+    const xOf = u => padL + ((u - winStart) / span) * trackW;
+
+    const drawTrack = (y, city, localStart, localEnd, barCol, isArr) => {
+      let s = '';
+      s += `<text x="${padL - 8}" y="${y + 15}" text-anchor="end" font-size="12" font-weight="700" fill="${ink}">${city.id}</text>`;
+      s += `<text x="${padL - 8}" y="${y + 29}" text-anchor="end" font-size="10" fill="${mut}">${fmtUtc(city.utc)}</text>`;
+      s += `<rect x="${padL}" y="${y}" width="${trackW}" height="38" rx="8" fill="${surf}" stroke="${line}" stroke-width="1.2"/>`;
+
+      // Hour ticks & midnight lines in this city's local time
+      const locStartWin = winStart + city.utc * 60, locEndWin = winEnd + city.utc * 60;
+      const stepH = span > 960 ? 6 : 3;
+      const firstH = Math.ceil(locStartWin / 60 / stepH) * stepH;
+      for (let h = firstH; h * 60 <= locEndWin; h += stepH) {
+        const u = h * 60 - city.utc * 60, x = xOf(u);
+        const modH = ((h % 24) + 24) % 24;
+        const isMid = modH === 0;
+        s += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 38}" stroke="${isMid ? bad : line}" stroke-width="${isMid ? 2 : 1}" ${isMid ? 'stroke-dasharray="4 3"' : ''}/>`;
+        s += `<text x="${x}" y="${y + 52}" text-anchor="middle" font-size="${isMid ? 10.5 : 10}" font-weight="${isMid ? 800 : 500}" fill="${isMid ? bad : mut}">${pad2(modH)}:00</text>`;
+        if (isMid) {
+          s += `<rect x="${x - 24}" y="${y - 16}" width="48" height="14" rx="4" fill="${bad}"/>`;
+          s += `<text x="${x}" y="${y - 6}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">MIDNIGHT</text>`;
+        }
+      }
+      // Flight bar
+      const x1 = xOf(utcDep), x2 = xOf(utcArr);
+      s += `<rect x="${x1}" y="${y + 7}" width="${Math.max(8, x2 - x1)}" height="24" rx="6" fill="${barCol}" fill-opacity="${isArr ? '.88' : '.28'}" stroke="${barCol}" stroke-width="1.8"/>`;
+      s += `<circle cx="${x1}" cy="${y + 19}" r="4.5" fill="${barCol}"/>`;
+      s += `<circle cx="${x2}" cy="${y + 19}" r="5" fill="${isArr ? one : barCol}" stroke="${surf}" stroke-width="1.5"/>`;
+      const midX = (x1 + x2) / 2;
+      if (x2 - x1 > 70) {
+        s += `<text x="${midX}" y="${y + 23}" text-anchor="middle" font-size="11" font-weight="700" fill="${isArr ? '#fff' : ink}">${fmtDur(durMin)}</text>`;
+      }
+      // Start & end labels
+      s += `<text x="${x1}" y="${y + 66}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${ink}">Dep ${fmtTime(localStart)}</text>`;
+      const dd = Math.floor(localEnd / 1440);
+      const badge = dd === 0 ? '' : ` (${dd > 0 ? '+' + dd + 'd' : '−' + Math.abs(dd) + 'd'})`;
+      s += `<text x="${x2}" y="${y + 66}" text-anchor="middle" font-size="11" font-weight="800" fill="${isArr ? acc : ink}">Arr ${fmtTime(localEnd)}${badge}</text>`;
+      return s;
+    };
+
+    let g = '';
+    g += drawTrack(26, dep, depMin, depClockArr, acc, false);
+    g += `<line x1="${xOf(utcDep)}" y1="64" x2="${xOf(utcDep)}" y2="128" stroke="${mut}" stroke-dasharray="3 3" opacity=".45"/>`;
+    g += `<line x1="${xOf(utcArr)}" y1="64" x2="${xOf(utcArr)}" y2="128" stroke="${one}" stroke-dasharray="3 3" opacity=".65"/>`;
+    g += drawTrack(128, arr, arrLocalDep, arrLocalArr, acc, true);
+    byId('tzSvg').innerHTML = g;
+
+    const dirWord = diffH > 0 ? `east (${arr.name} is ${diffH} h ahead)` : `west (${arr.name} is ${Math.abs(diffH)} h behind)`;
+    byId('tzSteps').innerHTML = steps([
+      [`Time difference = ${arr.utc} − (${neg(dep.utc)}) = ${diffH >= 0 ? '+' + diffH : neg(diffH)} h`, dirWord],
+      [`${dep.name} arrival clock: ${fmtTime(depMin)} + ${fmtDur(durMin)} = ${fmtTime(depClockArr)}`, depDay ? dayWord(depDay) : 'same day'],
+      [`Local arrival in ${arr.name}: <strong>${fmtTime(arrLocalArr)} (${dayWord(arrDay)})</strong>`, `${fmtTime(depClockArr)} ${diffH >= 0 ? '+' : '−'} ${Math.abs(diffH)} h`]
+    ]);
+  });
+
+  ['tzDep', 'tzArr', 'tzTime', 'tzDur'].forEach(id => byId(id).addEventListener('input', redrawAll));
+})();
+
+/* ================================================================
+   INTERACTIVE MODEL 2: D-S-T TRIANGLE, DECIMAL HOURS & ROUNDING
+   ================================================================ */
+(() => {
+  let mode = 'D', unit = 'mph';
+  const s1 = byId('dstS1'), s2 = byId('dstS2'), s3 = byId('dstS3');
+
+  const configSliders = () => {
+    const du = unit === 'mph' ? 'miles' : 'km', su = unit === 'mph' ? 'mph' : 'km/h';
+    if (mode === 'D') {
+      byId('dstS1L').textContent = 'Hours'; s1.min = 0; s1.max = 8; s1.step = 1; s1.value = 2;
+      byId('dstWrap2').style.display = ''; byId('dstS2L').textContent = 'Minutes'; s2.min = 0; s2.max = 55; s2.step = 5; s2.value = 15;
+      byId('dstS3L').textContent = `Speed (${su})`; s3.min = 10; s3.max = 120; s3.step = 5; s3.value = 60;
+    } else if (mode === 'S') {
+      byId('dstS1L').textContent = 'Hours'; s1.min = 0; s1.max = 8; s1.step = 1; s1.value = 2;
+      byId('dstWrap2').style.display = ''; byId('dstS2L').textContent = 'Minutes'; s2.min = 0; s2.max = 55; s2.step = 5; s2.value = 30;
+      byId('dstS3L').textContent = `Distance (${du})`; s3.min = 10; s3.max = 480; s3.step = 5; s3.value = 150;
+    } else {
+      byId('dstS1L').textContent = `Distance (${du})`; s1.min = 10; s1.max = 480; s1.step = 5; s1.value = 135;
+      byId('dstWrap2').style.display = 'none';
+      byId('dstS3L').textContent = `Speed (${su})`; s3.min = 10; s3.max = 120; s3.step = 5; s3.value = 60;
+    }
+    redrawAll();
+  };
+
+  byId('dstMode').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.m;
+    $$('#dstMode button').forEach(x => x.classList.toggle('on', x === b));
+    configSliders();
+  });
+  byId('dstUnit').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    unit = b.dataset.u;
+    $$('#dstUnit button').forEach(x => x.classList.toggle('on', x === b));
+    const du = unit === 'mph' ? 'miles' : 'km', su = unit === 'mph' ? 'mph' : 'km/h';
+    if (mode === 'D') byId('dstS3L').textContent = `Speed (${su})`;
+    else if (mode === 'S') byId('dstS3L').textContent = `Distance (${du})`;
+    else { byId('dstS1L').textContent = `Distance (${du})`; byId('dstS3L').textContent = `Speed (${su})`; }
+    redrawAll();
+  });
+
+  onDraw(() => {
+    const du = unit === 'mph' ? 'miles' : 'km', su = unit === 'mph' ? 'mph' : 'km/h';
+    let h = 0, m = 0, T = 0, D = 0, S = 0;
+    if (mode === 'D') {
+      h = +s1.value; m = +s2.value; if (h === 0 && m === 0) { m = 15; s2.value = 15; }
+      S = +s3.value; T = h + m / 60; D = S * T;
+      byId('dstS1V').textContent = `${h} h`; byId('dstS2V').textContent = `${m} min`; byId('dstS3V').textContent = `${S} ${su}`;
+    } else if (mode === 'S') {
+      h = +s1.value; m = +s2.value; if (h === 0 && m === 0) { m = 30; s2.value = 30; }
+      D = +s3.value; T = h + m / 60; S = D / T;
+      byId('dstS1V').textContent = `${h} h`; byId('dstS2V').textContent = `${m} min`; byId('dstS3V').textContent = `${D} ${du}`;
+    } else {
+      D = +s1.value; S = +s3.value; T = D / S;
+      const totM = Math.round(T * 60); h = Math.floor(totM / 60); m = totM % 60;
+      byId('dstS1V').textContent = `${D} ${du}`; byId('dstS3V').textContent = `${S} ${su}`;
+    }
+
+    const ink = mcss('--ink'), mut = mcss('--ink-2'), acc = mcss('--accent'), one = mcss('--one'), bad = mcss('--bad'), surf = mcss('--surface'), line = mcss('--line');
+    const isDark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    const accTxt = isDark ? '#05252c' : '#ffffff';
+
+    let g = '';
+    // Left: D-S-T Triangle
+    const tx = 115, ty = 16, tw = 96, th = 150;
+    // Top sector (D)
+    g += `<polygon points="${tx},${ty} ${tx - tw / 2},${ty + th / 2} ${tx + tw / 2},${ty + th / 2}" fill="${mode === 'D' ? acc : surf}" stroke="${ink}" stroke-width="2"/>`;
+    // Bottom-left (S)
+    g += `<polygon points="${tx - tw / 2},${ty + th / 2} ${tx},${ty + th / 2} ${tx},${ty + th} ${tx - tw},${ty + th}" fill="${mode === 'S' ? acc : surf}" stroke="${ink}" stroke-width="2"/>`;
+    // Bottom-right (T)
+    g += `<polygon points="${tx},${ty + th / 2} ${tx + tw / 2},${ty + th / 2} ${tx + tw},${ty + th} ${tx},${ty + th}" fill="${mode === 'T' ? acc : surf}" stroke="${ink}" stroke-width="2"/>`;
+    g += `<text x="${tx}" y="${ty + 56}" text-anchor="middle" font-size="24" font-weight="800" fill="${mode === 'D' ? accTxt : ink}">D</text>`;
+    g += `<text x="${tx - 38}" y="${ty + 124}" text-anchor="middle" font-size="24" font-weight="800" fill="${mode === 'S' ? accTxt : ink}">S</text>`;
+    g += `<text x="${tx + 38}" y="${ty + 124}" text-anchor="middle" font-size="24" font-weight="800" fill="${mode === 'T' ? accTxt : ink}">T</text>`;
+    // Division & multiplication badges
+    g += `<circle cx="${tx}" cy="${ty + th / 2}" r="11" fill="${one}"/><text x="${tx}" y="${ty + th / 2 + 4}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">÷</text>`;
+    g += `<circle cx="${tx}" cy="${ty + th * 0.76}" r="11" fill="${one}"/><text x="${tx}" y="${ty + th * 0.76 + 4}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">×</text>`;
+    const formTxt = mode === 'D' ? 'D = S × T' : mode === 'S' ? 'S = D ÷ T' : 'T = D ÷ S';
+    g += `<text x="${tx}" y="196" text-anchor="middle" font-size="15" font-weight="800" fill="${acc}">${formTxt}</text>`;
+
+    // Right: Clock-fraction visual for minutes -> decimal hours
+    const cx = 315, cy = 94, r = 56;
+    g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${surf}" stroke="${ink}" stroke-width="2"/>`;
+    const frac = (T - Math.floor(T));
+    const ang = frac * 2 * Math.PI;
+    if (frac > 0.001 && frac < 0.999) {
+      const ex = cx + r * Math.sin(ang), ey = cy - r * Math.cos(ang);
+      const large = ang > Math.PI ? 1 : 0;
+      g += `<path d="M${cx},${cy} L${cx},${cy - r} A${r},${r} 0 ${large},1 ${ex.toFixed(1)},${ey.toFixed(1)} Z" fill="${acc}" fill-opacity=".35" stroke="${acc}" stroke-width="2"/>`;
+    }
+    for (let k = 0; k < 12; k++) {
+      const a = k * Math.PI / 6;
+      const x1 = cx + (r - 6) * Math.sin(a), y1 = cy - (r - 6) * Math.cos(a);
+      const x2 = cx + r * Math.sin(a), y2 = cy - r * Math.cos(a);
+      g += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${ink}" stroke-width="${k % 3 === 0 ? 2.2 : 1}"/>`;
+    }
+    g += `<circle cx="${cx}" cy="${cy}" r="3" fill="${ink}"/>`;
+    g += `<text x="${cx}" y="${cy + r + 22}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">${m} min = ${m}/60 of an hour</text>`;
+
+    // Callout panel beside clock
+    const bx = 388;
+    g += `<text x="${bx}" y="58" font-size="12" font-weight="700" fill="${mut}">Clock time</text>`;
+    g += `<text x="${bx}" y="79" font-size="16" font-weight="800" fill="${ink}">${h} h ${m} min</text>`;
+    g += `<text x="${bx}" y="112" font-size="12" font-weight="700" fill="${mut}">Decimal hours</text>`;
+    g += `<text x="${bx}" y="135" font-size="19" font-weight="800" fill="${acc}">${mnf(rnd(T, 3))} h</text>`;
+    if (m > 0) {
+      g += `<text x="${bx}" y="160" font-size="12.5" font-weight="700" fill="${bad}">NOT ${h}.${pad2(m)} h!</text>`;
+    } else {
+      g += `<text x="${bx}" y="160" font-size="12" font-weight="600" fill="${mut}">Exact whole hours</text>`;
+    }
+
+    byId('dstSvg').innerHTML = g;
+
+    let rows;
+    if (mode === 'D') {
+      rows = [
+        [`T = ${h} + (${m} ÷ 60) = ${mnf(rnd(T, 4))} h`, m ? `${m} min ÷ 60` : 'whole hours'],
+        [`D = S × T = ${S} × ${mnf(rnd(T, 4))}`, ''],
+        [`<strong>D = ${mnf(rnd(D, 2))} ${du}</strong>`, '']
+      ];
+    } else if (mode === 'S') {
+      rows = [
+        [`T = ${h} + (${m} ÷ 60) = ${mnf(rnd(T, 4))} h`, m ? `${m} min ÷ 60` : 'whole hours'],
+        [`S = D ÷ T = ${D} ÷ ${mnf(rnd(T, 4))}`, ''],
+        [`<strong>S = ${mnf(rnd(S, 1))} ${su}</strong>`, Number.isInteger(rnd(S, 4)) ? 'exact' : 'to 1 dp']
+      ];
+    } else {
+      rows = [
+        [`T = D ÷ S = ${D} ÷ ${S} = ${mnf(rnd(T, 4))} h`, 'decimal hours'],
+        [`${mnf(rnd(T - Math.floor(T), 4))} × 60 = ${Math.round((T - Math.floor(T)) * 60)} min`, 'decimal part × 60'],
+        [`<strong>T = ${h} h ${m} min</strong>`, 'rounded to nearest minute']
+      ];
+    }
+    byId('dstSteps').innerHTML = steps(rows);
+  });
+
+  ['dstS1', 'dstS2', 'dstS3'].forEach(id => byId(id).addEventListener('input', redrawAll));
+
+  /* --- Rounding & Truncation demo (MNU 4-11a) --- */
+  let rScen = 0, rPrec = 'early';
+  const SCENS = [
+    {
+      title: '100 km in 1 h 40 min, then 4 h at that speed',
+      unit: 'km',
+      exact: 240.0,
+      early: rnd((100 / 1.7) * 4, 1),   // 235.3
+      trunc: rnd((100 / 1.6) * 4, 1),   // 250.0
+      rows: {
+        trunc: [['1 h 40 min = 1.666… h → truncated to 1.6 h', 'chopped too early'], ['100 ÷ 1.6 = 62.5 km/h → × 4 = <strong>250.0 km</strong>', 'off by +10.0 km!']],
+        early: [['1 h 40 min = 1.666… h → rounded early to 1.7 h', 'rounded too early'], ['100 ÷ 1.7 = 58.82… km/h → × 4 = <strong>235.3 km</strong>', 'off by −4.7 km!']],
+        exact: [['Keep exact fraction: 1 h 40 min = 5/3 h', 'no early rounding'], ['100 ÷ (5/3) = 60 km/h → × 4 = <strong>240.0 km</strong>', 'exact answer ✓']]
+      }
+    },
+    {
+      title: 'Cylinder with r = 38/3 cm (12.666… cm), h = 25 cm',
+      unit: 'L',
+      exact: rnd(Math.PI * (38 / 3) ** 2 * 25 / 1000, 2), // 12.60
+      early: rnd(Math.PI * 12.7 ** 2 * 25 / 1000, 2),      // 12.67
+      trunc: rnd(Math.PI * 12.6 ** 2 * 25 / 1000, 2),      // 12.47
+      rows: {
+        trunc: [['r = 12.666… cm → truncated to 12.6 cm', 'loses 0.066… cm before squaring'], ['π × 12.6² × 25 ÷ 1000 = <strong>12.47 L</strong>', 'error of −0.13 L (−130 ml)!']],
+        early: [['r = 12.666… cm → rounded early to 12.7 cm', 'squaring magnifies the error'], ['π × 12.7² × 25 ÷ 1000 = <strong>12.67 L</strong>', 'error of +0.07 L (+70 ml)!']],
+        exact: [['Keep r = 38/3 in calculator: π × (38/3)² × 25', 'round only at the end'], ['12 601.3 cm³ ÷ 1000 = <strong>12.60 L</strong>', 'accurate to 2 dp ✓']]
+      }
+    },
+    {
+      title: '52.3 m² patio; 1 tin of sealant covers 15 m²',
+      unit: 'tins',
+      exact: 4,
+      early: 3,
+      trunc: 3,
+      rows: {
+        trunc: [['52.3 ÷ 15 = 3.487 tins → truncated to <strong>3 tins</strong>', 'only covers 45 m²'], ['7.3 m² of the patio is left bare!', 'wrong for buying supplies']],
+        early: [['52.3 ÷ 15 = 3.487 tins → standard round gives <strong>3 tins</strong>', 'still only covers 45 m²'], ['Standard rounding fails here — you must round UP!', 'check the real-world context']],
+        exact: [['52.3 ÷ 15 = 3.487 tins → context requires <strong>4 tins</strong>', 'round UP to cover full area'], ['4 × 15 = 60 m² ≥ 52.3 m²', 'enough sealant with spare ✓']]
+      }
+    }
+  ];
+
+  byId('rndScen').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    rScen = +b.dataset.s;
+    $$('#rndScen button').forEach(x => x.classList.toggle('on', x === b));
+    redrawAll();
+  });
+  byId('rndPrec').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    rPrec = b.dataset.p;
+    $$('#rndPrec button').forEach(x => x.classList.toggle('on', x === b));
+    redrawAll();
+  });
+
+  onDraw(() => {
+    const sc = SCENS[rScen];
+    const ink = mcss('--ink'), mut = mcss('--ink-2'), acc = mcss('--accent'), good = mcss('--good'), bad = mcss('--bad'), one = mcss('--one'), line = mcss('--line');
+    const items = [
+      { k: 'trunc', lbl: 'Truncate early', val: sc.trunc, col: bad },
+      { k: 'early', lbl: 'Round early', val: sc.early, col: one },
+      { k: 'exact', lbl: 'Full accuracy', val: sc.exact, col: good }
+    ];
+    const maxV = Math.max(...items.map(i => i.val)) * 1.15;
+    let g = `<text x="12" y="18" font-size="12" font-weight="700" fill="${ink}">${sc.title}</text>`;
+    const lx = 112, barMax = 285;
+    const exX = lx + (sc.exact / maxV) * barMax;
+    g += `<line x1="${exX.toFixed(1)}" y1="28" x2="${exX.toFixed(1)}" y2="144" stroke="${good}" stroke-width="1.5" stroke-dasharray="4 3" opacity=".75"/>`;
+    items.forEach((it, idx) => {
+      const y = 36 + idx * 36, w = Math.max(8, (it.val / maxV) * barMax), active = it.k === rPrec;
+      const err = rnd(it.val - sc.exact, 2);
+      const errTxt = err === 0 ? '✓ exact' : `${err > 0 ? '+' : '−'}${Math.abs(err)} ${sc.unit}`;
+      g += `<text x="${lx - 8}" y="${y + 16}" text-anchor="end" font-size="11.5" font-weight="${active ? 800 : 600}" fill="${active ? ink : mut}">${it.lbl}</text>`;
+      g += `<rect x="${lx}" y="${y}" width="${w.toFixed(1)}" height="24" rx="6" fill="${it.col}" fill-opacity="${active ? '.9' : '.35'}" stroke="${active ? ink : 'none'}" stroke-width="${active ? 1.5 : 0}"/>`;
+      g += `<text x="${(lx + w + 8).toFixed(1)}" y="${y + 16}" font-size="12" font-weight="700" fill="${active ? it.col : mut}">${it.val} ${sc.unit} (${errTxt})</text>`;
+    });
+    byId('rndSvg').innerHTML = g;
+    byId('rndSteps').innerHTML = steps(sc.rows[rPrec]);
+  });
+})();
+
+/* ================================================================
+   INTERACTIVE MODEL 3: 2D AREAS & 3D SURFACE AREA NETS (MTH 4-11b)
+   ================================================================ */
+(() => {
+  let mode = '2d', shape = 'para';
+  const SHAPES = {
+    '2d': [
+      { k: 'para', t: 'Parallelogram' },
+      { k: 'trap', t: 'Trapezium' },
+      { k: 'kite', t: 'Kite / Rhombus' }
+    ],
+    '3d': [
+      { k: 'cuboid', t: 'Cuboid net' },
+      { k: 'prism', t: 'Triangular prism net' },
+      { k: 'cyl', t: 'Cylinder net' }
+    ]
+  };
+  const s1 = byId('arS1'), s2 = byId('arS2'), s3 = byId('arS3'), w3 = byId('arWrap3');
+
+  const renderShapeBtns = () => {
+    byId('arShape').innerHTML = SHAPES[mode].map(o => `<button type="button" data-k="${o.k}" class="${o.k === shape ? 'on' : ''}">${o.t}</button>`).join('');
+  };
+
+  const setupSliders = () => {
+    if (shape === 'para') {
+      byId('arS1L').textContent = 'Base b'; s1.min = 3; s1.max = 14; s1.step = 1; s1.value = 9;
+      byId('arS2L').textContent = 'Perpendicular height h'; s2.min = 2; s2.max = 10; s2.step = 1; s2.value = 6;
+      w3.style.display = ''; byId('arS3L').textContent = 'Horizontal slant offset'; s3.min = 1; s3.max = 6; s3.step = 1; s3.value = 3;
+    } else if (shape === 'trap') {
+      byId('arS1L').textContent = 'Top parallel side a'; s1.min = 2; s1.max = 12; s1.step = 1; s1.value = 6;
+      byId('arS2L').textContent = 'Bottom parallel side b'; s2.min = 4; s2.max = 16; s2.step = 1; s2.value = 10;
+      w3.style.display = ''; byId('arS3L').textContent = 'Perpendicular height h'; s3.min = 2; s3.max = 10; s3.step = 1; s3.value = 5;
+    } else if (shape === 'kite') {
+      byId('arS1L').textContent = 'Vertical diagonal d₁'; s1.min = 4; s1.max = 16; s1.step = 1; s1.value = 12;
+      byId('arS2L').textContent = 'Horizontal diagonal d₂'; s2.min = 4; s2.max = 14; s2.step = 1; s2.value = 8;
+      w3.style.display = 'none';
+    } else if (shape === 'cuboid') {
+      byId('arS1L').textContent = 'Length l'; s1.min = 3; s1.max = 12; s1.step = 1; s1.value = 8;
+      byId('arS2L').textContent = 'Breadth b'; s2.min = 2; s2.max = 10; s2.step = 1; s2.value = 5;
+      w3.style.display = ''; byId('arS3L').textContent = 'Height h'; s3.min = 2; s3.max = 10; s3.step = 1; s3.value = 4;
+    } else if (shape === 'prism') {
+      byId('arS1L').textContent = 'Triangle base b'; s1.min = 3; s1.max = 12; s1.step = 1; s1.value = 6;
+      byId('arS2L').textContent = 'Triangle height h'; s2.min = 3; s2.max = 12; s2.step = 1; s2.value = 8;
+      w3.style.display = ''; byId('arS3L').textContent = 'Prism length L'; s3.min = 4; s3.max = 16; s3.step = 1; s3.value = 10;
+    } else {
+      byId('arS1L').textContent = 'Radius r'; s1.min = 2; s1.max = 8; s1.step = 0.5; s1.value = 4;
+      byId('arS2L').textContent = 'Height h'; s2.min = 3; s2.max = 15; s2.step = 1; s2.value = 10;
+      w3.style.display = 'none';
+    }
+    redrawAll();
+  };
+
+  byId('arMode').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.m; shape = SHAPES[mode][0].k;
+    $$('#arMode button').forEach(x => x.classList.toggle('on', x === b));
+    renderShapeBtns(); setupSliders();
+  });
+  byId('arShape').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    shape = b.dataset.k;
+    renderShapeBtns(); setupSliders();
+  });
+
+  renderShapeBtns();
+
+  onDraw(() => {
+    const v1 = +s1.value, v2 = +s2.value, v3 = +s3.value;
+    const ink = mcss('--ink'), mut = mcss('--ink-2'), acc = mcss('--accent'), one = mcss('--one'), x2 = mcss('--x2'), good = mcss('--good'), surf = mcss('--surface');
+    let g = '', rows = [], noteHtml = '';
+
+    if (shape === 'para') {
+      byId('arS1V').textContent = `${v1} cm`; byId('arS2V').textContent = `${v2} cm`; byId('arS3V').textContent = `${v3} cm`;
+      const slant = rnd(Math.hypot(v2, v3), 1), A = v1 * v2;
+      const sc = Math.min(340 / (v1 + v3), 175 / v2);
+      const bw = v1 * sc, hh = v2 * sc, off = v3 * sc;
+      const x0 = (540 - (bw + off)) / 2, y0 = 232;
+      g += `<polygon points="${x0},${y0} ${x0 + bw},${y0} ${x0 + bw + off},${y0 - hh} ${x0 + off},${y0 - hh}" fill="${acc}" fill-opacity=".22" stroke="${acc}" stroke-width="2.5"/>`;
+      // Dashed cut-triangle showing rectangle equivalence
+      g += `<line x1="${x0 + off}" y1="${y0 - hh}" x2="${x0 + off}" y2="${y0}" stroke="${one}" stroke-width="2.2" stroke-dasharray="5 4"/>`;
+      g += `<path d="M${x0 + off},${y0 - 12} h12 v12" fill="none" stroke="${one}" stroke-width="1.8"/>`;
+      g += `<text x="${x0 + bw / 2}" y="${y0 + 22}" text-anchor="middle" font-size="13.5" font-weight="700" fill="${ink}">b = ${v1} cm</text>`;
+      g += `<text x="${x0 + off + 8}" y="${y0 - hh / 2 + 4}" font-size="13" font-weight="700" fill="${one}">h = ${v2} cm</text>`;
+      g += `<text x="${x0 + off / 2 - 12}" y="${y0 - hh / 2}" text-anchor="end" font-size="11.5" fill="${mut}">slant ${slant} cm</text>`;
+      g += `<text x="${x0 + bw / 2 + off / 2}" y="${y0 - hh / 2 + 5}" text-anchor="middle" font-size="16" font-weight="800" fill="${acc}">A = ${A} cm²</text>`;
+      rows = [[`A = b × h = ${v1} × ${v2}`, 'perpendicular height only'], [`<strong>Area = ${A} cm²</strong>`, `ignore slant side (${slant} cm)`]];
+      noteHtml = `<h3>Why parallelogram = b × h</h3><p>Slice the right-angled triangle off one end and slide it to the other — it forms a rectangle of width <b>b</b> and height <b>h</b>. Changing the slant does <em>not</em> change the area!</p>`;
+    } else if (shape === 'trap') {
+      byId('arS1V').textContent = `${v1} cm`; byId('arS2V').textContent = `${v2} cm`; byId('arS3V').textContent = `${v3} cm`;
+      const A = rnd(0.5 * (v1 + v2) * v3, 1);
+      const maxW = Math.max(v1, v2), sc = Math.min(360 / maxW, 175 / v3);
+      const wa = v1 * sc, wb = v2 * sc, hh = v3 * sc;
+      const cx = 270, y0 = 232;
+      g += `<polygon points="${cx - wb / 2},${y0} ${cx + wb / 2},${y0} ${cx + wa / 2},${y0 - hh} ${cx - wa / 2},${y0 - hh}" fill="${acc}" fill-opacity=".22" stroke="${acc}" stroke-width="2.5"/>`;
+      g += `<line x1="${cx}" y1="${y0 - hh}" x2="${cx}" y2="${y0}" stroke="${one}" stroke-width="2.2" stroke-dasharray="5 4"/>`;
+      g += `<path d="M${cx},${y0 - 12} h12 v12" fill="none" stroke="${one}" stroke-width="1.8"/>`;
+      g += `<text x="${cx}" y="${y0 - hh - 10}" text-anchor="middle" font-size="13.5" font-weight="700" fill="${ink}">a = ${v1} cm  ▸</text>`;
+      g += `<text x="${cx}" y="${y0 + 22}" text-anchor="middle" font-size="13.5" font-weight="700" fill="${ink}">b = ${v2} cm  ▸</text>`;
+      g += `<text x="${cx + 10}" y="${y0 - hh / 2 + 4}" font-size="13" font-weight="700" fill="${one}">h = ${v3} cm</text>`;
+      g += `<text x="${cx - 60}" y="${y0 - hh / 2 + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="${acc}">A = ${mnf(A)} cm²</text>`;
+      rows = [[`A = ½(a + b)h = ½(${v1} + ${v2}) × ${v3}`, 'average of parallel sides × h'], [`= ½ × ${v1 + v2} × ${v3} = <strong>${mnf(A)} cm²</strong>`, '']];
+      noteHtml = `<h3>Trapezium</h3><p>Add the two <b>parallel sides</b> <b>a</b> and <b>b</b>, halve the total to find their average width, then multiply by the perpendicular height <b>h</b>.</p>`;
+    } else if (shape === 'kite') {
+      byId('arS1V').textContent = `${v1} cm`; byId('arS2V').textContent = `${v2} cm`;
+      const A = rnd(0.5 * v1 * v2, 1);
+      const sc = Math.min(200 / v1, 320 / v2);
+      const h1 = v1 * sc, w2 = v2 * sc, cx = 270, topY = 36, midY = topY + h1 * 0.34, botY = topY + h1;
+      // Bounding rectangle showing kite is half of d1 x d2
+      g += `<rect x="${cx - w2 / 2}" y="${topY}" width="${w2}" height="${h1}" fill="none" stroke="${mut}" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+      g += `<polygon points="${cx},${topY} ${cx + w2 / 2},${midY} ${cx},${botY} ${cx - w2 / 2},${midY}" fill="${acc}" fill-opacity=".24" stroke="${acc}" stroke-width="2.5"/>`;
+      g += `<line x1="${cx}" y1="${topY}" x2="${cx}" y2="${botY}" stroke="${one}" stroke-width="2.2"/>`;
+      g += `<line x1="${cx - w2 / 2}" y1="${midY}" x2="${cx + w2 / 2}" y2="${midY}" stroke="${x2}" stroke-width="2.2"/>`;
+      g += `<path d="M${cx},${midY - 10} h10 v10" fill="none" stroke="${ink}" stroke-width="1.6"/>`;
+      g += `<text x="${cx + w2 / 2 + 12}" y="${topY + h1 / 2 + 4}" font-size="13" font-weight="700" fill="${one}">d₁ = ${v1} cm</text>`;
+      g += `<text x="${cx}" y="${botY + 22}" text-anchor="middle" font-size="13" font-weight="700" fill="${x2}">d₂ = ${v2} cm</text>`;
+      g += `<text x="${cx}" y="${topY - 10}" text-anchor="middle" font-size="14" font-weight="800" fill="${acc}">Area = ½ × ${v1} × ${v2} = ${mnf(A)} cm²</text>`;
+      rows = [[`A = ½ × d₁ × d₂ = ½ × ${v1} × ${v2}`, 'fills half the bounding rectangle'], [`<strong>Area = ${mnf(A)} cm²</strong>`, 'works for any kite or rhombus']];
+      noteHtml = `<h3>Kite &amp; Rhombus</h3><p>The diagonals cross at a <b>right angle</b>. Notice the dashed rectangle around the kite has area <b>d₁ × d₂</b> — the kite fills exactly <b>half</b> of it!</p>`;
+    } else if (shape === 'cuboid') {
+      const l = v1, b = v2, h = v3;
+      byId('arS1V').textContent = `${l} cm`; byId('arS2V').textContent = `${b} cm`; byId('arS3V').textContent = `${h} cm`;
+      const fLB = l * b, fLH = l * h, fBH = b * h, sa = 2 * (fLB + fLH + fBH);
+      const totW = 2 * l + 2 * b, totH = h + 2 * b;
+      const sc = Math.min(480 / totW, 240 / totH);
+      const L = l * sc, B = b * sc, H = h * sc;
+      const ox = (540 - totW * sc) / 2, oy = (286 - totH * sc) / 2;
+      const face = (x, y, w, hh, col, lbl, val) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="2"/>` +
+        `<text x="${x + w / 2}" y="${y + hh / 2 - 2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${ink}">${lbl}</text>` +
+        `<text x="${x + w / 2}" y="${y + hh / 2 + 12}" text-anchor="middle" font-size="11" font-weight="800" fill="${col}">${val}</text>`;
+      g += face(ox + B, oy, L, B, acc, 'Top', fLB);
+      g += face(ox, oy + B, B, H, x2, 'Left', fBH);
+      g += face(ox + B, oy + B, L, H, one, 'Front', fLH);
+      g += face(ox + B + L, oy + B, B, H, x2, 'Right', fBH);
+      g += face(ox + 2 * B + L, oy + B, L, H, one, 'Back', fLH);
+      g += face(ox + B, oy + B + H, L, B, acc, 'Bottom', fLB);
+      rows = [
+        [`Top + Bottom = 2 × (${l} × ${b}) = ${2 * fLB} cm²`, 'teal pair'],
+        [`Front + Back = 2 × (${l} × ${h}) = ${2 * fLH} cm²`, 'amber pair'],
+        [`Left + Right = 2 × (${b} × ${h}) = ${2 * fBH} cm²`, 'purple pair'],
+        [`<strong>Total Surface Area = ${sa} cm²</strong>`, 'sum of all 6 faces']
+      ];
+      noteHtml = `<h3>Cuboid net (6 faces)</h3><p>A cuboid unfolds into <b>3 matching pairs</b> of rectangles: top &amp; bottom, front &amp; back, left &amp; right.</p>`;
+    } else if (shape === 'prism') {
+      const b = v1, h = v2, L = v3, c = Math.hypot(b, h), cr = rnd(c, 2);
+      byId('arS1V').textContent = `${b} cm`; byId('arS2V').textContent = `${h} cm`; byId('arS3V').textContent = `${L} cm`;
+      const triA = 0.5 * b * h, rB = b * L, rH = h * L, rC = c * L, sa = 2 * triA + rB + rH + rC;
+      const totW = L + 2 * h, totH = b + h + c;
+      const sc = Math.min(480 / totW, 245 / totH);
+      const sw = L * sc, sb = b * sc, sh = h * sc, scs = c * sc;
+      const ox = (540 - sw) / 2, oy = (286 - (sh + sb + scs)) / 2;
+      const rf = (x, y, w, hh, col, lbl, val) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="2"/>` +
+        `<text x="${x + w / 2}" y="${y + hh / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">${lbl}: ${val}</text>`;
+      // 3 rectangles stacked vertically: h x L (top), b x L (middle), c x L (bottom)
+      g += rf(ox, oy, sw, sh, one, `Back (${h}×${L})`, mnf(rnd(rH, 1)));
+      g += rf(ox, oy + sh, sw, sb, acc, `Base (${b}×${L})`, mnf(rnd(rB, 1)));
+      g += rf(ox, oy + sh + sb, sw, scs, x2, `Slope (${mnf(rnd(c, 1))}×${L})`, mnf(rnd(rC, 1)));
+      // 2 right-angled triangles on left & right of Base
+      const by1 = oy + sh, by2 = by1 + sb;
+      g += `<polygon points="${ox},${by1} ${ox},${by2} ${ox - sh},${by2}" fill="${good}" fill-opacity=".25" stroke="${good}" stroke-width="2"/>`;
+      g += `<polygon points="${ox + sw},${by1} ${ox + sw},${by2} ${ox + sw + sh},${by2}" fill="${good}" fill-opacity=".25" stroke="${good}" stroke-width="2"/>`;
+      g += `<text x="${ox - sh * 0.36}" y="${by2 - sb * 0.25}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${good}">${mnf(triA)}</text>`;
+      g += `<text x="${ox + sw + sh * 0.36}" y="${by2 - sb * 0.25}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${good}">${mnf(triA)}</text>`;
+      rows = [
+        [`Slant edge c = √(${b}² + ${h}²) = ${mnf(rnd(c, 2))} cm`, Number.isInteger(c) ? 'exact triple' : 'Pythagoras'],
+        [`2 triangles = 2 × (½ × ${b} × ${h}) = ${mnf(2 * triA)} cm²`, 'green ends'],
+        [`3 rectangles = (${b} + ${h} + ${mnf(rnd(c, 2))}) × ${L} = ${mnf(rnd(rB + rH + rC, 1))} cm²`, ''],
+        [`<strong>Total Surface Area = ${mnf(rnd(sa, 1))} cm²</strong>`, '5 faces in total']
+      ];
+      noteHtml = `<h3>Triangular prism net (5 faces)</h3><p>Every triangular prism has <b>2 identical triangular ends</b> plus <b>3 rectangular faces</b> (one along each side of the triangle).</p>`;
+    } else {
+      const r = v1, h = v2, C = 2 * Math.PI * r, circA = Math.PI * r * r, curvedA = C * h, sa = 2 * circA + curvedA;
+      byId('arS1V').textContent = `${r} cm`; byId('arS2V').textContent = `${h} cm`;
+      const totH = 4 * r + h, sc = Math.min(440 / C, 248 / totH);
+      const R = r * sc, H = h * sc, Wc = C * sc;
+      const cx = 270, ry = (286 - (4 * R + H)) / 2;
+      // Top & bottom circles
+      g += `<circle cx="${cx}" cy="${ry + R}" r="${R}" fill="${acc}" fill-opacity=".25" stroke="${acc}" stroke-width="2.2"/>`;
+      g += `<line x1="${cx}" y1="${ry + R}" x2="${cx + R}" y2="${ry + R}" stroke="${ink}" stroke-width="1.6"/>`;
+      g += `<text x="${cx}" y="${ry + R - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${acc}">πr² = ${mnf(rnd(circA, 1))}</text>`;
+      // Curved surface rectangle
+      const rectY = ry + 2 * R;
+      g += `<rect x="${cx - Wc / 2}" y="${rectY}" width="${Wc}" height="${H}" fill="${one}" fill-opacity=".22" stroke="${one}" stroke-width="2.2"/>`;
+      g += `<text x="${cx}" y="${rectY + H / 2 - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">Curved surface (unrolled rectangle)</text>`;
+      g += `<text x="${cx}" y="${rectY + H / 2 + 13}" text-anchor="middle" font-size="12" font-weight="800" fill="${one}">2πr × h = ${mnf(rnd(C, 1))} × ${h} = ${mnf(rnd(curvedA, 1))} cm²</text>`;
+      g += `<text x="${cx + Wc / 2 + 8}" y="${rectY + H / 2 + 4}" font-size="11.5" font-weight="700" fill="${ink}">h=${h}</text>`;
+      // Bottom circle
+      const by = rectY + H + R;
+      g += `<circle cx="${cx}" cy="${by}" r="${R}" fill="${acc}" fill-opacity=".25" stroke="${acc}" stroke-width="2.2"/>`;
+      g += `<text x="${cx}" y="${by + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${acc}">πr² = ${mnf(rnd(circA, 1))}</text>`;
+      rows = [
+        [`2 circular ends = 2 × π × ${r}² = ${mnf(rnd(2 * circA, 1))} cm²`, 'top + bottom'],
+        [`Curved width = C = 2πr = ${mnf(rnd(C, 2))} cm`, 'wraps around the circle'],
+        [`Curved area = 2πrh = ${mnf(rnd(curvedA, 1))} cm²`, 'unrolled rectangle'],
+        [`<strong>Total Surface Area = ${mnf(rnd(sa, 1))} cm²</strong>`, 'closed cylinder (1 dp)']
+      ];
+      noteHtml = `<h3>Cylinder net (3 faces)</h3><p>Unroll the label of a soup tin and you get a <b>rectangle</b>! Its width matches the circle's circumference <b>2πr</b>, and its height is <b>h</b>.</p>`;
+    }
+
+    byId('arSvg').innerHTML = g;
+    byId('arSteps').innerHTML = steps(rows);
+    byId('arNote').innerHTML = noteHtml;
+  });
+
+  ['arS1', 'arS2', 'arS3'].forEach(id => byId(id).addEventListener('input', redrawAll));
+})();
+
+/* ================================================================
+   INTERACTIVE MODEL 4: VOLUME OF PRISMS & CYLINDERS (MTH 4-11c)
+   ================================================================ */
+(() => {
+  let shape = 'prism';
+  const s1 = byId('volS1'), s2 = byId('volS2'), s3 = byId('volS3'), w3 = byId('volWrap3');
+
+  const setup = () => {
+    if (shape === 'prism') {
+      byId('volS1L').textContent = 'Triangle base b'; s1.min = 2; s1.max = 16; s1.step = 1; s1.value = 8;
+      byId('volS2L').textContent = 'Triangle height h'; s2.min = 2; s2.max = 14; s2.step = 1; s2.value = 6;
+      w3.style.display = ''; byId('volS3L').textContent = 'Prism length L'; s3.min = 4; s3.max = 30; s3.step = 1; s3.value = 15;
+    } else {
+      byId('volS1L').textContent = 'Radius r'; s1.min = 2; s1.max = 15; s1.step = 0.5; s1.value = 5;
+      byId('volS2L').textContent = 'Height h'; s2.min = 4; s2.max = 30; s2.step = 1; s2.value = 14;
+      w3.style.display = 'none';
+    }
+    redrawAll();
+  };
+
+  byId('volShape').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    shape = b.dataset.s;
+    $$('#volShape button').forEach(x => x.classList.toggle('on', x === b));
+    setup();
+  });
+
+  onDraw(() => {
+    const v1 = +s1.value, v2 = +s2.value, v3 = +s3.value;
+    const ink = mcss('--ink'), mut = mcss('--ink-2'), acc = mcss('--accent'), one = mcss('--one'), surf = mcss('--surface'), line = mcss('--line');
+    let g = '', rows = [], V = 0, A = 0;
+
+    if (shape === 'prism') {
+      byId('volS1V').textContent = `${v1} cm`; byId('volS2V').textContent = `${v2} cm`; byId('volS3V').textContent = `${v3} cm`;
+      A = 0.5 * v1 * v2; V = A * v3;
+      const bw = 60 + v1 * 7.5, th = 45 + v2 * 7.5, dx = 36 + v3 * 3.2, dy = -(24 + v3 * 1.9);
+      const x0 = 42, y0 = 224;
+      // Back hidden edges
+      g += `<line x1="${x0}" y1="${y0}" x2="${x0 + dx}" y2="${y0 + dy}" stroke="${mut}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+      g += `<line x1="${x0 + dx}" y1="${y0 + dy}" x2="${x0 + bw + dx}" y2="${y0 + dy}" stroke="${mut}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+      g += `<line x1="${x0 + dx}" y1="${y0 + dy}" x2="${x0 + bw / 2 + dx}" y2="${y0 - th + dy}" stroke="${mut}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+      // Side extruded face
+      g += `<polygon points="${x0 + bw},${y0} ${x0 + bw / 2},${y0 - th} ${x0 + bw / 2 + dx},${y0 - th + dy} ${x0 + bw + dx},${y0 + dy}" fill="${one}" fill-opacity=".18" stroke="${ink}" stroke-width="2"/>`;
+      g += `<line x1="${x0}" y1="${y0}" x2="${x0 + bw}" y2="${y0}" stroke="${ink}" stroke-width="2"/>`;
+      // Front shaded cross-section
+      g += `<polygon points="${x0},${y0} ${x0 + bw},${y0} ${x0 + bw / 2},${y0 - th}" fill="${acc}" fill-opacity=".35" stroke="${acc}" stroke-width="2.6"/>`;
+      g += `<line x1="${x0 + bw / 2}" y1="${y0 - th}" x2="${x0 + bw / 2}" y2="${y0}" stroke="${ink}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      g += `<text x="${x0 + bw / 2}" y="${y0 + 18}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">b = ${v1} cm</text>`;
+      g += `<text x="${x0 + bw / 2 + 6}" y="${y0 - th * 0.35}" font-size="11.5" font-weight="700" fill="${ink}">h=${v2}</text>`;
+      g += `<text x="${x0 + bw / 2}" y="${y0 - th - 10}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${acc}">Cross-section A = ${mnf(A)} cm²</text>`;
+      g += `<text x="${x0 + bw + dx / 2 + 12}" y="${y0 + dy / 2 + 16}" font-size="12" font-weight="700" fill="${one}">L = ${v3} cm</text>`;
+      rows = [
+        [`Cross-section A = ½ × ${v1} × ${v2} = ${mnf(A)} cm²`, 'triangle area'],
+        [`Volume V = A × L = ${mnf(A)} × ${v3} = <strong>${fmt(rnd(V, 1))} cm³</strong>`, ''],
+        [`Capacity = ${fmt(rnd(V, 1))} ÷ 1000 = <strong>${mnf(rnd(V / 1000, 3))} litres</strong>`, `${fmt(Math.round(V))} ml`]
+      ];
+    } else {
+      byId('volS1V').textContent = `${v1} cm`; byId('volS2V').textContent = `${v2} cm`;
+      A = Math.PI * v1 * v1; V = A * v2;
+      const rx = 38 + v1 * 5.2, ry = rx * 0.32, ch = 55 + v2 * 4.4;
+      const cx = 185, topY = 56, botY = topY + ch;
+      g += `<path d="M${cx - rx},${topY} L${cx - rx},${botY} A${rx},${ry} 0 0,0 ${cx + rx},${botY} L${cx + rx},${topY} Z" fill="${one}" fill-opacity=".16" stroke="${ink}" stroke-width="2"/>`;
+      g += `<path d="M${cx - rx},${botY} A${rx},${ry} 0 0,1 ${cx + rx},${botY}" fill="none" stroke="${mut}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+      g += `<ellipse cx="${cx}" cy="${topY}" rx="${rx}" ry="${ry}" fill="${acc}" fill-opacity=".35" stroke="${acc}" stroke-width="2.5"/>`;
+      g += `<line x1="${cx}" y1="${topY}" x2="${cx + rx}" y2="${topY}" stroke="${ink}" stroke-width="2"/>`;
+      g += `<circle cx="${cx}" cy="${topY}" r="3" fill="${ink}"/>`;
+      g += `<text x="${cx + rx / 2}" y="${topY - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">r = ${v1} cm</text>`;
+      g += `<text x="${cx}" y="${topY - ry - 10}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${acc}">Cross-section A = πr² = ${mnf(rnd(A, 1))} cm²</text>`;
+      g += `<text x="${cx + rx + 12}" y="${topY + ch / 2 + 4}" font-size="12.5" font-weight="700" fill="${one}">h = ${v2} cm</text>`;
+      rows = [
+        [`Cross-section A = π × ${v1}² = ${mnf(rnd(A, 2))} cm²`, 'circle area'],
+        [`Volume V = πr²h = <strong>${fmt(rnd(V, 1))} cm³</strong>`, 'to 1 dp'],
+        [`Capacity = ${fmt(rnd(V, 1))} ÷ 1000 = <strong>${mnf(rnd(V / 1000, 2))} litres</strong>`, '1000 cm³ = 1 L']
+      ];
+    }
+
+    // Right-hand capacity gauge (litres)
+    const lit = V / 1000, capMax = lit <= 2 ? 2 : lit <= 5 ? 5 : lit <= 15 ? 15 : 25;
+    const gx = 415, gy = 40, gw = 74, gh = 175;
+    const fillH = clamp(lit / capMax, 0.04, 1) * gh;
+    g += `<text x="${gx + gw / 2}" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="${mut}">Capacity (L)</text>`;
+    g += `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="10" fill="${surf}" stroke="${line}" stroke-width="2"/>`;
+    g += `<rect x="${gx + 2}" y="${gy + gh - fillH + 2}" width="${gw - 4}" height="${Math.max(4, fillH - 4)}" rx="8" fill="${acc}" fill-opacity=".6"/>`;
+    g += `<text x="${gx + gw / 2}" y="${gy + gh + 20}" text-anchor="middle" font-size="14" font-weight="800" fill="${acc}">${mnf(rnd(lit, 2))} L</text>`;
+    g += `<text x="${gx + gw / 2}" y="${gy + gh + 36}" text-anchor="middle" font-size="10.5" fill="${mut}">(${fmt(Math.round(V))} ml)</text>`;
+    g += `<text x="${gx + gw + 6}" y="${gy + 10}" font-size="10" fill="${mut}">${capMax} L</text>`;
+    g += `<text x="${gx + gw + 6}" y="${gy + gh}" font-size="10" fill="${mut}">0 L</text>`;
+
+    byId('volSvg').innerHTML = g;
+    byId('volSteps').innerHTML = steps(rows);
+  });
+
+  ['volS1', 'volS2', 'volS3'].forEach(id => byId(id).addEventListener('input', redrawAll));
+})();
+
+/* ================================================================
+   5 CHECK YOURSELF (12 typed-answer questions)
+   ================================================================ */
+practice('qz', [
+  ['It is 18:30 in Edinburgh (UTC+0). What is the local 24-hour time in Tokyo (UTC+9)?', ['03:30', '3:30', '0330']],
+  ['A flight leaves Edinburgh (UTC+0) at 21:15 and takes 7 h 30 min to reach New York (UTC−5). Local arrival time (24 h)?', ['23:45', '2345']],
+  ['Write 3 hours 15 minutes in decimal hours.', ['3.25']],
+  ['Convert 2.4 hours into minutes.', ['144']],
+  ['A train travels at 80 mph for 2 h 45 min. Find the distance travelled (miles).', ['220']],
+  ['A car travels 162 km in 2 h 15 min. Find its average speed (km/h).', ['72']],
+  ['A wall is 47 m² and 1 tin of paint covers 15 m². How many whole tins must you buy?', ['4']],
+  ['Find the area of a parallelogram with base 11 cm, slant side 9 cm and perpendicular height 7 cm (cm²).', ['77']],
+  ['Find the area of a trapezium with parallel sides 5 cm and 9 cm and height 6 cm (cm²).', ['42']],
+  ['Find the area of a kite with diagonals 10 cm and 14 cm (cm²).', ['70']],
+  ['Find the volume of a triangular prism with triangle base 8 cm, triangle height 5 cm and length 12 cm (cm³).', ['240']],
+  ['Find the volume of a cylinder with radius 4 cm and height 10 cm to 1 decimal place (cm³).', ['502.7', '502.4'], 0.06]
+]);
+
+/* ================================================================
+   QUICK CHECKS FOR EACH SECTION
+   ================================================================ */
+quiz($('#tzQuiz'), [
+  { q: 'It is 22:00 in Edinburgh (UTC+0). What time is it in Dubai (UTC+4)?', opts: ['02:00 next day', '18:00 same day', '26:00 same day', '02:00 same day'], a: 0, why: 'Dubai is 4 hours ahead: 22:00 + 4 h crosses midnight to 02:00 the next day.' },
+  { q: 'It is 03:00 in Edinburgh (UTC+0). What time is it in New York (UTC−5)?', opts: ['22:00 previous day', '08:00 same day', '22:00 same day', '02:00 previous day'], a: 0, why: 'Subtracting 5 hours from 03:00 goes back past midnight to 22:00 the previous day.' },
+  { q: 'A flight leaves Edinburgh (UTC+0) at 14:00, takes 7 h 30 min, and lands in New York (UTC−5). Local arrival time?', opts: ['16:30 same day', '21:30 same day', '02:30 next day', '19:30 same day'], a: 0, why: '14:00 + 7 h 30 min = 21:30 UTC; subtract 5 h for New York → 16:30.' }
+]);
+
+quiz($('#dstQuiz'), [
+  { q: 'What is 2 h 45 min written in decimal hours?', opts: ['2.75 h', '2.45 h', '2.34 h', '2.5 h'], a: 0, why: '45 ÷ 60 = 0.75, so 2 h 45 min = 2.75 h.' },
+  { q: 'What is 1.4 hours in hours and minutes?', opts: ['1 h 24 min', '1 h 40 min', '1 h 4 min', '1 h 15 min'], a: 0, why: '0.4 × 60 = 24 minutes, so 1.4 h = 1 h 24 min.' },
+  { q: 'A runner covers 15 km in 1 h 15 min. Average speed?', opts: ['12 km/h', '13.0 km/h', '18.75 km/h', '10 km/h'], a: 0, why: '1 h 15 min = 1.25 h. S = 15 ÷ 1.25 = 12 km/h.' },
+  { q: 'You need 3.18 tins of paint to cover a ceiling. How many tins should you buy?', opts: ['4 tins (round up)', '3 tins (round to nearest)', '3.2 tins', '3 tins (truncate)'], a: 0, why: '3 tins will run out before the ceiling is finished — always round UP in supply contexts.' }
+]);
+
+quiz($('#arQuiz'), [
+  { q: 'A parallelogram has base 8 cm, slant side 6 cm and perpendicular height 5 cm. Its area is…', opts: ['40 cm²', '48 cm²', '30 cm²', '20 cm²'], a: 0, why: 'Area = base × perpendicular height = 8 × 5 = 40 cm² (ignore the slant side).' },
+  { q: 'Trapezium with parallel sides 4 cm and 10 cm, height 6 cm. Area?', opts: ['42 cm²', '84 cm²', '24 cm²', '60 cm²'], a: 0, why: 'A = ½(4 + 10) × 6 = 7 × 6 = 42 cm².' },
+  { q: 'A kite has diagonals 8 cm and 9 cm. Its area is…', opts: ['36 cm²', '72 cm²', '17 cm²', '18 cm²'], a: 0, why: 'A = ½ × 8 × 9 = 36 cm².' },
+  { q: 'When a cylinder is unrolled into a net, the curved surface becomes a rectangle of width…', opts: ['2πr (the circumference)', 'πr² (the circle area)', '2r (the diameter)', 'r (the radius)'], a: 0, why: 'The curved face wraps once around the circle, so its width equals the circumference 2πr.' }
+]);
+
+quiz($('#volQuiz'), [
+  { q: 'A triangular prism has triangle base 6 cm, triangle height 4 cm and length 10 cm. Volume?', opts: ['120 cm³', '240 cm³', '60 cm³', '20 cm³'], a: 0, why: 'Cross-section = ½ × 6 × 4 = 12 cm²; V = 12 × 10 = 120 cm³.' },
+  { q: 'A cylinder has diameter 10 cm and height 8 cm. Which calculation gives its volume?', opts: ['π × 5² × 8', 'π × 10² × 8', '2 × π × 5 × 8', 'π × 5 × 8'], a: 0, why: 'Halve the diameter first to get radius r = 5 cm, then use V = πr²h.' },
+  { q: 'A tank has volume 3500 cm³. How many litres does it hold?', opts: ['3.5 litres', '35 litres', '0.35 litres', '350 litres'], a: 0, why: '1000 cm³ = 1 litre, so 3500 ÷ 1000 = 3.5 litres.' }
+]);
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', prac: PAGE.key + '-prac', mast: PAGE.key + '-mast' };
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), prac: store.get(KEYS.prac, { sec: [], st: {} }), mast: store.get(KEYS.mast, {}) };
+  if (!MEM.prac.sec) MEM.prac = { sec: [], st: {} };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Practice: endless questions with fresh numbers ---------- */
+const SKILLS = PAGE.codes.flatMap(c => (GEN[c] || []).map((s, i) => ({ t: s.t, f: s.f, id: c + '#' + i, code: c })));
+const qHTML = (Q, name) => Q.opts ? `<div class="seg mq-opts" role="group" data-name="${name}">${Q.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div>` : `<input class="num-in mq-in" id="${name}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Your answer">`;
+const solHTML = Q => `<div class="steps">${steps((Q.sol || []).map(s => Array.isArray(s) ? s : [s, '']))}</div><p class="small" style="margin:.4em 0 0">Answer: <b>${shownAns(Q)}</b></p>`;
+(() => {
+  if (!SKILLS.length) return;
+  let level = 2, cur = null, done = false, pickVal = null;
+  const P = () => PROG.MEM.prac, st = id => (P().st[id] = P().st[id] || [0, 0, 0]);
+  const sel = $('#prSkill');
+  sel.innerHTML = `<option value="">All skills, mixed</option>` + SKILLS.map((s, i) => `<option value="${i}">${s.t}</option>`).join('');
+  const drawSkills = () => {
+    const sec = new Set(P().sec);
+    $('#prSkills').innerHTML = SKILLS.map((s, i) => { const [r, t] = st(s.id); return `<button type="button" class="pr-sk${sec.has(s.id) ? ' sec' : ''}" data-i="${i}">${sec.has(s.id) ? '✓ ' : ''}${s.t}<span>${r}/${t}</span></button>`; }).join('');
+    const n = SKILLS.filter(s => sec.has(s.id)).length;
+    $('#prBar').style.width = (n / SKILLS.length * 100) + '%'; $('#prStat').textContent = `${n} of ${SKILLS.length} skills secure`;
+  };
+  const next = () => {
+    const sec = new Set(P().sec);
+    let i = sel.value === '' ? null : +sel.value;
+    if (i === null) { const open = SKILLS.map((s, k) => k).filter(k => !sec.has(SKILLS[k].id)); i = open.length && Math.random() < .75 ? pick(open) : ri(0, SKILLS.length - 1); }
+    const s = SKILLS[i]; cur = { s, Q: s.f(level) }; done = false; pickVal = null;
+    $('#prTopic').textContent = s.t + ' · ' + s.code + ' · ' + ['', 'Starter', 'Core', 'Exam style'][level];
+    $('#prQ').innerHTML = cur.Q.q; $('#prA').innerHTML = qHTML(cur.Q, 'prIn');
+    $('#prFb').textContent = ''; $('#prFb').className = 'fb'; $('#prSol').innerHTML = ''; $('#prCheck').disabled = false;
+    const inp = $('#prIn'); if (inp) { inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done ? next() : check(); } }); }
+  };
+  const check = () => {
+    if (done || !cur) return;
+    const raw = cur.Q.opts ? pickVal : $('#prIn').value; if (raw === null || raw === '') return;
+    const ok = gcheck(cur.Q, raw), a = st(cur.s.id); done = true;
+    a[1]++; if (ok) { a[0]++; a[2]++; } else a[2] = 0;
+    const sec = new Set(P().sec); let newly = false;
+    if (ok && level >= 2 && a[2] >= 3 && !sec.has(cur.s.id)) { sec.add(cur.s.id); newly = true; }
+    PROG.put('prac', { sec: [...sec], st: P().st });
+    const fb = $('#prFb'); fb.className = 'fb ' + (ok ? 'good' : 'bad');
+    fb.textContent = ok ? (newly ? '✓ Correct! Three in a row: skill secure 🎉' : `✓ Correct!${a[2] > 1 ? ' ' + a[2] + ' in a row.' : ''}`) : '✗ Not quite. Here is a worked solution:';
+    if (!ok) $('#prSol').innerHTML = solHTML(cur.Q);
+    if (cur.Q.opts) $$('#prA .mq-opts button').forEach((b, k) => { b.classList.toggle('good', k === cur.Q.a); b.classList.toggle('bad', k === +raw && !ok); });
+    drawSkills(); $('#prNext').focus();
+  };
+  $('#prA').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || done) return; pickVal = b.dataset.k; $$('#prA .mq-opts button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#prCheck').onclick = check; $('#prNext').onclick = next;
+  $('#prLevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; level = +b.dataset.l; $$('#prLevel button').forEach(x => x.classList.toggle('on', x === b)); next(); });
+  sel.onchange = next;
+  $('#prSkills').addEventListener('click', e => { const b = e.target.closest('.pr-sk'); if (!b) return; sel.value = b.dataset.i; next(); $('#prQ').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  window.PRQ = () => cur && cur.Q;
+  PROG.onLoad(drawSkills); drawSkills(); next();
+})();
+
+/* ---------- 8. Mastery test: 10 questions, getting harder ---------- */
+(() => {
+  if (!SKILLS.length) return;
+  const LV = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
+  let QS = [], marked = false;
+  const M = () => PROG.MEM.mast;
+  const make = seed => seeded(seed, () => { let order = []; while (order.length < 10) order = order.concat(shuf(SKILLS.map((s, i) => i))); return LV.map((l, k) => ({ s: SKILLS[order[k]], Q: SKILLS[order[k]].f(l), l })); });
+  const render = () => {
+    if (!M().seed) PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} }));
+    QS = make(M().seed); marked = false; const ans = M().ans || {};
+    $('#mList').innerHTML = QS.map((x, i) => `<div class="mq" data-i="${i}"><div class="mq-h"><span class="mq-n">${i + 1}</span><span class="mq-l">${x.s.t} · ${x.s.code} · ${['', 'Starter', 'Core', 'Exam style'][x.l]}</span><span class="mark" id="mMark${i}"></span></div><div class="mq-q">${x.Q.q}</div><div class="mq-a">${qHTML(x.Q, 'mIn' + i)}</div><div class="mq-sol" id="mSol${i}"></div></div>`).join('');
+    QS.forEach((x, i) => { const v = ans[i]; if (v == null) return; if (x.Q.opts) { const b = $(`#mList .mq[data-i="${i}"] .mq-opts button[data-k="${v}"]`); if (b) b.classList.add('on'); } else $('#mIn' + i).value = v; });
+    $('#mResult').style.display = 'none'; count();
+    $('#mBest').textContent = M().best != null ? `Best so far: ${M().best}%` : 'Not taken yet';
+  };
+  const count = () => { const a = M().ans || {}, n = QS.filter((x, i) => a[i] != null && a[i] !== '').length; $('#mProg').style.width = n * 10 + '%'; $('#mCount').textContent = `${n} / 10 answered`; };
+  const setAns = (i, v) => { const a = Object.assign({}, M().ans || {}); a[i] = v; PROG.put('mast', Object.assign({}, M(), { ans: a })); count(); };
+  $('#mList').addEventListener('input', e => { const m = e.target.id.match(/^mIn(\d+)$/); if (m) setAns(+m[1], e.target.value); });
+  $('#mList').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || marked) return; const i = +b.closest('.mq').dataset.i; $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b)); setAns(i, b.dataset.k); });
+  const mark = () => {
+    marked = true; const a = M().ans || {}; let ok = 0;
+    QS.forEach((x, i) => {
+      const v = a[i], good = v != null && v !== '' && gcheck(x.Q, v); if (good) ok++;
+      const mk = $('#mMark' + i); mk.textContent = good ? '✓' : '✗'; mk.className = 'mark ' + (good ? 'ok' : 'no');
+      $('#mSol' + i).innerHTML = good ? '' : solHTML(x.Q);
+      if (x.Q.opts) $$(`#mList .mq[data-i="${i}"] .mq-opts button`).forEach((b, k) => { b.classList.toggle('good', k === x.Q.a); b.classList.toggle('bad', String(k) === String(v) && !good); });
+    });
+    const pct = ok * 10, best = Math.max(pct, M().best || 0);
+    PROG.put('mast', Object.assign({}, M(), { last: pct, best }));
+    const msg = pct >= 90 ? 'Outstanding: you have mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 70 ? 'Great work. Study the worked solutions for the ones you missed, then try a new test.' : pct >= 50 ? 'Good effort. Use Practice on the skills you dropped, then try a new test.' : 'Keep going! Work through the models and Practice above, then try again.';
+    const R2 = $('#mResult'); R2.style.display = ''; R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / 10 (${pct}%)</h3><p style="margin:.4em 0 0">${msg}</p>`;
+    $('#mBest').textContent = `Best so far: ${best}%`; R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  window.MQ = () => QS.map(x => x.Q);
+  $('#mCheck').onclick = mark;
+  $('#mNew').onclick = () => { PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} })); render(); $('#mastery').scrollIntoView({ behavior: 'smooth' }); };
+  PROG.onLoad(render); render();
+})();
+
+$('#chipCards').textContent = SKILLS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

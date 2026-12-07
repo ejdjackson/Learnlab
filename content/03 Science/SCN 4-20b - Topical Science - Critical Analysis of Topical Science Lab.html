@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critical Analysis of Topical Science Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#1971c2; --accent-soft:#e7f5ff; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151a; --surface:#1b2028; --surface-2:#252c36; --ink:#eef2f7; --ink-2:#a9b4c2; --line:#343e4c;
+    --accent:#74c0fc; --accent-soft:#102a47; --blue:#74c0fc; --blue-soft:#142c47;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151a; --surface:#1b2028; --surface-2:#252c36; --ink:#eef2f7; --ink-2:#a9b4c2; --line:#343e4c;
+  --accent:#74c0fc; --accent-soft:#102a47; --blue:#74c0fc; --blue-soft:#142c47;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e7f5ff 0%,#74c0fc 18%,#1c7ed6 45%,#1864ab 72%,#091d38 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.1rem,5.6vw,3.8rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.95;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.9}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(9,29,56,.34);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-40px;bottom:-42px;width:360px;opacity:.92;pointer-events:none;z-index:0}
+@media (max-width:820px){.hero-art{opacity:.2;right:-120px;bottom:-55px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(9,29,56,.38);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+.grid2>*{min-width:0}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;max-width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.94rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:480px){.kv{grid-template-columns:1fr;gap:2px 0}.kv dd{margin-bottom:6px}}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.38rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.79rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.15em}
+ul.clean li{margin:.28em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:255px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.18rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Topical Science Fourth Level accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.86rem;color:var(--ink);transition:border-color .15s,background .15s}
+.src-card .em{display:block;font-size:1.65rem;line-height:1.25;margin-bottom:2px}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.eth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0}
+.eth-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+.eth-box h4{margin:0 0 6px;font-size:.92rem}
+
+:root[data-theme="dark"] .btn.primary{color:#091d38}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#091d38}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Topical science · All Sciences · Fourth Level</div>
+    <h1>Critical Analysis of Topical Science</h1>
+    <p class="sub">Step up to Fourth Level scientific literacy. Dissect headlines, adverts and viral posts for hidden bias; test how truncated axes and tiny samples distort charts; tell correlation apart from causation; rank scientific sources; and build balanced, evidence-based arguments.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-20b</span>
+      <span class="chip"><b>4</b> article forensic cases</span>
+      <span class="chip"><b>6</b>-step source ladder</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroCrit"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#detective">1 · Headline detective</a>
+    <a href="#graphs">2 · Misleading graphs</a>
+    <a href="#correlation">3 · Correlation vs causation</a>
+    <a href="#sources">4 · Sources &amp; ethics</a>
+    <a href="#sorter">5 · Critical sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 HEADLINE DETECTIVE -->
+<section class="topic" id="detective">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Headline detective — spot the red flags</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-20b</span><span class="tag">Fourth Level</span><span class="tag">Builds on SCN 3-20b</span></div>
+  <p class="lead">Science reaches the public through news headlines, adverts, social media posts and peer-reviewed journals — and not all of them are equally trustworthy. Before accepting a dramatic claim, inspect four key things: <b>who funded it</b> (conflict of interest), <b>how big and well-controlled the sample was</b>, whether it passed <b>peer review</b>, and whether risks are framed as scary <b>relative percentages</b> or honest <b>absolute numbers</b>.</p>
+
+  <div class="card">
+    <h3>Inspect four topical science stories</h3>
+    <div class="src-cards" id="hdCards"></div>
+    <div style="margin-top:14px">
+      <p class="small muted" style="margin-bottom:6px">Switch red-flag lens to examine specific clues:</p>
+      <div class="seg" id="hdLens" role="group" aria-label="Inspection lens"></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="hdSvg" viewBox="0 0 420 255" role="img" aria-label="Forensic breakdown of the chosen scientific story"></svg>
+      <div class="info" id="hdInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Relative vs absolute risk:</b> If a rare side effect rises from <b>2 in 1,000</b> people to <b>3 in 1,000</b> people, the <i>relative rise</i> sounds alarming (<b>50% higher!</b>), even though the <i>absolute rise</i> is only <b>1 extra person per 1,000</b> (0.1 percentage points). Always ask: <i>50% of what starting number?</i></div>
+  </div>
+</section>
+
+<!-- 2 SPOT THE MISLEADING GRAPH -->
+<section class="topic" id="graphs">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Spot the misleading graph</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-20b</span><span class="tag">MNU 4-20a data link</span><span class="tag">Sample size &amp; axes</span></div>
+  <p class="lead">Two tricks make weak data look dramatic. First, <b>truncating the Y-axis</b> (starting the vertical scale above zero) stretches a tiny 2% difference so one bar looks five times taller than another. Second, testing a <b>tiny sample size (<i>n</i>)</b> creates huge random noise — run a 5-person trial a few times and chance alone can hand an advert a "20% boost" to cherry-pick!</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="mgAxis" role="group" aria-label="Y-axis scale"></div>
+      <button class="btn primary" id="mgRoll" type="button">🎲 Draw new random sample</button>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Sample size per group (<i>n</i>)</span><b id="mgNV"></b></div>
+      <input type="range" id="mgN" min="0" max="6" step="1" value="5">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="mgSvg" viewBox="0 0 420 265" role="img" aria-label="Interactive comparison of honest and truncated bar charts"></svg>
+      <div class="info" id="mgInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — three graph checks every time:</b> Always check the <b>Y-axis scale</b> (does it start at 0?), the <b>sample size (<i>n</i>)</b> and error bars, and <b>who paid for the study</b>. A steep bar chart with no zero baseline and a tiny sample is designed to persuade, not inform.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: headlines, bias &amp; graphs</h3>
+    <div id="mgQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 CORRELATION VS CAUSATION -->
+<section class="topic" id="correlation">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Correlation vs causation</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-20b</span><span class="tag">Confounding variables</span><span class="tag">Scientific proof</span></div>
+  <p class="lead">When two variables rise or fall together, they are <b>correlated</b>. Headlines love turning a correlation into a cause-and-effect claim — but correlation alone never proves <b>causation</b>. Often a hidden third factor (a <b>confounding variable</b>) drives both, or the arrow actually points backwards (<b>reverse causation</b>). Proving causation requires controlled trials, a clear <b>dose–response</b> pattern and a testable <b>biological or physical mechanism</b>.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="ccPair" role="group" aria-label="Choose a correlated pair"></div>
+      <div class="seg" id="ccView" role="group" aria-label="Diagram mode"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="ccSvg" viewBox="0 0 420 250" role="img" aria-label="Causal arrow diagram comparing correlation and causation"></svg>
+      <div class="info" id="ccInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>How scientists prove causation:</b> Look for three things together — (1) <b>randomised controlled experiments</b> or large long-term cohort studies that control for confounders, (2) a <b>dose–response</b> link (more exposure → bigger effect), and (3) a plausible <b>mechanism</b> explaining <i>how</i> A physically causes B.</div>
+  </div>
+</section>
+
+<!-- 4 FACT VS OPINION & SOURCE RELIABILITY LADDER -->
+<section class="topic" id="sources">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Fact vs opinion, source ladder &amp; ethical issues</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-20b</span><span class="tag">Peer review</span><span class="tag">Ethical, environmental &amp; social</span></div>
+  <p class="lead">A scientific <b>fact</b> can be checked and verified against objective evidence; an <b>opinion</b> or <b>value judgement</b> expresses what someone thinks we <i>should</i> do. When researching a topical issue, climb as high up the <b>source reliability ladder</b> as possible — then weigh the <b>ethical</b>, <b>environmental</b> and <b>social</b> implications to build an informed argument.</p>
+
+  <div class="card">
+    <h3>The 6-source reliability ladder</h3>
+    <p class="small muted" style="margin-bottom:10px">Click any rung on the ladder (or button below) to compare evidence quality, peer review and bias risk.</p>
+    <div class="seg" id="srSeg" role="group" aria-label="Source reliability rung"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="srSvg" viewBox="0 0 420 265" role="img" aria-label="Six-step scientific source reliability ladder"></svg>
+      <div class="info" id="srInfo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Ethical, environmental &amp; social case evaluator</h3>
+    <p class="small muted" style="margin-bottom:10px">Science tells us what <i>is</i> possible; society must decide what we <i>should</i> do. Explore four topical debates and notice how facts underpin a balanced conclusion.</p>
+    <div class="seg" id="ethSeg" role="group" aria-label="Choose a topical science issue"></div>
+    <div class="info" id="ethInfo" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: sources, facts &amp; implications</h3>
+    <div id="srQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 CRITICAL-THINKING SORTER -->
+<section class="topic" id="sorter">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Critical-thinking sorter</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-20b</span><span class="tag">Evidence vs bias vs opinion</span></div>
+  <p class="lead">Put your detective skills together. Decide whether each statement or study feature represents <b>strong scientific evidence</b>, a <b>bias or misleading tactic</b>, or an <b>opinion or value judgement</b>.</p>
+
+  <div class="card">
+    <h3>Sort the 9 statements</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="critSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: critical analysis in practice</h3>
+    <div id="critQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-20b. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-20b: <i>Having selected scientific themes of topical interest, I can critically analyse the issues, and use relevant information to develop an informed argument.</i> · Benchmarks: critically analysing scientific sources (news, social media, adverts, peer-reviewed journals); spotting bias (funding conflicts, cherry-picking, tiny samples, truncated graph axes, relative vs absolute risk); distinguishing fact from opinion and correlation from causation; evaluating ethical, environmental and social implications to form evidence-based conclusions.</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Sense about Science (peer review and evidence guides); Royal Statistical Society (communicating risk and statistics). Simulated sample data and illustrative articles are simplified to teach critical analysis skills.</p>
+    <p>S2 / S3 Science · Topical science · All Sciences · Fourth Level · Related pages: <a href="SCN 3-20b - Topical Science - Evaluating Science in the Media Lab.html" class="otherlink" data-file="SCN 3-20b - Topical Science - Evaluating Science in the Media Lab.html">Evaluating Science in the Media (Third Level)</a> · <a href="SCN 4-20a - Topical Science - New Developments in Science and Their Impact Lab.html" class="otherlink" data-file="SCN 4-20a - Topical Science - New Developments in Science and Their Impact Lab.html">New Developments in Science and Their Impact (Fourth Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "crit4", "name": "S2/S3 Critical Analysis of Topical Science Lab", "file": "crit4-progress.json", "topic": "critical analysis of topical science", "emoji": "🔎", "links": {}};
+
+const FLASHCARDS = [
+  ['Headlines & bias', 'What is a conflict of interest in scientific research?', 'When the funder or author could gain financially or personally from a particular result, creating a risk of bias.'],
+  ['Headlines & bias', 'What is cherry-picking data?', 'Selecting only the results or quotes that support a claim while hiding inconvenient or negative findings.'],
+  ['Headlines & bias', 'Why are words like "MIRACLE" or "PROVEN CURE" red flags in a headline?', 'Sensational language exaggerates certainty; real scientific reporting states limitations, probabilities and evidence strength.'],
+  ['Headlines & bias', 'What is the difference between relative risk and absolute risk?', 'Relative risk is the percentage change compared with the starting rate; absolute risk is the actual number of extra cases (e.g. 1 extra in 1,000).'],
+  ['Headlines & bias', 'If a rare risk rises from 2 in 1,000 to 3 in 1,000, what are the relative and absolute rises?', 'A 50% relative rise, but only a 0.1 percentage point (1 in 1,000) absolute rise.'],
+  ['Headlines & bias', 'Why is a control group essential in an experiment or clinical trial?', 'It provides a baseline for comparison so scientists can tell whether an effect is caused by the treatment or by chance / placebo.'],
+  ['Misleading graphs', 'How does a truncated Y-axis mislead readers?', 'Starting the vertical axis above zero visually exaggerates small differences, making bars look many times taller than they really are.'],
+  ['Misleading graphs', 'Why are tiny sample sizes (e.g. n = 8) unreliable?', 'Small samples fluctuate wildly due to random chance, so results are unlikely to represent the wider population.'],
+  ['Misleading graphs', 'What happens to random error and error bars as sample size increases?', 'Random variation averages out, error bars shrink and the measured result settles close to the true value.'],
+  ['Misleading graphs', 'What three things should you check first on any eye-catching chart?', 'The Y-axis scale (does it start at zero?), the sample size / error bars, and who funded or published the data.'],
+  ['Misleading graphs', 'What is a double-blind trial?', 'A trial in which neither the participants nor the researchers know who received the real treatment or the placebo until results are analysed.'],
+  ['Correlation & causation', 'What does correlation mean?', 'A statistical link where two variables tend to rise or fall together — it does NOT automatically mean one causes the other.'],
+  ['Correlation & causation', 'What is a confounding variable?', 'A hidden third factor that influences both measured variables, creating a misleading correlation between them.'],
+  ['Correlation & causation', 'Why are ice-cream sales and sunburn strongly correlated?', 'Hot, sunny weather is a confounding variable that causes both more ice-cream buying and more sunburn.'],
+  ['Correlation & causation', 'What is reverse causation? Give an example.', 'Mistaking the effect for the cause — e.g. poor sleep causing people to scroll on phones at night, rather than phones alone causing poor sleep.'],
+  ['Correlation & causation', 'What three lines of evidence help scientists prove causation?', 'Controlled studies removing confounders, a dose–response relationship, and a testable biological or physical mechanism.'],
+  ['Sources & peer review', 'What is peer review?', 'Independent experts in the same field check a study’s methods, data and conclusions before it is published in a scientific journal.'],
+  ['Sources & peer review', 'What is a systematic review or meta-analysis?', 'A high-level study that gathers and statistically combines all valid independent research on a question — top of the evidence ladder.'],
+  ['Sources & peer review', 'Why is a randomised controlled trial (RCT) stronger than an observational study?', 'Randomly assigning participants into treatment and control groups balances out hidden confounding variables.'],
+  ['Sources & peer review', 'Why should you treat a company press release with caution?', 'It is written to promote a product or brand, is not peer-reviewed, and may highlight favourable statistics while omitting flaws.'],
+  ['Sources & peer review', 'Why are viral social-media posts near the bottom of the reliability ladder?', 'They are usually anecdotes, opinions or paid promotions with no peer review, controls or verifiable data.'],
+  ['Fact, opinion & ethics', 'What is the difference between a scientific fact and an opinion?', 'A fact can be checked and verified with objective evidence; an opinion is a personal belief or value judgement.'],
+  ['Fact, opinion & ethics', 'What does "ethical implications" mean in topical science?', 'Questions about right and wrong, fairness, consent, safety and welfare raised by a scientific technology or decision.'],
+  ['Fact, opinion & ethics', 'Give an example of an environmental implication of a topical science issue.', 'How offshore wind farms cut greenhouse gases while needing careful siting to protect seabirds and seabed habitats.'],
+  ['Fact, opinion & ethics', 'Give an example of a social implication of a topical science issue.', 'Whether expensive gene-editing therapies are available fairly to everyone or only to wealthy patients, or how clean-energy jobs affect local communities.'],
+  ['Fact, opinion & ethics', 'What makes a strong, informed scientific argument?', 'Using reliable peer-reviewed evidence, acknowledging counter-arguments and weighing ethical, environmental and social impacts to justify a conclusion.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Spotting bias & red flags', x: `When a company pays for a study that promotes its own product, there is a clear [[conflict of interest|peer review|control group|meta-analysis]]. Selecting only favourable test results while hiding failures is called [[cherry-picking|randomisation|replication|blind testing]]. Dramatic words like "MIRACLE CURE" are signs of a [[sensational|objective|peer-reviewed|balanced]] headline. If a rare risk climbs from 2 in 1,000 to 3 in 1,000, the 50% rise is the [[relative|absolute|zero|baseline]] risk, whereas the actual extra 1 case per 1,000 is the [[absolute|relative|truncated|confounded]] risk.` },
+  { h: 'Misleading graphs & sample size', x: `Starting a bar chart’s vertical axis at 72% instead of 0% uses a [[truncated|logarithmic|balanced|blinded]] Y-axis to make a small gap look huge. A trial with only 8 people has a tiny [[sample size|control group|peer review|meta-analysis]], so results swing wildly by random chance. Increasing the number of participants reduces random noise and makes [[error bars|sensational headlines|confounders|opinions]] much narrower. In a [[double-blind|biased|anecdotal|truncated]] trial, neither participants nor researchers know who gets the placebo. Always check the axis scale, sample size and [[who funded|the font colour of|the viral shares of|the celebrity endorsing]] the study.` },
+  { h: 'Correlation vs causation', x: `When two measurements rise and fall together, they show a [[correlation|causation|control|placebo]], which alone does not prove cause and effect. Hot summer weather drives both ice-cream sales and sunburn, making it a hidden [[confounding variable|control group|systematic review|absolute risk]]. If sleepless people pick up their phones at night, blaming screens alone could be [[reverse causation|cherry-picking|peer review|truncation]]. Smoking was proven to cause lung cancer using huge long-term studies, a [[dose–response|truncated|viral|anecdotal]] pattern and a biological [[mechanism|opinion|press release|headline]] showing tar chemicals damaging DNA.` },
+  { h: 'Fact, opinion & source reliability', x: `A statement that can be verified using objective measurements is a [[fact|value judgement|rumour|bias]], whereas deciding what society ought to ban is an [[opinion|observation|error bar|equation]]. Before a study appears in a reputable journal, independent experts scrutinise its methods in [[peer review|cherry-picking|advertising|truncation]]. Combining results from many independent trials creates a [[systematic review|press release|social-media post|anecdote]] at the top of the reliability ladder. Paid celebrity posts sit at the [[bottom|top|middle|peak]] of the ladder because they lack controls and independent checks.` },
+  { h: 'Ethical, environmental & social evaluation', x: `Science tells us what is possible, while [[ethics|truncation|sample size|correlation]] asks what is right, fair and responsible to do. Evaluating how offshore wind turbines cut carbon emissions while affecting seabirds considers [[environmental|truncated|placebo|anecdotal]] implications. Asking who can afford new gene-editing treatments examines [[social|geological|chemical|optical]] implications. A balanced, informed argument considers [[both sides|only one headline|zero evidence|only adverts]] of an issue and backs up its conclusion with reliable [[evidence|slogans|cherry-picked graphs|rumours]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can critically analyse scientific claims in news articles, adverts, social media posts and peer-reviewed journals.', 'SCN 4-20b'],
+  ['I can spot bias including funding conflicts of interest, cherry-picked data, sensational headlines and tiny sample sizes.', 'SCN 4-20b'],
+  ['I can explain the difference between relative risk and absolute risk when evaluating health headlines.', 'SCN 4-20b'],
+  ['I can identify misleading graphs, such as truncated Y-axes, and explain why larger samples give more reliable results.', 'SCN 4-20b'],
+  ['I can distinguish correlation from causation and identify confounding variables or reverse causation.', 'SCN 4-20b'],
+  ['I can separate verifiable scientific facts from personal opinions and value judgements.', 'SCN 4-20b'],
+  ['I can rank scientific sources by reliability, from systematic reviews and peer-reviewed trials down to press releases and social media.', 'SCN 4-20b'],
+  ['I can evaluate ethical, environmental and social implications of a topical science issue to form a balanced, evidence-based argument.', 'SCN 4-20b']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: magnifying glass inspecting headline & honest vs truncated chart ---------- */
+(() => {
+  const g = $('#heroCrit'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000;
+    const mx = 225 + Math.sin(s * 0.9) * 34;
+    const my = 198 + Math.cos(s * 1.2) * 20;
+    let h = `<ellipse cx="220" cy="340" rx="135" ry="18" fill="#061428" opacity=".4"/>`;
+    // Newspaper / article sheet
+    h += `<rect x="86" y="74" width="232" height="248" rx="16" fill="#ffffff" opacity=".95"/>`;
+    h += `<rect x="104" y="92" width="128" height="14" rx="4" fill="#1864ab"/>`;
+    h += `<rect x="242" y="92" width="58" height="14" rx="7" fill="#fa5252"/>`;
+    h += `<text x="271" y="102" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">CLAIM?</text>`;
+    h += `<rect x="104" y="114" width="196" height="8" rx="3" fill="#adb5bd"/>`;
+    h += `<rect x="104" y="128" width="164" height="8" rx="3" fill="#ced4da"/>`;
+    // Left mini chart: Truncated (misleading)
+    h += `<rect x="104" y="150" width="90" height="106" rx="10" fill="#fff5f5" stroke="#ffc9c9" stroke-width="1.5"/>`;
+    h += `<text x="149" y="166" text-anchor="middle" font-size="9" font-weight="800" fill="#c92a2a">TRUNCATED</text>`;
+    h += `<line x1="118" y1="238" x2="184" y2="238" stroke="#868e96" stroke-width="1.5"/>`;
+    h += `<rect x="128" y="218" width="18" height="20" rx="3" fill="#adb5bd"/>`;
+    h += `<rect x="156" y="176" width="18" height="62" rx="3" fill="#fa5252"/>`;
+    h += `<text x="149" y="250" text-anchor="middle" font-size="8" fill="#c92a2a">starts at 72%</text>`;
+    // Right mini chart: Honest (starts at 0)
+    h += `<rect x="206" y="150" width="94" height="106" rx="10" fill="#ebfbee" stroke="#b2f2bb" stroke-width="1.5"/>`;
+    h += `<text x="253" y="166" text-anchor="middle" font-size="9" font-weight="800" fill="#2b8a3e">HONEST (0%)</text>`;
+    h += `<line x1="220" y1="238" x2="288" y2="238" stroke="#868e96" stroke-width="1.5"/>`;
+    h += `<rect x="230" y="182" width="18" height="56" rx="3" fill="#4dabf7"/>`;
+    h += `<rect x="258" y="179" width="18" height="59" rx="3" fill="#2b8a3e"/>`;
+    h += `<text x="253" y="250" text-anchor="middle" font-size="8" fill="#2b8a3e">74% vs 76%</text>`;
+    // Bottom evidence bar
+    h += `<rect x="104" y="272" width="196" height="32" rx="8" fill="#e7f5ff"/>`;
+    h += `<text x="202" y="292" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1864ab">Check axis · n · funder · peer review</text>`;
+    // Scanning magnifying glass
+    h += `<g transform="translate(${mx.toFixed(1)},${my.toFixed(1)})">`;
+    h += `<line x1="34" y1="34" x2="72" y2="72" stroke="#0b2545" stroke-width="14" stroke-linecap="round"/>`;
+    h += `<line x1="34" y1="34" x2="72" y2="72" stroke="#339af0" stroke-width="7" stroke-linecap="round"/>`;
+    h += `<circle cx="0" cy="0" r="46" fill="#74c0fc" fill-opacity=".22" stroke="#0b2545" stroke-width="9"/>`;
+    h += `<circle cx="0" cy="0" r="41" fill="none" stroke="#e7f5ff" stroke-width="2.5"/>`;
+    h += `<path d="M-24,-18 A30,30 0 0,1 -4,-28" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
+    h += `</g>`;
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Headline Detective ---------- */
+(() => {
+  const ARTICLES = [
+    {
+      e: '🫐', short: 'Miracle Berry Ad',
+      headline: '"MIRACLE BERRY CURES TIREDNESS!"',
+      source: 'Sponsored advertorial · Funded by BerryCo',
+      trust: 14, verdict: ['High bias · Very weak evidence', 'b'],
+      quote: '"In our new trial, 7 out of 8 volunteers felt more awake after drinking BerryBoost!"',
+      lenses: {
+        fund: { ok: false, tag: 'Major conflict of interest', text: 'Funded and run by BerryCo — the company selling the drink. Unfavourable trials are often quietly shelved (publication bias / cherry-picking).' },
+        samp: { ok: false, tag: 'Tiny sample (n = 8)', text: 'Only 8 volunteers, with no placebo control group! Feeling "more awake" could easily be the placebo effect or a normal good night’s sleep.' },
+        peer: { ok: false, tag: 'No peer review', text: 'Published as a marketing press release, never checked by independent scientists or replicated by another lab.' },
+        risk: { ok: false, tag: 'Sensational exaggeration', text: 'Words like "MIRACLE" and "CURES" are red flags. "7 out of 8" sounds like 88%, hiding how tiny the group is.' }
+      }
+    },
+    {
+      e: '📰', short: '50% Risk Headline',
+      headline: '"STUDY FINDS 50% RISE IN RARE RISK!"',
+      source: 'Tabloid newspaper health headline',
+      trust: 42, verdict: ['Misleading risk framing · Check original paper', 'w'],
+      quote: '"Eating two extra portions a day linked to a shocking 50% jump in rare condition X."',
+      lenses: {
+        fund: { ok: true, tag: 'Independent university study', text: 'The underlying university researchers had no commercial conflict, but the newspaper chose a scary headline to win clicks.' },
+        samp: { ok: true, tag: 'Large observational group (n = 4,500)', text: 'Reasonable sample size, but it was observational (tracking diets) rather than a controlled experiment — so confounding lifestyle factors remain.' },
+        peer: { ok: true, tag: 'Peer-reviewed journal (misquoted)', text: 'The original paper was peer-reviewed and cautioned that the risk stayed very small, but the headline stripped away those caveats.' },
+        risk: { ok: false, tag: 'Relative risk trap!', text: 'Absolute risk rose from 2 in 1,000 to 3 in 1,000. Framing +1 case per 1,000 as a "50% rise" exaggerates a 0.1 percentage point absolute change.' }
+      }
+    },
+    {
+      e: '🩺', short: 'Vaccine RCT Journal',
+      headline: '"Peer-reviewed RCT in 12,000 patients cuts hospitalisation"',
+      source: 'Peer-reviewed medical journal · Multi-centre RCT',
+      trust: 92, verdict: ['Strong, reliable scientific evidence', 'g'],
+      quote: '"Across 12,000 randomly assigned patients, hospitalisation fell from 40 to 8 per 1,000 (80% relative, 3.2% absolute reduction)."',
+      lenses: {
+        fund: { ok: true, tag: 'Declared & independently audited', text: 'Public health agency funding with full conflict-of-interest disclosures and independent data safety monitoring.' },
+        samp: { ok: true, tag: 'Large sample (n = 12,000)', text: '6,000 received the vaccine and 6,000 received a placebo in a randomised, double-blind design — minimising chance error and confounders.' },
+        peer: { ok: true, tag: 'Rigorous peer review & open data', text: 'Methods, statistical analysis and side effects were scrutinised by independent experts before publication, and later replicated.' },
+        risk: { ok: true, tag: 'Reports both relative & absolute risk', text: 'Clearly gives baseline rates (40 vs 8 per 1,000) alongside the 80% relative reduction and confidence intervals — no hype.' }
+      }
+    },
+    {
+      e: '📱', short: 'Viral Wi-Fi Cress Post',
+      headline: '"Viral post: Wi-Fi router WILTS cress seeds!"',
+      source: 'Social media reel · 1.2 million shares',
+      trust: 18, verdict: ['Uncontrolled anecdote · High risk of error', 'b'],
+      quote: '"Put 1 tray by the Wi-Fi router and 1 in another room — the Wi-Fi tray died! Share to warn everyone!"',
+      lenses: {
+        fund: { ok: false, tag: 'Click / engagement incentive', text: 'Viral fear posts gain followers, views and ad revenue. No independent lab verified the claim.' },
+        samp: { ok: false, tag: 'Single tray, uncontrolled confounders', text: 'Only 1 tray per room! A router gives off warm air that dries out damp cotton wool far faster than a cool room — heat and drying were not controlled.' },
+        peer: { ok: false, tag: 'No peer review or blind measurement', text: 'No blinding, no temperature/moisture measurements, and later controlled lab studies found no effect of Wi-Fi signals on cress germination.' },
+        risk: { ok: false, tag: 'Jumps from seeds to human scare', text: 'Even if a plant dried out beside a warm box, extrapolating a single viral post to human health ignores decades of safety evidence.' }
+      }
+    }
+  ];
+  const LENS_KEYS = ['all', 'fund', 'samp', 'peer', 'risk'];
+  const LENS_LABELS = ['All 4 lenses', '💰 Funding', '👥 Sample size', '🧪 Peer review', '📊 Risk framing'];
+  let curA = 0, curL = 0;
+
+  $('#hdCards').innerHTML = ARTICLES.map((a, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${a.e}</span>${a.short}</button>`).join('');
+
+  const draw = () => {
+    $$('#hdCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === curA));
+    const a = ARTICLES[curA], lk = LENS_KEYS[curL];
+    const barCol = a.trust >= 70 ? CL.good : a.trust >= 35 ? CL.warn : CL.bad;
+    const rows = [
+      { k: 'fund', lbl: 'Funding / bias' },
+      { k: 'samp', lbl: 'Sample & control' },
+      { k: 'peer', lbl: 'Peer review' },
+      { k: 'risk', lbl: 'Risk & wording' }
+    ];
+    let s = `<rect width="420" height="255" fill="${CL['surface-2']}"/>`;
+    // Article header card inside SVG
+    s += `<rect x="14" y="12" width="392" height="72" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    s += `<text x="26" y="34" font-size="11" font-weight="700" fill="${CL['ink-2']}">${a.source}</text>`;
+    const hl = a.headline.length > 48 ? a.headline.slice(0, 47) + '…' : a.headline;
+    s += `<text x="26" y="55" font-size="13.5" font-weight="800" fill="${CL.ink}">${hl}</text>`;
+    // Trust bar
+    s += `<text x="26" y="74" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Evidence strength:</text>`;
+    s += `<rect x="132" y="64" width="180" height="11" rx="5.5" fill="${CL['surface-2']}" stroke="${CL.line}"/>`;
+    s += `<rect x="132" y="64" width="${Math.round(180 * a.trust / 100)}" height="11" rx="5.5" fill="${barCol}"/>`;
+    s += `<text x="322" y="74" font-size="11" font-weight="800" fill="${barCol}">${a.trust}/100</text>`;
+
+    // 4 forensic check rows
+    rows.forEach((r, idx) => {
+      const item = a.lenses[r.k];
+      const active = lk === 'all' || lk === r.k;
+      const y = 96 + idx * 37;
+      const pillCol = item.ok ? CL.good : CL.bad;
+      const badgeBg = item.ok ? '#2b8a3e' : '#c92a2a';
+      const op = active ? 1 : 0.3;
+      s += `<g opacity="${op}">`;
+      s += `<rect x="14" y="${y}" width="392" height="31" rx="8" fill="${CL.surface}" stroke="${lk === r.k ? CL.accent : CL.line}" stroke-width="${lk === r.k ? 2.2 : 1}"/>`;
+      s += `<circle cx="31" cy="${y + 15.5}" r="9" fill="${badgeBg}"/>`;
+      s += `<text x="31" y="${y + 19.5}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${item.ok ? '✓' : '!'}</text>`;
+      s += `<text x="48" y="${y + 19.5}" font-size="11.5" font-weight="700" fill="${CL.ink}">${r.lbl}:</text>`;
+      s += `<text x="160" y="${y + 19.5}" font-size="11.2" font-weight="700" fill="${pillCol}">${item.tag}</text>`;
+      s += `</g>`;
+    });
+    $('#hdSvg').innerHTML = s;
+
+    const showKeys = lk === 'all' ? ['fund', 'samp', 'peer', 'risk'] : [lk];
+    const titles = { fund: '💰 Funding & bias', samp: '👥 Sample & design', peer: '🧪 Peer review', risk: '📊 Risk framing' };
+    $('#hdInfo').innerHTML = `<h3>${a.e} ${a.short}</h3>
+      <span class="badge ${a.verdict[1]}">${a.verdict[0]}</span>
+      <p class="small muted" style="margin:.2em 0 .7em;font-style:italic">${a.quote}</p>
+      <dl class="kv">${showKeys.map(k => {
+        const it = a.lenses[k];
+        return `<dt>${titles[k]}</dt><dd><b style="color:${it.ok ? 'var(--good)' : 'var(--bad)'}">${it.ok ? '✓' : '🚩'} ${it.tag}.</b> ${it.text}</dd>`;
+      }).join('')}</dl>`;
+  };
+
+  $('#hdCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; curA = +b.dataset.i; draw(); });
+  segOpts('#hdLens', LENS_LABELS, 0, i => { curL = i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 2. Spot the Misleading Graph ---------- */
+(() => {
+  const SIZES = [5, 10, 25, 50, 100, 250, 1000];
+  const TRUE_A = 74.0, TRUE_B = 76.0; // True difference is only +2.0%
+  const sl = $('#mgN'), svg = $('#mgSvg');
+  let trunc = 0, rollIdx = 0;
+
+  // Deterministic realistic Gaussian-ish noise per (sizeIndex, rollIdx) so initial view is clean & repeatable, and button rolls fresh samples
+  const pseudoNoise = (seed) => {
+    const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+    const u1 = Math.max(0.001, x - Math.floor(x));
+    const y = Math.sin(seed * 39.3468 + 11.135) * 24634.6345;
+    const u2 = Math.max(0.001, y - Math.floor(y));
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  };
+
+  const getData = () => {
+    const idx = +sl.value, n = SIZES[idx];
+    // Standard error of proportion around p=0.75 is sqrt(p(1-p)/n) ≈ 43.3 / sqrt(n) %
+    const se = 43.3 / Math.sqrt(n);
+    const moe = +(1.96 * se).toFixed(1); // 95% margin of error
+    let a, b;
+    if (rollIdx === 0 && n >= 250) {
+      a = TRUE_A; b = TRUE_B;
+    } else {
+      const zA = clamp(pseudoNoise(idx * 31 + rollIdx * 7 + 3), -1.8, 1.8);
+      const zB = clamp(pseudoNoise(idx * 53 + rollIdx * 11 + 9), -1.8, 1.8);
+      a = +clamp(TRUE_A + zA * se, 35, 96).toFixed(1);
+      b = +clamp(TRUE_B + zB * se, 35, 96).toFixed(1);
+    }
+    return { n, a, b, moe };
+  };
+
+  const draw = () => {
+    const { n, a, b, moe } = getData();
+    $('#mgNV').textContent = `n = ${n.toLocaleString('en-GB')} per group`;
+    const diff = +(b - a).toFixed(1);
+    const minVal = Math.min(a, b), maxVal = Math.max(a, b);
+
+    // Axis range: honest = 0..100; truncated = zoomed tight just below min bar
+    const yMin = trunc ? Math.max(0, Math.floor(minVal - Math.max(1.5, Math.abs(diff) * 0.45))) : 0;
+    const yMax = trunc ? Math.min(100, Math.ceil(maxVal + Math.max(1.8, Math.abs(diff) * 0.55))) : 100;
+
+    const top = 34, bot = 216, H = bot - top;
+    const Y = v => bot - clamp((v - yMin) / Math.max(1, yMax - yMin), 0, 1) * H;
+    const hA = Math.max(4, bot - Y(a)), hB = Math.max(4, bot - Y(b));
+    const ratio = (Math.max(hA, hB) / Math.max(1, Math.min(hA, hB))).toFixed(1);
+
+    let s = `<rect width="420" height="265" fill="${CL['surface-2']}"/>`;
+    s += `<text x="210" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="${trunc ? CL.bad : CL.good}">${trunc ? '⚠️ MISLEADING: Truncated Y-axis (' + yMin + '% to ' + yMax + '%)' : '✓ HONEST: Full Y-axis (0% to 100%)'}</text>`;
+
+    // Gridlines & ticks
+    const ticks = 4;
+    for (let i = 0; i <= ticks; i++) {
+      const val = yMin + (yMax - yMin) * (i / ticks);
+      const yy = Y(val);
+      s += `<line x1="56" y1="${yy.toFixed(1)}" x2="394" y2="${yy.toFixed(1)}" stroke="${CL.line}" stroke-dasharray="${i === 0 ? '' : '3 3'}"/>`;
+      s += `<text x="50" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${CL['ink-2']}">${Math.round(val)}%</text>`;
+    }
+    s += `<line x1="56" y1="${top}" x2="56" y2="${bot}" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+    s += `<line x1="56" y1="${bot}" x2="394" y2="${bot}" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+
+    // Truncated zigzag break symbol on axis
+    if (trunc) {
+      s += `<path d="M51,210 L61,206 L51,202 L61,198" fill="none" stroke="${CL.bad}" stroke-width="2"/>`;
+    }
+
+    // Bars
+    const drawBar = (cx, val, lbl, col) => {
+      const yTop = Y(val), bh = bot - yTop;
+      s += `<rect x="${cx - 42}" y="${yTop.toFixed(1)}" width="84" height="${bh.toFixed(1)}" rx="6" fill="${col}"/>`;
+      // Error bar (95% CI whisker)
+      const eTop = Y(Math.min(yMax, val + moe)), eBot = Y(Math.max(yMin, val - moe));
+      s += `<line x1="${cx}" y1="${eTop.toFixed(1)}" x2="${cx}" y2="${eBot.toFixed(1)}" stroke="${CL.ink}" stroke-width="2.2"/>`;
+      s += `<line x1="${cx - 9}" y1="${eTop.toFixed(1)}" x2="${cx + 9}" y2="${eTop.toFixed(1)}" stroke="${CL.ink}" stroke-width="2.2"/>`;
+      s += `<line x1="${cx - 9}" y1="${eBot.toFixed(1)}" x2="${cx + 9}" y2="${eBot.toFixed(1)}" stroke="${CL.ink}" stroke-width="2.2"/>`;
+      s += `<text x="${cx}" y="${Math.max(top + 12, yTop - 8).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">${val.toFixed(1)}%</text>`;
+      s += `<text x="${cx}" y="${bot + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">${lbl}</text>`;
+    };
+    drawBar(148, a, 'Standard (true 74%)', CL['ink-2']);
+    drawBar(298, b, 'Brand X (true 76%)', trunc ? CL.bad : CL.accent);
+
+    s += `<text x="225" y="254" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Black whiskers = 95% margin of error (±${moe}%) · True gap is only +2.0%</text>`;
+    svg.innerHTML = s;
+
+    const overlap = Math.abs(diff) < moe * 1.4;
+    const badge = trunc ? ['Axis distortion active', 'b'] : n < 50 ? ['Small-sample noise!', 'w'] : ['Honest & reliable chart', 'g'];
+    $('#mgInfo').innerHTML = `<h3><span class="badge ${badge[1]}">${badge[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${diff >= 0 ? '+' : ''}${diff.toFixed(1)}%</div><div class="l">Measured gap</div></div>
+        <div class="stat"><div class="n">±${moe}%</div><div class="l">Margin of error</div></div>
+        <div class="stat"><div class="n">${ratio}×</div><div class="l">Visual bar ratio</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .55em">${trunc ? `Even though the numbers only differ by <b>${Math.abs(diff).toFixed(1)} percentage points</b>, starting the Y-axis at <b>${yMin}%</b> makes the taller bar look <b>${ratio}× taller</b>!` : `Starting the Y-axis at <b>0%</b> shows the true scale: a <b>${Math.abs(diff).toFixed(1)} percentage point</b> difference looks modest and honest.`}</p>
+      <p class="small muted" style="margin:0">${n < 50 ? `With only <b>n = ${n}</b>, random chance swings results wildly (whiskers ±${moe}%). Press <b>Draw new random sample</b> a few times — sometimes Standard even beats Brand X!` : overlap ? `Notice the error bars still overlap slightly — a 2% difference is hard to confirm reliably without hundreds of participants.` : `At <b>n = ${n.toLocaleString('en-GB')}</b>, the error bars are narrow (±${moe}%) and the chart settles close to the true 74% vs 76% difference.`}</p>`;
+  };
+
+  segOpts('#mgAxis', ['Y-axis starts at 0 (Honest)', 'Truncated Y-axis (Misleading)'], 0, i => { trunc = i; draw(); });
+  sl.addEventListener('input', draw);
+  $('#mgRoll').onclick = () => { rollIdx++; draw(); };
+  onTheme(draw);
+
+  quiz($('#mgQuiz'), [
+    qz('A drinks advert shows Brand X’s bar four times taller than Brand Y’s, even though scores are 76% and 74%. What trick was used?', 'A truncated Y-axis that starts above zero', ['A double-blind control group', 'A systematic review'], 'Zooming in on 72%–78% visually exaggerates a tiny 2% gap.'),
+    qz('Why is a study with n = 1,000 far more reliable than one with n = 8?', 'Random variation averages out, giving narrower error bars and repeatable results', ['Large studies never have any bias', 'Small studies always use truncated graphs'], 'Tiny samples fluctuate wildly by chance, making cherry-picking easy.'),
+    qz('A headline shouts "50% higher risk of rare condition!" when cases rise from 2 in 1,000 to 3 in 1,000. What key information is missing?', 'The absolute risk (only 1 extra case per 1,000 people)', ['The font size of the headline', 'A celebrity quote'], 'Relative percentages sound dramatic when the starting absolute risk is tiny.'),
+    qz('Why is "funded by BerryCo" a red flag on a study praising BerryCo’s juice?', 'A financial conflict of interest increases the risk of bias or cherry-picking', ['Companies are never allowed to do science', 'Berries cannot be tested in labs'], 'Always check who paid for the research and whether independent labs replicated it.')
+  ]);
+})();
+
+/* ---------- 3. Correlation vs Causation ---------- */
+(() => {
+  const PAIRS = [
+    {
+      btn: '🍦 Ice cream & sunburn',
+      a: '🍦 Ice cream sales', b: '☀️ Sunburn cases',
+      c: '🌡️ Hot, sunny weather',
+      type: 'confounder',
+      badge: ['Hidden third factor (confounder)', 'w'],
+      headline: '"Eating ice cream causes sunburn!"',
+      pattern: 'Ice cream sales and hospital sunburn cases rise sharply in the exact same summer months.',
+      truth: 'Ice cream does <b>not</b> cause sunburn. <b>Hot, sunny weather</b> is a <b>confounding variable</b> that causes people both to buy more ice cream and to spend longer in strong UV sunlight.',
+      test: 'Compare sunburn rates among people who eat ice cream indoors versus outdoors on the same sunny day — the link disappears immediately!'
+    },
+    {
+      btn: '🍫 Chocolate & Nobel prizes',
+      a: '🍫 Chocolate intake', b: '🏅 Nobel prizes',
+      c: '🏛️ Wealth & education',
+      type: 'confounder',
+      badge: ['Hidden third factor (confounder)', 'w'],
+      headline: '"Eat more chocolate to win a Nobel Prize!"',
+      pattern: 'Countries that eat more chocolate per person also tend to have won more Nobel Prizes per million residents.',
+      truth: 'Chocolate does <b>not</b> make scientists win Nobels. <b>National wealth and investment in universities</b> (a confounding variable) allow countries to afford both luxury chocolate and world-class research.',
+      test: 'When researchers compare countries with similar GDP and research spending, the correlation with chocolate disappears.'
+    },
+    {
+      btn: '🚬 Smoking & lung cancer',
+      a: '🚬 Cigarette smoking', b: '🫁 Lung cancer',
+      c: '🧬 Tar chemicals damage DNA',
+      type: 'causal',
+      badge: ['Proven causation', 'g'],
+      headline: '"Smoking causes lung cancer."',
+      pattern: 'Smokers have roughly 15–30× higher risk of lung cancer than non-smokers, and risk rises with every extra cigarette smoked per day (dose–response).',
+      truth: 'This is genuine <b>causation</b>. Huge long-term cohort studies ruled out confounders, quitting reduces risk over time, and lab studies proved the <b>biological mechanism</b>: carcinogenic chemicals in tobacco smoke mutate lung-cell DNA.',
+      test: 'Proven via massive cohort studies (Doll & Hill), clear dose–response, risk falling after quitting, and direct cellular mechanism.'
+    },
+    {
+      btn: '📱 Screen time & poor sleep',
+      a: '📱 Late-night screens', b: '😴 Poor sleep',
+      c: '🔄 Reverse causation / stress',
+      type: 'reverse',
+      badge: ['Bidirectional / reverse causation', 'n'],
+      headline: '"Phones destroy teenage sleep!"',
+      pattern: 'People who spend more time on screens late at night also report sleeping fewer hours.',
+      truth: 'Part of the link may be direct (bright screens and stimulating content delay melatonin and keep the brain alert). However, <b>reverse causation</b> also plays a major role: people who already struggle to sleep pick up their phones because they are awake — and <b>stress or anxiety</b> can cause both!',
+      test: 'Randomised experiments restricting bedtime screens show a real but smaller effect than observational surveys suggest.'
+    }
+  ];
+  let curP = 0, view = 1;
+
+  const draw = () => {
+    const p = PAIRS[curP];
+    let s = `<rect width="420" height="250" fill="${CL['surface-2']}"/>`;
+    // Boxes A and B
+    const box = (x, y, w, h, txt, fill, stroke, tc) =>
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2"/><text x="${x + w / 2}" y="${y + h / 2 + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="${tc}">${txt}</text>`;
+
+    if (view === 0) {
+      // Naive correlation graph view
+      s += `<text x="210" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="${CL['ink-2']}">What a simple scatter graph shows: A and B rise together</text>`;
+      s += box(22, 92, 146, 54, p.a, CL.surface, CL.accent, CL.ink);
+      s += box(252, 92, 146, 54, p.b, CL.surface, CL.accent, CL.ink);
+      s += arrow(172, 119, 246, 119, 3, CL.warn, .95, '6 4');
+      s += `<text x="210" y="106" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.warn}">Correlated!</text>`;
+      s += `<text x="210" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Does A cause B?</text>`;
+      // Mini rising trend dots at bottom
+      s += `<rect x="125" y="166" width="170" height="66" rx="8" fill="${CL.surface}" stroke="${CL.line}"/>`;
+      s += `<line x1="142" y1="220" x2="280" y2="220" stroke="${CL['ink-2']}"/><line x1="142" y1="176" x2="142" y2="220" stroke="${CL['ink-2']}"/>`;
+      [[154,212],[172,205],[190,201],[208,194],[226,188],[244,185],[264,179]].forEach(([x,y]) => {
+        s += `<circle cx="${x}" cy="${y}" r="3.5" fill="${CL.accent}"/>`;
+      });
+      s += `<line x1="148" y1="215" x2="272" y2="177" stroke="${CL.warn}" stroke-width="2" stroke-dasharray="4 3"/>`;
+    } else if (p.type === 'confounder') {
+      s += `<text x="210" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.warn}">Hidden confounding variable drives BOTH</text>`;
+      s += box(106, 36, 208, 46, p.c, CL.warn, CL.warn, '#1f1c18');
+      s += box(20, 152, 152, 52, p.a, CL.surface, CL.line, CL.ink);
+      s += box(248, 152, 152, 52, p.b, CL.surface, CL.line, CL.ink);
+      s += arrow(170, 84, 108, 148, 3, CL.warn);
+      s += arrow(250, 84, 312, 148, 3, CL.warn);
+      s += `<line x1="176" y1="178" x2="244" y2="178" stroke="${CL.bad}" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+      s += `<text x="210" y="170" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.bad}">✗ No direct</text>`;
+      s += `<text x="210" y="196" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.bad}">cause</text>`;
+      s += `<text x="210" y="234" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Third factor creates a spurious correlation between A and B</text>`;
+    } else if (p.type === 'causal') {
+      s += `<text x="210" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.good}">Proven causal chain + biological mechanism</text>`;
+      s += box(16, 86, 122, 56, p.a, CL.surface, CL.good, CL.ink);
+      s += box(154, 86, 114, 56, '🧬 DNA damage', '#2b8a3e', CL.good, '#fff');
+      s += box(284, 86, 120, 56, p.b, CL.surface, CL.good, CL.ink);
+      s += arrow(139, 114, 152, 114, 3, CL.good);
+      s += arrow(269, 114, 282, 114, 3, CL.good);
+      s += `<rect x="46" y="168" width="328" height="58" rx="10" fill="${CL.surface}" stroke="${CL.good}" stroke-width="1.5"/>`;
+      s += `<text x="210" y="191" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.good}">✓ Dose–response + large cohorts + lab mechanism</text>`;
+      s += `<text x="210" y="211" text-anchor="middle" font-size="10.8" fill="${CL['ink-2']}">More cigarettes → higher risk; quitting lowers risk over time</text>`;
+    } else {
+      s += `<text x="210" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">Two-way link: mechanism + reverse causation + stress</text>`;
+      s += box(112, 34, 196, 40, '😰 Stress / anxiety', CL.surface, CL.warn, CL.ink);
+      s += box(18, 134, 148, 52, p.a, CL.surface, CL.accent, CL.ink);
+      s += box(254, 134, 148, 52, p.b, CL.surface, CL.accent, CL.ink);
+      s += arrow(172, 76, 108, 130, 2.2, CL.warn, .85, '4 3');
+      s += arrow(248, 76, 312, 130, 2.2, CL.warn, .85, '4 3');
+      s += arrow(170, 148, 250, 148, 2.6, CL.accent);
+      s += `<text x="210" y="140" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL.accent}">blue light / alert</text>`;
+      s += arrow(250, 174, 170, 174, 2.6, CL.bad);
+      s += `<text x="210" y="194" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL.bad}">reverse: awake → scrolls</text>`;
+      s += `<text x="210" y="232" text-anchor="middle" font-size="10.8" fill="${CL['ink-2']}">Always ask: could B be causing A, or could C cause both?</text>`;
+    }
+    $('#ccSvg').innerHTML = s;
+
+    $('#ccInfo').innerHTML = `<h3>${p.btn}</h3>
+      <span class="badge ${p.badge[1]}">${p.badge[0]}</span>
+      <dl class="kv">
+        <dt>Observed link</dt><dd>${p.pattern}</dd>
+        <dt>Headline claim</dt><dd><i>${p.headline}</i></dd>
+        <dt>Critical analysis</dt><dd>${p.truth}</dd>
+        <dt>How to test it</dt><dd>${p.test}</dd>
+      </dl>`;
+  };
+
+  segOpts('#ccPair', PAIRS.map(x => x.btn), 0, i => { curP = i; draw(); });
+  segOpts('#ccView', ['What the graph shows', 'Real causal mechanism'], 1, i => { view = i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 4. Source Reliability Ladder & Ethical Case Evaluator ---------- */
+(() => {
+  const RUNGS = [
+    {
+      rank: 1, short: '1 · Meta-analysis', name: 'Systematic review / meta-analysis',
+      level: ['Highest reliability', 'g'], peer: 'Yes — synthesises many peer-reviewed studies',
+      bias: 'Very low (uses strict inclusion rules to avoid cherry-picking)',
+      desc: 'Gathers every well-designed independent study on a topic and combines their data statistically. One quirky trial cannot skew the whole conclusion.',
+      eg: 'Cochrane review combining 35 vaccine or nutrition trials across 150,000 people.'
+    },
+    {
+      rank: 2, short: '2 · Peer-reviewed RCT', name: 'Peer-reviewed clinical trial (RCT)',
+      level: ['Very strong evidence', 'g'], peer: 'Yes — independent experts review methods & stats',
+      bias: 'Low (randomisation & blinding reduce confounders and placebo effects)',
+      desc: 'Participants are randomly split into treatment and control groups, ideally double-blind. Gold standard for testing whether a treatment truly causes an effect.',
+      eg: 'Double-blind trial of 12,000 patients published in The Lancet or BMJ.'
+    },
+    {
+      rank: 3, short: '3 · Observational study', name: 'Peer-reviewed observational study',
+      level: ['Moderate–strong (correlation)', 'n'], peer: 'Yes — peer-reviewed journal',
+      bias: 'Moderate (harder to rule out every confounding variable)',
+      desc: 'Tracks large real-world groups over years without assigning treatments. Essential when experiments would be unethical (e.g. smoking), though causation takes extra proof.',
+      eg: '20-year cohort study tracking diet and heart health in 80,000 adults.'
+    },
+    {
+      rank: 4, short: '4 · Science journalism', name: 'Science journalism citing original paper',
+      level: ['Useful secondary summary', 'n'], peer: 'No — editorial fact-checking only',
+      bias: 'Variable (can oversimplify or hype headlines for clicks)',
+      desc: 'Translates technical papers into plain English. Trustworthy articles link directly to the original paper, quote independent scientists and mention limitations.',
+      eg: 'BBC Science or New Scientist report linking the peer-reviewed journal DOI.'
+    },
+    {
+      rank: 5, short: '5 · Press release', name: 'Company press release / advert',
+      level: ['Low reliability · Bias risk', 'w'], peer: 'No — written by marketing/PR team',
+      bias: 'High (financial conflict of interest; cherry-picked statistics)',
+      desc: 'Designed to sell a product or attract investors. Often highlights relative percentages, tiny unpaid-for trials or truncated charts while omitting negatives.',
+      eg: '"BerryCo lab finds 88% of testers loved our new drink!"'
+    },
+    {
+      rank: 6, short: '6 · Viral social post', name: 'Celebrity social-media post / anecdote',
+      level: ['Lowest reliability', 'b'], peer: 'No — unchecked personal post or paid ad',
+      bias: 'Very high (anecdote, sponsorship, engagement algorithms)',
+      desc: 'Personal stories, opinions or paid endorsements with no control group, no peer review and no verifiable raw data. Never sufficient evidence for a scientific claim.',
+      eg: 'Influencer reel claiming a detox tea "flushes toxins overnight".'
+    }
+  ];
+
+  let curR = 0;
+  const svg = $('#srSvg');
+
+  const drawLadder = () => {
+    const cols = ['#2b8a3e', '#37b24d', '#1971c2', '#339af0', '#e67700', '#c92a2a'];
+    let s = `<rect width="420" height="265" fill="${CL['surface-2']}"/>`;
+    s += `<text x="210" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="${CL['ink-2']}">▲ STRONGER EVIDENCE &amp; LOWER BIAS (click any rung)</text>`;
+    RUNGS.forEach((r, i) => {
+      const y = 28 + i * 37;
+      const w = 230 + i * 28;
+      const x = 210 - w / 2;
+      const on = i === curR;
+      s += `<g class="srRung" data-i="${i}" style="cursor:pointer" role="button" tabindex="0" aria-label="${r.name}">`;
+      s += `<rect x="${x}" y="${y}" width="${w}" height="31" rx="8" fill="${cols[i]}" opacity="${on ? 1 : .72}" stroke="${on ? CL.ink : 'none'}" stroke-width="${on ? 2.8 : 0}"/>`;
+      s += `<text x="210" y="${y + 20}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">${r.rank}. ${r.name}</text>`;
+      s += `</g>`;
+    });
+    s += `<text x="210" y="256" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">▼ HIGHER BIAS RISK &amp; UNCHECKED CLAIMS</text>`;
+    svg.innerHTML = s;
+
+    const r = RUNGS[curR];
+    $$('#srSeg button').forEach((b, i) => b.classList.toggle('on', i === curR));
+    $('#srInfo').innerHTML = `<h3>Rung ${r.rank}: ${r.name}</h3>
+      <span class="badge ${r.level[1]}">${r.level[0]}</span>
+      <dl class="kv">
+        <dt>Peer review</dt><dd>${r.peer}</dd>
+        <dt>Bias risk</dt><dd>${r.bias}</dd>
+        <dt>Why it ranks here</dt><dd>${r.desc}</dd>
+        <dt>Example</dt><dd>${r.eg}</dd>
+      </dl>`;
+  };
+
+  segOpts('#srSeg', RUNGS.map(r => r.short), 0, i => { curR = i; drawLadder(); });
+  const pickRung = e => { const g = e.target.closest('.srRung'); if (!g) return; curR = +g.dataset.i; drawLadder(); };
+  svg.addEventListener('click', pickRung);
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickRung(e); } });
+  onTheme(drawLadder);
+
+  /* Ethical, environmental & social evaluator */
+  const CASES = [
+    {
+      btn: '🧬 Gene editing (CRISPR)',
+      title: 'Gene editing in medicine & crops (CRISPR)',
+      fact: 'CRISPR can cut and repair specific DNA sequences; in 2023 the UK approved the first CRISPR therapy (Casgevy) for sickle-cell disease after clinical trials.',
+      opinion: '"Editing human DNA is playing God and should never be allowed." (Value judgement — cannot be tested in a lab alone.)',
+      ethical: 'Treating severe genetic illnesses relieves suffering, but editing embryos raises consent issues for future generations and fears of non-medical "enhancement".',
+      env: 'Gene-edited disease-resistant crops could cut pesticide use and water demand, though scientists must monitor effects on wild relatives and biodiversity.',
+      social: 'New gene therapies currently cost over £1 million per patient — raising serious questions about NHS funding and global fairness.',
+      conc: 'Allow strictly regulated, peer-reviewed somatic therapies for severe diseases while maintaining bans on non-medical embryo editing and funding public-health access.'
+    },
+    {
+      btn: '💨 Offshore wind farms',
+      title: 'Expanding offshore wind farms around Scotland',
+      fact: 'Offshore wind generates electricity with roughly 98% lower lifecycle CO₂ emissions per kWh than coal, and Scotland has some of Europe’s strongest wind resources.',
+      opinion: '"Wind turbines spoil sea views so we should never build them near towns." (Personal aesthetic preference.)',
+      ethical: 'Weighing the duty to cut emissions for future generations against fair consultation with coastal and fishing communities today.',
+      env: 'Cuts greenhouse gases and air pollution dramatically, but turbines must be sited carefully away from seabird migration corridors and sensitive marine habitats.',
+      social: 'Creates skilled engineering jobs in ports and boosts energy security, though grid upgrades and fairer local community benefits are needed.',
+      conc: 'Support offshore wind expansion guided by marine ecology surveys, seabird tracking data and fair benefit-sharing with local coastal communities.'
+    },
+    {
+      btn: '🤖 AI in medical diagnosis',
+      title: 'Using AI to screen hospital X-rays and cancer scans',
+      fact: 'Peer-reviewed trials show AI-assisted mammogram screening can match or improve early cancer detection while cutting radiologist workload.',
+      opinion: '"Computers should never be involved in healthcare because only humans care." (Value judgement.)',
+      ethical: 'Who is legally and morally accountable if an AI misses a tumour? Patient data privacy and informed consent must be protected.',
+      env: 'Training large AI models consumes substantial electricity and cooling water in data centres — pushing demand for low-carbon power.',
+      social: 'Faster diagnosis cuts NHS waiting lists, but if an AI is trained mostly on one demographic group it can perform worse on under-represented patients (algorithmic bias).',
+      conc: 'Deploy AI as a decision-support "second pair of eyes" alongside trained doctors, after independent audits prove accuracy across all patient groups.'
+    },
+    {
+      btn: '🧪 Animal testing',
+      title: 'Animal testing in medical research',
+      fact: 'UK law requires safety testing before new medicines enter human clinical trials, and follows the 3Rs framework: Replace, Reduce and Refine.',
+      opinion: '"No animal should ever be used in any experiment, even to develop life-saving drugs." (Ethical stance based on animal rights.)',
+      ethical: 'Balances the moral duty to minimise animal pain and distress against the duty to protect human patients from dangerous untested drugs.',
+      env: 'Breeding facilities and lab waste have an ecological footprint; replacing tests with computer models and cell cultures reduces resource use.',
+      social: 'Strict UK licensing and transparency build public trust, while investing in organ-on-a-chip alternatives speeds up safer, human-specific testing.',
+      conc: 'Enforce strict 3Rs regulation where no valid alternative exists yet, while actively funding validated non-animal methods to replace animal tests.'
+    }
+  ];
+
+  const drawCase = i => {
+    const c = CASES[i];
+    $('#ethInfo').innerHTML = `<h3>${c.title}</h3>
+      <div class="eth-grid">
+        <div class="eth-box"><h4>🔬 Verifiable fact</h4><p class="small" style="margin:0">${c.fact}</p></div>
+        <div class="eth-box"><h4>💬 Opinion / value judgement</h4><p class="small" style="margin:0">${c.opinion}</p></div>
+        <div class="eth-box"><h4>⚖️ Ethical implications</h4><p class="small" style="margin:0">${c.ethical}</p></div>
+        <div class="eth-box"><h4>🌍 Environmental implications</h4><p class="small" style="margin:0">${c.env}</p></div>
+        <div class="eth-box"><h4>🤝 Social implications</h4><p class="small" style="margin:0">${c.social}</p></div>
+        <div class="eth-box" style="border-color:var(--good)"><h4>✅ Informed conclusion</h4><p class="small" style="margin:0">${c.conc}</p></div>
+      </div>`;
+  };
+  segOpts('#ethSeg', CASES.map(x => x.btn), 0, drawCase);
+  drawCase(0);
+
+  quiz($('#srQuiz'), [
+    qz('Which source sits at the very top of the scientific reliability ladder?', 'A systematic review / meta-analysis combining many independent studies', ['A company press release with a colourful graph', 'A viral video with two million views'], 'Systematic reviews pool all valid evidence so one flawed study cannot mislead.'),
+    qz('Which of the following is a verifiable scientific FACT rather than an opinion?', 'Offshore wind produces far less CO₂ per kWh than coal power stations', ['Wind turbines are too ugly to build near the coast', 'Society ought to ban all genetic research immediately'], 'CO₂ emissions per kWh can be measured objectively; "ugly" and "ought to ban" are value judgements.'),
+    qz('What happens during peer review?', 'Independent experts check a paper’s methods, data and conclusions before publication', ['Journalists rewrite the headline to get more clicks', 'A company pays celebrities to share the study'], 'Peer review catches errors, weak controls and exaggerated claims before publication.'),
+    qz('Why can science alone not settle every topical debate (such as gene editing or animal testing)?', 'Science provides evidence of what happens, but ethical, environmental and social values guide what we should do', ['Scientists are not allowed to collect data on controversial topics', 'Opinions are always more accurate than experiments'], 'A strong SCN 4-20b argument combines solid scientific evidence with ethical, environmental and social reasoning.')
+  ]);
+})();
+
+/* ---------- 5. Critical-thinking Sorter & Quick Check ---------- */
+(() => {
+  sorter($('#critSort'), [
+    { id: 'strong', label: '✅ Strong scientific evidence' },
+    { id: 'bias', label: '🚩 Bias or misleading tactic' },
+    { id: 'opinion', label: '💬 Opinion or value judgement' }
+  ], [
+    { t: 'Meta-analysis combining 25 independent peer-reviewed trials', b: 'strong' },
+    { t: 'Randomised, double-blind trial with 8,000 participants and a control group', b: 'strong' },
+    { t: 'Paper reporting absolute risk, raw data and 95% error bars', b: 'strong' },
+    { t: 'Bar chart starting its Y-axis at 94% to make a 2% gain look huge', b: 'bias' },
+    { t: 'Drink company hiding three failed trials and publishing only one positive result', b: 'bias' },
+    { t: 'Headline shouting "100% surge" when risk rose from 1 to 2 per 10,000', b: 'bias' },
+    { t: '"Offshore wind farms spoil sea views and should all be banned."', b: 'opinion' },
+    { t: '"Gene editing feels unnatural, so society ought to avoid it."', b: 'opinion' },
+    { t: '"Governments should fund clean water before space missions."', b: 'opinion' }
+  ]);
+
+  quiz($('#critQuiz'), [
+    qz('Ice cream sales and sunburn both peak in July. What is the best scientific explanation?', 'Hot, sunny weather is a confounding variable that causes both', ['Eating cold ice cream weakens skin against UV', 'Sunburn makes everyone crave vanilla cones'], 'Correlation does not prove causation — look for a hidden third factor!'),
+    qz('A researcher runs 10 tests of a supplement, gets 1 positive result by chance and publishes only that one. What is this called?', 'Cherry-picking (selective reporting)', ['Double-blind randomisation', 'Ecological validity'], 'Hiding negative results distorts the evidence base.'),
+    qz('People who sleep badly often scroll on their phones at 2 a.m. Why must we be careful blaming phones alone for poor sleep?', 'Reverse causation — being unable to sleep can cause phone use too', ['Phones emit no light at night', 'Sleep cannot be measured scientifically'], 'Always check whether the causal arrow could run in both directions.'),
+    qz('Which conclusion best demonstrates Fourth Level critical analysis (SCN 4-20b)?', 'Weighs peer-reviewed evidence alongside ethical, environmental and social trade-offs to justify a balanced stance', ['Repeats a single dramatic headline without checking the source', 'Lists personal opinions without any supporting data'], 'Informed arguments link reliable evidence to real-world implications.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

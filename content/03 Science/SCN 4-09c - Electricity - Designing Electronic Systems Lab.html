@@ -1,0 +1,1423 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing Electronic Systems Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#6741d9; --accent-soft:#f3f0ff; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#b197fc; --accent-soft:#25184d; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#b197fc; --accent-soft:#25184d; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#f3f0ff 0%,#b197fc 16%,#7950f2 44%,#5f3dc4 72%,#190d3b 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-65px;bottom:-60px;width:380px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.22;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.38rem;font-weight:800;color:var(--accent);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Truth tables & digital toggles */
+.tt{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0;background:var(--surface);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.tt th,.tt td{padding:7px 10px;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tt th{background:var(--surface-2);color:var(--ink-2);font-weight:800;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+.tt tr:last-child td{border-bottom:0}
+.tt tr.on td{background:var(--accent-soft);color:var(--accent);font-weight:800}
+.bit-btn{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:.92rem;display:inline-flex;align-items:center;gap:8px;transition:background .15s,border-color .15s}
+.bit-btn .pill{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 6px;border-radius:999px;font-size:.85rem;font-weight:800;background:var(--surface-2);color:var(--ink-2)}
+.bit-btn.hi{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.bit-btn.hi .pill{background:var(--good);color:#fff}
+.ds-row{margin:10px 0}
+.ds-row label{display:block;font-size:.84rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);margin-bottom:6px}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.25rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & digital violet-indigo Fourth Level accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+
+:root[data-theme="dark"] .btn.primary{color:#190d3b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#190d3b}}
+@media (max-width:440px){
+  .card{padding:15px}
+  .seg button{padding:7px 10px;font-size:.86rem}
+  .bit-btn{padding:7px 10px;font-size:.86rem}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Forces, electricity &amp; waves: electricity · Physics · Fourth Level</div>
+    <h1>Designing Electronic Systems</h1>
+    <p class="sub">Turn sensors into smart automatic circuits. Discover how an NPN transistor acts as an electronic switch at 0.7&nbsp;V, master NOT, AND and OR logic gates with live truth tables, trace signals through combined 2-gate circuits, and engineer complete Input → Process → Output solutions.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-09c</span>
+      <span class="chip"><b>0.7 V</b> transistor switch</span>
+      <span class="chip"><b>NOT · AND · OR</b> logic gates</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroLogic"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#transistor">1 · Transistors</a>
+    <a href="#gates">2 · Logic gates</a>
+    <a href="#combine">3 · Combining gates</a>
+    <a href="#design">4 · Design studio</a>
+    <a href="#sorter">5 · Gate sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 TRANSISTORS -->
+<section class="topic" id="transistor">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Transistors as electronic switches</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-09c</span><span class="tag">NPN transistor</span><span class="tag">Voltage divider</span></div>
+  <p class="lead">An <b>NPN transistor</b> is a tiny electronic switch with three legs — <b>Base (B)</b>, <b>Collector (C)</b> and <b>Emitter (E)</b> — and no moving parts. When the voltage between Base and Emitter (<b>V<sub>BE</sub></b>) reaches about <b>0.7&nbsp;V</b>, the transistor switches <b>ON</b> and lets current flow from Collector to Emitter through an LED or motor. Pairing an input sensor (such as an LDR) with a <b>variable resistor</b> in a voltage divider lets you fine-tune the exact light level that triggers the switch.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <span class="small muted"><b>Dark-activated switch circuit</b> — adjust daylight and sensitivity to see V<sub>BE</sub> cross 0.7&nbsp;V:</span>
+      <div class="seg" id="trOut" role="group" aria-label="Choose output device"></div>
+    </div>
+    <div class="grid2 even">
+      <div class="slider">
+        <div class="sl-head"><span>Light level on LDR</span><b id="trLightV"></b></div>
+        <input type="range" id="trLight" min="0" max="100" step="5" value="70">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Variable resistor sensitivity</span><b id="trSensV"></b></div>
+        <input type="range" id="trSens" min="10" max="100" step="5" value="50">
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="trSvg" viewBox="0 0 430 285" role="img" aria-label="Interactive NPN transistor voltage divider circuit"></svg>
+      <div class="info" id="trInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Why is the variable resistor needed?</b> Different places need the lamp to switch on at different light levels. Turning the variable resistor changes how the 5&nbsp;V supply is shared between it and the LDR, shifting the exact brightness where V<sub>BE</sub> crosses <b>0.7&nbsp;V</b>. Swapping the LDR to the top of the divider would make the circuit switch on in <i>bright light</i> instead of the dark!</div>
+  </div>
+</section>
+
+<!-- 2 LOGIC GATES -->
+<section class="topic" id="gates">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Digital logic gates (NOT, AND, OR)</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-09c</span><span class="tag">Digital 0 / 1</span><span class="tag">Truth tables</span></div>
+  <p class="lead">Digital electronic systems work with just two voltage states: <b>LOW (0)</b> (0&nbsp;V, OFF) and <b>HIGH (1)</b> (for example 5&nbsp;V, ON). <b>Logic gates</b> are tiny decision-making circuits that read digital inputs and produce a predictable digital output. Every gate’s behaviour is summarised in a <b>truth table</b> listing all possible input combinations.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="gtType" role="group" aria-label="Select logic gate"></div>
+      <div class="row" id="gtTogs"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="gtSvg" viewBox="0 0 420 215" role="img" aria-label="Interactive logic gate diagram"></svg>
+      <div class="info" id="gtInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — NOT has only ONE input!</b> Both <b>AND</b> and <b>OR</b> gates have two (or more) inputs, giving 4 rows in their truth table. A <b>NOT</b> gate (also called an <i>inverter</i>) only ever has <b>one input</b> and <b>2 rows</b>: it simply flips <code>0 → 1</code> and <code>1 → 0</code>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: transistors &amp; single logic gates</h3>
+    <div id="gtQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 COMBINING LOGIC GATES -->
+<section class="topic" id="combine">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Combining logic gates</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-09c</span><span class="tag">2-gate circuits</span><span class="tag">Signal tracing</span></div>
+  <p class="lead">One logic gate is often not enough for a real problem. Engineers link the output of one gate into the input of a second gate to build smart automatic control. To work out what a combined circuit does, trace each wire step by step from left to right — finding the intermediate signal <b>X</b> before working out the final output <b>Q</b>.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="cbCirc" role="group" aria-label="Choose combined circuit"></div>
+    </div>
+    <div class="row" id="cbTogs" style="margin-bottom:12px"></div>
+    <div class="grid2">
+      <svg class="scene" id="cbSvg" viewBox="0 0 450 230" role="img" aria-label="Interactive 2-gate electronic circuit simulator"></svg>
+      <div class="info" id="cbInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Exam tip — always label the middle wire X:</b> When completing a truth table for a 2-gate circuit, add an extra column for the intermediate wire (<b>X</b>) between the two gates. Work out <b>X</b> first, then use <b>X</b> and the other input to find the final output <b>Q</b>.</div>
+  </div>
+</section>
+
+<!-- 4 DESIGN STUDIO -->
+<section class="topic" id="design">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Design studio — solve a practical problem</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-09c</span><span class="tag">Input → Process → Output</span><span class="tag">Systems engineering</span></div>
+  <p class="lead">Every electronic system can be broken into three stages: an <b>Input</b> (sensor or switch that detects a change), a <b>Process</b> (transistor switch or logic gates that make the decision), and an <b>Output</b> (device that produces light, sound, heat or movement). Choose a real-life engineering brief below and select the right component for each stage.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="dsBrief" role="group" aria-label="Choose engineering brief"></div>
+      <span class="badge n" id="dsScore">0 / 4 briefs solved</span>
+    </div>
+    <div class="callout" id="dsBriefTxt" style="margin-bottom:14px"></div>
+    <div class="grid2">
+      <div>
+        <div class="ds-row">
+          <label>1 · Input device (sensor / switches)</label>
+          <div class="seg" id="dsIn" role="group" aria-label="Choose input"></div>
+        </div>
+        <div class="ds-row">
+          <label>2 · Process (transistor / logic gate)</label>
+          <div class="seg" id="dsProc" role="group" aria-label="Choose process"></div>
+        </div>
+        <div class="ds-row">
+          <label>3 · Output device</label>
+          <div class="seg" id="dsOut" role="group" aria-label="Choose output"></div>
+        </div>
+      </div>
+      <div>
+        <svg class="scene" id="dsSvg" viewBox="0 0 440 165" role="img" aria-label="Input Process Output system block diagram"></svg>
+        <div class="info" id="dsFb" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: combined gates &amp; system design</h3>
+    <div id="dsQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 SORTER -->
+<section class="topic" id="sorter">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Logic gate &amp; truth-table sorter</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-09c</span><span class="tag">NOT · AND · OR</span><span class="tag">Applications</span></div>
+  <p class="lead">Test how quickly you can match truth-table rules and real-world control scenarios to the right logic gate. Click a chip (or drag it) into the matching gate bucket, then press <b>Check</b>.</p>
+
+  <div class="card">
+    <h3>Sort the rules &amp; scenarios</h3>
+    <div id="gateSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: logic gates &amp; truth tables</h3>
+    <div id="srQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-09c. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-09c: <i>Using my knowledge of electronic components and switching devices, I can help to engineer an electronic system to provide a practical solution to a real-life situation.</i> · Benchmarks: NPN transistor as an electronic switch (~0.7&nbsp;V base–emitter threshold) with a voltage divider and variable resistor; digital HIGH (1) and LOW (0) signals; symbols and truth tables for NOT, AND and OR logic gates; combining gates and designing Input → Process → Output systems · Links: SCN 4-09a (resistance &amp; Ohm’s law), SCN 4-09b (electronic input and output devices).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); SQA Physics electronics and digital logic guidance. Circuit values are simplified to illustrate switching and logic principles clearly.</p>
+    <p>S2 / S3 Science · Forces, electricity &amp; waves · Physics · Fourth Level · Related pages: <a href="SCN 4-09b - Electricity - Electronic Input and Output Devices Lab.html" class="otherlink" data-file="SCN 4-09b - Electricity - Electronic Input and Output Devices Lab.html">Electronic Input and Output Devices</a> · <a href="SCN 4-09a - Electricity - Resistance Lab.html" class="otherlink" data-file="SCN 4-09a - Electricity - Resistance Lab.html">Resistance</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "logic4", "name": "S2/S3 Designing Electronic Systems Lab", "file": "logic4-progress.json", "topic": "transistors, logic gates and electronic systems", "emoji": "🤖", "links": {}};
+
+const FLASHCARDS = [
+  ['Transistors', 'What does an NPN transistor do in an electronic circuit?', 'It acts as an electronic switch (with no moving parts) controlled by a small input voltage at its Base.'],
+  ['Transistors', 'Name the three terminals (legs) of an NPN transistor.', 'Base (B), Collector (C) and Emitter (E).'],
+  ['Transistors', 'At roughly what Base–Emitter voltage (V_BE) does a silicon NPN transistor switch ON?', 'About 0.7 V.'],
+  ['Transistors', 'How can you remember which way the Emitter arrow points on an NPN transistor symbol?', 'NPN = "Not Pointing iN" — the arrow on the Emitter points outwards.'],
+  ['Transistors', 'Why is a variable resistor paired with an LDR in a transistor switching circuit?', 'Together they form a voltage divider; adjusting the variable resistor sets the exact light level (sensitivity) where V_BE reaches 0.7 V.'],
+  ['Transistors', 'In a dark-activated street lamp, where in the voltage divider should the LDR be placed?', 'At the bottom (connected between the Base and 0 V), so when darkness raises its resistance, V_BE rises above 0.7 V and switches the transistor ON.'],
+  ['Logic gates', 'What do digital logic levels 1 and 0 represent?', '1 = HIGH voltage (ON, e.g. 5 V); 0 = LOW voltage (OFF, 0 V).'],
+  ['Logic gates', 'What is another name for a NOT gate, and how many inputs does it have?', 'An inverter — it has only ONE input.'],
+  ['Logic gates', 'Describe the standard circuit symbol for a NOT gate.', 'A triangle pointing right with a small circle (inversion bubble) at its tip.'],
+  ['Logic gates', 'Describe the standard circuit symbol for an AND gate.', 'A flat straight back edge with a smoothly rounded D-shaped nose.'],
+  ['Logic gates', 'Describe the standard circuit symbol for an OR gate.', 'A curved (concave) back edge and a pointed, curved nose.'],
+  ['Logic gates', 'Why are logic gates useful in everyday electronics?', 'They combine digital signals from sensors and switches to make fast, reliable automatic decisions.'],
+  ['Truth tables', 'Write the rule for a NOT gate.', 'The output is always the opposite of the input: 0 → 1 and 1 → 0.'],
+  ['Truth tables', 'Write the rule for a 2-input AND gate.', 'The output is 1 ONLY when both input A AND input B are 1; otherwise the output is 0.'],
+  ['Truth tables', 'Write the rule for a 2-input OR gate.', 'The output is 1 when input A OR input B (or both) is 1; it is 0 only when both inputs are 0.'],
+  ['Truth tables', 'How many rows are in a 1-input NOT gate truth table versus a 2-input AND or OR truth table?', '2 rows for a 1-input NOT gate; 4 rows for a 2-input AND or OR gate.'],
+  ['Truth tables', 'For inputs A = 1 and B = 0, what is the output of an AND gate and an OR gate?', 'AND gate outputs 0; OR gate outputs 1.'],
+  ['Combined gates', 'What does the combined circuit NOT(Light) AND Motion do?', 'It turns on a porch or security light only when it is dark (Light = 0) AND motion is detected (Motion = 1).'],
+  ['Combined gates', 'What does the combined circuit NOT(Warm) AND Master Switch do?', 'It runs a greenhouse heater only when the greenhouse is cold (Warm = 0) AND the master switch is ON (1).'],
+  ['Combined gates', 'Why should you add an intermediate column X when tracing a 2-gate circuit?', 'Finding the output of the first gate (X) makes it easy and error-free to work out the final output of the second gate.'],
+  ['Combined gates', 'If Light = 1 and Motion = 1 in a porch light circuit [NOT(Light) AND Motion], is the light ON or OFF?', 'OFF (0): NOT(1) = 0, and 0 AND 1 = 0 — it saves energy in daylight.'],
+  ['System design', 'What are the three main blocks of any electronic system?', 'Input → Process → Output.'],
+  ['System design', 'Give three examples of electronic input devices.', 'LDR (light), thermistor (temperature), moisture sensor, microphone, or push switch.'],
+  ['System design', 'Give three examples of electronic output devices.', 'LED / lamp, buzzer / loudspeaker, electric motor, or heating element.'],
+  ['System design', 'Why does a two-hand factory safety press use an AND gate?', 'The motor can run only when BOTH the left AND right switches are pressed at once, keeping both hands clear of the machinery.'],
+  ['System design', 'Why does a dual-sensor flood alarm (basement OR roof sensor) use an OR gate?', 'So the warning buzzer sounds if EITHER sensor (or both) detects water.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Transistors as electronic switches', x: `An [[NPN transistor|LDR|LED|buzzer]] acts as an electronic switch with no moving parts. Its three terminals are the Base, Collector and [[Emitter|Anode|Cathode|Filament]]. The transistor switches ON when the Base–Emitter voltage reaches about [[0.7 V|7.0 V|0.07 V|12 V]]. Pairing an LDR with a [[variable resistor|loudspeaker|motor|capacitor]] creates a voltage divider whose trigger sensitivity can be adjusted. When it gets dark, the LDR’s resistance increases, causing the Base voltage to [[rise|drop to zero|reverse|disappear]] and turn the lamp on.` },
+  { h: 'Digital signals & logic gates', x: `Digital circuits use two voltage levels: HIGH is written as [[1|2|5|10]] and LOW is written as [[0|-1|0.7|9]]. A [[NOT|AND|OR|voltage]] gate is also called an inverter and has only [[one|two|three|four]] input. A gate with a flat back and a rounded D-shaped front is an [[AND|OR|NOT|LDR]] gate.` },
+  { h: 'Truth tables', x: `A [[truth table|circuit diagram|bar chart|voltmeter]] lists every possible input combination and its output. For a NOT gate, an input of 1 gives an output of [[0|1|0.7|2]]. An AND gate outputs 1 only when [[both inputs|neither input|only input A|at least zero inputs]] are 1. An OR gate outputs 0 only when both inputs are [[0|1|HIGH|opposite]]. If input A is 1 and input B is 0, an OR gate gives [[1|0|0.5|OFF]].` },
+  { h: 'Combining logic gates', x: `An automatic porch light uses a [[NOT|OR|heater|motor]] gate on the light sensor so it outputs 1 in the dark, followed by an [[AND|NOT|LED|thermistor]] gate with a motion sensor. If Light is 1 (bright) and Motion is 1, the porch light stays [[OFF (0)|ON (1)|flashing|short-circuited]]. A greenhouse heater using NOT(Warm) AND Master Switch turns ON only when Warm is [[0|1|2|HIGH]] and the Master Switch is 1. Labelling the middle wire [[X|V|Ω|A]] helps you trace 2-gate circuits without mistakes.` },
+  { h: 'Engineering electronic systems', x: `Every electronic system follows the pattern [[Input → Process → Output|Output → Input → Process|Battery → Wire → Switch|Light → Heat → Sound]]. Sensors such as LDRs, thermistors and moisture probes belong in the [[Input|Process|Output|Power]] stage. Logic gates and transistors belong in the [[Process|Input|Output|Sensor]] stage. A two-hand factory press uses an [[AND|OR|NOT|LDR]] gate so the operator must press both switches at once. A basement-or-roof water leak alarm uses an [[OR|AND|NOT|transistor]] gate so either sensor triggers the buzzer.` }
+];
+
+const PAGE_CHECK = [
+  ['I can explain how an NPN transistor acts as an electronic switch that turns ON at roughly 0.7 V.', 'SCN 4-09c'],
+  ['I can explain how a voltage divider with a sensor and variable resistor adjusts when a transistor switches ON.', 'SCN 4-09c'],
+  ['I can explain what digital HIGH (1) and LOW (0) signals mean in electronic circuits.', 'SCN 4-09c'],
+  ['I can recognise and draw the standard symbols for NOT, AND and OR logic gates.', 'SCN 4-09c'],
+  ['I can state and use the truth tables for NOT, AND and OR logic gates.', 'SCN 4-09c'],
+  ['I can trace digital signals (0 and 1) through combined 2-gate circuits to find the final output.', 'SCN 4-09c'],
+  ['I can design an Input → Process → Output electronic system to solve a practical real-life problem.', 'SCN 4-09c'],
+  ['I can test and evaluate whether a chosen sensor, switching device and output meet a design brief.', 'SCN 4-09c']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: glowing logic gate & pulsing 0/1 traces ---------- */
+(() => {
+  const g = $('#heroLogic'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000;
+    const p1 = (s * 0.45) % 1, p2 = (s * 0.45 + 0.5) % 1, p3 = (s * 0.65) % 1;
+    const glow = 0.55 + 0.35 * Math.sin(s * 2.4);
+    let h = `<defs><radialGradient id="lgHalo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#69db7c" stop-opacity="${(glow * .65).toFixed(2)}"/><stop offset="100%" stop-color="#69db7c" stop-opacity="0"/></radialGradient></defs>`;
+    // Subtle PCB grid lines
+    h += `<g stroke="#ffffff" stroke-opacity=".12" stroke-width="1.5" fill="none">
+      <path d="M55,115 H135 V165 H182"/>
+      <path d="M40,265 H120 V225 H182"/>
+      <path d="M276,195 H360"/>
+      <path d="M135,115 V65 H235"/>
+      <path d="M120,265 V320 H255"/>
+    </g>`;
+    // Main active traces
+    h += `<path d="M68,165 H182" stroke="#d0bfff" stroke-width="4" stroke-linecap="round"/>`;
+    h += `<path d="M68,225 H182" stroke="#b197fc" stroke-width="4" stroke-linecap="round"/>`;
+    h += `<path d="M276,195 H345" stroke="#69db7c" stroke-width="5" stroke-linecap="round"/>`;
+    // Pulsing signal nodes along traces
+    const x1 = 74 + p1 * 102, x2 = 74 + p2 * 102, x3 = 282 + p3 * 58;
+    h += `<circle cx="${x1.toFixed(1)}" cy="165" r="5" fill="#fff"/>`;
+    h += `<circle cx="${x2.toFixed(1)}" cy="225" r="5" fill="#e5dbff"/>`;
+    h += `<circle cx="${x3.toFixed(1)}" cy="195" r="5.5" fill="#b2f2bb"/>`;
+    // Floating 0 / 1 bit badges
+    h += `<g font-size="13" font-weight="800" font-family="ui-monospace,SFMono-Regular,monospace">
+      <rect x="64" y="132" width="24" height="22" rx="6" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.4)"/>
+      <text x="76" y="148" text-anchor="middle" fill="#fff">1</text>
+      <rect x="64" y="236" width="24" height="22" rx="6" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.4)"/>
+      <text x="76" y="252" text-anchor="middle" fill="#d0bfff">${Math.floor(s) % 2 ? '1' : '0'}</text>
+      <rect x="302" y="158" width="26" height="24" rx="7" fill="rgba(105,219,124,.28)" stroke="#69db7c"/>
+      <text x="315" y="175" text-anchor="middle" fill="#fff">1</text>
+    </g>`;
+    // Glowing AND gate body
+    h += `<path d="M180,145 L228,145 A50,50 0 0 1 228,245 L180,245 Z" fill="rgba(25,13,59,.72)" stroke="#e5dbff" stroke-width="4" stroke-linejoin="round"/>`;
+    h += `<text x="220" y="201" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" letter-spacing="1">AND</text>`;
+    // Glowing output LED node
+    h += `<circle cx="348" cy="195" r="34" fill="url(#lgHalo)"/>`;
+    h += `<circle cx="348" cy="195" r="12" fill="#69db7c" stroke="#fff" stroke-width="2.5"/>`;
+    // Mini NOT gate decorative glyph above
+    h += `<g transform="translate(222,74)" opacity=".65">
+      <polygon points="0,0 38,20 0,40" fill="rgba(25,13,59,.55)" stroke="#d0bfff" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="44" cy="20" r="5" fill="rgba(25,13,59,.55)" stroke="#d0bfff" stroke-width="2.5"/>
+    </g>`;
+    g.innerHTML = `<g transform="translate(4,6)">${h}</g>`;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. NPN Transistor switch simulator ---------- */
+(() => {
+  const slLight = $('#trLight'), slSens = $('#trSens'), svg = $('#trSvg');
+  let outType = 0; // 0 = LED lamp, 1 = Motor
+
+  const draw = () => {
+    const L = +slLight.value, S = +slSens.value;
+    $('#trLightV').textContent = L + '% ' + (L <= 25 ? '(dark)' : L <= 60 ? '(dusk)' : '(bright)');
+    $('#trSensV').textContent = S + '%';
+
+    // Realistic LDR + variable resistor voltage divider (5 V supply)
+    const rLdr = 0.3 + 45 * Math.pow(1 - L / 100, 2.6); // kΩ (45.3 kΩ dark → 0.3 kΩ bright)
+    const rVar = 62 - 0.56 * S; // kΩ (56.4 kΩ low sens → 6.0 kΩ high sens)
+    const vDiv = 5.0 * (rLdr / (rVar + rLdr));
+    const on = vDiv >= 0.7;
+    const vDisp = on ? Math.min(vDiv, 0.72) : vDiv;
+
+    const hiC = CL.good, loC = CL['ink-2'], acc = CL.accent;
+    const wireCol = on ? hiC : loC;
+    const darkSky = L <= 30;
+
+    let h = `<rect width="430" height="285" fill="${CL['surface-2']}"/>`;
+
+    // +5 V and 0 V supply rails
+    h += `<line x1="36" y1="26" x2="310" y2="26" stroke="${CL.bad}" stroke-width="3"/>`;
+    h += `<text x="30" y="30" text-anchor="end" font-size="11.5" font-weight="800" fill="${CL.bad}">+5 V</text>`;
+    h += `<line x1="36" y1="252" x2="310" y2="252" stroke="${CL.ink}" stroke-width="3"/>`;
+    h += `<text x="30" y="256" text-anchor="end" font-size="11.5" font-weight="800" fill="${CL.ink}">0 V</text>`;
+
+    // Voltage divider branch (x = 96)
+    h += `<line x1="96" y1="26" x2="96" y2="52" stroke="${CL.bad}" stroke-width="2.5"/>`;
+    // Variable resistor
+    h += `<rect x="84" y="52" width="24" height="54" rx="4" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2.2"/>`;
+    h += arrow(74, 96, 118, 60, 2, acc, .95);
+    h += `<text x="122" y="74" font-size="10.5" font-weight="700" fill="${CL.ink}">R<tspan baseline-shift="sub" font-size="8">var</tspan></text>`;
+    h += `<text x="122" y="88" font-size="10" fill="${CL['ink-2']}">${rVar.toFixed(1)} kΩ</text>`;
+
+    // Middle divider wire + junction to Base
+    h += `<line x1="96" y1="106" x2="96" y2="164" stroke="${on ? hiC : acc}" stroke-width="2.8"/>`;
+    h += `<circle cx="96" cy="138" r="4.5" fill="${on ? hiC : acc}"/>`;
+
+    // LDR (bottom of divider)
+    h += `<circle cx="96" cy="192" r="26" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="2"/>`;
+    h += `<rect x="86" y="170" width="20" height="44" rx="3" fill="${CL['surface-2']}" stroke="${CL.ink}" stroke-width="2"/>`;
+    // Light rays hitting LDR (scaled by brightness L)
+    const rayOp = (0.15 + 0.85 * (L / 100)).toFixed(2);
+    h += arrow(42, 168, 67, 183, 2.2, '#f59f00', rayOp);
+    h += arrow(42, 184, 67, 199, 2.2, '#f59f00', rayOp);
+    h += `<text x="52" y="158" text-anchor="middle" font-size="10" font-weight="700" fill="#d97706">${darkSky ? '🌙 Dark' : '☀️ Light'}</text>`;
+    h += `<text x="128" y="188" font-size="10.5" font-weight="700" fill="${CL.ink}">LDR</text>`;
+    h += `<text x="128" y="202" font-size="10" fill="${CL['ink-2']}">${rLdr.toFixed(1)} kΩ</text>`;
+    h += `<line x1="96" y1="218" x2="96" y2="252" stroke="${CL.ink}" stroke-width="2.5"/>`;
+
+    // Base wire + protective base resistor
+    h += `<line x1="96" y1="138" x2="146" y2="138" stroke="${on ? hiC : acc}" stroke-width="2.8"/>`;
+    h += `<rect x="146" y="130" width="38" height="16" rx="3" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="1.8"/>`;
+    h += `<text x="165" y="124" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">R<tspan baseline-shift="sub" font-size="7.5">B</tspan></text>`;
+    h += `<line x1="184" y1="138" x2="224" y2="138" stroke="${on ? hiC : acc}" stroke-width="2.8"/>`;
+
+    // NPN Transistor symbol (centred at x=236, y=138)
+    h += `<circle cx="240" cy="138" r="28" fill="${on ? CL.good + '22' : CL.surface}" stroke="${on ? hiC : CL.ink}" stroke-width="${on ? 2.8 : 2.2}"/>`;
+    h += `<line x1="224" y1="119" x2="224" y2="157" stroke="${CL.ink}" stroke-width="3.5"/>`; // Base bar
+    h += `<line x1="224" y1="129" x2="254" y2="112" stroke="${CL.ink}" stroke-width="2.5"/>`; // Collector leg
+    h += `<line x1="224" y1="147" x2="254" y2="164" stroke="${CL.ink}" stroke-width="2.5"/>`; // Emitter leg
+    // Outward NPN arrow on Emitter
+    h += `<polygon points="252,163 239,161 244,152" fill="${on ? hiC : CL.ink}"/>`;
+    h += `<text x="206" y="133" font-size="10.5" font-weight="800" fill="${acc}">B</text>`;
+    h += `<text x="266" y="114" font-size="10.5" font-weight="800" fill="${CL.ink}">C</text>`;
+    h += `<text x="266" y="170" font-size="10.5" font-weight="800" fill="${CL.ink}">E</text>`;
+    h += `<text x="240" y="182" text-anchor="middle" font-size="10" font-weight="700" fill="${on ? hiC : CL['ink-2']}">NPN ${on ? 'ON' : 'OFF'}</text>`;
+
+    // Collector → Output device → +5V & Emitter → 0V
+    h += `<line x1="254" y1="112" x2="254" y2="96" stroke="${wireCol}" stroke-width="${on ? 3.2 : 2.4}"/>`;
+    h += `<line x1="254" y1="26" x2="254" y2="42" stroke="${on ? hiC : CL.bad}" stroke-width="${on ? 3.2 : 2.4}"/>`;
+    h += `<line x1="254" y1="164" x2="254" y2="252" stroke="${wireCol}" stroke-width="${on ? 3.2 : 2.4}"/>`;
+
+    if (outType === 0) {
+      // Protective resistor + LED
+      h += `<rect x="246" y="42" width="16" height="22" rx="3" fill="${CL.surface}" stroke="${CL.ink}" stroke-width="1.8"/>`;
+      h += `<line x1="254" y1="64" x2="254" y2="72" stroke="${wireCol}" stroke-width="2.4"/>`;
+      if (on) h += `<circle cx="254" cy="84" r="22" fill="#ffd43b" opacity=".45"/>`;
+      h += `<polygon points="242,72 266,72 254,94" fill="${on ? '#fcc419' : CL.surface}" stroke="${CL.ink}" stroke-width="2"/>`;
+      h += `<line x1="242" y1="94" x2="266" y2="94" stroke="${CL.ink}" stroke-width="2.4"/>`;
+      if (on) {
+        h += arrow(270, 74, 290, 62, 2, '#f59f00');
+        h += arrow(272, 86, 292, 76, 2, '#f59f00');
+      }
+      h += `<text x="275" y="96" font-size="10.5" font-weight="800" fill="${on ? hiC : CL['ink-2']}">LED ${on ? 'ON' : 'OFF'}</text>`;
+    } else {
+      // Motor
+      if (on) h += `<circle cx="254" cy="69" r="24" fill="${hiC}" opacity=".2"/>`;
+      h += `<circle cx="254" cy="69" r="18" fill="${CL.surface}" stroke="${on ? hiC : CL.ink}" stroke-width="2.4"/>`;
+      h += `<text x="254" y="75" text-anchor="middle" font-size="16" font-weight="800" fill="${on ? hiC : CL.ink}">M</text>`;
+      if (on) h += `<path d="M276,56 A18,18 0 0 1 278,82" fill="none" stroke="${hiC}" stroke-width="2.2" stroke-dasharray="4 3"/>`;
+      h += `<text x="284" y="73" font-size="10.5" font-weight="800" fill="${on ? hiC : CL['ink-2']}">${on ? 'Spinning' : 'Stopped'}</text>`;
+    }
+
+    // Current arrow on Collector–Emitter path when ON
+    if (on) h += arrow(254, 194, 254, 228, 2.8, hiC);
+
+    // Live V_BE threshold meter on right (x = 342..412)
+    h += `<rect x="330" y="22" width="88" height="242" rx="10" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.5"/>`;
+    h += `<text x="374" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">Base V<tspan baseline-shift="sub" font-size="8">BE</tspan></text>`;
+    const barTop = 58, barH = 152, maxV = 3.0;
+    const fillH = clamp(vDiv / maxV, 0, 1) * barH;
+    const threshY = barTop + barH - (0.7 / maxV) * barH;
+    h += `<rect x="356" y="${barTop}" width="36" height="${barH}" rx="6" fill="${CL['surface-2']}" stroke="${CL.line}"/>`;
+    h += `<rect x="356" y="${(barTop + barH - fillH).toFixed(1)}" width="36" height="${fillH.toFixed(1)}" rx="5" fill="${on ? hiC : acc}"/>`;
+    // 0.7 V threshold line
+    h += `<line x1="340" y1="${threshY.toFixed(1)}" x2="408" y2="${threshY.toFixed(1)}" stroke="${CL.warn}" stroke-width="2.4" stroke-dasharray="4 3"/>`;
+    h += `<text x="374" y="${(threshY - 5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${CL.warn}">0.7 V ON</text>`;
+    h += `<text x="374" y="232" text-anchor="middle" font-size="13" font-weight="800" fill="${on ? hiC : CL.ink}">${vDiv.toFixed(2)} V</text>`;
+    h += `<text x="374" y="250" text-anchor="middle" font-size="10" font-weight="700" fill="${on ? hiC : CL['ink-2']}">${on ? 'SWITCH ON' : 'SWITCH OFF'}</text>`;
+
+    // Caption
+    h += `<text x="172" y="274" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Divider drives Base → Collector–Emitter switches ${outType === 0 ? 'LED' : 'Motor'}</text>`;
+    svg.innerHTML = h;
+
+    const statusBadge = on ? `<span class="badge g">Transistor ON (${outType === 0 ? 'LED lit' : 'Motor running'})</span>` : `<span class="badge b">Transistor OFF (${outType === 0 ? 'LED dark' : 'Motor stopped'})</span>`;
+    $('#trInfo').innerHTML = `<h3>${statusBadge}</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${vDiv.toFixed(2)} V</div><div class="l">Divider voltage (V<sub>BE</sub>)</div></div>
+        <div class="stat"><div class="n">${rLdr.toFixed(1)} kΩ</div><div class="l">LDR resistance</div></div>
+        <div class="stat"><div class="n">0.70 V</div><div class="l">Switch-ON threshold</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em">${on
+        ? `Because the divider voltage (<b>${vDiv.toFixed(2)}&nbsp;V</b>) is at or above <b>0.70&nbsp;V</b>, base current flows (clamping the actual B–E junction near ${vDisp.toFixed(2)}&nbsp;V). This switches the Collector–Emitter path <b>ON</b> so the ${outType === 0 ? 'LED lights up' : 'motor spins'}.`
+        : `Because the divider voltage (<b>${vDiv.toFixed(2)}&nbsp;V</b>) is below <b>0.70&nbsp;V</b>, the NPN transistor stays <b>OFF</b> and blocks current in the Collector–Emitter circuit.`}</p>
+      <p class="small muted" style="margin:0">Try sliding <b>Light level</b> down to make it dark (LDR resistance shoots up!), or raise <b>Sensitivity</b> so it triggers earlier at dusk.</p>`;
+  };
+
+  segOpts('#trOut', ['💡 LED lamp', '⚙️ Electric motor'], 0, i => { outType = i; draw(); });
+  slLight.addEventListener('input', draw);
+  slSens.addEventListener('input', draw);
+  onTheme(draw);
+})();
+
+/* ---------- 2. Digital logic gates workbench (NOT, AND, OR) ---------- */
+(() => {
+  const GATES = [
+    {
+      name: 'NOT gate', inputs: 1,
+      rule: 'Inverts the single input: outputs <b>1</b> when A is <b>0</b>, and outputs <b>0</b> when A is <b>1</b>.',
+      fn: a => a ? 0 : 1,
+      rows: [[0, 1], [1, 0]]
+    },
+    {
+      name: 'AND gate', inputs: 2,
+      rule: 'Outputs <b>1</b> <i>only</i> when <b>both</b> A and B are <b>1</b>. If either input is 0, the output is 0.',
+      fn: (a, b) => (a && b) ? 1 : 0,
+      rows: [[0, 0, 0], [0, 1, 0], [1, 0, 0], [1, 1, 1]]
+    },
+    {
+      name: 'OR gate', inputs: 2,
+      rule: 'Outputs <b>1</b> when <b>either</b> A or B (or both) is <b>1</b>. Outputs 0 only when both are 0.',
+      fn: (a, b) => (a || b) ? 1 : 0,
+      rows: [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]]
+    }
+  ];
+
+  let gIdx = 0, inA = 0, inB = 0;
+  const svg = $('#gtSvg');
+
+  const drawToggles = () => {
+    const g = GATES[gIdx];
+    let html = `<button type="button" class="bit-btn ${inA ? 'hi' : ''}" data-in="A">Input A <span class="pill">${inA}</span></button>`;
+    if (g.inputs === 2) {
+      html += `<button type="button" class="bit-btn ${inB ? 'hi' : ''}" data-in="B">Input B <span class="pill">${inB}</span></button>`;
+    } else {
+      html += `<span class="small muted">NOT has only 1 input</span>`;
+    }
+    $('#gtTogs').innerHTML = html;
+  };
+
+  const draw = () => {
+    drawToggles();
+    const g = GATES[gIdx];
+    const out = g.fn(inA, inB);
+    const col = v => v ? CL.good : CL['ink-2'];
+    const sw = v => v ? 4.5 : 3;
+    const op = v => v ? 1 : 0.45;
+
+    let h = `<rect width="420" height="215" fill="${CL['surface-2']}"/>`;
+
+    // Input wires & clickable pads
+    if (g.inputs === 1) {
+      h += `<line x1="76" y1="108" x2="162" y2="108" stroke="${col(inA)}" stroke-width="${sw(inA)}" opacity="${op(inA)}"/>`;
+      h += `<g class="gtPad" data-in="A" style="cursor:pointer" role="button" tabindex="0" aria-label="Toggle input A">
+        <rect x="24" y="88" width="54" height="40" rx="10" fill="${inA ? CL.good : CL.surface}" stroke="${inA ? CL.good : CL.line}" stroke-width="2"/>
+        <text x="51" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="${inA ? '#fff' : CL['ink-2']}">A</text>
+        <text x="51" y="121" text-anchor="middle" font-size="14" font-weight="800" fill="${inA ? '#fff' : CL.ink}">${inA}</text>
+      </g>`;
+    } else {
+      h += `<line x1="76" y1="84" x2="168" y2="84" stroke="${col(inA)}" stroke-width="${sw(inA)}" opacity="${op(inA)}"/>`;
+      h += `<line x1="76" y1="132" x2="168" y2="132" stroke="${col(inB)}" stroke-width="${sw(inB)}" opacity="${op(inB)}"/>`;
+      h += `<g class="gtPad" data-in="A" style="cursor:pointer" role="button" tabindex="0" aria-label="Toggle input A">
+        <rect x="24" y="64" width="54" height="40" rx="10" fill="${inA ? CL.good : CL.surface}" stroke="${inA ? CL.good : CL.line}" stroke-width="2"/>
+        <text x="51" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="${inA ? '#fff' : CL['ink-2']}">A</text>
+        <text x="51" y="97" text-anchor="middle" font-size="14" font-weight="800" fill="${inA ? '#fff' : CL.ink}">${inA}</text>
+      </g>`;
+      h += `<g class="gtPad" data-in="B" style="cursor:pointer" role="button" tabindex="0" aria-label="Toggle input B">
+        <rect x="24" y="112" width="54" height="40" rx="10" fill="${inB ? CL.good : CL.surface}" stroke="${inB ? CL.good : CL.line}" stroke-width="2"/>
+        <text x="51" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="${inB ? '#fff' : CL['ink-2']}">B</text>
+        <text x="51" y="145" text-anchor="middle" font-size="14" font-weight="800" fill="${inB ? '#fff' : CL.ink}">${inB}</text>
+      </g>`;
+    }
+
+    // Output wire
+    const outX = gIdx === 0 ? 256 : 254;
+    h += `<line x1="${outX}" y1="108" x2="342" y2="108" stroke="${col(out)}" stroke-width="${sw(out)}" opacity="${op(out)}"/>`;
+
+    // Gate symbol
+    if (gIdx === 0) {
+      // NOT gate
+      h += `<polygon points="162,68 238,108 162,148" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="3.2" stroke-linejoin="round"/>`;
+      h += `<circle cx="247" cy="108" r="8.5" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="3.2"/>`;
+      h += `<text x="190" y="113" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.ink}">NOT</text>`;
+    } else if (gIdx === 1) {
+      // AND gate
+      h += `<path d="M162,64 L210,64 A44,44 0 0 1 210,152 L162,152 Z" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="3.2" stroke-linejoin="round"/>`;
+      h += `<text x="202" y="113" text-anchor="middle" font-size="15" font-weight="800" fill="${CL.ink}">AND</text>`;
+    } else {
+      // OR gate
+      h += `<path d="M158,64 Q186,108 158,152 L200,152 Q234,152 256,108 Q234,64 200,64 Z" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="3.2" stroke-linejoin="round"/>`;
+      h += `<text x="204" y="113" text-anchor="middle" font-size="15" font-weight="800" fill="${CL.ink}">OR</text>`;
+    }
+
+    // Output lamp / badge
+    if (out) h += `<circle cx="364" cy="108" r="30" fill="${CL.good}" opacity=".25"/>`;
+    h += `<circle cx="364" cy="108" r="22" fill="${out ? CL.good : CL.surface}" stroke="${out ? CL.good : CL.line}" stroke-width="2.5"/>`;
+    h += `<text x="364" y="104" text-anchor="middle" font-size="10" font-weight="800" fill="${out ? '#fff' : CL['ink-2']}">OUT</text>`;
+    h += `<text x="364" y="120" text-anchor="middle" font-size="15" font-weight="800" fill="${out ? '#fff' : CL.ink}">${out}</text>`;
+
+    h += `<text x="210" y="196" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Click Input pads (or buttons above) to test every row of the truth table</text>`;
+    svg.innerHTML = h;
+
+    // Truth table HTML
+    const head = g.inputs === 1 ? '<tr><th>Input A</th><th>Output Q</th></tr>' : '<tr><th>Input A</th><th>Input B</th><th>Output Q</th></tr>';
+    const body = g.rows.map(r => {
+      const match = g.inputs === 1 ? (r[0] === inA) : (r[0] === inA && r[1] === inB);
+      return `<tr class="${match ? 'on' : ''}">${r.map(v => `<td>${v}</td>`).join('')}</tr>`;
+    }).join('');
+    $('#gtInfo').innerHTML = `<h3>${g.name} · <span class="badge ${out ? 'g' : 'b'}">Output = ${out} (${out ? 'HIGH' : 'LOW'})</span></h3>
+      <p class="small" style="margin:0 0 .6em">${g.rule}</p>
+      <table class="tt" aria-label="${g.name} truth table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  };
+
+  segOpts('#gtType', ['NOT gate', 'AND gate', 'OR gate'], 0, i => { gIdx = i; draw(); });
+  const flip = which => { if (which === 'A') inA = inA ? 0 : 1; else if (which === 'B' && GATES[gIdx].inputs === 2) inB = inB ? 0 : 1; draw(); };
+  $('#gtTogs').addEventListener('click', e => { const b = e.target.closest('[data-in]'); if (b) flip(b.dataset.in); });
+  svg.addEventListener('click', e => { const p = e.target.closest('.gtPad'); if (p) flip(p.dataset.in); });
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const p = e.target.closest('.gtPad'); if (p) { e.preventDefault(); flip(p.dataset.in); } } });
+  onTheme(draw);
+
+  quiz($('#gtQuiz'), [
+    qz('At roughly what Base–Emitter voltage does a silicon NPN transistor switch ON?', '0.7 V', ['7.0 V', '0.07 V'], 'Once V_BE reaches ~0.7 V, base current flows and switches Collector–Emitter ON.'),
+    qz('In a dark-activated lamp circuit, why is a variable resistor connected in series with the LDR?', 'To adjust the exact light level where the transistor switches ON', ['To power the LED directly without a battery', 'To turn AC mains into DC'], 'Changing the variable resistor alters the voltage divider share across the LDR.'),
+    qz('Which logic gate has ONLY ONE input?', 'NOT gate', ['AND gate', 'OR gate'], 'A NOT gate (inverter) always has a single input and simply reverses 0 ↔ 1.'),
+    qz('If Input A = 1 and Input B = 0, what is the output of an AND gate?', '0 (LOW)', ['1 (HIGH)', '0.7 V'], 'An AND gate outputs 1 only when BOTH inputs are 1.')
+  ]);
+})();
+
+/* ---------- 3. Combining logic gates simulator ---------- */
+(() => {
+  const CIRCUITS = [
+    {
+      name: '🌙 Automatic porch light',
+      formula: 'NOT(Light) AND Motion',
+      topo: 'not-and',
+      s1: { lbl: 'Light sensor', lo: '0 (Dark)', hi: '1 (Bright)' },
+      s2: { lbl: 'Motion (PIR)', lo: '0 (Still)', hi: '1 (Person)' },
+      midLbl: 'X (Dark)',
+      outLbl: 'Porch light',
+      outOn: '💡 Light ON', outOff: 'Light OFF',
+      init: [0, 1, 1],
+      why: 'The porch light only wastes electricity if it comes on in daylight. The NOT gate flips Light = 0 (dark) into X = 1, and the AND gate requires BOTH darkness AND motion.'
+    },
+    {
+      name: '🧊 Freezer alarm',
+      formula: 'Door Open OR Warm',
+      topo: 'or-and',
+      s1: { lbl: 'Door Open', lo: '0 (Closed)', hi: '1 (Open)' },
+      s2: { lbl: 'Temp: Warm', lo: '0 (Frozen)', hi: '1 (Too warm)' },
+      s3: { lbl: 'Alarm Armed', lo: '0 (Muted)', hi: '1 (Armed)' },
+      midLbl: 'X (Fault)',
+      outLbl: 'Freezer alarm',
+      outOn: '🔊 Alarm ON', outOff: 'Alarm silent',
+      init: [1, 0, 1],
+      why: 'The OR gate raises a fault signal X = 1 if EITHER the door is left open OR the freezer warms up (or both). Passing X through the AND gate with Alarm Armed lets staff silence it while restocking.'
+    },
+    {
+      name: '🌱 Greenhouse heater',
+      formula: 'NOT(Warm) AND Master Switch',
+      topo: 'not-and',
+      s1: { lbl: 'Temp: Warm', lo: '0 (Cold)', hi: '1 (Warm)' },
+      s2: { lbl: 'Master Switch', lo: '0 (OFF)', hi: '1 (ON)' },
+      midLbl: 'X (Cold)',
+      outLbl: 'Heater',
+      outOn: '🔥 Heater ON', outOff: 'Heater OFF',
+      init: [0, 1, 1],
+      why: 'The NOT gate turns Warm = 0 (cold) into X = 1. The AND gate turns the heater ON only when it is cold AND the gardener has switched the Master Switch ON.'
+    }
+  ];
+
+  let cIdx = 0, vals = [...CIRCUITS[0].init];
+  const svg = $('#cbSvg');
+
+  const draw = () => {
+    const c = CIRCUITS[cIdx];
+    const [a, b, m] = vals;
+    const col = v => v ? CL.good : CL['ink-2'];
+    const sw = v => v ? 4.2 : 2.8;
+    const op = v => v ? 1 : 0.45;
+
+    // Render toggle buttons
+    const mkBtn = (idx, s, v) => `<button type="button" class="bit-btn ${v ? 'hi' : ''}" data-s="${idx}">${s.lbl}: ${v ? s.hi : s.lo} <span class="pill">${v}</span></button>`;
+    let tHtml = mkBtn(0, c.s1, a) + mkBtn(1, c.s2, b);
+    if (c.topo === 'or-and') tHtml += mkBtn(2, c.s3, m);
+    $('#cbTogs').innerHTML = tHtml;
+
+    let X, Q, steps;
+    let h = `<rect width="450" height="230" fill="${CL['surface-2']}"/>`;
+
+    const pad = (idx, x, y, title, v) => `<g class="cbPad" data-s="${idx}" style="cursor:pointer" role="button" tabindex="0" aria-label="Toggle ${title}">
+      <rect x="${x}" y="${y - 20}" width="84" height="40" rx="9" fill="${v ? CL.good : CL.surface}" stroke="${v ? CL.good : CL.line}" stroke-width="2"/>
+      <text x="${x + 42}" y="${y - 5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${v ? '#fff' : CL['ink-2']}">${title}</text>
+      <text x="${x + 42}" y="${y + 12}" text-anchor="middle" font-size="13" font-weight="800" fill="${v ? '#fff' : CL.ink}">${v}</text>
+    </g>`;
+
+    const bitPill = (x, y, txt, v) => `<rect x="${x - 24}" y="${y - 11}" width="48" height="22" rx="11" fill="${v ? CL.good : CL.surface}" stroke="${v ? CL.good : CL.line}" stroke-width="1.6"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="${v ? '#fff' : CL.ink}">${txt}</text>`;
+
+    if (c.topo === 'not-and') {
+      X = a ? 0 : 1;
+      Q = (X && b) ? 1 : 0;
+      steps = [
+        `<b>Gate 1 (NOT):</b> ${c.s1.lbl} = <b>${a}</b> → inverted to <b>${c.midLbl} = ${X}</b>.`,
+        `<b>Gate 2 (AND):</b> X (<b>${X}</b>) AND ${c.s2.lbl} (<b>${b}</b>) → Output <b>Q = ${Q}</b> (${Q ? c.outOn : c.outOff}).`
+      ];
+
+      // Sensor 1 → NOT gate
+      h += `<line x1="98" y1="68" x2="136" y2="68" stroke="${col(a)}" stroke-width="${sw(a)}" opacity="${op(a)}"/>`;
+      h += pad(0, 14, 68, c.s1.lbl, a);
+      // NOT gate (x=136..196, y=68)
+      h += `<polygon points="136,44 182,68 136,92" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2.8" stroke-linejoin="round"/>`;
+      h += `<circle cx="189" cy="68" r="6.5" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2.8"/>`;
+      h += `<text x="153" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">NOT</text>`;
+
+      // Intermediate wire X → AND top input
+      h += `<path d="M196,68 H234 V98 H262" fill="none" stroke="${col(X)}" stroke-width="${sw(X)}" opacity="${op(X)}"/>`;
+      h += bitPill(224, 52, `X = ${X}`, X);
+
+      // Sensor 2 → AND bottom input
+      h += `<path d="M98,158 H234 V134 H262" fill="none" stroke="${col(b)}" stroke-width="${sw(b)}" opacity="${op(b)}"/>`;
+      h += pad(1, 14, 158, c.s2.lbl, b);
+
+      // AND gate (x=262..334, y=116)
+      h += `<path d="M262,82 L298,82 A34,34 0 0 1 298,150 L262,150 Z" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2.8" stroke-linejoin="round"/>`;
+      h += `<text x="292" y="121" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">AND</text>`;
+
+      // Output wire → Output block
+      h += `<line x1="332" y1="116" x2="364" y2="116" stroke="${col(Q)}" stroke-width="${sw(Q)}" opacity="${op(Q)}"/>`;
+    } else {
+      // OR → AND topology (Freezer alarm: Door Open OR Warm, AND Armed)
+      X = (a || b) ? 1 : 0;
+      Q = (X && m) ? 1 : 0;
+      steps = [
+        `<b>Gate 1 (OR):</b> ${c.s1.lbl} (<b>${a}</b>) OR ${c.s2.lbl} (<b>${b}</b>) → <b>${c.midLbl} = ${X}</b>.`,
+        `<b>Gate 2 (AND):</b> X (<b>${X}</b>) AND ${c.s3.lbl} (<b>${m}</b>) → Output <b>Q = ${Q}</b> (${Q ? c.outOn : c.outOff}).`
+      ];
+
+      // Sensor 1 & 2 → OR gate
+      h += `<path d="M98,52 H120 V68 H144" fill="none" stroke="${col(a)}" stroke-width="${sw(a)}" opacity="${op(a)}"/>`;
+      h += `<path d="M98,108 H120 V96 H144" fill="none" stroke="${col(b)}" stroke-width="${sw(b)}" opacity="${op(b)}"/>`;
+      h += pad(0, 14, 52, c.s1.lbl, a);
+      h += pad(1, 14, 108, c.s2.lbl, b);
+
+      // OR gate (x=136..206, y=82)
+      h += `<path d="M136,52 Q156,82 136,112 L166,112 Q192,112 206,82 Q192,52 166,52 Z" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2.8" stroke-linejoin="round"/>`;
+      h += `<text x="169" y="87" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">OR</text>`;
+
+      // Intermediate wire X → AND top input
+      h += `<path d="M206,82 H238 V100 H264" fill="none" stroke="${col(X)}" stroke-width="${sw(X)}" opacity="${op(X)}"/>`;
+      h += bitPill(232, 62, `X = ${X}`, X);
+
+      // Sensor 3 (Alarm Armed) → AND bottom input
+      h += `<path d="M98,172 H238 V134 H264" fill="none" stroke="${col(m)}" stroke-width="${sw(m)}" opacity="${op(m)}"/>`;
+      h += pad(2, 14, 172, c.s3.lbl, m);
+
+      // AND gate (x=264..334, y=116)
+      h += `<path d="M264,82 L300,82 A34,34 0 0 1 300,150 L264,150 Z" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="2.8" stroke-linejoin="round"/>`;
+      h += `<text x="294" y="121" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">AND</text>`;
+
+      // Output wire
+      h += `<line x1="334" y1="116" x2="364" y2="116" stroke="${col(Q)}" stroke-width="${sw(Q)}" opacity="${op(Q)}"/>`;
+    }
+
+    // Output indicator box (right)
+    if (Q) h += `<rect x="358" y="80" width="84" height="72" rx="14" fill="${CL.good}" opacity=".2"/>`;
+    h += `<rect x="364" y="86" width="72" height="60" rx="11" fill="${Q ? CL.good : CL.surface}" stroke="${Q ? CL.good : CL.line}" stroke-width="2.2"/>`;
+    h += `<text x="400" y="106" text-anchor="middle" font-size="10" font-weight="800" fill="${Q ? '#fff' : CL['ink-2']}">Q = ${Q}</text>`;
+    h += `<text x="400" y="126" text-anchor="middle" font-size="10.5" font-weight="800" fill="${Q ? '#fff' : CL.ink}">${Q ? 'ON' : 'OFF'}</text>`;
+    h += `<text x="400" y="140" text-anchor="middle" font-size="9" fill="${Q ? '#e6f6e9' : CL['ink-2']}">${c.outLbl}</text>`;
+
+    h += `<text x="225" y="216" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Click any sensor block to trace 0 / 1 signals through both gates</text>`;
+    svg.innerHTML = h;
+
+    $('#cbInfo').innerHTML = `<h3>${c.name} <span class="badge ${Q ? 'g' : 'b'}">${Q ? c.outOn : c.outOff}</span></h3>
+      <p class="small muted" style="margin:0 0 .5em">Logic rule: <b>${c.formula}</b></p>
+      <ul class="clean small" style="margin-bottom:.65em">${steps.map(s => `<li>${s}</li>`).join('')}</ul>
+      <p class="small" style="margin:0">${c.why}</p>`;
+  };
+
+  segOpts('#cbCirc', CIRCUITS.map(c => c.name), 0, i => { cIdx = i; vals = [...CIRCUITS[i].init]; draw(); });
+  const toggleS = idx => { vals[idx] = vals[idx] ? 0 : 1; draw(); };
+  $('#cbTogs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) toggleS(+b.dataset.s); });
+  svg.addEventListener('click', e => { const p = e.target.closest('.cbPad'); if (p) toggleS(+p.dataset.s); });
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const p = e.target.closest('.cbPad'); if (p) { e.preventDefault(); toggleS(+p.dataset.s); } } });
+  onTheme(draw);
+})();
+
+/* ---------- 4. Design studio — practical engineering briefs ---------- */
+(() => {
+  const BRIEFS = [
+    {
+      n: '🌙 Night street lamp',
+      brief: '<b>Engineering brief 1 — Night street lamp:</b> Design a system that automatically switches on a street lamp as soon as daylight fades at dusk.',
+      inOpts: ['LDR (light sensor)', 'Thermistor', 'Moisture sensor', 'Two push switches'],
+      prOpts: ['NOT gate / transistor switch', 'AND gate', 'OR gate'],
+      outOpts: ['LED street lamp', 'Alarm buzzer', 'Electric motor', 'Heater'],
+      ans: [0, 0, 0],
+      okWhy: 'Spot on! The <b>LDR</b> detects light, the <b>NOT gate (or NPN transistor voltage divider)</b> turns darkness (0) into an ON signal (1), and the <b>LED street lamp</b> lights the pavement.'
+    },
+    {
+      n: '🚗 Seatbelt warning',
+      brief: '<b>Engineering brief 2 — Car seatbelt warning:</b> Sound a cabin chime only when the ignition is ON (<b>1</b>) <i>and</i> the seatbelt is left unclipped (<b>1</b>).',
+      inOpts: ['Ignition + seatbelt switches', 'LDR (light sensor)', 'Moisture sensor', 'Thermistor'],
+      prOpts: ['NOT gate / transistor switch', 'AND gate', 'OR gate'],
+      outOpts: ['Warning buzzer', 'Electric motor', 'Heater', 'Street lamp'],
+      ans: [0, 1, 0],
+      okWhy: 'Great engineering! Both the <b>ignition and seatbelt switches</b> feed an <b>AND gate</b> so the <b>warning buzzer</b> sounds only when the car is turned on AND the belt is unfastened.'
+    },
+    {
+      n: '🏭 Two-hand safety press',
+      brief: '<b>Engineering brief 3 — Factory safety press:</b> Run a heavy stamping motor only when the operator holds down <b>both</b> the left safety button AND the right safety button at the same time.',
+      inOpts: ['Two push switches (L & R)', 'LDR (light sensor)', 'Thermistor', 'Two moisture sensors'],
+      prOpts: ['NOT gate / transistor switch', 'AND gate', 'OR gate'],
+      outOpts: ['Electric motor / press', 'Warning buzzer', 'LED lamp', 'Heater'],
+      ans: [0, 1, 0],
+      okWhy: 'Safe and compliant! Requiring <b>two push switches</b> into an <b>AND gate</b> guarantees both hands are safely on the controls before the <b>electric motor</b> can move the press.'
+    },
+    {
+      n: '🌧️ Flood / rain alarm',
+      brief: '<b>Engineering brief 4 — Dual-sensor flood alarm:</b> Trigger a loud alarm if <b>either</b> the basement water probe gets wet <i>or</i> the roof sensor detects heavy rain.',
+      inOpts: ['Two moisture sensors', 'LDR (light sensor)', 'Thermistor', 'Ignition switch'],
+      prOpts: ['NOT gate / transistor switch', 'AND gate', 'OR gate'],
+      outOpts: ['Alarm buzzer', 'Electric motor', 'Heater', 'Street lamp'],
+      ans: [0, 2, 0],
+      okWhy: 'Well engineered! Feeding <b>two moisture sensors</b> into an <b>OR gate</b> ensures the <b>alarm buzzer</b> sounds as soon as water reaches either sensor — you do not have to wait for both to flood!'
+    }
+  ];
+
+  // Shuffle display order of options per brief once so answers aren't always index 0
+  const MIX = BRIEFS.map(b => {
+    const mk = (arr, a) => { const right = arr[a], o = shuffle(arr); return { opts: o, a: o.indexOf(right) }; };
+    return { inM: mk(b.inOpts, b.ans[0]), prM: mk(b.prOpts, b.ans[1]), outM: mk(b.outOpts, b.ans[2]) };
+  });
+
+  let cur = 0;
+  const picks = BRIEFS.map(() => [-1, -1, -1]);
+  const solved = new Set();
+
+  const renderControls = () => {
+    const m = MIX[cur], p = picks[cur];
+    const fill = (sel, opts, chosen, slot) => {
+      $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" class="${i === chosen ? 'on' : ''}">${o}</button>`).join('');
+      $(sel).onclick = e => {
+        const b = e.target.closest('button'); if (!b) return;
+        picks[cur][slot] = +b.dataset.i;
+        renderControls(); draw();
+      };
+    };
+    fill('#dsIn', m.inM.opts, p[0], 0);
+    fill('#dsProc', m.prM.opts, p[1], 1);
+    fill('#dsOut', m.outM.opts, p[2], 2);
+  };
+
+  const draw = () => {
+    const b = BRIEFS[cur], m = MIX[cur], p = picks[cur];
+    $('#dsBriefTxt').innerHTML = b.brief;
+
+    const okIn = p[0] === m.inM.a, okPr = p[1] === m.prM.a, okOut = p[2] === m.outM.a;
+    const allPicked = p.every(x => x >= 0);
+    const allOk = okIn && okPr && okOut;
+    if (allOk) solved.add(cur);
+    $('#dsScore').textContent = `${solved.size} / ${BRIEFS.length} briefs solved`;
+    $('#dsScore').className = 'badge ' + (solved.size === BRIEFS.length ? 'g' : 'n');
+
+    // Draw Input → Process → Output SVG block diagram
+    const labels = [
+      p[0] >= 0 ? m.inM.opts[p[0]] : 'Choose input…',
+      p[1] >= 0 ? m.prM.opts[p[1]] : 'Choose process…',
+      p[2] >= 0 ? m.outM.opts[p[2]] : 'Choose output…'
+    ];
+    const states = [p[0] < 0 ? 0 : okIn ? 1 : -1, p[1] < 0 ? 0 : okPr ? 1 : -1, p[2] < 0 ? 0 : okOut ? 1 : -1];
+    const bCol = st => st === 1 ? CL.good : st === -1 ? CL.bad : CL.line;
+    const bFill = st => st === 1 ? CL.good + '22' : st === -1 ? CL.bad + '1c' : CL.surface;
+
+    const wrapText = (txt, x, y) => {
+      const words = txt.split(' '); let l1 = '', l2 = '';
+      words.forEach(w => { if ((l1 + ' ' + w).trim().length <= 16) l1 = (l1 + ' ' + w).trim(); else l2 = (l2 + ' ' + w).trim(); });
+      return l2
+        ? `<text x="${x}" y="${y - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">${l1}</text><text x="${x}" y="${y + 11}" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">${l2}</text>`
+        : `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">${l1}</text>`;
+    };
+
+    let h = `<rect width="440" height="165" fill="${CL['surface-2']}"/>`;
+    const xs = [14, 162, 310], titles = ['INPUT', 'PROCESS', 'OUTPUT'];
+    xs.forEach((x, i) => {
+      const st = states[i];
+      h += `<rect x="${x}" y="30" width="116" height="92" rx="12" fill="${bFill(st)}" stroke="${bCol(st)}" stroke-width="${st ? 2.6 : 1.8}"/>`;
+      h += `<text x="${x + 58}" y="50" text-anchor="middle" font-size="10" font-weight="800" fill="${st === 1 ? CL.good : st === -1 ? CL.bad : CL.accent}">${titles[i]}${st === 1 ? ' ✓' : st === -1 ? ' ✗' : ''}</text>`;
+      h += wrapText(labels[i], x + 58, 86);
+    });
+    h += arrow(132, 76, 159, 76, 3, allOk ? CL.good : CL.accent);
+    h += arrow(280, 76, 307, 76, 3, allOk ? CL.good : CL.accent);
+    h += `<text x="220" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="${allOk ? CL.good : CL['ink-2']}">${allOk ? '✓ System meets the engineering brief!' : 'Select Input, Process and Output to test your design'}</text>`;
+    $('#dsSvg').innerHTML = h;
+
+    if (!allPicked) {
+      const tips = [];
+      if (p[0] >= 0 && !okIn) tips.push('<b>Input:</b> Check what physical change or switch action the brief needs to detect.');
+      if (p[1] >= 0 && !okPr) tips.push('<b>Process:</b> Check whether the brief needs inversion (NOT), BOTH conditions (AND), or EITHER condition (OR).');
+      if (p[2] >= 0 && !okOut) tips.push('<b>Output:</b> Check whether the brief asks for light, sound, heat or movement.');
+      $('#dsFb').innerHTML = `<h3>Design status</h3><p class="small" style="margin:0">${tips.length ? tips.join('<br>') : 'Pick one component in each of the 3 stages on the left to build your electronic system.'}</p>`;
+    } else if (allOk) {
+      $('#dsFb').innerHTML = `<h3><span class="badge g">Brief solved ✓</span></h3><p class="small" style="margin:0">${b.okWhy}</p>`;
+    } else {
+      const errs = [];
+      if (!okIn) errs.push('<b>Input</b> does not sense the right condition for this brief.');
+      if (!okPr) errs.push('<b>Process</b> logic does not match how the inputs must combine.');
+      if (!okOut) errs.push('<b>Output</b> does not produce the right effect (light / sound / motion).');
+      $('#dsFb').innerHTML = `<h3><span class="badge b">Needs adjustment</span></h3><ul class="clean small">${errs.map(e => `<li>${e}</li>`).join('')}</ul>`;
+    }
+  };
+
+  segOpts('#dsBrief', BRIEFS.map(b => b.n), 0, i => { cur = i; renderControls(); draw(); });
+  renderControls();
+  onTheme(draw);
+
+  quiz($('#dsQuiz'), [
+    qz('In the porch light circuit NOT(Light) AND Motion, what happens when Light = 1 (bright) and Motion = 1?', 'Porch light stays OFF (0)', ['Porch light turns ON (1)', 'Only the NOT gate turns ON'], 'NOT(1) = 0, and 0 AND 1 = 0 — so the light does not waste energy in daylight.'),
+    qz('A greenhouse heater uses NOT(Warm) AND Master Switch. Which combination turns the heater ON?', 'Warm = 0 and Master Switch = 1', ['Warm = 1 and Master Switch = 1', 'Warm = 0 and Master Switch = 0'], 'NOT(0) = 1 (cold), and 1 AND 1 = 1.'),
+    qz('Why is an AND gate chosen for a two-hand factory press?', 'Both switches must be pressed at once, keeping both hands away from the press', ['It lets the press start if either button is nudged accidentally', 'It reverses the direction of the motor'], 'AND requires A = 1 AND B = 1 simultaneously.'),
+    qz('In an Input → Process → Output system, which stage contains logic gates and transistors?', 'Process', ['Input', 'Output'], 'Sensors are Inputs, lamps/buzzers/motors are Outputs, and transistors/logic gates do the Process.')
+  ]);
+})();
+
+/* ---------- 5. Logic gate & truth-table sorter ---------- */
+(() => {
+  sorter($('#gateSort'), [
+    { id: 'not', label: 'NOT gate' },
+    { id: 'and', label: 'AND gate' },
+    { id: 'or', label: 'OR gate' }
+  ], [
+    { t: 'Has only one input and flips 0 → 1 and 1 → 0', b: 'not' },
+    { t: 'Turns a street lamp ON when daylight is 0 (dark)', b: 'not' },
+    { t: 'Truth table has only 2 rows', b: 'not' },
+    { t: 'Output is 1 only when BOTH inputs are 1', b: 'and' },
+    { t: 'Two-hand factory press: left AND right buttons pressed', b: 'and' },
+    { t: 'Output is 0 whenever either input is 0 (1, 0 → 0)', b: 'and' },
+    { t: 'Output is 1 if EITHER input (or both) is 1', b: 'or' },
+    { t: 'Alarm sounds if front door OR back window opens', b: 'or' },
+    { t: 'Output is 0 only when BOTH inputs are 0', b: 'or' }
+  ]);
+
+  quiz($('#srQuiz'), [
+    qz('An OR gate receives Input A = 1 and Input B = 1. What is its output?', '1 (HIGH)', ['0 (LOW)', '2 (DOUBLE)'], 'Digital outputs are only 0 or 1; for an OR gate, 1 OR 1 = 1.'),
+    qz('Which gate has a flat straight back and a rounded D-shaped nose?', 'AND gate', ['OR gate', 'NOT gate'], 'Think of the "D" in AN-D for the D-shaped nose!'),
+    qz('A freezer alarm should sound if the door is open OR the temperature gets too warm. Which gate combines those two sensors?', 'OR gate', ['AND gate', 'NOT gate'], 'An OR gate outputs 1 if either fault happens (or both).'),
+    qz('What is the output of a NOT gate when its input is 0 (LOW)?', '1 (HIGH)', ['0 (LOW)', 'Unchanged'], 'A NOT gate always inverts its single input.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

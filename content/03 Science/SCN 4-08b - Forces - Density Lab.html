@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Density, Floating and Sinking Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#0c8599; --accent-soft:#e3fafc; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#66d9e8; --accent-soft:#0b2c33; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#66d9e8; --accent-soft:#0b2c33; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#e3fafc 0%,#99e9f2 18%,#15aabf 45%,#0c8599 72%,#062a31 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:650px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.9}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-36px;bottom:-38px;width:360px;opacity:.9;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.2;right:-120px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.38rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.25rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & Forces Fourth Level deep ocean-cyan accent */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.formula-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px}
+.formula-box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:center}
+.formula-box .eq{font-size:1.12rem;font-weight:800;color:var(--accent)}
+.formula-box .cap{font-size:.82rem;color:var(--ink-2);margin-top:2px}
+.ref-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}
+.ref-table th,.ref-table td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.ref-table th{color:var(--ink-2);font-weight:700}
+
+:root[data-theme="dark"] .btn.primary{color:#062a31}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#062a31}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Forces, electricity and waves: forces · Physics · Fourth Level</div>
+    <h1>Density, Floating &amp; Sinking Lab</h1>
+    <p class="sub">Why does a tiny iron nail sink while a massive steel cruise ship floats? Measure mass and volume, calculate density with <i>ρ = m / V</i>, test materials in five different liquids, identify irregular mystery objects by water displacement, and pilot a submarine using ballast tanks.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-08b</span>
+      <span class="chip"><b>ρ = m / V</b> density equation</span>
+      <span class="chip"><b>1.00 g/cm³</b> fresh water</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroDens"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#density">1 · What is density?</a>
+    <a href="#floating">2 · Floating &amp; sinking</a>
+    <a href="#measuring">3 · Irregular objects</a>
+    <a href="#applications">4 · Nature &amp; submarines</a>
+    <a href="#practice">5 · Sorter &amp; calculations</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 WHAT IS DENSITY? -->
+<section class="topic" id="density">
+  <div class="sec-head"><span class="sec-num">01</span><h2>What is density? (<i>ρ = m / V</i>)</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-08b</span><span class="tag">Fourth Level</span><span class="tag">Mass &amp; volume</span></div>
+  <p class="lead"><b>Density</b> measures how tightly packed the mass of a substance is in a given volume. One cubic centimetre of gold packs far more mass than one cubic centimetre of cork, so gold has a much higher density. We calculate density by dividing <b>mass</b> by <b>volume</b>: <b>density = mass ÷ volume</b> (<i>ρ = m / V</i>), using units of <b>g/cm³</b> or <b>kg/m³</b>.</p>
+
+  <div class="card">
+    <p class="small muted" style="margin-bottom:8px">Try a material preset, or adjust mass and volume yourself:</p>
+    <div class="seg" id="d1Presets" role="group" aria-label="Material presets"></div>
+    <div class="grid2 even" style="margin-top:8px">
+      <div class="slider">
+        <div class="sl-head"><span>Mass (<i>m</i>)</span><b id="d1MassV"></b></div>
+        <input type="range" id="d1Mass" min="10" max="1000" step="5" value="250">
+      </div>
+      <div class="slider">
+        <div class="sl-head"><span>Volume (<i>V</i>)</span><b id="d1VolV"></b></div>
+        <input type="range" id="d1Vol" min="10" max="500" step="10" value="250">
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="d1Svg" viewBox="0 0 400 250" role="img" aria-label="Particle packing cube and density readout"></svg>
+      <div class="info" id="d1Info"></div>
+    </div>
+    <div class="formula-strip">
+      <div class="formula-box"><div class="eq">ρ = m ÷ V</div><div class="cap">Find <b>density</b> (g/cm³ or kg/m³)</div></div>
+      <div class="formula-box"><div class="eq">m = ρ × V</div><div class="cap">Find <b>mass</b> (g or kg)</div></div>
+      <div class="formula-box"><div class="eq">V = m ÷ ρ</div><div class="cap">Find <b>volume</b> (cm³ or m³)</div></div>
+    </div>
+    <div class="callout" style="margin-top:12px"><b>Unit conversion rule:</b> Multiply <b>g/cm³ by 1000</b> to get <b>kg/m³</b> (and divide kg/m³ by 1000 to get g/cm³). For example, fresh water is <b>1.00 g/cm³ = 1000 kg/m³</b>. Remember also that <b>1 cm³ = 1 mL</b>.</div>
+  </div>
+</section>
+
+<!-- 2 FLOATING & SINKING -->
+<section class="topic" id="floating">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Floating &amp; sinking tank simulator</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-08b</span><span class="tag">Relative density</span><span class="tag">Upthrust &amp; weight</span></div>
+  <p class="lead">Whether an object floats or sinks does not depend on its weight alone — it depends on <b>relative density</b>. Compare the density of the object with the density of the liquid (or gas) around it. If the object is <b>less dense</b> than the fluid, it floats; if it is <b>more dense</b>, it sinks. For a floating block, the fraction submerged equals <b>ρ<sub>object</sub> ÷ ρ<sub>liquid</sub></b>.</p>
+
+  <div class="card">
+    <div style="margin-bottom:10px">
+      <p class="small muted" style="margin-bottom:6px">1. Choose a solid block:</p>
+      <div class="seg" id="flMat" role="group" aria-label="Choose solid material"></div>
+    </div>
+    <div style="margin-bottom:12px">
+      <p class="small muted" style="margin-bottom:6px">2. Choose a liquid for the tank:</p>
+      <div class="seg" id="flLiq" role="group" aria-label="Choose liquid"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="flSvg" viewBox="0 0 420 270" role="img" aria-label="Floating and sinking liquid tank simulator"></svg>
+      <div class="info" id="flInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — why does a steel ship float?</b> Solid steel has a density of about <b>7.9 g/cm³</b>, so a solid steel bar sinks straight to the bottom of the sea. A steel ship is shaped into a <b>hollow hull</b> filled mostly with <b>air</b> (0.0012 g/cm³). Because of all that trapped air inside the hull, the <b>average density</b> of the whole ship is much less than seawater (1.03 g/cm³), so it floats!</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: floating &amp; sinking</h3>
+    <div id="flQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 MEASURING IRREGULAR OBJECTS -->
+<section class="topic" id="measuring">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Measuring irregular objects (displacement)</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-08b</span><span class="tag">Practical skills</span><span class="tag">Water displacement</span></div>
+  <p class="lead">For a <b>regular cuboid</b>, you measure length, breadth and height with a ruler (<i>V = l × b × h</i>) and find mass on a digital balance. For a <b>liquid</b>, pour a known volume into a measuring cylinder and subtract the empty cylinder’s mass. For an <b>irregular solid</b> — such as a stone or metal bolt — you cannot use a ruler, so you measure its volume by <b>water displacement</b>: submerge it completely and find the volume of water pushed up (<i>V = V₂ − V₁</i>).</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div>
+        <span class="small muted" style="display:block;margin-bottom:5px">Pick a mystery sample:</span>
+        <div class="seg" id="msObj" role="group" aria-label="Choose mystery object"></div>
+      </div>
+      <div>
+        <span class="small muted" style="display:block;margin-bottom:5px">Lab steps:</span>
+        <div class="seg" id="msStep" role="group" aria-label="Experiment step"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="msSvg" viewBox="0 0 420 265" role="img" aria-label="Virtual balance and graduated cylinder displacement experiment"></svg>
+      <div class="info" id="msInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Practical lab tips:</b> Always read the <b>bottom of the meniscus</b> at eye level to avoid parallax error. If an irregular object is too wide to fit inside a measuring cylinder, gently lower it into a full <b>Eureka (displacement) can</b> and catch the overflowing water in a measuring cylinder — the volume of overflow equals the object’s volume.</div>
+  </div>
+</section>
+
+<!-- 4 DENSITY IN NATURE & SUBMARINES -->
+<section class="topic" id="applications">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Density in nature &amp; submarines</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-08b</span><span class="tag">Ballast tanks</span><span class="tag">Real-world physics</span></div>
+  <p class="lead">Engineers and living organisms both control <b>average density</b> to move up and down in fluids. A <b>submarine</b> pumps seawater into or out of its <b>ballast tanks</b> so its average density becomes greater than, equal to, or less than seawater (1.03 g/cm³). Meanwhile, floating ice, hot-air balloons and painted Plimsoll lines on ships all rely on the exact same density rules.</p>
+
+  <div class="card">
+    <h3>Submarine ballast tank simulator</h3>
+    <div class="slider">
+      <div class="sl-head"><span>Water in ballast tanks</span><b id="subBalV"></b></div>
+      <input type="range" id="subBal" min="0" max="100" step="5" value="50">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="subSvg" viewBox="0 0 420 260" role="img" aria-label="Submarine diving, hovering and surfacing using ballast tanks"></svg>
+      <div class="info" id="subInfo"></div>
+    </div>
+    <div style="margin-top:16px">
+      <p class="small muted" style="margin-bottom:8px">Explore three more real-world examples of relative density:</p>
+      <div class="seg" id="appTabs" role="group" aria-label="Density applications"></div>
+      <div class="callout" id="appBox" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: density in nature &amp; submarines</h3>
+    <div id="appQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 SORTER & CALCULATIONS -->
+<section class="topic" id="practice">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Float-or-sink sorter &amp; calculations</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-08b</span><span class="tag">Numeracy</span><span class="tag">Problem solving</span></div>
+  <p class="lead">Put your understanding to the test. First sort nine everyday materials and objects by how they behave in fresh water (1.00 g/cm³), then practise solving <i>ρ = m / V</i> problems — including rearranging for mass and volume.</p>
+
+  <div class="card">
+    <h3>Sort by buoyancy in fresh water (1.00 g/cm³)</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="densSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: <i>ρ = m / V</i> calculations</h3>
+    <div id="calcQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These statements match the Education Scotland Fourth Level science benchmarks for SCN 4-08b. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-08b: <i>Through experimentation, I can explain floating and sinking in terms of the relative densities of different materials.</i> · Benchmarks: calculating density using density = mass / volume (g/cm³ and kg/m³); rearranging for mass and volume; measuring density of regular solids, liquids and irregular solids by water displacement; explaining floating and sinking using relative densities (including hollow ships, submarines, ice and balloons).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); Institute of Physics (IoP) Spark teaching resources on density, pressure and buoyancy. Values for common materials are standard school physics reference figures.</p>
+    <p>S2 / S3 Science · Forces, electricity and waves · Physics · Fourth Level · Related pages: <a href="SCN 3-07a, 3-08a - Forces - Friction and Weight Lab.html" class="otherlink" data-file="SCN 3-07a, 3-08a - Forces - Friction and Weight Lab.html">Friction and Weight (Third Level)</a> · <a href="SCN 4-05a - Planet Earth - Pressure and Gases Lab.html" class="otherlink" data-file="SCN 4-05a - Planet Earth - Pressure and Gases Lab.html">Pressure and Gases (Fourth Level)</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "dens4", "name": "S2/S3 Density Lab", "file": "dens4-progress.json", "topic": "density, floating and sinking", "emoji": "⚓", "links": {}};
+
+const FLASHCARDS = [
+  ['Density basics', 'What is the definition of density?', 'Mass per unit volume — how tightly packed the mass of a material is in a given space.'],
+  ['Density basics', 'State the equation linking density, mass and volume.', 'density = mass ÷ volume (ρ = m / V).'],
+  ['Density basics', 'What are the two most common units for density?', 'Grams per cubic centimetre (g/cm³) and kilograms per cubic metre (kg/m³).'],
+  ['Density basics', 'How do you convert a density from g/cm³ into kg/m³?', 'Multiply by 1000 (for example, 1.00 g/cm³ = 1000 kg/m³).'],
+  ['Density basics', 'What is the density of pure fresh water?', '1.00 g/cm³ (or 1000 kg/m³).'],
+  ['Density basics', 'If you cut a uniform bar of aluminium in half, what happens to its density?', 'Its density stays exactly the same (2.70 g/cm³) — both mass and volume are halved, so m / V is unchanged.'],
+  ['Floating & sinking', 'When does an object float in a liquid?', 'When the object’s average density is less than the density of the liquid.'],
+  ['Floating & sinking', 'When does an object sink in a liquid?', 'When the object’s average density is greater than the density of the liquid.'],
+  ['Floating & sinking', 'What happens when an object has the exact same density as the liquid around it?', 'It has neutral buoyancy — it hovers suspended beneath the surface without rising or sinking.'],
+  ['Floating & sinking', 'Why does a hollow steel ship float when solid steel (7.9 g/cm³) sinks?', 'The hollow hull traps a huge volume of low-density air, making the ship’s average density less than seawater (1.03 g/cm³).'],
+  ['Floating & sinking', 'Why does an oak block (0.70 g/cm³) sit higher in seawater (1.03 g/cm³) than in fresh water (1.00 g/cm³)?', 'Seawater is denser, so a smaller fraction of the block needs to be submerged to displace its own weight of water.'],
+  ['Measuring density', 'How do you find the volume of a regular rectangular block?', 'Measure its length, breadth and height with a ruler, then calculate V = l × b × h.'],
+  ['Measuring density', 'How do you measure the mass of a liquid in a measuring cylinder?', 'Weigh the empty cylinder, add the liquid, weigh again, and subtract the empty cylinder’s mass.'],
+  ['Measuring density', 'How do you measure the volume of a small irregular solid using a measuring cylinder?', 'Record initial water volume V₁, submerge the object completely, record final volume V₂, and calculate V = V₂ − V₁.'],
+  ['Measuring density', 'What apparatus do you use if an irregular solid is too wide to fit inside a measuring cylinder?', 'A Eureka (displacement) can filled to the spout — collect and measure the overflowing water in a measuring cylinder.'],
+  ['Measuring density', 'Where should your eye be when reading a measuring cylinder?', 'Level with the bottom of the curved liquid surface (the meniscus) to avoid parallax error.'],
+  ['Nature & submarines', 'How does a submarine dive beneath the surface?', 'It opens valves to flood its ballast tanks with seawater, increasing its mass and average density until ρ > 1.03 g/cm³.'],
+  ['Nature & submarines', 'How does a submarine rise back to the surface?', 'It uses compressed air to blow water out of its ballast tanks, lowering its average density until ρ < 1.03 g/cm³.'],
+  ['Nature & submarines', 'Why does ice (0.92 g/cm³) float on liquid water (1.00 g/cm³)?', 'When water freezes, its molecules lock into an open lattice that takes up more volume, lowering its density below liquid water.'],
+  ['Nature & submarines', 'Why does heating the air inside a hot-air balloon make it rise?', 'Warm air expands and some escapes, reducing the density of air inside the envelope so the balloon’s average density is lower than the cooler outside air.'],
+  ['Nature & submarines', 'What is the purpose of Plimsoll lines painted on a cargo ship’s hull?', 'They mark the maximum safe loading depth in waters of different densities (fresh, tropical, summer and winter seawater).'],
+  ['Calculations', 'How do you rearrange ρ = m / V to calculate mass?', 'm = ρ × V (mass = density × volume).'],
+  ['Calculations', 'How do you rearrange ρ = m / V to calculate volume?', 'V = m / ρ (volume = mass ÷ density).'],
+  ['Calculations', 'A block has mass 270 g and volume 100 cm³. What is its density?', 'ρ = 270 ÷ 100 = 2.7 g/cm³ (or 2700 kg/m³).'],
+  ['Calculations', 'A liquid has density 0.80 g/cm³ and volume 250 cm³. What is its mass?', 'm = 0.80 × 250 = 200 g.'],
+  ['Calculations', 'An irregular stone of mass 150 g raises water from 80 cm³ to 130 cm³. What is its density?', 'V = 130 − 80 = 50 cm³, so ρ = 150 ÷ 50 = 3.0 g/cm³.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Density and units', x: `Density tells us how much [[mass|weight|temperature|surface area]] is packed into each unit of [[volume|length|pressure|speed]]. It is calculated using the equation density equals mass divided by volume, written as [[ρ = m / V|ρ = m × V|ρ = V / m|ρ = m + V]]. Common units of density are [[g/cm³|N/m²|m/s|J/kg]] and kg/m³. To convert a density from g/cm³ into kg/m³, you multiply by [[1000|100|10|0.001]].` },
+  { h: 'Floating and sinking', x: `An object floats in a liquid if its average density is [[less than|greater than|double|unrelated to]] the density of the liquid, and sinks if its density is [[greater than|less than|half|equal to]] the liquid’s density. If a floating ice cube has density 0.92 g/cm³ in fresh water (1.00 g/cm³), about [[92%|8%|50%|100%]] of the cube sits beneath the surface. A steel ship floats because its hollow hull traps air, making its [[average|surface|solid|melted]] density lower than water. Ships sit higher in [[seawater|fresh water|olive oil|petrol]] because dissolved salt makes it denser.` },
+  { h: 'Measuring irregular solids', x: `To find the density of an irregular stone, you first measure its mass on a digital [[balance|thermometer|ammeter|stopclock]]. Next you measure its volume by water [[displacement|evaporation|filtration|distillation]]. After lowering the stone into a measuring cylinder, its volume equals [[V₂ − V₁|V₁ + V₂|V₁ − V₂|V₂ × V₁]]. To get an accurate reading, read the bottom of the [[meniscus|stopper|funnel|shadow]] at eye level. If the object is too wide for a cylinder, use a [[Eureka can|Bunsen burner|tripod|conical flask]].` },
+  { h: 'Nature and submarines', x: `A submarine dives by flooding its [[ballast tanks|propellers|periscopes|anchors]] with seawater so its average density becomes greater than 1.03 g/cm³. When its average density matches seawater exactly, the submarine has [[neutral|negative|zero|elastic]] buoyancy and hovers at a steady depth. When liquid water freezes on a Scottish loch, it [[expands|shrinks|boils|dissolves]] so ice floats and insulates wildlife below. Heating the air inside a hot-air balloon makes it [[less dense|more dense|heavier|solid]] than the cool outside air. Safe loading depths for cargo ships in different waters are shown by [[Plimsoll lines|isobars|contour lines|food webs]].` },
+  { h: 'Calculations and rearranging', x: `To calculate mass when you know density and volume, rearrange the equation to [[m = ρ × V|m = ρ ÷ V|m = V ÷ ρ|m = ρ + V]]. To calculate volume from mass and density, use [[V = m ÷ ρ|V = m × ρ|V = ρ ÷ m|V = m − ρ]]. An aluminium block of mass 540 g and volume 200 cm³ has a density of [[2.7 g/cm³|0.37 g/cm³|340 g/cm³|740 g/cm³]], which equals [[2700 kg/m³|27 kg/m³|270 kg/m³|0.0027 kg/m³]]. Placed in fresh water (1.00 g/cm³), this solid aluminium block [[sinks|floats|hovers|melts]].` }
+];
+
+const PAGE_CHECK = [
+  ['I can define density as mass per unit volume and state its common units (g/cm³ and kg/m³).', 'SCN 4-08b'],
+  ['I can calculate density using ρ = m / V and rearrange the equation to find mass (m = ρ × V) or volume (V = m / ρ).', 'SCN 4-08b'],
+  ['I can convert accurately between g/cm³ and kg/m³ (× 1000 or ÷ 1000).', 'SCN 4-08b'],
+  ['I can predict whether an object will float, hover or sink by comparing its density with the surrounding liquid or gas.', 'SCN 4-08b'],
+  ['I can explain why a hollow steel ship floats even though solid steel is much denser than water.', 'SCN 4-08b'],
+  ['I can describe how to measure the density of a regular solid and of a liquid.', 'SCN 4-08b'],
+  ['I can measure the volume and density of an irregular solid using water displacement (V = V₂ − V₁) with a measuring cylinder or Eureka can.', 'SCN 4-08b'],
+  ['I can explain how submarine ballast tanks, floating ice, hot-air balloons and Plimsoll lines depend on relative density.', 'SCN 4-08b']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: bobbing ice cube & sinking anchor in layered ocean tank ---------- */
+(() => {
+  const g = $('#heroDens'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000;
+    const bob = Math.sin(s * 1.5) * 5;
+    const tilt = Math.sin(s * 1.1) * 4;
+    const wave = Math.sin(s * 1.8) * 4;
+    const sinkY = 262 + Math.sin(s * 0.9) * 3;
+    const b1y = 260 - ((s * 28) % 130);
+    const b2y = 290 - (((s * 22) + 55) % 150);
+    const b3y = 275 - (((s * 32) + 95) % 140);
+
+    let h = '';
+    // Tank outer glass
+    h += `<rect x="112" y="74" width="236" height="270" rx="22" fill="#062a31" fill-opacity=".35" stroke="#99e9f2" stroke-opacity=".55" stroke-width="3"/>`;
+    // Layered ocean water inside tank
+    h += `<path d="M116,${142 + wave} Q175,${132 - wave} 230,${142 + wave} T344,${142 - wave} L344,324 Q344,340 328,340 L132,340 Q116,340 116,324 Z" fill="#15aabf" fill-opacity=".5"/>`;
+    h += `<rect x="116" y="218" width="228" height="122" rx="14" fill="#0b7285" fill-opacity=".48"/>`;
+    h += `<rect x="116" y="302" width="228" height="38" rx="14" fill="#062a31" fill-opacity=".58"/>`;
+    // Surface highlight line
+    h += `<path d="M116,${142 + wave} Q175,${132 - wave} 230,${142 + wave} T344,${142 - wave}" fill="none" stroke="#e3fafc" stroke-width="2.5" opacity=".75"/>`;
+    // Bobbing ice cube (~92% submerged)
+    h += `<g transform="translate(184,${164 + bob}) rotate(${tilt.toFixed(1)})">
+      <rect x="-28" y="-30" width="56" height="56" rx="10" fill="#e3fafc" fill-opacity=".86" stroke="#ffffff" stroke-width="2"/>
+      <path d="M-18,-20 L4,-20 M-18,-12 L-4,-12" stroke="#66d9e8" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+      <text x="0" y="6" text-anchor="middle" font-size="11" font-weight="800" fill="#0b7285">0.92</text>
+    </g>`;
+    // Rising bubbles
+    h += `<circle cx="242" cy="${b1y.toFixed(1)}" r="4.5" fill="#e3fafc" opacity=".55"/>`;
+    h += `<circle cx="294" cy="${b2y.toFixed(1)}" r="3.5" fill="#e3fafc" opacity=".45"/>`;
+    h += `<circle cx="154" cy="${b3y.toFixed(1)}" r="3" fill="#e3fafc" opacity=".4"/>`;
+    // Sinking iron anchor near bottom right
+    h += `<g transform="translate(278,${sinkY.toFixed(1)})">
+      <circle cx="0" cy="-24" r="7" fill="none" stroke="#dee2e6" stroke-width="4"/>
+      <line x1="0" y1="-17" x2="0" y2="30" stroke="#dee2e6" stroke-width="5.5" stroke-linecap="round"/>
+      <line x1="-18" y1="-6" x2="18" y2="-6" stroke="#dee2e6" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M-28,12 Q-22,34 0,34 Q22,34 28,12" fill="none" stroke="#dee2e6" stroke-width="5.5" stroke-linecap="round"/>
+      <polygon points="-32,14 -24,6 -21,18" fill="#dee2e6"/>
+      <polygon points="32,14 24,6 21,18" fill="#dee2e6"/>
+    </g>`;
+    // Subtle graduation ticks on tank glass
+    for (let y = 160; y <= 300; y += 28) {
+      h += `<line x1="118" y1="${y}" x2="132" y2="${y}" stroke="#e3fafc" stroke-opacity=".45" stroke-width="2"/>`;
+    }
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. What is density? Interactive mass/volume cube ---------- */
+(() => {
+  const PRESETS = [
+    { n: 'Cork', m: 60, v: 250, col: '#d4a373', note: 'Cork is full of tiny sealed air spaces, giving it a very low density — it floats high on water.' },
+    { n: 'Ice', m: 230, v: 250, col: '#99e9f2', note: 'Frozen water molecules lock into an open crystal lattice, making ice less dense than liquid water.' },
+    { n: 'Water', m: 250, v: 250, col: '#339af0', note: 'Pure fresh water is the reference liquid at exactly 1.00 g/cm³ (1000 kg/m³).' },
+    { n: 'Aluminium', m: 540, v: 200, col: '#adb5bd', note: 'A lightweight metal used in aircraft and drinks cans — still 2.7 times denser than water.' },
+    { n: 'Iron', m: 790, v: 100, col: '#6c757d', note: 'Heavy iron atoms are packed closely together, giving a high density of about 7.9 g/cm³.' },
+    { n: 'Gold', m: 965, v: 50, col: '#f59f00', note: 'Gold atoms are both very heavy and tightly packed — one litre of gold has a mass of 19.3 kg!' }
+  ];
+
+  const mSl = $('#d1Mass'), vSl = $('#d1Vol'), svg = $('#d1Svg'), presEl = $('#d1Presets');
+  let activePreset = 2;
+
+  presEl.innerHTML = PRESETS.map((p, i) => `<button type="button" data-i="${i}">${p.n} (${(p.m / p.v).toFixed(2)})</button>`).join('');
+  const markPreset = () => $$('button', presEl).forEach((b, i) => b.classList.toggle('on', i === activePreset));
+
+  const draw = () => {
+    const m = +mSl.value, v = +vSl.value;
+    const rho = m / v;
+    const kgm3 = Math.round(rho * 1000);
+    $('#d1MassV').textContent = m + ' g';
+    $('#d1VolV').textContent = v + ' cm³';
+
+    // Check if sliders match a preset
+    activePreset = PRESETS.findIndex(p => p.m === m && p.v === v);
+    markPreset();
+
+    const pObj = activePreset >= 0 ? PRESETS[activePreset] : null;
+    const baseCol = pObj ? pObj.col : (rho < 0.8 ? '#d4a373' : rho < 1.0 ? '#99e9f2' : rho === 1 ? '#339af0' : rho < 4 ? '#adb5bd' : rho < 10 ? '#6c757d' : '#f59f00');
+
+    // Cube dimensions scale with cube root of volume (10..500 cm³ -> side 46..118 px)
+    const side = Math.round(42 + Math.cbrt(v) * 9.8);
+    const depth = Math.round(side * 0.34);
+    const cx = 132, cy = 128;
+    const x0 = cx - side / 2, y0 = cy - side / 2 + 12;
+
+    let h = `<rect width="400" height="250" fill="${CL['surface-2']}"/>`;
+    // Top face
+    h += `<polygon points="${x0},${y0} ${x0 + depth},${y0 - depth} ${x0 + side + depth},${y0 - depth} ${x0 + side},${y0}" fill="${baseCol}" fill-opacity=".65" stroke="${CL.ink}" stroke-opacity=".35" stroke-width="1.5"/>`;
+    // Right face
+    h += `<polygon points="${x0 + side},${y0} ${x0 + side + depth},${y0 - depth} ${x0 + side + depth},${y0 + side - depth} ${x0 + side},${y0 + side}" fill="${baseCol}" fill-opacity=".45" stroke="${CL.ink}" stroke-opacity=".35" stroke-width="1.5"/>`;
+    // Front face
+    h += `<rect x="${x0}" y="${y0}" width="${side}" height="${side}" fill="${baseCol}" fill-opacity=".28" stroke="${CL.ink}" stroke-opacity=".55" stroke-width="1.8"/>`;
+
+    // Particle packing dots inside front face: spacing shrinks as rho grows
+    const cols = clamp(Math.round(2 + Math.sqrt(rho) * 2.1), 2, 10);
+    const step = side / (cols + 0.4);
+    const dotR = clamp(step * 0.28, 2.2, 5.2);
+    for (let r = 0; r < cols; r++) {
+      for (let c = 0; c < cols; c++) {
+        const px = x0 + (c + 0.7) * step;
+        const py = y0 + (r + 0.7) * step;
+        if (px < x0 + side - 3 && py < y0 + side - 3) {
+          h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${dotR.toFixed(1)}" fill="${CL.accent}" opacity=".88"/>`;
+        }
+      }
+    }
+
+    // Label under cube
+    h += `<text x="${cx + depth * 0.35}" y="${y0 + side + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">V = ${v} cm³ · m = ${m} g</text>`;
+
+    // Right side: logarithmic density scale vs water
+    const sx = 284, sy = 36, sh = 160;
+    const toY = d => {
+      const logV = Math.log10(clamp(d, 0.1, 25)); // -1 .. 1.4
+      const frac = (logV - (-1)) / (1.4 - (-1));
+      return sy + sh - frac * sh;
+    };
+    h += `<rect x="${sx}" y="${sy}" width="18" height="${sh}" rx="9" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.5"/>`;
+    const wy = toY(1.0);
+    h += `<line x1="${sx - 8}" y1="${wy.toFixed(1)}" x2="${sx + 28}" y2="${wy.toFixed(1)}" stroke="#1864ab" stroke-width="2" stroke-dasharray="4 2"/>`;
+    h += `<text x="${sx + 32}" y="${(wy + 4).toFixed(1)}" font-size="10.5" font-weight="700" fill="${CL.blue}">Water 1.00</text>`;
+    // Scale labels
+    [[0.2, '0.2'], [1, '1.0'], [5, '5.0'], [20, '20']].forEach(([val, lbl]) => {
+      const yy = toY(val);
+      h += `<text x="${sx - 10}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">${lbl}</text>`;
+    });
+    // Current density marker
+    const curY = toY(rho);
+    const mCol = rho < 1 ? CL.good : rho === 1 ? CL.blue : CL.bad;
+    h += `<circle cx="${sx + 9}" cy="${curY.toFixed(1)}" r="7" fill="${mCol}" stroke="#fff" stroke-width="2"/>`;
+    h += `<text x="${sx + 32}" y="26" font-size="11" font-weight="800" fill="${CL.ink}">g/cm³ scale</text>`;
+    h += `<text x="${sx + 32}" y="206" font-size="10.5" font-weight="700" fill="${mCol}">${rho < 1 ? '▲ Floats in water' : rho === 1 ? '● Matches water' : '▼ Sinks in water'}</text>`;
+
+    // Bottom formula strip
+    h += `<rect x="0" y="218" width="400" height="32" fill="${CL.surface}" opacity=".92"/>`;
+    h += `<text x="200" y="239" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">ρ = ${m} g ÷ ${v} cm³ = ${rho.toFixed(2)} g/cm³ (${kgm3.toLocaleString('en-GB')} kg/m³)</text>`;
+    svg.innerHTML = h;
+
+    const badge = rho < 1 ? ['Less dense than water → floats', 'g'] : rho === 1 ? ['Same density as water → hovers', 'n'] : ['More dense than water → sinks', 'b'];
+    $('#d1Info').innerHTML = `<h3>${pObj ? pObj.n : 'Custom material'} <span class="badge ${badge[1]}">${badge[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${rho.toFixed(2)}</div><div class="l">Density (g/cm³)</div></div>
+        <div class="stat"><div class="n">${kgm3.toLocaleString('en-GB')}</div><div class="l">Density (kg/m³)</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em">${pObj ? pObj.note : (rho < 1 ? 'Particles are spread out or light, so each cubic centimetre holds less than 1 g of mass.' : 'Each cubic centimetre holds more than 1 g of mass — particles are heavier or packed more tightly than water.')}</p>
+      <p class="small muted" style="margin:0">Notice: doubling <b>both</b> mass and volume keeps density identical because <i>m / V</i> does not change.</p>`;
+  };
+
+  presEl.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const p = PRESETS[+b.dataset.i];
+    mSl.value = p.m; vSl.value = p.v;
+    draw();
+  });
+  mSl.addEventListener('input', draw);
+  vSl.addEventListener('input', draw);
+  onTheme(draw);
+})();
+
+/* ---------- 2. Floating & sinking tank simulator ---------- */
+(() => {
+  const MATS = [
+    { n: 'Cork', rho: 0.24, col: '#d4a373', txt: '#212529' },
+    { n: 'Oak', rho: 0.70, col: '#a47148', txt: '#fff' },
+    { n: 'Ice', rho: 0.92, col: '#e3fafc', txt: '#0b7285' },
+    { n: 'PVC', rho: 1.38, col: '#868e96', txt: '#fff' },
+    { n: 'Aluminium', rho: 2.70, col: '#ced4da', txt: '#212529' },
+    { n: 'Iron', rho: 7.90, col: '#495057', txt: '#fff' }
+  ];
+  const LIQS = [
+    { n: 'Olive oil', rho: 0.92, col: '#e9c46a', op: 0.62 },
+    { n: 'Fresh water', rho: 1.00, col: '#4dabf7', op: 0.48 },
+    { n: 'Seawater', rho: 1.03, col: '#15aabf', op: 0.52 },
+    { n: 'Golden syrup', rho: 1.40, col: '#d97706', op: 0.65 },
+    { n: 'Mercury', rho: 13.60, col: '#adb5bd', op: 0.85 }
+  ];
+
+  let mi = 2, li = 1; // Ice in Fresh water
+  const svg = $('#flSvg');
+
+  const draw = () => {
+    const mat = MATS[mi], liq = LIQS[li];
+    const ratio = mat.rho / liq.rho;
+    const neutral = Math.abs(mat.rho - liq.rho) < 0.005;
+    const floats = mat.rho < liq.rho - 0.005;
+    const subPct = floats ? Math.round(ratio * 100) : 100;
+
+    const tankX = 64, tankW = 228, tankTop = 34, tankBot = 242, waterY = 104;
+    const bSize = 68, bx = tankX + (tankW - bSize) / 2;
+    let by;
+    if (floats) by = waterY - bSize * (1 - ratio);
+    else if (neutral) by = waterY + 26;
+    else by = tankBot - bSize - 3;
+
+    let h = `<rect width="420" height="270" fill="${CL['surface-2']}"/>`;
+    // Liquid inside tank
+    h += `<rect x="${tankX + 3}" y="${waterY}" width="${tankW - 6}" height="${tankBot - waterY - 3}" fill="${liq.col}" fill-opacity="${liq.op}"/>`;
+    h += `<line x1="${tankX + 3}" y1="${waterY}" x2="${tankX + tankW - 3}" y2="${waterY}" stroke="${liq.col}" stroke-width="2.5"/>`;
+
+    // Block
+    h += `<rect x="${bx}" y="${by.toFixed(1)}" width="${bSize}" height="${bSize}" rx="7" fill="${mat.col}" stroke="${CL.ink}" stroke-opacity=".55" stroke-width="2"/>`;
+    h += `<text x="${bx + bSize / 2}" y="${(by + bSize / 2 - 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${mat.txt}">${mat.n}</text>`;
+    h += `<text x="${bx + bSize / 2}" y="${(by + bSize / 2 + 12).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${mat.txt}">${mat.rho.toFixed(2)}</text>`;
+
+    // Tank glass outline
+    h += `<path d="M${tankX},${tankTop} L${tankX},${tankBot} L${tankX + tankW},${tankBot} L${tankX + tankW},${tankTop}" fill="none" stroke="${CL.ink}" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round"/>`;
+    // Depth ticks
+    for (let y = waterY; y <= tankBot - 10; y += 26) {
+      h += `<line x1="${tankX + 3}" y1="${y}" x2="${tankX + 14}" y2="${y}" stroke="${CL.ink}" stroke-opacity=".35" stroke-width="1.5"/>`;
+    }
+
+    // Submerged waterline marker on block if floating
+    if (floats) {
+      h += `<line x1="${bx - 16}" y1="${waterY}" x2="${bx + bSize + 16}" y2="${waterY}" stroke="${CL.accent}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      h += `<text x="${tankX + 18}" y="${waterY - 8}" font-size="10.5" font-weight="700" fill="${CL.accent}">${subPct}% below surface</text>`;
+    }
+
+    // Force arrows panel on right
+    const fx = 344, fy = clamp(by + bSize / 2, 95, 198);
+    const wLen = 44;
+    const uLen = (floats || neutral) ? 44 : Math.max(12, Math.round(44 * (liq.rho / mat.rho)));
+    h += `<text x="${fx}" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.ink}">Forces on block</text>`;
+    h += arrow(fx - 12, fy, fx - 12, fy + wLen, 3, '#c92a2a');
+    h += `<text x="${fx - 12}" y="${fy + wLen + 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.bad}">Weight</text>`;
+    h += arrow(fx + 14, fy, fx + 14, fy - uLen, 3, '#2b8a3e');
+    h += `<text x="${fx + 14}" y="${fy - uLen - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.good}">Upthrust</text>`;
+
+    // Liquid caption at bottom
+    h += `<text x="${tankX + tankW / 2}" y="261" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">${liq.n} (${liq.rho.toFixed(2)} g/cm³)</text>`;
+    svg.innerHTML = h;
+
+    const status = floats ? ['Floats', 'g'] : neutral ? ['Neutral hover', 'n'] : ['Sinks', 'b'];
+    const explain = floats
+      ? `<b>${mat.n} (${mat.rho.toFixed(2)} g/cm³)</b> is <b>less dense</b> than ${liq.n} (${liq.rho.toFixed(2)} g/cm³), so it floats with <b>${subPct}%</b> submerged and <b>${100 - subPct}%</b> above the surface. At rest, upward upthrust balances downward weight.`
+      : neutral
+      ? `<b>${mat.n} (${mat.rho.toFixed(2)} g/cm³)</b> has the <b>exact same density</b> as ${liq.n} (${liq.rho.toFixed(2)} g/cm³)! Upthrust equals weight when fully submerged, so the block hovers neutrally without rising or sinking.`
+      : `<b>${mat.n} (${mat.rho.toFixed(2)} g/cm³)</b> is <b>more dense</b> than ${liq.n} (${liq.rho.toFixed(2)} g/cm³). Even when completely submerged, the liquid’s upthrust is smaller than the block’s weight, so it sinks to the bottom.`;
+
+    $('#flInfo').innerHTML = `<h3>${mat.n} in ${liq.n} <span class="badge ${status[1]}">${status[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${mat.rho.toFixed(2)}</div><div class="l">${mat.n} (g/cm³)</div></div>
+        <div class="stat"><div class="n">${liq.rho.toFixed(2)}</div><div class="l">${liq.n} (g/cm³)</div></div>
+        <div class="stat"><div class="n">${subPct}%</div><div class="l">Submerged</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em">${explain}</p>
+      <p class="small muted" style="margin:0">Try switching the liquid to <b>Mercury (13.6 g/cm³)</b> — even solid iron floats in mercury!</p>`;
+  };
+
+  segOpts('#flMat', MATS.map(m => `${m.n} (${m.rho.toFixed(2)})`), mi, i => { mi = i; draw(); });
+  segOpts('#flLiq', LIQS.map(l => `${l.n} (${l.rho.toFixed(2)})`), li, i => { li = i; draw(); });
+  onTheme(draw);
+
+  quiz($('#flQuiz'), [
+    qz('PVC has a density of 1.38 g/cm³. What happens when you place it in golden syrup (1.40 g/cm³)?', 'It floats almost completely submerged', ['It sinks straight to the bottom', 'It floats with 90% above the surface'], '1.38 < 1.40, so PVC floats — with 1.38 ÷ 1.40 ≈ 99% beneath the surface.'),
+    qz('Ice (0.92 g/cm³) is placed in olive oil (0.92 g/cm³). What happens?', 'It hovers neutrally inside the oil', ['It shoots out above the surface', 'It sinks rapidly to the bottom'], 'When object density equals liquid density, weight and upthrust match completely submerged.'),
+    qz('Why does a solid iron nail sink in fresh water while a steel ship floats?', 'The hollow ship traps air so its average density is less than water', ['Steel is less dense than iron', 'Seawater has no gravity'], 'Average density = total mass ÷ total volume (including the air-filled hull).'),
+    qz('Solid iron has density 7.9 g/cm³. In which liquid will an iron block float?', 'Mercury (13.6 g/cm³)', ['Seawater (1.03 g/cm³)', 'Golden syrup (1.40 g/cm³)'], '7.9 g/cm³ is less than 13.6 g/cm³, so iron floats with about 58% submerged in mercury!')
+  ]);
+})();
+
+/* ---------- 3. Measuring irregular objects (displacement virtual lab) ---------- */
+(() => {
+  const OBJS = [
+    { id: 'glass', code: 'Sample A', name: 'Glass marble', m: 50, v1: 100, v2: 120, rho: 2.50, col: '#74c0fc', shape: 'circle', hint: 'Smooth translucent sphere.' },
+    { id: 'granite', code: 'Sample B', name: 'Granite pebble', m: 159, v1: 100, v2: 160, rho: 2.65, col: '#868e96', shape: 'rock', hint: 'Speckled grey-pink Highland rock.' },
+    { id: 'alu', code: 'Sample C', name: 'Aluminium nut', m: 81, v1: 100, v2: 130, rho: 2.70, col: '#ced4da', shape: 'hex', hint: 'Silvery lightweight metal fastener.' },
+    { id: 'brass', code: 'Sample D', name: 'Brass bolt', m: 210, v1: 100, v2: 125, rho: 8.40, col: '#e6a817', shape: 'bolt', hint: 'Heavy golden-yellow alloy fastener.' }
+  ];
+  const STEPS = ['1. Balance mass', '2. Initial V₁', '3. Final V₂', '4. Identify'];
+
+  let oi = 0, st = 0, guessed = null;
+  const svg = $('#msSvg');
+
+  const drawShape = (obj, cx, cy, sc = 1) => {
+    if (obj.shape === 'circle') return `<circle cx="${cx}" cy="${cy}" r="${14 * sc}" fill="${obj.col}" stroke="#1864ab" stroke-width="1.8"/><circle cx="${cx - 4 * sc}" cy="${cy - 5 * sc}" r="${4 * sc}" fill="#fff" opacity=".65"/>`;
+    if (obj.shape === 'rock') return `<polygon points="${cx - 16 * sc},${cy + 10 * sc} ${cx - 19 * sc},${cy - 4 * sc} ${cx - 5 * sc},${cy - 14 * sc} ${cx + 14 * sc},${cy - 10 * sc} ${cx + 18 * sc},${cy + 6 * sc} ${cx + 4 * sc},${cy + 13 * sc}" fill="${obj.col}" stroke="#343a40" stroke-width="1.6"/><circle cx="${cx - 4}" cy="${cy - 2}" r="2" fill="#e9ecef"/><circle cx="${cx + 6}" cy="${cy + 3}" r="2" fill="#495057"/>`;
+    if (obj.shape === 'hex') return `<polygon points="${cx - 15 * sc},${cy} ${cx - 8 * sc},${cy - 13 * sc} ${cx + 8 * sc},${cy - 13 * sc} ${cx + 15 * sc},${cy} ${cx + 8 * sc},${cy + 13 * sc} ${cx - 8 * sc},${cy + 13 * sc}" fill="${obj.col}" stroke="#495057" stroke-width="1.8"/><circle cx="${cx}" cy="${cy}" r="${5 * sc}" fill="${CL['surface-2']}" stroke="#495057" stroke-width="1.3"/>`;
+    return `<g><rect x="${cx - 14 * sc}" y="${cy - 11 * sc}" width="${28 * sc}" height="${9 * sc}" rx="2" fill="${obj.col}" stroke="#5c3d1e" stroke-width="1.5"/><rect x="${cx - 6 * sc}" y="${cy - 2 * sc}" width="${12 * sc}" height="${16 * sc}" rx="2" fill="${obj.col}" stroke="#5c3d1e" stroke-width="1.5"/></g>`;
+  };
+
+  const draw = () => {
+    const o = OBJS[oi], dV = o.v2 - o.v1;
+    let h = `<rect width="420" height="265" fill="${CL['surface-2']}"/>`;
+
+    // Left: Digital Balance
+    const bx = 24, by = 165;
+    h += `<rect x="${bx + 18}" y="${by - 12}" width="114" height="10" rx="3" fill="#adb5bd" stroke="${CL.ink}" stroke-opacity=".35"/>`;
+    h += `<rect x="${bx + 66}" y="${by - 2}" width="18" height="10" fill="#868e96"/>`;
+    h += `<rect x="${bx}" y="${by + 8}" width="150" height="62" rx="10" fill="${CL.surface}" stroke="${CL.line}" stroke-width="2"/>`;
+    h += `<rect x="${bx + 20}" y="${by + 20}" width="110" height="32" rx="6" fill="#1b4332"/>`;
+    h += `<text x="${bx + 122}" y="${by + 42}" text-anchor="end" font-size="16" font-weight="800" fill="#95d5b2">${st === 0 ? o.m.toFixed(1) : '0.0'} g</text>`;
+    h += `<text x="${bx + 75}" y="${by + 86}" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Digital balance</text>`;
+    if (st === 0) h += drawShape(o, bx + 75, by - 25, 1.05);
+
+    // Right: Graduated Measuring Cylinder (0..200 cm³)
+    const cx = 258, cw = 64, cTop = 30, cBot = 228, cH = cBot - cTop;
+    const volToY = v => cBot - (v / 200) * (cH - 14);
+    const curV = st === 0 ? 0 : st === 1 ? o.v1 : o.v2;
+
+    // Cylinder base
+    h += `<rect x="${cx - 14}" y="${cBot}" width="${cw + 28}" height="10" rx="4" fill="#adb5bd" stroke="${CL.ink}" stroke-opacity=".4"/>`;
+
+    // Water fill
+    if (curV > 0) {
+      const wy = volToY(curV);
+      h += `<rect x="${cx + 2}" y="${wy.toFixed(1)}" width="${cw - 4}" height="${(cBot - wy).toFixed(1)}" fill="#339af0" fill-opacity=".42"/>`;
+      // Highlight displaced band when submerged
+      if (st >= 2) {
+        const y1 = volToY(o.v1), y2 = volToY(o.v2);
+        h += `<rect x="${cx + 2}" y="${y2.toFixed(1)}" width="${cw - 4}" height="${(y1 - y2).toFixed(1)}" fill="#0c8599" fill-opacity=".38"/>`;
+        h += `<line x1="${cx + 2}" y1="${y1.toFixed(1)}" x2="${cx + cw - 2}" y2="${y1.toFixed(1)}" stroke="${CL.ink}" stroke-opacity=".55" stroke-dasharray="4 3"/>`;
+        // Submerged object & fine thread
+        h += `<line x1="${cx + cw / 2}" y1="${cTop - 8}" x2="${cx + cw / 2}" y2="${cBot - 22}" stroke="${CL['ink-2']}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+        h += drawShape(o, cx + cw / 2, cBot - 16, 0.85);
+      }
+      // Curved meniscus at top of water
+      h += `<path d="M${cx + 2},${(wy - 3).toFixed(1)} Q${cx + cw / 2},${(wy + 4).toFixed(1)} ${cx + cw - 2},${(wy - 3).toFixed(1)}" fill="none" stroke="#1864ab" stroke-width="2.2"/>`;
+      // Eye-level sightline
+      h += `<line x1="${cx + cw + 4}" y1="${wy.toFixed(1)}" x2="${cx + cw + 74}" y2="${wy.toFixed(1)}" stroke="${CL.accent}" stroke-width="1.6" stroke-dasharray="4 2"/>`;
+      h += `<text x="${cx + cw + 8}" y="${(wy - 6).toFixed(1)}" font-size="11" font-weight="800" fill="${CL.accent}">${st === 1 ? 'V₁ = ' + o.v1 : 'V₂ = ' + o.v2} cm³</text>`;
+      if (st >= 2) {
+        const ym = (volToY(o.v1) + volToY(o.v2)) / 2;
+        h += `<text x="${cx + cw + 8}" y="${(ym + 14).toFixed(1)}" font-size="10.5" font-weight="700" fill="${CL.good}">ΔV = ${dV} cm³</text>`;
+      }
+    }
+
+    // Cylinder glass walls & scale ticks
+    h += `<path d="M${cx},${cTop} L${cx},${cBot} L${cx + cw},${cBot} L${cx + cw},${cTop}" fill="none" stroke="${CL.ink}" stroke-opacity=".6" stroke-width="2.5"/>`;
+    for (let v = 20; v <= 200; v += 20) {
+      const y = volToY(v);
+      const major = v % 40 === 0;
+      h += `<line x1="${cx}" y1="${y.toFixed(1)}" x2="${cx + (major ? 14 : 8)}" y2="${y.toFixed(1)}" stroke="${CL.ink}" stroke-opacity=".55" stroke-width="1.4"/>`;
+      if (major) h += `<text x="${cx - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="${CL['ink-2']}">${v}</text>`;
+    }
+    h += `<text x="${cx + cw / 2}" y="253" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Measuring cylinder (cm³)</text>`;
+
+    // Recorded readings summary box top-left
+    h += `<rect x="20" y="18" width="166" height="92" rx="10" fill="${CL.surface}" stroke="${CL.line}"/>`;
+    h += `<text x="32" y="37" font-size="11" font-weight="800" fill="${CL.accent}">${o.code} · Lab log</text>`;
+    h += `<text x="32" y="56" font-size="11" fill="${CL.ink}">Mass (m): <tspan font-weight="800">${o.m} g</tspan></text>`;
+    h += `<text x="32" y="73" font-size="11" fill="${CL.ink}">Initial V₁: <tspan font-weight="800">${st >= 1 ? o.v1 + ' cm³' : '—'}</tspan></text>`;
+    h += `<text x="32" y="90" font-size="11" fill="${CL.ink}">Final V₂: <tspan font-weight="800">${st >= 2 ? o.v2 + ' cm³ (V = ' + dV + ')' : '—'}</tspan></text>`;
+
+    svg.innerHTML = h;
+
+    // Right info card
+    let body = '';
+    if (st === 0) {
+      body = `<h3>Step 1: Measure mass (${o.code})</h3>
+        <p class="small">${o.hint} Place the dry object on a zeroed digital balance to read its mass: <b>m = ${o.m} g</b>.</p>
+        <p class="small muted">Always measure mass <b>before</b> wetting the object, otherwise clinging water droplets will make the mass reading too high!</p>
+        <button class="btn primary" type="button" id="msNext">Next: Pour water (V₁) →</button>`;
+    } else if (st === 1) {
+      body = `<h3>Step 2: Record initial volume V₁</h3>
+        <p class="small">Part-fill a measuring cylinder with enough water to cover the object later. Read the bottom of the meniscus at eye level: <b>V₁ = ${o.v1} cm³</b>.</p>
+        <button class="btn primary" type="button" id="msNext">Next: Submerge object (V₂) →</button>`;
+    } else if (st === 2) {
+      body = `<h3>Step 3: Submerge &amp; find displaced volume</h3>
+        <p class="small">Gently lower <b>${o.code}</b> on a thin thread until it is completely underwater (no splashing, no trapped air bubbles). The water rises to <b>V₂ = ${o.v2} cm³</b>.</p>
+        <p class="small">Volume of object: <b>V = V₂ − V₁ = ${o.v2} − ${o.v1} = ${dV} cm³</b>.</p>
+        <button class="btn primary" type="button" id="msNext">Next: Calculate &amp; identify →</button>`;
+    } else {
+      const fb = guessed == null ? '' : (guessed === o.id
+        ? `<p class="fb good small" style="margin:.6em 0 0">✓ Correct! ${o.code} is the <b>${o.name}</b> (${o.rho.toFixed(2)} g/cm³).</p>`
+        : `<p class="fb bad small" style="margin:.6em 0 0">✗ Not quite — check your calculated density (${o.rho.toFixed(2)} g/cm³) against the table below.</p>`);
+      body = `<h3>Step 4: Calculate density &amp; identify</h3>
+        <p class="small" style="margin:0 0 .5em"><b>ρ = m ÷ V = ${o.m} g ÷ ${dV} cm³ = ${o.rho.toFixed(2)} g/cm³</b> (${Math.round(o.rho * 1000).toLocaleString('en-GB')} kg/m³)</p>
+        <table class="ref-table"><thead><tr><th>Material</th><th>Reference density</th></tr></thead><tbody>
+          <tr><td>Glass marble</td><td>2.50 g/cm³</td></tr>
+          <tr><td>Granite pebble</td><td>2.65 g/cm³</td></tr>
+          <tr><td>Aluminium nut</td><td>2.70 g/cm³</td></tr>
+          <tr><td>Brass bolt</td><td>8.40 g/cm³</td></tr>
+        </tbody></table>
+        <p class="small muted" style="margin:.4em 0 .4em">Which material is <b>${o.code}</b>?</p>
+        <div class="seg" id="msGuess">${OBJS.map(x => `<button type="button" data-id="${x.id}" class="${guessed === x.id ? (x.id === o.id ? 'good' : 'bad') : ''}">${x.name}</button>`).join('')}</div>${fb}`;
+    }
+    $('#msInfo').innerHTML = body;
+  };
+
+  const setStepBtn = () => $$('#msStep button').forEach((b, i) => b.classList.toggle('on', i === st));
+  segOpts('#msObj', OBJS.map(o => o.code), 0, i => { oi = i; st = 0; guessed = null; setStepBtn(); draw(); });
+  segOpts('#msStep', STEPS, 0, i => { st = i; draw(); });
+
+  $('#msInfo').addEventListener('click', e => {
+    if (e.target.closest('#msNext')) { st = Math.min(3, st + 1); setStepBtn(); draw(); return; }
+    const g = e.target.closest('#msGuess button');
+    if (g) { guessed = g.dataset.id; draw(); }
+  });
+  onTheme(draw);
+})();
+
+/* ---------- 4. Density in nature & submarines ---------- */
+(() => {
+  const sl = $('#subBal'), svg = $('#subSvg');
+  const TABS = [
+    {
+      n: '🧊 Ice on Scottish lochs',
+      t: '<b>Ice floats &amp; insulates aquatic life:</b> Liquid water is densest at <b>4 °C</b> (1.00 g/cm³). When water cools to 0 °C and freezes, its molecules arrange into an open hexagonal crystal lattice that takes up more space, so ice’s density drops to <b>0.92 g/cm³</b>. Ice forms an insulating blanket on top of a frozen loch while 4 °C liquid water stays at the bottom — allowing trout, frogs and insects to survive winter.'
+    },
+    {
+      n: '🎈 Hot-air balloons',
+      t: '<b>Controlling density in a gas:</b> Gases obey the exact same relative-density rule as liquids. Firing the propane burner heats the air inside the balloon envelope; particles move faster and spread apart, forcing some air out of the open neck. This makes the warm air inside <b>less dense</b> than the cooler air outside, so the balloon’s average density drops below surrounding air and it rises.'
+    },
+    {
+      n: '🚢 Plimsoll lines',
+      t: '<b>Safe loading in waters of different density:</b> Cold salty seawater (1.03 g/cm³) is denser than warm fresh river water (1.00 g/cm³). A loaded cargo ship sits higher in dense winter seawater and sinks deeper when it sails into a fresh-water river port. <b>Plimsoll lines</b> painted on the hull show the maximum safe waterline for Fresh (F), Tropical (T), Summer (S), Winter (W) and Winter North Atlantic (WNA) waters.'
+    }
+  ];
+
+  const draw = () => {
+    const pct = +sl.value;
+    $('#subBalV').textContent = pct + '% full of seawater';
+    const rho = 0.88 + 0.30 * (pct / 100); // 0.88 .. 1.18; 50% => 1.03 exactly
+    const sea = 1.03;
+    const state = rho < sea - 0.005 ? 'surfacing' : rho > sea + 0.005 ? 'diving' : 'neutral';
+
+    // Submarine vertical position: surface ~52, neutral ~132, seabed ~196
+    const subY = state === 'surfacing'
+      ? 56 + (pct / 45) * 62
+      : state === 'neutral'
+      ? 132
+      : 146 + ((pct - 55) / 45) * 50;
+
+    let h = '';
+    // Sky
+    h += `<rect width="420" height="48" fill="#d0ebff"/>`;
+    // Ocean depth layers
+    h += `<rect x="0" y="48" width="420" height="184" fill="#15aabf" opacity=".55"/>`;
+    h += `<rect x="0" y="136" width="420" height="96" fill="#0b7285" opacity=".48"/>`;
+    // Surface waves
+    h += `<path d="M0,48 Q26,42 52,48 T104,48 T156,48 T208,48 T260,48 T312,48 T364,48 T420,48" fill="none" stroke="#e3fafc" stroke-width="3"/>`;
+    // Seabed
+    h += `<path d="M0,232 Q90,224 210,232 T420,228 L420,260 L0,260 Z" fill="#6c584c"/>`;
+    h += `<text x="16" y="250" font-size="10.5" font-weight="700" fill="#f1ece4">Seabed · Seawater density = 1.03 g/cm³</text>`;
+
+    // Submarine cutaway
+    const sx = 192, sy = subY;
+    h += `<g transform="translate(${sx},${sy.toFixed(1)})">`;
+    // Conning tower
+    h += `<rect x="-14" y="-34" width="28" height="18" rx="4" fill="#343a40"/>`;
+    h += `<path d="M0,-34 L0,-44 L8,-44" fill="none" stroke="#343a40" stroke-width="2.5" stroke-linecap="round"/>`;
+    // Tail & propeller
+    h += `<polygon points="-78,0 -92,-12 -92,12" fill="#495057"/>`;
+    // Outer hull
+    h += `<ellipse cx="0" cy="0" rx="82" ry="24" fill="#495057" stroke="#212529" stroke-width="2"/>`;
+    // Inner crew cabin
+    h += `<rect x="-24" y="-12" width="48" height="24" rx="8" fill="#f8f9fa" opacity=".92"/>`;
+    h += `<text x="0" y="4" text-anchor="middle" font-size="9.5" font-weight="800" fill="#212529">Crew</text>`;
+    // Two cutaway ballast tanks (left & right of cabin)
+    [-54, 30].forEach(tx => {
+      const tw = 24, th = 22, waterH = th * (pct / 100);
+      h += `<rect x="${tx}" y="-11" width="${tw}" height="${th}" rx="4" fill="#e3fafc" stroke="#212529" stroke-width="1.4"/>`;
+      if (waterH > 0.5) h += `<rect x="${tx + 1}" y="${(11 - waterH).toFixed(1)}" width="${tw - 2}" height="${waterH.toFixed(1)}" rx="2" fill="#0c8599"/>`;
+    });
+    h += `<text x="-42" y="21" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Ballast</text>`;
+    h += `<text x="42" y="21" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Ballast</text>`;
+    // Bubbles escaping when blowing tanks (< 40%)
+    if (pct < 40) {
+      h += `<circle cx="-42" cy="-22" r="3" fill="#e3fafc" opacity=".8"/><circle cx="42" cy="-26" r="3.5" fill="#e3fafc" opacity=".75"/>`;
+    }
+    h += `</g>`;
+
+    // Force arrows right of submarine
+    const fx = 342, fy = clamp(sy, 86, 184);
+    const wLen = Math.round(28 + (pct / 100) * 30); // 28..58
+    const uLen = state === 'surfacing' && pct < 15 ? wLen : 43;
+    h += arrow(fx - 12, fy, fx - 12, fy + wLen, 3, '#c92a2a');
+    h += `<text x="${fx - 12}" y="${fy + wLen + 13}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Weight</text>`;
+    h += arrow(fx + 14, fy, fx + 14, fy - uLen, 3, '#51cf66');
+    h += `<text x="${fx + 14}" y="${fy - uLen - 6}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Upthrust</text>`;
+
+    // HUD badge top-left
+    h += `<rect x="12" y="10" width="184" height="28" rx="8" fill="${CL.surface}" opacity=".92" stroke="${CL.line}"/>`;
+    h += `<text x="104" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Submarine ρ = ${rho.toFixed(2)} g/cm³</text>`;
+    svg.innerHTML = h;
+
+    const badge = state === 'surfacing' ? ['Surfacing / floating', 'g'] : state === 'neutral' ? ['Neutral buoyancy (hovering)', 'n'] : ['Diving / sinking', 'b'];
+    const desc = state === 'surfacing'
+      ? `Compressed air blows seawater out of the ballast tanks. The submarine’s mass drops while its outer volume stays fixed, so its average density (<b>${rho.toFixed(2)} g/cm³</b>) falls below seawater (1.03 g/cm³). Upthrust exceeds weight and the submarine rises!`
+      : state === 'neutral'
+      ? `Ballast tanks are 50% full of seawater. The submarine’s average density matches seawater (<b>1.03 g/cm³</b>) exactly — weight equals upthrust, so the submarine hovers at a steady depth.`
+      : `Seawater floods into the ballast tanks, raising total mass while total volume stays the same. Average density (<b>${rho.toFixed(2)} g/cm³</b>) exceeds seawater (1.03 g/cm³), so weight beats upthrust and the submarine dives.`;
+
+    $('#subInfo').innerHTML = `<h3><span class="badge ${badge[1]}">${badge[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${rho.toFixed(2)}</div><div class="l">Submarine (g/cm³)</div></div>
+        <div class="stat"><div class="n">1.03</div><div class="l">Seawater (g/cm³)</div></div>
+      </div>
+      <p class="small" style="margin:0">${desc}</p>`;
+  };
+
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+
+  segOpts('#appTabs', TABS.map(t => t.n), 0, i => { $('#appBox').innerHTML = TABS[i].t; });
+  $('#appBox').innerHTML = TABS[0].t;
+
+  quiz($('#appQuiz'), [
+    qz('How does a submarine increase its average density in order to dive?', 'It lets seawater flood into its ballast tanks', ['It shrinks its steel hull', 'It heats the ocean water around it'], 'Adding seawater increases mass for the same outer volume, raising ρ = m / V above 1.03 g/cm³.'),
+    qz('Why can fish survive beneath the frozen surface of a Scottish loch in winter?', 'Ice (0.92 g/cm³) is less dense than liquid water so it floats on top and insulates the water below', ['Ice sinks to the bottom first', 'Loch water never cools below 20 °C'], 'Liquid water at 4 °C stays unfrozen beneath the floating ice lid.'),
+    qz('What happens inside a hot-air balloon when the pilot fires the burner?', 'The air expands and becomes less dense than the cooler air outside', ['The balloon’s mass doubles', 'Gravity stops acting on the basket'], 'Lower average density than the surrounding air produces a net upward force.'),
+    qz('A cargo ship sails from the salty North Sea (1.03 g/cm³) up a fresh-water river (1.00 g/cm³). What happens to the ship?', 'It sits deeper in the fresh water', ['It rises higher out of the water', 'Its steel hull changes density'], 'Less dense fresh water provides less upthrust per cubic metre, so more hull must submerge.')
+  ]);
+})();
+
+/* ---------- 5. Sorter & calculation practice ---------- */
+(() => {
+  sorter($('#densSort'), [
+    { id: 'fl', label: '🛟 Floats in fresh water (< 1.00)' },
+    { id: 'sk', label: '⚓ Sinks in fresh water (> 1.00)' },
+    { id: 'adj', label: '🎛️ Adjustable average density' }
+  ], [
+    { t: 'Cork stopper (0.24 g/cm³)', b: 'fl' },
+    { t: 'Ice cube (0.92 g/cm³)', b: 'fl' },
+    { t: 'Olive oil (0.92 g/cm³)', b: 'fl' },
+    { t: 'Solid iron nail (7.90 g/cm³)', b: 'sk' },
+    { t: 'Glass marble (2.50 g/cm³)', b: 'sk' },
+    { t: 'Golden syrup (1.40 g/cm³)', b: 'sk' },
+    { t: 'Submarine with ballast tanks', b: 'adj' },
+    { t: 'Hot-air balloon with burner', b: 'adj' },
+    { t: 'Fish adjusting its swim bladder', b: 'adj' }
+  ]);
+
+  quiz($('#calcQuiz'), [
+    qz('A solid metal block has a mass of 540 g and a volume of 200 cm³. What is its density?', '2.7 g/cm³', ['0.37 g/cm³', '740 g/cm³', '108,000 g/cm³'], 'ρ = m ÷ V = 540 ÷ 200 = 2.7 g/cm³ (aluminium!).'),
+    qz('Seawater has a density of 1.03 g/cm³. What is the mass of 500 cm³ of seawater?', '515 g', ['485 g', '2.06 g', '501 g'], 'Rearrange to m = ρ × V = 1.03 × 500 = 515 g.'),
+    qz('An iron bolt has mass 395 g and density 7.9 g/cm³. What is its volume?', '50 cm³', ['3120 cm³', '0.02 cm³', '403 cm³'], 'Rearrange to V = m ÷ ρ = 395 ÷ 7.9 = 50 cm³.'),
+    qz('A pebble of mass 120 g raises the water in a measuring cylinder from 50 cm³ to 90 cm³. What is its density in kg/m³?', '3000 kg/m³', ['3 kg/m³', '1333 kg/m³', '2400 kg/m³'], 'V = 90 − 50 = 40 cm³ → ρ = 120 ÷ 40 = 3.0 g/cm³ → 3.0 × 1000 = 3000 kg/m³.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

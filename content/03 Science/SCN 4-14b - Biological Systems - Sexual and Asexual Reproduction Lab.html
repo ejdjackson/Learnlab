@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sexual and Asexual Reproduction Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#2b8a3e; --accent-soft:#ebfbee; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --plum:#862e9c; --plum-soft:#f8f0fc;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(60,40,20,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#8ce99a; --accent-soft:#12331a; --blue:#74b9f0; --blue-soft:#162a3d;
+    --plum:#da77f2; --plum-soft:#2d1636;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#8ce99a; --accent-soft:#12331a; --blue:#74b9f0; --blue-soft:#162a3d;
+  --plum:#da77f2; --plum-soft:#2d1636;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ebfbee 0%,#8ce99a 18%,#2f9e44 45%,#1b5e20 74%,#081f0a 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2.1rem,5.8vw,3.9rem);margin:0 0 .18em;letter-spacing:-.03em;text-shadow:0 2px 14px rgba(8,31,10,.28)}
+.hero .sub{font-size:1.08rem;opacity:.96;max-width:640px;text-shadow:0 1px 8px rgba(8,31,10,.25)}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.92}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;max-width:720px}
+.chip{background:rgba(8,31,10,.30);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.05rem}
+.hero .wrap{position:relative;z-index:1}
+.hero-art{position:absolute;right:-36px;bottom:-36px;width:350px;opacity:.94;pointer-events:none}
+@media (max-width:960px){.hero-art{opacity:.24;right:-90px}}
+@media (max-width:760px){.hero-art{opacity:.16;right:-125px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(8,31,10,.38);border:1px solid rgba(255,255,255,.42);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.lvl4{color:var(--accent);background:var(--accent-soft)}
+.tag.plum{color:var(--plum);background:var(--plum-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent)}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:.94rem;margin:0}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:1.4rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .n.plum{color:var(--plum)}
+.stat .n.bad{color:var(--bad)}
+.stat .l{font-size:.8rem;color:var(--ink-2)}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.callout.warn{background:var(--warn-soft)}
+.callout.warn b{color:var(--warn)}
+.callout.plum{background:var(--plum-soft)}
+.callout.plum b{color:var(--plum)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean{margin:0;padding-left:1.1em}
+ul.clean li{margin:.25em 0}
+
+/* Quick check rows */
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item+.scen-item{margin-top:10px}
+.scen-item+.row{margin-top:12px}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Sorter */
+.sorter .pool{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px}
+.sorter .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.sorter .bucket{border:2px solid var(--line);border-radius:12px;padding:10px;min-height:110px;background:var(--surface-2);cursor:pointer;transition:border-color .15s}
+.sorter .bucket.over,.sorter.has-sel .bucket:hover{border-color:var(--accent)}
+.sorter .bucket h4{margin:0 0 8px;font-size:.95rem}
+.sorter .bucket .items{display:flex;flex-wrap:wrap;gap:6px}
+.sorter .item{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sorter .item.sel{outline:3px solid var(--accent);outline-offset:1px}
+.sorter .item.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.sorter .item.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Flashcards */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.22rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:4px 8px;border-radius:8px;background:var(--surface-2)}
+
+/* Test */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:96px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink)}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:100;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:6px;display:none;min-width:180px}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.98rem}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+footer{padding:40px 0 80px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* Lab kit controls & dark primary button contrast */
+.slider{margin:10px 0 4px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:2px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px}
+.src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
+.src-card .em{display:block;font-size:1.75rem;line-height:1.25}
+.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.badge.w{background:var(--warn-soft);color:var(--warn)}
+.badge.p{background:var(--plum-soft);color:var(--plum)}
+
+:root[data-theme="dark"] .btn.primary{color:#081f0a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#081f0a}}
+@media (max-width:480px){
+  .card{padding:15px}
+  .kv{grid-template-columns:1fr;gap:2px}
+  .kv dt{margin-top:6px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 / S3 Science · Biological systems: inheritance · Biology · Fourth Level</div>
+    <h1>Sexual &amp; Asexual Reproduction</h1>
+    <p class="sub">Compare rapid cloning from a single parent against slower genetic mixing from two parents. Evaluate population growth data, test how each strategy copes when a new disease strikes, and meet the plants, insects and microbes that use both.</p>
+    <div class="chips">
+      <span class="chip"><b>Fourth Level</b> SCN 4-14b</span>
+      <span class="chip"><b>1 vs 2</b> parents</span>
+      <span class="chip"><b>2ⁿ</b> cloning race</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true"><g id="heroRepro"></g></svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#compare">1 · Sexual vs asexual</a>
+    <a href="#growth">2 · Population growth race</a>
+    <a href="#survival">3 · Survival simulator</a>
+    <a href="#dual">4 · Dual strategists</a>
+    <a href="#sorter">5 · Reproduction sorter</a>
+    <a href="#checklist">6 · I can…</a>
+    <a href="#flashcards">7 · Flashcards</a>
+    <a href="#test">8 · Final test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 SEXUAL VS ASEXUAL -->
+<section class="topic" id="compare">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Sexual vs asexual reproduction side-by-side</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14b</span><span class="tag">Fourth Level</span><span class="tag plum">Clones vs variation</span></div>
+  <p class="lead">Every living species must reproduce to avoid extinction, and nature uses two main strategies. <b>Asexual reproduction</b> needs only <b>one parent</b>, uses no sex cells (gametes), and produces offspring that are <b>genetically identical clones</b> of the parent. <b>Sexual reproduction</b> needs <b>two parents</b>: male and female <b>gametes</b> fuse at <b>fertilisation</b>, mixing genetic information from both parents to produce <b>genetically varied</b> offspring.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="cmpMode" role="group" aria-label="Choose reproduction mode"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="cmpSvg" viewBox="0 0 420 270" role="img" aria-label="Sexual versus asexual reproduction diagram"></svg>
+      <div class="info" id="cmpInfo"></div>
+    </div>
+    <div class="callout warn" style="margin-top:14px"><b>Watch out — common exam trap:</b> Do not assume plants only reproduce asexually or animals only reproduce sexually! Most flowering plants do <b>both</b>: <b>sexual reproduction</b> using flowers, pollen and ovules to make genetically varied seeds, <i>and</i> <b>asexual reproduction</b> using runners, bulbs or tubers to make identical clones. Some animals (such as aphids and sea anemones) also reproduce asexually.</div>
+  </div>
+</section>
+
+<!-- 2 POPULATION GROWTH RACE -->
+<section class="topic" id="growth">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Population growth race: rates &amp; offspring numbers</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14b</span><span class="tag">Data evaluation</span><span class="tag">Reproduction rates</span></div>
+  <p class="lead">One of the biggest differences shown in biological data is <b>how fast numbers grow</b>. In asexual reproduction (such as bacterial <b>binary fission</b> or yeast <b>budding</b>), <b>100% of individuals</b> can produce offspring directly — even a single coloniser can double every generation (<b>2ⁿ</b>). In sexual reproduction, a species needs both a male and a female, only <b>half the population (females)</b> bear offspring, and individuals spend time and energy finding a mate.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div class="seg" id="grMate" role="group" aria-label="Mate-finding conditions"></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Generations elapsed (1–8)</span><b id="grGenV"></b></div>
+      <input type="range" id="grGen" min="1" max="8" step="1" value="5">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <svg class="scene" id="grSvg" viewBox="0 0 420 265" role="img" aria-label="Population growth curve comparing asexual and sexual reproduction"></svg>
+      <div class="info" id="grInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Evaluating the data:</b> Because asexual populations double rapidly from a single individual without wasting energy on mates, flowers or courtship, asexual reproduction is unbeatable for <b>quickly colonising</b> an empty, nutrient-rich habitat — such as a bacterium in warm milk or a strawberry runner spreading into bare soil.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: rates &amp; offspring numbers</h3>
+    <div id="grQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 SURVIVAL SIMULATOR -->
+<section class="topic" id="survival">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Survival simulator: when a new disease strikes!</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14b</span><span class="tag plum">Genetic variation</span><span class="tag">Natural selection</span></div>
+  <p class="lead">If asexual reproduction is so fast, why do most animals and flowering plants bother with sexual reproduction at all? The answer is <b>long-term survival</b>. In a <b>stable, ideal habitat</b>, cloning preserves a winning set of adaptations without breaking them up. When conditions suddenly change — or a <b>new lethal disease</b> arrives — a clonal population has <b>zero genetic variation</b>, so every individual can be wiped out. In a sexually reproducing population, genetic variation means <b>some individuals may carry resistant traits</b>, survive, and rebuild the species through <b>natural selection</b>.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="svEnv" role="group" aria-label="Choose environmental scenario"></div>
+      <div class="seg" id="svPhase" role="group" aria-label="Choose time stage"></div>
+    </div>
+    <div class="grid2">
+      <svg class="scene" id="svSvg" viewBox="0 0 420 275" role="img" aria-label="Population survival grid comparing asexual clones and sexual varied population"></svg>
+      <div class="info" id="svInfo"></div>
+    </div>
+    <div class="callout plum" style="margin-top:14px"><b>Real-world warning — the Irish Potato Famine (1840s):</b> Potatoes are grown asexually from tubers, so millions of fields contained genetically identical clones of one variety (the Irish Lumper). When a fungal-like disease called <b>potato blight</b> arrived, almost none of the clones had resistance and the crop collapsed. Today, commercial Cavendish bananas face a similar risk from Panama disease.</div>
+  </div>
+</section>
+
+<!-- 4 DUAL STRATEGISTS -->
+<section class="topic" id="dual">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Nature’s dual strategists &amp; specialists</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14b</span><span class="tag">Real-world organisms</span><span class="tag plum">Best of both worlds</span></div>
+  <p class="lead">Many successful species do not choose just one method — they switch between <b>asexual</b> and <b>sexual</b> reproduction depending on the season or stress level. They clone rapidly when food and weather are ideal, then switch to sexual reproduction to create tough, genetically varied seeds, eggs or spores before winter or hardship arrives. Select an organism below to inspect its strategy.</p>
+
+  <div class="card">
+    <div class="src-cards" id="duCards"></div>
+    <div class="grid2" style="margin-top:14px">
+      <svg class="scene" id="duSvg" viewBox="0 0 400 240" role="img" aria-label="Organism reproduction strategy diagram"></svg>
+      <div class="info" id="duInfo"></div>
+    </div>
+    <div class="callout" style="margin-top:14px"><b>Even parasites &amp; fungi use both:</b> Many <b>fungi</b> release clouds of asexual spores when moisture and food are plentiful, then fuse hyphae sexually when conditions turn harsh. The <b>malaria parasite</b> (<i>Plasmodium</i>) reproduces sexually inside mosquitoes for variation, and asexually inside human red blood cells to multiply explosively.</div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: survival value &amp; dual strategists</h3>
+    <div id="duQuiz"></div>
+  </div>
+</section>
+
+<!-- 5 SORTER & MASTERY CHECK -->
+<section class="topic" id="sorter">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Reproduction sorter &amp; comparison check</h2></div>
+  <div class="tags"><span class="tag lvl4">SCN 4-14b</span><span class="tag">Classification</span><span class="tag">Exam prep</span></div>
+  <p class="lead">Put everything together by sorting traits and real-world organisms into <b>Sexual reproduction</b>, <b>Asexual reproduction</b> or <b>Both strategies</b>, then tackle four Fourth Level reasoning questions.</p>
+
+  <div class="card">
+    <h3>Sort the traits &amp; examples</h3>
+    <p class="small muted">Click a chip (or drag it) into the matching bucket, then press <b>Check</b>.</p>
+    <div id="repSort"></div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check: Fourth Level comparison</h3>
+    <div id="repQuiz"></div>
+  </div>
+</section>
+
+<!-- 6 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">06</span><h2>I can… (benchmark checklist)</h2></div>
+  <p class="lead">These are based on the Education Scotland Fourth Level science benchmarks for SCN 4-14b. Tick each one when you can do it confidently.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 7 FLASHCARDS -->
+<section class="topic" id="flashcards">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2></div>
+  <p class="lead">Click the card (or press Space) to flip it, then mark whether you knew it. Use ← and → to move between cards.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <select id="fcTopic" aria-label="Topic"></select>
+      <div class="row">
+        <button class="btn" id="fcShuffle" type="button">🔀 Shuffle</button>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards I don’t know yet</label>
+      </div>
+    </div>
+    <div class="fc-wrap">
+      <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard: click to flip">
+        <div class="face front"><span class="lbl" id="fcTopicLbl"></span><div class="q" id="fcQ"></div><span class="hint">Click to reveal</span></div>
+        <div class="face back"><span class="lbl">Answer</span><div class="q" id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button class="btn" id="fcPrev" type="button">◀</button>
+      <span class="small muted" id="fcPos" style="min-width:90px;text-align:center"></span>
+      <button class="btn" id="fcNext" type="button">▶</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fcNo" type="button" style="color:var(--bad)">✗ Not yet</button>
+      <button class="btn" id="fcYes" type="button" style="color:var(--good)">✓ Knew it</button>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="fcBar" style="width:0"></i></div>
+    <div class="small muted" id="fcStat" style="text-align:center;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- 8 TEST -->
+<section class="topic" id="test">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final test: fill the gaps</h2></div>
+  <p class="lead">Click each gap and pick the word or phrase that fits best. Read the whole sentence first, because several choices look close. When you have finished, press <b>Check answers</b>.</p>
+  <div class="card cloze" id="cloze"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="tProg" style="width:0"></i></div>
+    <span class="small" id="tCount"></span>
+    <button class="btn primary" id="tCheck" type="button">Check answers</button>
+    <button class="btn" id="tRetry" type="button">Clear wrong</button>
+    <button class="btn" id="tShow" type="button">Show answers</button>
+    <button class="btn" id="tReset" type="button">Reset</button>
+  </div>
+  <div class="card" id="tResult" style="display:none"></div>
+  <div id="pop" role="listbox"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Curriculum links.</b> SCN 4-14b: <i>Through evaluation of a range of data, I can compare sexual and asexual reproduction and explain their importance for survival of species.</i> · Benchmarks: comparing sexual and asexual reproduction (parents, gametes, fertilisation, clones vs genetic variation); evaluating data on rates of reproduction and numbers of offspring; explaining survival value in stable vs changing habitats; organisms that use both strategies · Links: SCN 3-14a (fertilisation &amp; development), SCN 3-14b (DNA &amp; inheritance), SCN 4-02a (plant propagation), SCN 4-14a (life cycles &amp; growth), SCN 4-14c (dominant &amp; recessive alleles).</p>
+    <p>Sources: Education Scotland, <i>Curriculum for Excellence Experiences &amp; Outcomes</i> and <i>Benchmarks: Sciences</i> (Fourth Level); NatureScot wild plant and insect ecology guidance. Population models are simplified to illustrate reproductive principles.</p>
+    <p>S2 / S3 Science · Biological systems · Biology · Fourth Level · Related pages: <a href="SCN 4-14a - Biological Systems - Life Cycles and Growth Lab.html" class="otherlink" data-file="SCN 4-14a - Biological Systems - Life Cycles and Growth Lab.html">Life Cycles and Growth</a> · <a href="SCN 4-14c - Biological Systems - Dominant and Recessive Alleles Lab.html" class="otherlink" data-file="SCN 4-14c - Biological Systems - Dominant and Recessive Alleles Lab.html">Dominant and Recessive Alleles</a>.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function visibleLoop(el, frame) {
+  let on = false, raf = 0, last = 0;
+  const tick = ts => { const dt = last ? Math.min(ts - last, 50) : 16; last = ts; frame(dt); if (on) raf = requestAnimationFrame(tick); };
+  new IntersectionObserver(es => {
+    const v = es[0].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { threshold: 0.05 }).observe(el);
+}
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Sorter helper ---------- */
+function sorter(el, buckets, items) {
+  el.classList.add('sorter');
+  let sel = null;
+  const render = () => {
+    el.innerHTML = `<div class="pool" data-b=""></div><div class="buckets">${buckets.map(b => `<div class="bucket" data-b="${b.id}"><h4>${b.label}</h4><div class="items"></div></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn primary" type="button" data-act="check">Check</button><button class="btn" type="button" data-act="reset">Reset</button><span class="fb"></span></div>`;
+    shuffle(items).forEach(it => { const c = document.createElement('span'); c.className = 'item'; c.textContent = it.t; c.draggable = true; c.dataset.ans = it.b; c.tabIndex = 0; $('.pool', el).appendChild(c); });
+  };
+  const place = (chip, zone) => { (zone.classList.contains('pool') ? zone : $('.items', zone)).appendChild(chip); chip.classList.remove('sel', 'right', 'wrong'); sel = null; el.classList.remove('has-sel'); };
+  el.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      if (act.dataset.act === 'reset') { render(); return; }
+      const chips = $$('.item', el); let ok = 0, placed = 0;
+      chips.forEach(c => { const b = c.closest('.bucket'); c.classList.remove('right', 'wrong'); if (!b) return; placed++; const r = b.dataset.b === c.dataset.ans; c.classList.add(r ? 'right' : 'wrong'); if (r) ok++; });
+      const fb = $('.fb', el); fb.className = 'fb ' + (ok === chips.length ? 'good' : 'bad');
+      fb.textContent = placed < chips.length ? `${ok}/${placed} placed correctly. ${chips.length - placed} still to sort.` : ok === chips.length ? `All ${ok} correct! 🎉` : `${ok}/${chips.length} correct. Move the red ones.`;
+      return;
+    }
+    const chip = e.target.closest('.item');
+    if (chip) { if (sel === chip) { chip.classList.remove('sel'); sel = null; el.classList.remove('has-sel'); return; } $$('.item.sel', el).forEach(x => x.classList.remove('sel')); sel = chip; chip.classList.add('sel'); el.classList.add('has-sel'); return; }
+    const zone = e.target.closest('.bucket,.pool'); if (zone && sel) place(sel, zone);
+  });
+  el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
+  let drag = null;
+  el.addEventListener('dragstart', e => { drag = e.target.closest('.item'); e.dataTransfer.setData('text/plain', ''); });
+  el.addEventListener('dragover', e => { const z = e.target.closest('.bucket,.pool'); if (z) { e.preventDefault(); $$('.over', el).forEach(x => x.classList.remove('over')); z.classList.add('over'); } });
+  el.addEventListener('drop', e => { const z = e.target.closest('.bucket,.pool'); $$('.over', el).forEach(x => x.classList.remove('over')); if (z && drag) { e.preventDefault(); place(drag, z); } drag = null; });
+  el.addEventListener('dragend', () => $$('.over', el).forEach(x => x.classList.remove('over')));
+  render();
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+
+const PAGE = {"key": "repro4", "name": "S2/S3 Sexual and Asexual Reproduction Lab", "file": "repro4-progress.json", "topic": "sexual and asexual reproduction", "emoji": "🧬", "links": {}};
+
+const FLASHCARDS = [
+  ['Sexual vs asexual', 'How many parents are needed for asexual reproduction?', 'Only one parent (no mate is required).'],
+  ['Sexual vs asexual', 'How many parents are needed for sexual reproduction?', 'Two parents (providing male and female gametes).'],
+  ['Sexual vs asexual', 'What are gametes?', 'Specialised sex cells (such as sperm and eggs in animals, or pollen and ovules in plants) that carry half the normal set of genetic information.'],
+  ['Sexual vs asexual', 'What is fertilisation?', 'The fusion of the nuclei of a male gamete and a female gamete to form a fertilised egg (zygote).'],
+  ['Sexual vs asexual', 'What is a clone?', 'An offspring that is genetically identical to its parent, produced by asexual reproduction.'],
+  ['Sexual vs asexual', 'Do flowering plants reproduce sexually, asexually, or both?', 'Both: sexually through flowers, pollination and seeds, and many also asexually through runners, bulbs or tubers.'],
+  ['Rates & numbers', 'Why is asexual reproduction usually much faster than sexual reproduction?', 'Every individual can reproduce directly without spending time or energy finding a mate, courting, or producing flowers/gametes.'],
+  ['Rates & numbers', 'What does the pattern 2ⁿ describe in bacterial binary fission?', 'Starting from one cell, the population doubles every generation (2, 4, 8, 16, 32, 64, 128, 256 after 8 generations).'],
+  ['Rates & numbers', 'Why does a sexual population grow more slowly than an asexual one of the same starting size?', 'Only females (roughly 50% of the population) produce offspring, and individuals must find a mate first.'],
+  ['Rates & numbers', 'How many individuals are needed to colonise an empty habitat asexually vs sexually?', 'Asexually: just one single individual. Sexually: at least two (a male and a female).'],
+  ['Rates & numbers', 'How fast can bacteria such as E. coli divide in warm, nutrient-rich conditions?', 'As quickly as once every 20 minutes by binary fission.'],
+  ['Survival & variation', 'Why is asexual reproduction advantageous in a stable, ideal habitat?', 'It rapidly copies an already well-adapted genotype without shuffling or diluting winning traits.'],
+  ['Survival & variation', 'What is the main danger of having a genetically identical clonal population?', 'If a new lethal disease or sudden environmental change arrives, no individuals may have resistance — risking complete wipeout.'],
+  ['Survival & variation', 'How does sexual reproduction improve long-term survival of a species?', 'It creates genetic variation among offspring, so if disease or climate changes, some individuals are more likely to survive and pass on helpful traits.'],
+  ['Survival & variation', 'How does sexual reproduction link to natural selection?', 'Genetic variation provides different traits; individuals best suited to new conditions survive, reproduce and pass those traits to future generations.'],
+  ['Survival & variation', 'What happened during the 1840s Irish Potato Famine, and why?', 'Fields of genetically identical cloned potatoes had no resistance to potato blight, so almost the entire crop died at once.'],
+  ['Dual strategists', 'How do strawberry plants use both asexual and sexual reproduction?', 'Asexually via horizontal runners (stolons) that clone plants quickly in summer; sexually via flowers and insect-pollinated seeds.'],
+  ['Dual strategists', 'How do aphids (greenfly) change their reproduction between summer and autumn?', 'In warm summer, females clone live daughters asexually to multiply fast; in autumn, they reproduce sexually to lay hardy, varied eggs for winter.'],
+  ['Dual strategists', 'How do daffodils reproduce both asexually and sexually?', 'Asexually by producing daughter bulbs underground to form clumps; sexually by flowers producing seeds.'],
+  ['Dual strategists', 'How does yeast mainly reproduce, and what happens under stress?', 'Mainly asexually by budding (a small daughter cell pinches off the parent); under harsh stress it can form sexual spores for variation.'],
+  ['Dual strategists', 'How does the malaria parasite (Plasmodium) use both strategies?', 'Sexually inside the mosquito (creating genetic variation) and asexually inside human red blood cells (multiplying very rapidly).'],
+  ['Comparing strategies', 'What is binary fission?', 'A form of asexual reproduction in bacteria where one cell copies its DNA and splits into two identical daughter cells.'],
+  ['Comparing strategies', 'What is budding?', 'A form of asexual reproduction (e.g. in yeast and Hydra) where a new genetically identical offspring grows out from the side of the parent and detaches.'],
+  ['Comparing strategies', 'Which type of reproduction requires more energy per offspring: sexual or asexual?', 'Sexual reproduction, because organisms must make gametes, attract or find a mate, and often care for fewer young.'],
+  ['Comparing strategies', 'Why is switching between asexual and sexual reproduction such a successful life strategy?', 'It gives fast colonisation during favourable seasons AND genetic variation to survive harsh winters, diseases or changing habitats.'],
+  ['Comparing strategies', 'Why can a sudden temperature drop or new pathogen favour sexually reproducing species over clonal ones?', 'Varied offspring mean at least a few individuals are likely to tolerate the cold or resist the pathogen and rebuild the population.']
+].map(([t, q, a]) => ({ t, q, a }));
+
+const PAGE_PARAS = [
+  { h: 'Sexual vs asexual reproduction', x: `Asexual reproduction needs only [[one|two|four|ten]] parent and involves no sex cells. The offspring inherit the exact same DNA as the parent, so they are genetically identical [[clones|gametes|hybrids|zygotes]]. Sexual reproduction requires [[two|one|zero|three]] parents who each produce specialised sex cells. When a male and female sex cell fuse during [[fertilisation|binary fission|budding|germination]], their genetic information mixes to create offspring with genetic [[variation|uniformity|cloning|extinction]].` },
+  { h: 'Rates of reproduction & offspring numbers', x: `In favourable conditions, asexual populations grow much [[faster|slower|rarer|weaker]] than sexual populations. Bacteria multiply rapidly by [[binary fission|pollination|fertilisation|migration]], doubling their numbers every generation as 2ⁿ. Sexual reproduction is slower because individuals must spend time and energy finding a [[mate|clone|runner|bulb]]. In addition, only about [[50%|100%|10%|5%]] of a sexual population (the females) directly produce offspring. A single asexual individual can quickly [[colonise|extinct|pollinate|freeze]] a new, empty habitat.` },
+  { h: 'Survival value & disease', x: `Asexual reproduction is especially useful in a [[stable|rapidly changing|diseased|freezing]] habitat because it keeps winning adaptations intact. However, because clones are [[genetically identical|genetically varied|immune to disease|always taller]], a single new pathogen can wipe out the entire population. Sexual reproduction produces genetic [[variation|cloning|uniformity|budding]] among offspring. If a lethal disease strikes, some individuals may already carry [[resistant|identical|dormant|cloned]] traits, survive and pass them on through [[natural selection|binary fission|vegetative growth|asexual budding]].` },
+  { h: 'Organisms that use both strategies', x: `Strawberry plants spread rapidly across good soil using asexual horizontal stems called [[runners|gametes|spores|petals]], while also reproducing sexually using insect-pollinated [[flowers|bulbs|tubers|buds]] to make varied seeds. In summer, [[aphids|eagles|seals|salmon]] clone live daughters rapidly before switching to sexual eggs for winter. Daffodils form clumps asexually from underground [[bulbs|runners|pollen|eggs]] and also make seeds. Single-celled yeast reproduces rapidly by asexual [[budding|pollination|fertilisation|fission]] when sugar is plentiful.` },
+  { h: 'Choosing the best strategy', x: `Sex cells such as sperm, eggs, pollen and ovules are called [[gametes|clones|runners|tubers]]. Many [[fungi|mammals|birds|reptiles]] release clouds of asexual spores in good conditions but reproduce sexually under stress. During the 1840s Irish Potato Famine, cloned crops failed catastrophically when [[potato blight|squirrelpox|malaria|drought]] struck. Whether asexual or sexual reproduction is better depends on whether the [[environment|gravity|moonlight|oxygen]] is steady or changing. Ultimately, both strategies play vital roles in the long-term [[survival|colouring|digestion|respiration]] of species.` }
+];
+
+const PAGE_CHECK = [
+  ['I can describe the main differences between sexual and asexual reproduction (parents, gametes, fertilisation and genetic makeup).', 'SCN 4-14b'],
+  ['I can explain why offspring from asexual reproduction are genetically identical clones while sexual offspring show genetic variation.', 'SCN 4-14b'],
+  ['I can evaluate data comparing reproduction rates and offspring numbers in sexual and asexual populations.', 'SCN 4-14b'],
+  ['I can explain why asexual reproduction allows rapid colonisation of a stable, favourable habitat.', 'SCN 4-14b'],
+  ['I can explain why sexual reproduction is slower and requires more energy (finding a mate, producing gametes).', 'SCN 4-14b'],
+  ['I can explain how genetic variation from sexual reproduction helps a species survive environmental change or new diseases.', 'SCN 4-14b'],
+  ['I can give examples of organisms that use asexual reproduction (bacteria, yeast) and organisms that use both strategies (strawberries, daffodils, aphids, fungi).', 'SCN 4-14b'],
+  ['I can explain why switching between asexual and sexual reproduction gives dual-strategy organisms a survival advantage across seasons.', 'SCN 4-14b']
+];
+
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+function arrow(x1, y1, x2, y2, w, c, op = .9, dash = '') {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(9, w * 1.8), bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), p = Math.max(6, w * 1.2);
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${bx + p * Math.sin(a)},${by - p * Math.cos(a)} ${bx - p * Math.sin(a)},${by + p * Math.cos(a)}" fill="${c}" opacity="${op}"/>`;
+}
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+const CL = {};
+onTheme(() => { ['--ink', '--ink-2', '--line', '--surface', '--surface-2', '--accent', '--accent-soft', '--plum', '--plum-soft', '--good', '--bad', '--blue', '--warn'].forEach(v => CL[v.slice(2)] = cssv(v)); });
+const qz = (txt, right, others, why) => { const opts = shuffle([right, ...others]); return { q: txt, opts, a: opts.indexOf(right), why }; };
+const segOpts = (sel, opts, init, fn) => {
+  let cur = init;
+  $(sel).innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  const mark = () => $$(sel + ' button').forEach((b, i) => b.classList.toggle('on', i === cur));
+  $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; mark(); fn(cur); });
+  mark(); return () => cur;
+};
+
+/* ---------- Hero art: budding/splitting clones alongside fusing gametes & varied offspring ---------- */
+(() => {
+  const g = $('#heroRepro'); if (!g) return;
+  const draw = t => {
+    const s = t / 1000;
+    const split = (Math.sin(s * 1.35) + 1) * 0.5; // 0..1 gentle budding/splitting cycle
+    const approach = (Math.sin(s * 1.1 + 1.2) + 1) * 0.5;
+    let h = '';
+
+    // Subtle botanical backdrop halo
+    h += `<circle cx="240" cy="215" r="142" fill="#081f0a" opacity=".24"/>`;
+    h += `<circle cx="240" cy="215" r="108" fill="none" stroke="#8ce99a" stroke-width="1.5" stroke-dasharray="6 6" opacity=".32"/>`;
+
+    // TOP-LEFT: Asexual splitting / budding cell -> identical emerald clones
+    const dx = 14 + split * 16;
+    h += `<g transform="translate(178,136)">`;
+    if (split < 0.65) {
+      h += `<ellipse cx="0" cy="0" rx="${22 + split * 12}" ry="${22 - split * 7}" fill="#69db7c" opacity=".55"/>`;
+    }
+    h += `<circle cx="${(-dx).toFixed(1)}" cy="0" r="24" fill="#40c057" stroke="#ebfbee" stroke-width="2.5"/>`;
+    h += `<circle cx="${(-dx).toFixed(1)}" cy="0" r="9" fill="#081f0a" opacity=".4"/>`;
+    h += `<circle cx="${(-dx).toFixed(1)}" cy="0" r="4.5" fill="#d3f9d8"/>`;
+    h += `<circle cx="${dx.toFixed(1)}" cy="0" r="24" fill="#40c057" stroke="#ebfbee" stroke-width="2.5"/>`;
+    h += `<circle cx="${dx.toFixed(1)}" cy="0" r="9" fill="#081f0a" opacity=".4"/>`;
+    h += `<circle cx="${dx.toFixed(1)}" cy="0" r="4.5" fill="#d3f9d8"/>`;
+    // Budding side cell
+    const budR = 8 + split * 6;
+    h += `<circle cx="${(dx + 22 + split * 4).toFixed(1)}" cy="${(-14 - split * 4).toFixed(1)}" r="${budR.toFixed(1)}" fill="#8ce99a" stroke="#ebfbee" stroke-width="2"/>`;
+    h += `<text x="0" y="-36" text-anchor="middle" font-size="11" font-weight="800" fill="#ebfbee" opacity=".92">CLONES (1 parent)</text>`;
+    h += `</g>`;
+
+    // BOTTOM-RIGHT: Sexual gametes fusing -> genetically varied offspring
+    const gx = 24 - approach * 16;
+    const tailW = Math.sin(s * 9) * 5;
+    h += `<g transform="translate(262,256)">`;
+    // Egg gamete (plum)
+    h += `<circle cx="${gx.toFixed(1)}" cy="-12" r="21" fill="#ae3ec9" stroke="#f8f0fc" stroke-width="2.5"/>`;
+    h += `<circle cx="${gx.toFixed(1)}" cy="-12" r="7.5" fill="#f3d9fa"/>`;
+    // Male gamete (amber/emerald) swimming in
+    h += `<path d="M${(-gx - 12).toFixed(1)},-12 Q${(-gx - 28).toFixed(1)},${(-12 + tailW).toFixed(1)} ${(-gx - 42).toFixed(1)},${(-12 - tailW * .6).toFixed(1)}" fill="none" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"/>`;
+    h += `<ellipse cx="${(-gx).toFixed(1)}" cy="-12" rx="13" ry="9" fill="#ffd43b" stroke="#fff9db" stroke-width="2"/>`;
+    if (approach > 0.78) {
+      h += `<circle cx="0" cy="-12" r="${(12 + (approach - 0.78) * 65).toFixed(1)}" fill="none" stroke="#fff9db" stroke-width="2.5" opacity="${(1 - (approach - 0.78) * 3.5).toFixed(2)}"/>`;
+    }
+    // 3 varied offspring below
+    const off = [[-42, 46, '#da77f2', '#ffd43b'], [0, 56, '#40c057', '#da77f2'], [42, 46, '#3bc9db', '#ffd43b']];
+    off.forEach(([ox, oy, c1, c2], idx) => {
+      const bob = Math.sin(s * 2 + idx * 1.4) * 3;
+      h += `<circle cx="${ox}" cy="${(oy + bob).toFixed(1)}" r="15" fill="${c1}" stroke="#fff" stroke-width="2"/>`;
+      h += `<circle cx="${ox}" cy="${(oy + bob).toFixed(1)}" r="6" fill="${c2}"/>`;
+    });
+    h += `<text x="0" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#f8f0fc" opacity=".92">VARIATION (2 parents)</text>`;
+    h += `</g>`;
+
+    g.innerHTML = h;
+  };
+  draw(0);
+  if (reduceMotion.matches) return;
+  let t = 0; visibleLoop($('.hero'), dt => { t += dt; draw(t); });
+})();
+
+/* ---------- 1. Sexual vs asexual side-by-side explorer ---------- */
+(() => {
+  let mode = 0;
+
+  const drawAsexualPanel = (ox, w, compact) => {
+    const cx = ox + w / 2;
+    let s = '';
+    s += `<rect x="${ox + 8}" y="10" width="${w - 16}" height="250" rx="12" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="1.5"/>`;
+    s += `<text x="${cx}" y="32" text-anchor="middle" font-size="${compact ? 12 : 14}" font-weight="800" fill="${CL.accent}">Asexual reproduction</text>`;
+    s += `<text x="${cx}" y="48" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">1 parent · no gametes</text>`;
+    // Single parent cell
+    s += `<circle cx="${cx}" cy="84" r="22" fill="#2f9e44" stroke="#fff" stroke-width="2"/>`;
+    s += `<circle cx="${cx}" cy="84" r="10" fill="#ebfbee" opacity=".9"/>`;
+    s += `<text x="${cx}" y="88" text-anchor="middle" font-size="10" font-weight="800" fill="#1b5e20">AA</text>`;
+    if (!compact) s += `<text x="${cx + 34}" y="88" font-size="11" font-weight="700" fill="${CL.ink}">Single parent</text>`;
+    // Arrow down: cell division
+    s += arrow(cx, 110, cx, 146, 2.5, CL.accent);
+    s += `<text x="${cx + (compact ? 6 : 10)}" y="132" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Copies DNA &amp; splits</text>`;
+    // Identical clone offspring
+    const xs = compact ? [cx - 48, cx, cx + 48] : [cx - 88, cx, cx + 88];
+    xs.forEach(x => {
+      s += `<line x1="${cx}" y1="146" x2="${x}" y2="174" stroke="${CL.accent}" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+      s += `<circle cx="${x}" cy="194" r="20" fill="#2f9e44" stroke="#fff" stroke-width="2"/>`;
+      s += `<circle cx="${x}" cy="194" r="9" fill="#ebfbee" opacity=".9"/>`;
+      s += `<text x="${x}" y="198" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1b5e20">AA</text>`;
+    });
+    s += `<rect x="${ox + 22}" y="226" width="${w - 44}" height="24" rx="8" fill="${CL['accent-soft']}"/>`;
+    s += `<text x="${cx}" y="242" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">100% identical clones</text>`;
+    return s;
+  };
+
+  const drawSexualPanel = (ox, w, compact) => {
+    const cx = ox + w / 2;
+    const pOff = compact ? 42 : 76;
+    let s = '';
+    s += `<rect x="${ox + 8}" y="10" width="${w - 16}" height="250" rx="12" fill="${CL.surface}" stroke="${CL.plum}" stroke-width="1.5"/>`;
+    s += `<text x="${cx}" y="32" text-anchor="middle" font-size="${compact ? 12 : 14}" font-weight="800" fill="${CL.plum}">Sexual reproduction</text>`;
+    s += `<text x="${cx}" y="48" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">2 parents · gametes fuse</text>`;
+    // Parent 1 (emerald) & Parent 2 (plum)
+    s += `<circle cx="${cx - pOff}" cy="78" r="19" fill="#2f9e44" stroke="#fff" stroke-width="2"/>`;
+    s += `<text x="${cx - pOff}" y="82" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">AB</text>`;
+    s += `<circle cx="${cx + pOff}" cy="78" r="19" fill="#862e9c" stroke="#fff" stroke-width="2"/>`;
+    s += `<text x="${cx + pOff}" y="82" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">CD</text>`;
+    if (!compact) {
+      s += `<text x="${cx - pOff - 26}" y="82" text-anchor="end" font-size="10.5" font-weight="700" fill="${CL.ink}">Parent 1</text>`;
+      s += `<text x="${cx + pOff + 26}" y="82" font-size="10.5" font-weight="700" fill="${CL.ink}">Parent 2</text>`;
+    }
+    // Gametes converging to fertilisation
+    s += arrow(cx - pOff + 10, 96, cx - 18, 126, 2, '#2f9e44');
+    s += arrow(cx + pOff - 10, 96, cx + 18, 126, 2, '#862e9c');
+    s += `<circle cx="${cx - 24}" cy="134" r="11" fill="#51cf66" stroke="#fff" stroke-width="1.5"/><text x="${cx - 24}" y="138" text-anchor="middle" font-size="9" font-weight="800" fill="#081f0a">A</text>`;
+    s += `<circle cx="${cx + 24}" cy="134" r="11" fill="#da77f2" stroke="#fff" stroke-width="1.5"/><text x="${cx + 24}" y="138" text-anchor="middle" font-size="9" font-weight="800" fill="#2d1636">D</text>`;
+    s += `<text x="${cx}" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.warn}">+</text>`;
+    s += `<text x="${cx}" y="156" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.plum}">Fertilisation (gametes fuse)</text>`;
+    // Varied offspring
+    const vars = compact
+      ? [[cx - 52, '#20c997', 'AC'], [cx, '#ae3ec9', 'AD'], [cx + 52, '#f59f00', 'BD']]
+      : [[cx - 105, '#20c997', 'AC'], [cx - 35, '#ae3ec9', 'AD'], [cx + 35, '#1c7ed6', 'BC'], [cx + 105, '#f59f00', 'BD']];
+    vars.forEach(([x, col, g]) => {
+      s += `<line x1="${cx}" y1="160" x2="${x}" y2="176" stroke="${CL.plum}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      s += `<circle cx="${x}" cy="196" r="18" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+      s += `<text x="${x}" y="200" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">${g}</text>`;
+    });
+    s += `<rect x="${ox + 22}" y="226" width="${w - 44}" height="24" rx="8" fill="${CL['plum-soft']}"/>`;
+    s += `<text x="${cx}" y="242" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.plum}">Genetically varied offspring</text>`;
+    return s;
+  };
+
+  const INFO = [
+    `<h3><span class="badge g">Asexual (1 parent)</span> Fast cloning</h3>
+      <dl class="kv">
+        <dt>Parents</dt><dd><b>1 parent</b> only — no mate required.</dd>
+        <dt>Gametes</dt><dd><b>None</b> — no fertilisation takes place.</dd>
+        <dt>Offspring</dt><dd><b>Genetically identical clones</b> (exact copies of the parent’s DNA, apart from rare mutations).</dd>
+        <dt>Rate &amp; cost</dt><dd><b>Very fast</b> and low energy — every individual can reproduce.</dd>
+        <dt>Examples</dt><dd>Bacteria (binary fission), yeast (budding), strawberry runners, potato tubers, daffodil bulbs.</dd>
+      </dl>`,
+    `<h3><span class="badge p">Sexual (2 parents)</span> Genetic mixing</h3>
+      <dl class="kv">
+        <dt>Parents</dt><dd><b>2 parents</b> — male and female sex cells combine.</dd>
+        <dt>Gametes</dt><dd><b>Yes</b> (e.g. sperm &amp; egg; pollen &amp; ovule). Their nuclei fuse at <b>fertilisation</b>.</dd>
+        <dt>Offspring</dt><dd><b>Genetically varied</b> — each offspring gets a unique mix of traits from both parents.</dd>
+        <dt>Rate &amp; cost</dt><dd><b>Slower</b> and uses more energy (finding a mate, making gametes/flowers, rearing young).</dd>
+        <dt>Examples</dt><dd>Mammals, birds, fish, insects, and flowering plants making seeds.</dd>
+      </dl>`,
+    `<h3><span class="badge n">Side-by-side</span> The core trade-off</h3>
+      <dl class="kv">
+        <dt>Speed</dt><dd><b>Asexual wins:</b> 1 parent doubles numbers rapidly in good conditions.</dd>
+        <dt>Variation</dt><dd><b>Sexual wins:</b> fertilisation mixes DNA from two parents, creating varied offspring.</dd>
+        <dt>Stable habitat</dt><dd><b>Asexual</b> preserves a winning set of adaptations without changing it.</dd>
+        <dt>Disease / change</dt><dd><b>Sexual</b> leaves resistant survivors when a new disease or climate shift arrives.</dd>
+      </dl>`
+  ];
+
+  const draw = () => {
+    let s = `<rect width="420" height="270" fill="${CL['surface-2']}"/>`;
+    if (mode === 0) s += drawAsexualPanel(10, 400, false);
+    else if (mode === 1) s += drawSexualPanel(10, 400, false);
+    else s += drawAsexualPanel(0, 210, true) + drawSexualPanel(210, 210, true);
+    $('#cmpSvg').innerHTML = s;
+    $('#cmpInfo').innerHTML = INFO[mode];
+  };
+
+  segOpts('#cmpMode', ['Asexual (1 parent)', 'Sexual (2 parents)', 'Side-by-side'], 2, i => { mode = i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 2. Population growth race (rates & numbers) ---------- */
+(() => {
+  const sl = $('#grGen'), svg = $('#grSvg');
+  let sparse = 0;
+
+  // Asexual: 1 pioneer doubling every generation (2^g)
+  const asexPop = g => Math.pow(2, g);
+  // Sexual: starts with 1 breeding pair (2 individuals); only 50% are females + mate-finding cost
+  const sexPop = (g, sp) => {
+    const rate = sp ? 1.25 : 1.50;
+    return Math.round(2 * Math.pow(rate, g));
+  };
+
+  const draw = () => {
+    const g = +sl.value;
+    $('#grGenV').textContent = `Generation ${g}`;
+    const aN = asexPop(g), sN = sexPop(g, sparse);
+    const ratio = (aN / Math.max(1, sN)).toFixed(1);
+
+    const padL = 48, padR = 22, padT = 32, padB = 38;
+    const W = 420 - padL - padR, H = 265 - padT - padB;
+    const maxY = 260;
+    const X = k => padL + (k / 8) * W;
+    const Y = v => padT + H - (clamp(v, 0, maxY) / maxY) * H;
+
+    let h = `<rect width="420" height="265" fill="${CL['surface-2']}"/>`;
+    // Grid lines
+    [0, 50, 100, 150, 200, 250].forEach(v => {
+      const y = Y(v);
+      h += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${420 - padR}" y2="${y.toFixed(1)}" stroke="${CL.line}" stroke-width="1"/>`;
+      h += `<text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="${CL['ink-2']}">${v}</text>`;
+    });
+    // Axes
+    h += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + H}" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+    h += `<line x1="${padL}" y1="${padT + H}" x2="${420 - padR}" y2="${padT + H}" stroke="${CL['ink-2']}" stroke-width="1.5"/>`;
+    for (let k = 0; k <= 8; k++) {
+      const x = X(k);
+      h += `<text x="${x.toFixed(1)}" y="${padT + H + 15}" text-anchor="middle" font-size="10" font-weight="${k === g ? 800 : 500}" fill="${k === g ? CL.accent : CL['ink-2']}">${k}</text>`;
+    }
+    h += `<text x="${padL + W / 2}" y="258" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Generations</text>`;
+    h += `<text x="14" y="${padT + H / 2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}" transform="rotate(-90 14 ${padT + H / 2})">Number of organisms</text>`;
+
+    // Full curves up to gen 8 (ghosted beyond current g)
+    const mkPath = (fn, upTo) => {
+      let d = '';
+      for (let k = 0; k <= upTo; k++) d += (k ? 'L' : 'M') + X(k).toFixed(1) + ',' + Y(fn(k)).toFixed(1);
+      return d;
+    };
+    h += `<path d="${mkPath(asexPop, 8)}" fill="none" stroke="${CL.accent}" stroke-width="2" stroke-dasharray="4 4" opacity=".32"/>`;
+    h += `<path d="${mkPath(k => sexPop(k, sparse), 8)}" fill="none" stroke="${CL.plum}" stroke-width="2" stroke-dasharray="4 4" opacity=".32"/>`;
+
+    // Active curves up to g
+    h += `<path d="${mkPath(asexPop, g)}" fill="none" stroke="${CL.accent}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    h += `<path d="${mkPath(k => sexPop(k, sparse), g)}" fill="none" stroke="${CL.plum}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+    // Vertical marker at g
+    h += `<line x1="${X(g).toFixed(1)}" y1="${padT}" x2="${X(g).toFixed(1)}" y2="${padT + H}" stroke="${CL.ink}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".6"/>`;
+
+    // Dots + value labels at g
+    const ax = X(g), ay = Y(aN), sx = X(g), sy = Y(sN);
+    h += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="6" fill="${CL.accent}" stroke="#fff" stroke-width="2"/>`;
+    h += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6" fill="${CL.plum}" stroke="#fff" stroke-width="2"/>`;
+
+    const aLblX = g >= 7 ? ax - 10 : ax + 10, aAnchor = g >= 7 ? 'end' : 'start';
+    const aLblY = Math.max(padT + 14, ay - 8);
+    h += `<text x="${aLblX.toFixed(1)}" y="${aLblY.toFixed(1)}" text-anchor="${aAnchor}" font-size="11.5" font-weight="800" fill="${CL.accent}">${aN}</text>`;
+    const sLblY = Math.min(padT + H - 6, sy + (Math.abs(ay - sy) < 18 ? 16 : -8));
+    h += `<text x="${aLblX.toFixed(1)}" y="${sLblY.toFixed(1)}" text-anchor="${aAnchor}" font-size="11.5" font-weight="800" fill="${CL.plum}">${sN}</text>`;
+
+    // Legend
+    h += `<rect x="${padL + 8}" y="8" width="12" height="4" rx="2" fill="${CL.accent}"/>`;
+    h += `<text x="${padL + 24}" y="14" font-size="10.5" font-weight="800" fill="${CL.accent}">Asexual (2ⁿ · 100% reproduce)</text>`;
+    h += `<rect x="${padL + 8}" y="22" width="12" height="4" rx="2" fill="${CL.plum}"/>`;
+    h += `<text x="${padL + 24}" y="28" font-size="10.5" font-weight="800" fill="${CL.plum}">Sexual (50% female + mate cost)</text>`;
+
+    svg.innerHTML = h;
+
+    $('#grInfo').innerHTML = `<h3>After ${g} generation${g === 1 ? '' : 's'}</h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n">${aN}</div><div class="l">Asexual clones (2<sup>${g}</sup>)</div></div>
+        <div class="stat"><div class="n plum">${sN}</div><div class="l">Sexual population</div></div>
+        <div class="stat"><div class="n">${ratio}×</div><div class="l">Asexual lead</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .5em">${g <= 2 ? 'Early on, both populations are still small — remember the sexual group even needed <b>2 parents</b> to start while the asexual group began from <b>1 lone individual</b>.' : g <= 5 ? 'Exponential doubling (<b>2ⁿ</b>) pulls away sharply. Every single asexual offspring immediately produces two more in the next generation.' : 'By generation ' + g + ', asexual doubling produces <b>' + aN + '</b> clones compared with <b>' + sN + '</b> sexually produced individuals — ' + (sparse ? 'and in a sparse habitat where mates are hard to find, sexual growth stalls even further.' : 'even when mates are easy to find!')}</p>
+      <p class="small muted" style="margin:0">Try sliding from 1 to 8 generations and switching between <b>abundant</b> and <b>sparse</b> mates.</p>`;
+  };
+
+  segOpts('#grMate', ['Mates easy to find', 'Sparse habitat (hard to find a mate)'], 0, i => { sparse = i; draw(); });
+  sl.addEventListener('input', draw);
+  onTheme(draw);
+
+  quiz($('#grQuiz'), [
+    qz('A single bacterium divides by binary fission every 20 minutes. How many bacteria are there after 5 generations (2⁵)?', '32', ['10', '25', '64'], '1 → 2 → 4 → 8 → 16 → 32 (2⁵ = 32).'),
+    qz('Why does an asexual population usually increase faster than a sexual population of the same species?', 'Every individual can reproduce without needing to find a mate', ['Asexual cells never need food or water', 'Sexual organisms can only ever have one offspring in their whole life'], 'In asexual reproduction, 100% of individuals reproduce and no time is spent finding a mate.'),
+    qz('A lone seedless weed lands on a newly cleared island. Which strategy lets a single individual establish a population?', 'Asexual reproduction', ['Sexual reproduction', 'Neither — at least ten individuals are needed'], 'Asexual reproduction requires only one parent; sexual reproduction needs a mate.')
+  ]);
+})();
+
+/* ---------- 3. Survival simulator: when a new disease strikes! ---------- */
+(() => {
+  let env = 1, phase = 1; // default to "New lethal disease arrives" at "Impact" so impact is immediately vivid!
+  const COLS = 6, ROWS = 4, N = COLS * ROWS; // 24 organisms per population
+
+  // Deterministic genetic variants for sexual population (0..4)
+  // 0: standard green, 1: teal (cold-hardy), 2: plum (disease-resistant), 3: amber (drought/heat), 4: blue (cold-hardy)
+  const SEX_GENES = [
+    0, 2, 0, 1, 3, 0,
+    1, 0, 3, 2, 0, 4,
+    0, 4, 2, 0, 1, 3,
+    3, 0, 0, 2, 4, 2
+  ];
+  const GENE_COL = ['#2f9e44', '#0ca678', '#9c36b5', '#e67700', '#1971c2'];
+  const GENE_LBL = ['G1', 'C1', 'R+', 'H1', 'C2'];
+
+  const SCEN = [
+    {
+      name: '☀️ Stable ideal habitat',
+      asexAlive: (p) => N, // all 24 thrive
+      sexAliveIdx: (p) => {
+        // In stable warm ideal habitat, all G1/H1/R+ thrive; a few cold-specialists struggle slightly (20/24 thrive)
+        if (p === 0) return SEX_GENES.map((_, i) => i);
+        return SEX_GENES.map((g, i) => (g !== 4 ? i : -1)).filter(i => i >= 0);
+      },
+      sexRecGenes: () => SEX_GENES.map(g => g === 4 ? 0 : g),
+      badge: ['Stable conditions favour clones', 'g'],
+      explain: [
+        'Both populations start healthy with <b>24 individuals</b>. Every asexual clone carries the exact same winning genotype (<b>G1</b>), while the sexual population has a mix of 5 genotypes.',
+        'In an unchanging, ideal habitat, <b>100% of the asexual clones</b> stay perfectly matched to the environment. In the sexual group, a few offspring inherit less-suited combinations (so <b>21/24</b> thrive).',
+        'Over 3 generations in stable conditions, asexual reproduction keeps the winning combination intact and stays at full strength — this is the <b>survival value of asexual reproduction</b>.'
+      ]
+    },
+    {
+      name: '🦠 New lethal disease arrives',
+      asexAlive: (p) => p === 0 ? N : 0, // 0 survive impact & recovery!
+      sexAliveIdx: (p) => {
+        if (p === 0) return SEX_GENES.map((_, i) => i);
+        return SEX_GENES.map((g, i) => g === 2 ? i : -1).filter(i => i >= 0); // 5 resistant (R+) survive!
+      },
+      sexRecGenes: () => {
+        // 18 of 24 slots repopulated, mostly resistant R+ (2) with some variation
+        const rec = [];
+        for (let i = 0; i < N; i++) rec.push(i < 18 ? (i % 5 === 4 ? 0 : 2) : -1);
+        return rec;
+      },
+      badge: ['Variation saves the species!', 'p'],
+      explain: [
+        'Before the disease arrives, both populations have <b>24 healthy individuals</b>. Look closely: the asexual clones are all identical (<b>G1</b>), whereas 5 sexual individuals happen to carry a rare resistant variant (<b>R+</b>).',
+        'A lethal pathogen sweeps through! Because the asexual clones share identical genes and lack resistance, <b>0 of 24 survive</b>. In the sexual population, susceptible individuals die, but the <b>5 resistant (R+) individuals survive</b>!',
+        '<b>3 generations later:</b> the asexual population is <b>locally extinct (0)</b>. Meanwhile, the 5 resistant sexual survivors reproduce, passing resistance on through <b>natural selection</b> to rebuild a thriving population (<b>18/24</b> and rising).'
+      ]
+    },
+    {
+      name: '❄️ Climate suddenly cools',
+      asexAlive: (p) => p === 0 ? N : 0,
+      sexAliveIdx: (p) => {
+        if (p === 0) return SEX_GENES.map((_, i) => i);
+        return SEX_GENES.map((g, i) => (g === 1 || g === 4) ? i : -1).filter(i => i >= 0); // 6 cold-tolerant (C1/C2) survive!
+      },
+      sexRecGenes: () => {
+        const rec = [];
+        for (let i = 0; i < N; i++) rec.push(i < 20 ? (i % 2 === 0 ? 1 : 4) : -1);
+        return rec;
+      },
+      badge: ['Cold-hardy variants survive', 'n'],
+      explain: [
+        'Before the cold snap, both groups have <b>24 individuals</b>. Every asexual clone is adapted only to warm weather (<b>G1</b>), while the sexual group includes 6 individuals with cold-tolerant traits (<b>C1</b> and <b>C2</b>).',
+        'Frost and prolonged cold arrive! The uniform warm-adapted clones cannot cope (<b>0/24 survive</b>). Six cold-tolerant individuals in the sexually varied population pull through.',
+        '<b>3 generations later:</b> the asexual group has died out completely, while the cold-adapted survivors in the sexual population breed and rebuild a frost-hardy population (<b>20/24</b>).'
+      ]
+    }
+  ];
+
+  const drawGrid = (ox, title, subtitle, cells, accentCol) => {
+    let s = `<rect x="${ox}" y="10" width="194" height="252" rx="12" fill="${CL.surface}" stroke="${accentCol}" stroke-width="1.5"/>`;
+    s += `<text x="${ox + 97}" y="30" text-anchor="middle" font-size="12" font-weight="800" fill="${accentCol}">${title}</text>`;
+    s += `<text x="${ox + 97}" y="44" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${subtitle}</text>`;
+    cells.forEach((c, idx) => {
+      const col = idx % COLS, row = Math.floor(idx / COLS);
+      const cx = ox + 22 + col * 30, cy = 74 + row * 40;
+      if (c.state === 'alive') {
+        s += `<circle cx="${cx}" cy="${cy}" r="11.5" fill="${c.col}" stroke="${c.hi ? '#ffd43b' : '#fff'}" stroke-width="${c.hi ? 2.6 : 1.5}"/>`;
+        s += `<text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">${c.lbl}</text>`;
+      } else if (c.state === 'dead') {
+        s += `<circle cx="${cx}" cy="${cy}" r="10.5" fill="${CL['surface-2']}" stroke="${CL.bad}" stroke-width="1.4" stroke-dasharray="3 2" opacity=".75"/>`;
+        s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.bad}">×</text>`;
+      } else {
+        s += `<circle cx="${cx}" cy="${cy}" r="9" fill="${CL['surface-2']}" stroke="${CL.line}" stroke-width="1" opacity=".5"/>`;
+      }
+    });
+    const aliveCount = cells.filter(c => c.state === 'alive').length;
+    const barCol = aliveCount === 0 ? CL.bad : aliveCount < 10 ? CL.warn : accentCol;
+    s += `<rect x="${ox + 14}" y="232" width="166" height="22" rx="7" fill="${CL['surface-2']}"/>`;
+    s += `<text x="${ox + 97}" y="247" text-anchor="middle" font-size="11" font-weight="800" fill="${barCol}">${aliveCount === 0 ? '0 / 24 — Wiped out!' : `${aliveCount} / 24 surviving`}</text>`;
+    return s;
+  };
+
+  const draw = () => {
+    const sc = SCEN[env];
+    // Build asexual cells
+    const aAlive = sc.asexAlive(phase);
+    const aCells = [];
+    for (let i = 0; i < N; i++) {
+      if (i < aAlive) aCells.push({ state: 'alive', col: '#2f9e44', lbl: 'G1', hi: false });
+      else aCells.push({ state: phase === 1 ? 'dead' : 'empty' });
+    }
+
+    // Build sexual cells
+    let sCells = [];
+    if (phase === 0) {
+      sCells = SEX_GENES.map(g => ({ state: 'alive', col: GENE_COL[g], lbl: GENE_LBL[g], hi: false }));
+    } else if (phase === 1) {
+      const aliveSet = new Set(sc.sexAliveIdx(1));
+      sCells = SEX_GENES.map((g, i) => aliveSet.has(i)
+        ? { state: 'alive', col: GENE_COL[g], lbl: GENE_LBL[g], hi: env !== 0 }
+        : { state: 'dead' });
+    } else {
+      const rec = sc.sexRecGenes();
+      sCells = rec.map(g => g >= 0
+        ? { state: 'alive', col: GENE_COL[g], lbl: GENE_LBL[g], hi: env !== 0 && ((env === 1 && g === 2) || (env === 2 && (g === 1 || g === 4))) }
+        : { state: 'empty' });
+    }
+
+    const sAliveCount = sCells.filter(c => c.state === 'alive').length;
+    let h = `<rect width="420" height="275" fill="${CL['surface-2']}"/>`;
+    h += drawGrid(10, 'Asexual (clones)', 'All identical: G1', aCells, CL.accent);
+    h += drawGrid(216, 'Sexual (varied)', '5 genetic variants', sCells, CL.plum);
+    $('#svSvg').innerHTML = h;
+
+    $('#svInfo').innerHTML = `<h3><span class="badge ${sc.badge[1]}">${sc.badge[0]}</span></h3>
+      <div class="stat-grid">
+        <div class="stat"><div class="n ${aAlive === 0 ? 'bad' : ''}">${aAlive} / 24</div><div class="l">Asexual clones</div></div>
+        <div class="stat"><div class="n plum">${sAliveCount} / 24</div><div class="l">Sexual population</div></div>
+      </div>
+      <p class="small" style="margin:0 0 .6em">${sc.explain[phase]}</p>
+      <p class="small muted" style="margin:0">Switch between <b>1 · Before</b>, <b>2 · Impact</b> and <b>3 · Recovery</b> to watch how natural selection acts on genetic variation.</p>`;
+  };
+
+  segOpts('#svEnv', SCEN.map(s => s.name), 1, i => { env = i; draw(); });
+  segOpts('#svPhase', ['1 · Before', '2 · Impact', '3 · Recovery'], 1, i => { phase = i; draw(); });
+  onTheme(draw);
+})();
+
+/* ---------- 4. Nature's dual strategists & specialists ---------- */
+(() => {
+  const ORGS = [
+    {
+      e: '🍓', n: 'Strawberry', badge: ['Uses BOTH strategies', 'p'],
+      title: 'Strawberry plant (Fragaria)',
+      asex: 'Sends out horizontal stems called <b>runners (stolons)</b> across the ground. Where a runner touches damp soil, roots and leaves grow into a new, genetically identical clone plant.',
+      sex: 'Produces white <b>flowers</b> pollinated by insects. Fertilised ovules become genetically varied <b>seeds</b> (the tiny pips on the red fruit) dispersed by birds and mammals.',
+      why: 'Runners quickly carpet a good sunny patch with proven clones; seeds carry new genetic combinations far away to colonise fresh habitats.',
+      art: () => `<rect width="400" height="240" fill="${CL['surface-2']}"/>
+        <rect x="0" y="162" width="400" height="78" fill="#8d6e63" opacity=".25"/>
+        <line x1="0" y1="162" x2="400" y2="162" stroke="${CL.line}" stroke-width="2"/>
+        <!-- Parent strawberry plant -->
+        <path d="M98,162 Q78,128 62,134 Q78,146 98,162 M98,162 Q118,124 134,132 Q116,146 98,162 M98,162 L98,112" stroke="#2f9e44" stroke-width="4" fill="#40c057"/>
+        <!-- White flower (sexual) -->
+        <circle cx="98" cy="100" r="14" fill="#fff" stroke="#dee2e6" stroke-width="1.5"/>
+        <circle cx="98" cy="100" r="5" fill="#fcc419"/>
+        <text x="58" y="88" font-size="16">🐝</text>
+        <text x="98" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.plum}">Sexual: flowers → seeds</text>
+        <!-- Runner (asexual) -->
+        <path d="M114,158 Q195,126 276,160" fill="none" stroke="#2b8a3e" stroke-width="4"/>
+        <text x="195" y="132" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">Asexual runner (stolon)</text>
+        <!-- Daughter clone -->
+        <path d="M276,162 Q260,136 248,142 Q262,152 276,162 M276,162 Q292,136 306,142 Q290,152 276,162" stroke="#2f9e44" stroke-width="3.5" fill="#40c057"/>
+        <path d="M276,162 l-8,22 M276,162 l0,26 M276,162 l9,21" stroke="#795548" stroke-width="2"/>
+        <path d="M98,162 l-10,24 M98,162 l0,28 M98,162 l11,22" stroke="#795548" stroke-width="2"/>
+        <!-- Fruit with seeds -->
+        <ellipse cx="142" cy="152" rx="10" ry="12" fill="#e03131"/>
+        <circle cx="139" cy="150" r="1.3" fill="#ffd43b"/><circle cx="145" cy="153" r="1.3" fill="#ffd43b"/><circle cx="141" cy="157" r="1.3" fill="#ffd43b"/>
+        <text x="98" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.ink}">Parent plant</text>
+        <text x="276" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">Identical clone</text>`
+    },
+    {
+      e: '🐛', n: 'Aphids', badge: ['Uses BOTH strategies', 'p'],
+      title: 'Aphids / greenfly (seasonal switchers)',
+      asex: 'In warm spring and summer, females reproduce <b>asexually</b> without mating — giving birth to live, genetically identical daughters that already carry embryos inside them!',
+      sex: 'As days shorten in autumn, aphids produce both males and females. They mate <b>sexually</b> to lay tough, genetically varied eggs on woody stems.',
+      why: 'Rapid cloning exploits abundant summer plant sap; hardy, genetically varied sexual eggs survive freezing Scottish winters and resist plant defences.',
+      art: () => `<rect width="400" height="240" fill="${CL['surface-2']}"/>
+        <rect x="14" y="16" width="176" height="208" rx="12" fill="${CL.surface}" stroke="${CL.accent}" stroke-width="1.5"/>
+        <text x="102" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">☀️ Summer: Asexual</text>
+        <text x="102" y="54" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Warm · plentiful sap</text>
+        <ellipse cx="102" cy="96" rx="22" ry="13" fill="#40c057" stroke="#2b8a3e" stroke-width="2"/>
+        <circle cx="122" cy="94" r="3" fill="#212529"/>
+        ${arrow(102, 114, 102, 144, 2.2, CL.accent)}
+        <ellipse cx="62" cy="166" rx="14" ry="8" fill="#40c057"/><ellipse cx="102" cy="166" rx="14" ry="8" fill="#40c057"/><ellipse cx="142" cy="166" rx="14" ry="8" fill="#40c057"/>
+        <text x="102" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Live identical daughters</text>
+        <text x="102" y="213" text-anchor="middle" font-size="10" fill="${CL.accent}">Explosive growth</text>
+        <rect x="210" y="16" width="176" height="208" rx="12" fill="${CL.surface}" stroke="${CL.plum}" stroke-width="1.5"/>
+        <text x="298" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.plum}">🍂 Autumn: Sexual</text>
+        <text x="298" y="54" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Cold winter approaching</text>
+        <ellipse cx="268" cy="96" rx="16" ry="10" fill="#40c057"/><ellipse cx="328" cy="96" rx="16" ry="10" fill="#862e9c"/>
+        <text x="298" y="100" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.warn}">+</text>
+        ${arrow(298, 112, 298, 144, 2.2, CL.plum)}
+        <ellipse cx="268" cy="166" rx="10" ry="13" fill="#ae3ec9" stroke="#fff" stroke-width="1.5"/>
+        <ellipse cx="298" cy="166" rx="10" ry="13" fill="#1971c2" stroke="#fff" stroke-width="1.5"/>
+        <ellipse cx="328" cy="166" rx="10" ry="13" fill="#e67700" stroke="#fff" stroke-width="1.5"/>
+        <text x="298" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Tough varied eggs</text>
+        <text x="298" y="213" text-anchor="middle" font-size="10" fill="${CL.plum}">Survive winter frost</text>`
+    },
+    {
+      e: '🌼', n: 'Daffodil', badge: ['Uses BOTH strategies', 'p'],
+      title: 'Daffodil (Narcissus)',
+      asex: 'Underground food-storing <b>bulbs</b> develop side buds that grow into genetically identical <b>daughter bulbs</b>, forming bigger clumps every spring.',
+      sex: 'Bright yellow trumpet <b>flowers</b> attract bees to transfer pollen, fertilising ovules to produce genetically varied <b>seeds</b> inside seed pods.',
+      why: 'Bulbs store energy so clones emerge early in spring before trees shade the ground; seeds spread variation to new woodlands and verges.',
+      art: () => `<rect width="400" height="240" fill="${CL['surface-2']}"/>
+        <rect x="0" y="148" width="400" height="92" fill="#8d6e63" opacity=".26"/>
+        <line x1="0" y1="148" x2="400" y2="148" stroke="${CL.line}" stroke-width="2"/>
+        <!-- Stems & leaves -->
+        <path d="M180,152 L180,72 M174,152 Q145,108 136,88 M186,152 Q218,112 226,90" stroke="#2f9e44" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <!-- Daffodil flower -->
+        <circle cx="180" cy="60" r="24" fill="#ffe066" stroke="#f59f00" stroke-width="1.5"/>
+        <circle cx="180" cy="60" r="11" fill="#fab005" stroke="#e67700" stroke-width="2"/>
+        <text x="296" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.plum}">Sexual: flower &amp; pollen</text>
+        <text x="296" y="80" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">→ varied seeds</text>
+        ${arrow(230, 62, 206, 62, 2, CL.plum)}
+        <!-- Main bulb + daughter bulbs -->
+        <ellipse cx="180" cy="182" rx="28" ry="30" fill="#d9a05b" stroke="#8d5524" stroke-width="2"/>
+        <ellipse cx="136" cy="190" rx="16" ry="18" fill="#e6b87d" stroke="#8d5524" stroke-width="2"/>
+        <ellipse cx="224" cy="190" rx="16" ry="18" fill="#e6b87d" stroke="#8d5524" stroke-width="2"/>
+        <text x="315" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">Asexual: daughter bulbs</text>
+        <text x="315" y="198" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">→ identical clone clump</text>
+        ${arrow(256, 188, 242, 188, 2, CL.accent)}`
+    },
+    {
+      e: '🦠', n: 'Bacteria', badge: ['Asexual specialist', 'g'],
+      title: 'Bacteria (binary fission)',
+      asex: 'Reproduces by <b>binary fission</b>: the single cell copies its circular DNA, elongates, and pinches cleanly into two genetically identical daughter cells — as fast as every <b>20 minutes</b>.',
+      sex: 'Bacteria do <b>not</b> carry out true sexual reproduction with gametes. Instead, rare mutations (and swapping tiny DNA rings called plasmids) provide variation over huge numbers.',
+      why: 'Explosive doubling lets bacteria colonise nutrients almost instantly — millions of cells in just a few hours.',
+      art: () => `<rect width="400" height="240" fill="${CL['surface-2']}"/>
+        <!-- Step 1 -->
+        <rect x="26" y="86" width="66" height="36" rx="18" fill="#2f9e44" stroke="#fff" stroke-width="2"/>
+        <circle cx="59" cy="104" r="10" fill="none" stroke="#ebfbee" stroke-width="2.5"/>
+        <text x="59" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">1 cell</text>
+        ${arrow(98, 104, 128, 104, 2.4, CL.accent)}
+        <!-- Step 2: DNA copies & pinches -->
+        <rect x="134" y="86" width="96" height="36" rx="18" fill="#2f9e44" stroke="#fff" stroke-width="2"/>
+        <circle cx="162" cy="104" r="9" fill="none" stroke="#ebfbee" stroke-width="2.5"/>
+        <circle cx="202" cy="104" r="9" fill="none" stroke="#ebfbee" stroke-width="2.5"/>
+        <line x1="182" y1="86" x2="182" y2="122" stroke="#ebfbee" stroke-width="2" stroke-dasharray="3 3"/>
+        <text x="182" y="142" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">DNA copied</text>
+        ${arrow(236, 104, 266, 104, 2.4, CL.accent)}
+        <!-- Step 3: 2 identical cells -->
+        <rect x="274" y="56" width="76" height="34" rx="17" fill="#2f9e44" stroke="#fff" stroke-width="2"/>
+        <circle cx="312" cy="73" r="9" fill="none" stroke="#ebfbee" stroke-width="2.5"/>
+        <rect x="274" y="114" width="76" height="34" rx="17" fill="#2f9e44" stroke="#fff" stroke-width="2"/>
+        <circle cx="312" cy="131" r="9" fill="none" stroke="#ebfbee" stroke-width="2.5"/>
+        <text x="312" y="170" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.accent}">2 identical clones</text>
+        <text x="200" y="214" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Binary fission: doubles every ~20 minutes in warm food</text>`
+    },
+    {
+      e: '🍞', n: 'Yeast', badge: ['Mostly asexual + stress sexual', 'w'],
+      title: 'Yeast (budding fungus)',
+      asex: 'When warm and sugary, yeast cells reproduce rapidly by <b>budding</b>: a small daughter bud swells on the side of the parent cell, receives a copy of the nucleus, and pinches off as a clone.',
+      sex: 'If food runs out or conditions turn harsh, two yeast cells can fuse <b>sexually</b> to form tough, genetically varied <b>spores</b> that wait out starvation.',
+      why: 'Rapid budding drives fast growth (used in bread-making and brewing), while sexual spores protect the species through famine.',
+      art: () => `<rect width="400" height="240" fill="${CL['surface-2']}"/>
+        <!-- Parent cell -->
+        <circle cx="72" cy="112" r="28" fill="#f59f00" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="72" cy="112" r="10" fill="#862e9c" opacity=".8"/>
+        <text x="72" y="158" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Parent yeast</text>
+        ${arrow(108, 112, 136, 112, 2.4, CL.accent)}
+        <!-- Bud forming -->
+        <circle cx="176" cy="112" r="28" fill="#f59f00" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="208" cy="96" r="15" fill="#fcc419" stroke="#fff" stroke-width="2"/>
+        <circle cx="174" cy="114" r="9" fill="#862e9c" opacity=".8"/>
+        <circle cx="206" cy="97" r="6" fill="#862e9c" opacity=".8"/>
+        <text x="188" y="158" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.ink}">Bud grows</text>
+        ${arrow(230, 112, 260, 112, 2.4, CL.accent)}
+        <!-- Detached clone -->
+        <circle cx="294" cy="118" r="26" fill="#f59f00" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="294" cy="118" r="9" fill="#862e9c" opacity=".8"/>
+        <circle cx="348" cy="88" r="18" fill="#fcc419" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="348" cy="88" r="7" fill="#862e9c" opacity=".8"/>
+        <text x="320" y="164" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.accent}">Clone detaches</text>
+        <text x="200" y="214" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Asexual budding in sugar · sexual spores under stress</text>`
+    }
+  ];
+
+  let cur = 0;
+  $('#duCards').innerHTML = ORGS.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+  const draw = () => {
+    $$('#duCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const d = ORGS[cur];
+    $('#duSvg').innerHTML = d.art();
+    $('#duInfo').innerHTML = `<h3>${d.e} ${d.title}</h3>
+      <span class="badge ${d.badge[1]}">${d.badge[0]}</span>
+      <dl class="kv">
+        <dt>Asexual</dt><dd>${d.asex}</dd>
+        <dt>Sexual</dt><dd>${d.sex}</dd>
+        <dt>Survival value</dt><dd>${d.why}</dd>
+      </dl>`;
+  };
+  $('#duCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
+  onTheme(draw);
+
+  quiz($('#duQuiz'), [
+    qz('Why do aphids reproduce asexually in summer but switch to sexual reproduction in autumn?', 'Cloning multiplies fast in rich summer sap; sexual eggs give hardy variation to survive winter', ['Aphids forget how to clone in cold weather', 'Plants stop having DNA in autumn'], 'Switching gives both rapid summer growth and tough, genetically varied overwintering eggs.'),
+    qz('How does a strawberry plant produce genetically identical clones?', 'By growing horizontal runners (stolons) that root into new plants', ['By bee pollination of its white flowers', 'By releasing spores from its leaves'], 'Runners are asexual; flowers and seeds are sexual!'),
+    qz('Why was the 1840s Irish potato crop devastated so completely by potato blight?', 'Most crops were genetically identical clones with no blight resistance', ['Potatoes only reproduce by insect pollination', 'Blight only kills plants grown from seeds'], 'Clonal crops lack genetic variation, so one pathogen can wipe out the whole crop.'),
+    qz('Which organism reproduces rapidly by budding when sugar is plentiful?', 'Yeast', ['Daffodil', 'Aphid'], 'Yeast is a single-celled fungus that forms daughter buds asexually, and sexual spores under stress.')
+  ]);
+})();
+
+/* ---------- 5. Sorter & Fourth Level comparison quiz ---------- */
+(() => {
+  sorter($('#repSort'), [
+    { id: 'sex', label: '🧬 Sexual reproduction' },
+    { id: 'asex', label: '🧫 Asexual reproduction' },
+    { id: 'both', label: '🌿 Both strategies' }
+  ], [
+    { t: 'Two parents produce gametes that fuse at fertilisation', b: 'sex' },
+    { t: 'Creates genetic variation to help survive new diseases', b: 'sex' },
+    { t: 'Humans, birds and oak trees producing seeds', b: 'sex' },
+    { t: 'One parent produces genetically identical clones', b: 'asex' },
+    { t: 'Bacteria dividing by binary fission every 20 minutes', b: 'asex' },
+    { t: 'Rapid colonisation with no time wasted finding a mate', b: 'asex' },
+    { t: 'Strawberry plants (runners in summer + flowers/seeds)', b: 'both' },
+    { t: 'Aphids (summer cloning + winter sexual eggs)', b: 'both' },
+    { t: 'Daffodils (daughter bulbs + insect-pollinated seeds)', b: 'both' }
+  ]);
+
+  quiz($('#repQuiz'), [
+    qz('Which statement correctly compares the offspring of sexual and asexual reproduction?', 'Sexual offspring are genetically varied; asexual offspring are genetically identical clones', ['Asexual offspring are genetically varied; sexual offspring are clones', 'Both methods always produce identical clones'], 'Fertilisation combines DNA from two parents; asexual division copies one parent’s DNA.'),
+    qz('In a stable, ideal habitat with no new diseases, what is a key survival advantage of asexual reproduction?', 'It rapidly copies an already well-adapted genotype without diluting winning traits', ['It guarantees every offspring can fly away', 'It creates brand-new gametes every hour'], 'When conditions are steady, preserving a winning adaptation quickly is a major advantage.'),
+    qz('How does sexual reproduction enable natural selection when a habitat changes?', 'It produces genetic variation so some individuals are better suited to survive and breed', ['It doubles the population faster than binary fission', 'It stops mutations from ever happening'], 'Without variation, there are no different traits for natural selection to favour.'),
+    qz('A farmer propagates prized apple trees by grafting cuttings (asexual). What is one risk of an orchard of identical clones?', 'A single new apple disease could infect and kill every tree in the orchard', ['The apples will all taste completely different', 'The trees will need twice as many bees to clone'], 'Uniform clones give consistent fruit quality, but leave the whole orchard vulnerable to one pathogen.')
+  ]);
+})();
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage (Learn Lab saves it to the account) ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', known: PAGE.key + '-known', cloze: PAGE.key + '-cloze' };
+  try { localStorage.setItem(PAGE.key + '-test', '1'); localStorage.removeItem(PAGE.key + '-test'); } catch (e) {}
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), known: store.get(KEYS.known, []), cloze: store.get(KEYS.cloze, {}) };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 6. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 7. Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let known = new Set(PROG.MEM.known), deck = [], i = 0;
+  const save = () => PROG.put('known', [...known]);
+  const build = shuf => {
+    const tp = $('#fcTopic').value, only = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!only || !known.has(c.k)));
+    if (shuf) deck = shuffle(deck); i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    if (!deck.length) { $('#fcQ').textContent = '🎉 You know every card in this set!'; $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0'; }
+    else { const c = deck[i]; setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0); $('#fcTopicLbl').textContent = c.t + (known.has(c.k) ? ' · ✓ known' : ''); $('#fcPos').textContent = `${i + 1} / ${deck.length}`; }
+    $('#fcBar').style.width = (known.size / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `You know ${known.size} of ${FLASHCARDS.length} cards`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const mark = yes => { if (!deck.length) return; const c = deck[i]; yes ? known.add(c.k) : known.delete(c.k); save(); if ($('#fcUnknown').checked && yes) { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); } else go(1); };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  document.addEventListener('keydown', e => { const r = $('#flashcards').getBoundingClientRect(); if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.3 || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcYes').onclick = () => mark(true); $('#fcNo').onclick = () => mark(false);
+  $('#fcShuffle').onclick = () => build(true);
+  $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  PROG.onLoad(() => { known = new Set(PROG.MEM.known); build(false); });
+  build(false);
+})();
+
+/* ---------- 8. Fill the gaps ---------- */
+(() => {
+  const PARAS = PAGE_PARAS;
+  const blanks = [], root = $('#cloze');
+  root.innerHTML = PARAS.map((p, pi) => {
+    const body = p.x.replace(/\[\[(.+?)\]\]/g, (_, g) => { const opts = g.split('|'), id = blanks.length; blanks.push({ id, p: pi, ans: opts[0], opts: shuffle(opts), val: null }); return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`; });
+    return `<h3>${pi + 1}. ${p.h}<span class="para-score" data-p="${pi}"></span></h3><p>${body}</p>`;
+  }).join('');
+  const pop = $('#pop'); let open = null, checked = false;
+  const persist = () => { const o = {}; blanks.forEach(b => { if (b.val) o[b.id] = b.val; }); PROG.put('cloze', o); };
+  const restore = () => { const o = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = o[b.id] && b.opts.includes(o[b.id]) ? o[b.id] : null; }); };
+  const closePop = () => { pop.style.display = 'none'; if (open) open.classList.remove('open'); open = null; };
+  const progress = () => { const n = blanks.filter(b => b.val).length; $('#tProg').style.width = (n / blanks.length * 100) + '%'; $('#tCount').textContent = `${n} / ${blanks.length} filled`; };
+  const setBtn = (b, el) => { el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); el.innerHTML = b.val ? b.val + ' ▾' : 'choose ▾'; };
+  const redrawAllBlanks = () => { checked = false; $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el)); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return; e.stopPropagation();
+    if (open === el) { closePop(); return; }
+    closePop(); open = el; el.classList.add('open');
+    const b = blanks[+el.dataset.id];
+    pop.innerHTML = b.opts.map(o => `<button type="button" role="option">${o}</button>`).join(''); pop.style.display = 'block';
+    const r = el.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = r.left + scrollX; left = Math.min(left, scrollX + document.documentElement.clientWidth - pr.width - 12); left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + scrollY + 6) + 'px'; $('button', pop).focus();
+  });
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !open) return;
+    const b = blanks[+open.dataset.id]; b.val = o.textContent; setBtn(b, open); persist();
+    const next = open; closePop(); progress(); updateScores(false);
+    const all = $$('.blank', root), idx = all.indexOf(next), nx = all.slice(idx + 1).find(x => !blanks[+x.dataset.id].val);
+    if (nx && !checked) nx.focus();
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const o = open; closePop(); if (o) o.focus(); }
+  });
+  document.addEventListener('click', e => { if (open && !pop.contains(e.target)) closePop(); });
+  addEventListener('resize', closePop);
+  function updateScores(show) {
+    $$('.para-score', root).forEach(s => {
+      if (!show) { s.textContent = ''; s.className = 'para-score'; return; }
+      const bs = blanks.filter(b => b.p === +s.dataset.p), ok = bs.filter(b => b.val === b.ans).length;
+      s.textContent = `${ok}/${bs.length}`; s.className = 'para-score ' + (ok === bs.length ? 'good' : 'mid');
+    });
+  }
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding: you have really mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 75 ? 'Great work! Review the red gaps and try again.' : pct >= 50 ? 'Good effort. Revisit the sections where you lost marks, then press “Clear wrong” and try again.' : 'Keep going! Work through the models and flashcards above, then try again.';
+    const R2 = $('#tResult'); R2.style.display = '';
+    R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${blanks.some(b => !b.val) ? ` <span class="muted">${blanks.filter(b => !b.val).length} gaps were left empty.</span>` : ''}</p>`;
+    R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redrawAllBlanks(); };
+  PROG.onLoad(() => { restore(); redrawAllBlanks(); });
+  restore(); redrawAllBlanks();
+})();
+
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>
