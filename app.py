@@ -439,7 +439,7 @@ def page(section, name):
 
 # ---------------------------------------------------------------- progress API
 MAX_VALUE = 16 * 1024
-MAX_KEYS = 500
+MAX_KEYS = 2000
 ACTIVE_UPDATE_INTERVAL = timedelta(minutes=15)
 
 
