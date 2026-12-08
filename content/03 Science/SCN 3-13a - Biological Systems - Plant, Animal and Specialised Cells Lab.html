@@ -279,7 +279,8 @@ footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
 .src-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
 .src-card{background:var(--surface-2);border:2px solid transparent;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:center;font-weight:700;font-size:.88rem;color:var(--ink)}
 .src-card .em{display:block;font-size:1.8rem;line-height:1.2}
-.src-card.on{border-color:var(--accent);background:var(--accent-soft)}
+.src-card.on{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+:root[data-theme="dark"] .src-card.on{color:#0e1419}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .src-card.on{color:#0e1419}}
 .badge{display:inline-block;font-size:.75rem;font-weight:800;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
 .badge.g{background:var(--good-soft);color:var(--good)} .badge.b{background:var(--bad-soft);color:var(--bad)} .badge.n{background:var(--blue-soft);color:var(--blue)}
 .tl .t small{display:block;font-weight:500;opacity:.8}
@@ -433,8 +434,20 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   </div>
   <div class="card">
     <h3>Parts of the microscope</h3>
-    <div class="src-cards" id="mpCards"></div>
-    <div class="info" id="mpInfo" style="margin-top:14px"></div>
+    <p class="small muted" style="margin:-2px 0 12px">Click any part on the diagram or choose a button below to see what it does.</p>
+    <div class="grid2">
+      <div>
+        <svg class="scene" id="mpSvg" viewBox="-26 0 468 370" role="img" aria-label="Interactive labelled diagram of a compound light microscope" style="background:var(--surface-2)"></svg>
+        <div class="row" style="margin-top:10px;justify-content:space-between">
+          <label class="tog"><input type="checkbox" id="mpLabels" checked> Show labels on diagram</label>
+          <span class="small muted">Tip: untick to test yourself!</span>
+        </div>
+      </div>
+      <div>
+        <div class="src-cards" id="mpCards"></div>
+        <div class="info" id="mpInfo" style="margin-top:12px"></div>
+      </div>
+    </div>
   </div>
   <div class="card">
     <h3>Magnification practice</h3>
@@ -480,6 +493,16 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="lock-veil" id="veil2"><span class="lock-ico">🔒</span><h3>Section 03 is locked</h3><p>Complete the intro gaps and "I can" check in <b>Section 02: Inside a cell</b> to unlock this section!</p><button type="button" class="btn primary" data-jump="cells">Go to Section 02 ↑</button></div>
   <div class="sec-content">
     <div class="intro-cloze" id="intro2"></div>
+  <div class="card">
+    <h3>Visual comparison: animal cell vs plant cell</h3>
+    <p class="small muted" style="margin:-2px 0 10px">Switch views to spotlight the 4 organelles shared by both cells or the 3 extra structures found only in plant cells.</p>
+    <div class="seg" id="cmpMode" role="group" aria-label="Highlight cell structures" style="margin-bottom:12px">
+      <button type="button" data-m="all" class="on">Show all (7)</button>
+      <button type="button" data-m="both">🤝 Shared by both (4)</button>
+      <button type="button" data-m="plant">🌿 Plant cells only (3)</button>
+    </div>
+    <svg class="scene" id="cmpSvg" viewBox="0 0 695 292" role="img" aria-label="Side-by-side comparison diagram of an animal cell and a plant cell" style="background:var(--surface-2)"></svg>
+  </div>
   <div class="card">
     <div id="cmSorter"></div>
   </div>
@@ -538,6 +561,32 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro4"></div>
   <div class="card">
+    <h3>Step-by-step diagram: making a wet-mount slide</h3>
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="seg" id="slSpec" role="group" aria-label="Choose specimen">
+        <button type="button" data-s="onion" class="on">🧅 Onion skin + iodine</button>
+        <button type="button" data-s="cheek">👄 Cheek cells + methylene blue</button>
+      </div>
+      <div class="seg" id="slStepSeg" role="group" aria-label="Slide preparation step">
+        <button type="button" data-k="0" class="on">1 · Specimen</button>
+        <button type="button" data-k="1">2 · Add stain</button>
+        <button type="button" data-k="2">3 · 45° coverslip</button>
+        <button type="button" data-k="3">4 · View on stage</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <svg class="scene" id="slSvg" viewBox="0 0 540 250" role="img" aria-label="Step-by-step diagram showing how to prepare a microscope slide" style="background:var(--surface-2)"></svg>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="btn" id="slPrev">← Previous</button>
+          <button type="button" class="btn primary" id="slNext">Next step →</button>
+        </div>
+      </div>
+      <div class="info" id="slDiagInfo"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Put the slide steps in order</h3>
     <div id="slBox"></div>
   </div>
   <div class="card">
@@ -895,8 +944,127 @@ const GREEN = '#2f9e44', CHL = '#51cf66', NUC = '#7048e8', MITO = '#f76707', CYT
   ];
   let mp = 0;
   $('#mpCards').innerHTML = MP.map((m, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${m.e}</span>${m.n}</button>`).join('');
-  const show = () => { $$('#mpCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === mp)); $('#mpInfo').innerHTML = `<h3>${MP[mp].e} ${MP[mp].n}</h3><p style="margin:0">${MP[mp].d}</p>`; };
+  const mpSvg = $('#mpSvg'), mpLab = $('#mpLabels');
+  const drawMp = () => {
+    const acc = CL.accent || '#099268', accS = cssv('--accent-soft') || '#e6fcf5', ink = CL.ink || '#1f1c18', mut = CL['ink-2'] || '#5d564d', surf = CL.surface || '#fff';
+    const showL = !mpLab || mpLab.checked;
+    const isDark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    const bodyCol = isDark ? '#4a5568' : '#d8dee9', bodyDark = isDark ? '#2d3748' : '#9aa5b1', metal = isDark ? '#718096' : '#64748b', stageCol = isDark ? '#1a202c' : '#334155';
+    const hi = i => i === mp ? acc : null;
+    const st = (i, def, w = 2) => `stroke="${hi(i) || def}" stroke-width="${i === mp ? w + 1.6 : w}"`;
+    const fl = (i, def) => `fill="${i === mp ? accS : def}"`;
+    const grp = (i, inner) => `<g class="mp-part" data-i="${i}" style="cursor:pointer" role="button" tabindex="0" aria-label="${MP[i].n}">${inner}</g>`;
+
+    // Callout anchor coordinates (px, py = point on part; lx, ly = label position; anchor = text-anchor)
+    const callouts = [
+      { i: 0, px: 196, py: 42, lx: 112, ly: 32, a: 'end', t: 'Eyepiece lens' },
+      { i: 2, px: 162, py: 132, lx: 84, ly: 112, a: 'end', t: 'Nosepiece' },
+      { i: 1, px: 162, py: 166, lx: 84, ly: 162, a: 'end', t: 'Objective lenses' },
+      { i: 4, px: 136, py: 204, lx: 78, ly: 204, a: 'end', t: 'Stage clips' },
+      { i: 3, px: 120, py: 218, lx: 78, ly: 238, a: 'end', t: 'Stage' },
+      { i: 8, px: 145, py: 242, lx: 78, ly: 274, a: 'end', t: 'Diaphragm' },
+      { i: 7, px: 168, py: 310, lx: 82, ly: 324, a: 'end', t: 'Lamp / mirror' },
+      { i: 5, px: 294, py: 234, lx: 330, ly: 204, a: 'start', t: 'Coarse focus' },
+      { i: 6, px: 286, py: 272, lx: 330, ly: 276, a: 'start', t: 'Fine focus' }
+    ];
+
+    let h = `<defs>
+      <linearGradient id="mpBeam" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#ffd43b" stop-opacity=".55"/>
+        <stop offset="100%" stop-color="#ffd43b" stop-opacity=".08"/>
+      </linearGradient>
+    </defs>`;
+
+    // Light path beam from lamp through diaphragm & slide up to objective
+    h += `<polygon points="154,300 184,300 176,220 162,220" fill="url(#mpBeam)"/>`;
+    h += `<polygon points="163,205 175,205 173,166 165,166" fill="url(#mpBeam)"/>`;
+
+    // Structural frame: Base + curved C-arm + head (non-interactive structural skeleton)
+    h += `<path d="M112,344 L318,344 Q326,344 326,336 L326,326 Q326,318 314,318 L292,318 L278,302 L126,302 L112,324 Q104,334 112,344 Z" fill="${bodyDark}" stroke="${ink}" stroke-opacity=".25" stroke-width="1.5"/>`;
+    // Curved arm connecting base to body tube
+    h += `<path d="M254,310 C296,296 312,248 308,192 C304,138 282,98 242,84 L224,108 C252,120 268,150 270,192 C272,238 258,274 232,292 Z" fill="${bodyCol}" stroke="${bodyDark}" stroke-width="2"/>`;
+    // Inclined optical head & body tube
+    h += `<path d="M180,68 L226,56 L246,84 L208,128 L156,128 L156,104 Z" fill="${bodyCol}" stroke="${bodyDark}" stroke-width="2"/>`;
+    h += `<rect x="158" y="100" width="38" height="28" rx="4" fill="${metal}" stroke="${bodyDark}" stroke-width="1.5"/>`;
+
+    // 0: Eyepiece lens (inclined top ocular tube)
+    h += grp(0, `<g transform="rotate(24 202 52)">
+      <rect x="188" y="24" width="28" height="44" rx="4" ${fl(0, '#334155')} ${st(0, ink, 1.8)}/>
+      <rect x="184" y="18" width="36" height="10" rx="4" ${fl(0, '#1e293b')} ${st(0, ink, 1.8)}/>
+      <ellipse cx="202" cy="20" rx="11" ry="3" fill="#74c0fc" opacity=".85"/>
+    </g>`);
+
+    // 2: Revolving nosepiece
+    h += grp(2, `<path d="M144,126 L204,126 Q210,126 208,136 L198,144 L148,144 L140,136 Q138,126 144,126 Z" ${fl(2, '#475569')} ${st(2, ink, 1.8)}/>
+      <line x1="146" y1="135" x2="202" y2="135" stroke="${surf}" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 4"/>`);
+
+    // 1: Objective lenses (3 lenses: x4, x10, x40)
+    h += grp(1, `
+      <rect x="163" y="144" width="12" height="32" rx="2.5" ${fl(1, '#94a3b8')} ${st(1, ink, 1.6)}/>
+      <rect x="164" y="169" width="10" height="4" fill="#228be6"/>
+      <g transform="rotate(-24 152 144)">
+        <rect x="145" y="144" width="11" height="23" rx="2.5" ${fl(1, '#94a3b8')} ${st(1, ink, 1.5)}/>
+        <rect x="146" y="161" width="9" height="3.5" fill="#e03131"/>
+      </g>
+      <g transform="rotate(24 190 144)">
+        <rect x="183" y="144" width="11" height="27" rx="2.5" ${fl(1, '#94a3b8')} ${st(1, ink, 1.5)}/>
+        <rect x="184" y="165" width="9" height="3.5" fill="#fab005"/>
+      </g>`);
+
+    // 3: Stage + glass slide
+    h += grp(3, `<rect x="114" y="210" width="144" height="14" rx="3" ${fl(3, stageCol)} ${st(3, ink, 1.8)}/>
+      <rect x="160" y="210" width="18" height="14" fill="#ffd43b" opacity=".32"/>
+      <rect x="134" y="205" width="76" height="5" rx="1.5" fill="#a5f3fc" fill-opacity=".85" stroke="#0284c7" stroke-width="1"/>
+      <rect x="165" y="204" width="10" height="6" fill="#22c55e" opacity=".75"/>`);
+
+    // 4: Stage clips
+    h += grp(4, `<path d="M126,210 L126,202 L152,202 L150,206 M216,210 L216,202 L190,202 L192,206" fill="none" ${st(4, isDark ? '#cbd5e1' : '#94a3b8', 2.8)} stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="126" cy="210" r="3" fill="${hi(4) || '#94a3b8'}"/>
+      <circle cx="216" cy="210" r="3" fill="${hi(4) || '#94a3b8'}"/>`);
+
+    // 8: Diaphragm (rotating wheel under stage)
+    h += grp(8, `<rect x="148" y="225" width="42" height="10" rx="4" ${fl(8, '#475569')} ${st(8, ink, 1.6)}/>
+      <ellipse cx="169" cy="239" rx="24" ry="6" ${fl(8, '#334155')} ${st(8, ink, 1.6)}/>
+      <circle cx="158" cy="239" r="2.2" fill="#ffd43b" opacity=".8"/><circle cx="169" cy="239" r="3" fill="#ffd43b"/><circle cx="180" cy="239" r="1.6" fill="#ffd43b" opacity=".8"/>`);
+
+    // 7: Lamp (or mirror) on base
+    h += grp(7, `<path d="M148,322 L190,322 L185,298 L153,298 Z" ${fl(7, '#475569')} ${st(7, ink, 1.8)}/>
+      <ellipse cx="169" cy="298" rx="15" ry="5" fill="#ffe066" stroke="${hi(7) || '#f59f00'}" stroke-width="1.8"/>
+      <circle cx="169" cy="292" r="5" fill="#ffd43b" opacity=".85"/>`);
+
+    // 5: Coarse focus knob (large outer wheel on arm)
+    h += grp(5, `<circle cx="282" cy="238" r="22" ${fl(5, '#475569')} ${st(5, ink, 2)}/>
+      <circle cx="282" cy="238" r="16" fill="none" stroke="${surf}" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 3"/>`);
+
+    // 6: Fine focus knob (smaller knob below/inset)
+    h += grp(6, `<circle cx="278" cy="272" r="12" ${fl(6, '#64748b')} ${st(6, ink, 2)}/>
+      <circle cx="278" cy="272" r="5" fill="${hi(6) || bodyCol}"/>`);
+
+    // Leader lines & labels (always show active part's label, or all labels when checkbox is ticked)
+    callouts.forEach(c => {
+      const act = c.i === mp;
+      if (!showL && !act) return;
+      const col = act ? acc : mut;
+      const padX = c.a === 'end' ? 5 : -5;
+      h += `<g class="mp-part" data-i="${c.i}" style="cursor:pointer">
+        <line x1="${c.px}" y1="${c.py}" x2="${c.lx + padX}" y2="${c.ly}" stroke="${col}" stroke-width="${act ? 2.2 : 1.1}" stroke-dasharray="${act ? '' : '3 2'}"/>
+        <circle cx="${c.px}" cy="${c.py}" r="${act ? 4.2 : 2.6}" fill="${col}" stroke="${surf}" stroke-width="1.2"/>
+        <text x="${c.lx}" y="${c.ly + 4}" text-anchor="${c.a}" font-size="${act ? 12.2 : 10.6}" font-weight="${act ? 800 : 600}" fill="${act ? acc : ink}">${c.t}</text>
+      </g>`;
+    });
+
+    mpSvg.innerHTML = h;
+  };
+  const show = () => {
+    $$('#mpCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === mp));
+    $('#mpInfo').innerHTML = `<h3>${MP[mp].e} ${MP[mp].n}</h3><p style="margin:0">${MP[mp].d}</p>`;
+    drawMp();
+  };
   $('#mpCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; mp = +b.dataset.i; show(); });
+  mpSvg.addEventListener('click', e => { const p = e.target.closest('.mp-part'); if (!p) return; mp = +p.dataset.i; show(); });
+  mpSvg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const p = e.target.closest('.mp-part'); if (p) { e.preventDefault(); mp = +p.dataset.i; show(); } } });
+  if (mpLab) mpLab.addEventListener('change', drawMp);
+  onTheme(drawMp);
   show();
   quiz($('#mgQuiz'), [
     qz('Eyepiece ×10, objective ×10. Total magnification?', '×100', ['×20', '×1,000'], '10 × 10 = 100. Multiply, do not add.'),
@@ -955,7 +1123,107 @@ const GREEN = '#2f9e44', CHL = '#51cf66', NUC = '#7048e8', MITO = '#f76707', CYT
   onTheme(draw);
 })();
 
-/* ---------- 3. Compare sorter ---------- */
+/* ---------- 3. Visual comparison + Compare sorter ---------- */
+(() => {
+  const svg = $('#cmpSvg');
+  let mode = 'all';
+  const draw = () => {
+    const ink = CL.ink || '#1f1c18', mut = CL['ink-2'] || '#5d564d', surf = CL.surface || '#fff', acc = CL.accent || '#099268', blue = CL.blue || '#1864ab';
+    const isDark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    const opB = mode === 'plant' ? .22 : 1;
+    const opP = mode === 'both' ? .22 : 1;
+    const cyA = isDark ? '#3a2d22' : '#ffe8cc', cyP = isDark ? '#1a3324' : '#d3f9d8';
+    const mem = isDark ? '#f59f00' : '#d97706', wall = isDark ? '#40c057' : '#2b8a3e', vac = isDark ? '#1c4f7a' : '#a5d8ff', nuc = isDark ? '#b197fc' : '#6741d9', mito = '#e8590c';
+
+    let h = '';
+    // Section headings
+    h += `<text x="148" y="24" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">🐾 Animal cell</text>`;
+    h += `<text x="148" y="40" text-anchor="middle" font-size="11" fill="${mut}">Flexible, rounded shape</text>`;
+    h += `<text x="504" y="24" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">🌿 Plant cell</text>`;
+    h += `<text x="504" y="40" text-anchor="middle" font-size="11" fill="${mut}">Fixed, box-like shape</text>`;
+
+    // ---- ANIMAL CELL (left, cx=148, cy=155) ----
+    h += `<g opacity="${opB}">`;
+    h += `<path d="M62,155 C62,92 102,68 152,72 C202,76 232,102 230,155 C228,208 196,238 144,236 C92,234 62,210 62,155 Z" fill="${cyA}" stroke="${mem}" stroke-width="3.5"/>`;
+    // Nucleus
+    h += `<circle cx="132" cy="142" r="24" fill="${nuc}" stroke="${surf}" stroke-width="2"/>`;
+    h += `<circle cx="126" cy="136" r="7" fill="#fff" opacity=".25"/>`;
+    // Mitochondria (2 beans)
+    h += `<g transform="translate(184 182) rotate(-28)"><ellipse rx="14" ry="7" fill="${mito}" stroke="${surf}" stroke-width="1.4"/><path d="M-9,0 q3,-4 6,0 t6,0 t6,0" fill="none" stroke="#fff" stroke-width="1.3"/></g>`;
+    h += `<g transform="translate(106 196) rotate(22)"><ellipse rx="12" ry="6" fill="${mito}" stroke="${surf}" stroke-width="1.4"/><path d="M-7,0 q3,-3 5,0 t5,0" fill="none" stroke="#fff" stroke-width="1.2"/></g>`;
+    h += `</g>`;
+
+    // ---- PLANT CELL (right, x=414..594, y=68..238) ----
+    // Rigid cell wall (plant-only)
+    h += `<rect x="414" y="68" width="180" height="170" rx="22" fill="${wall}" fill-opacity="${mode === 'both' ? .18 : .28}" stroke="${wall}" stroke-width="${mode === 'plant' ? 5.5 : 4.5}" opacity="${opP}"/>`;
+    // Cell membrane + cytoplasm (shared)
+    h += `<rect x="424" y="78" width="160" height="150" rx="15" fill="${cyP}" stroke="${mem}" stroke-width="3" opacity="${opB}"/>`;
+    // Large permanent vacuole (plant-only)
+    h += `<path d="M468,128 C468,108 552,108 556,144 C560,180 546,208 504,206 C470,204 468,176 468,128 Z" fill="${vac}" stroke="#1c7ed6" stroke-width="2" opacity="${opP}"/>`;
+    // Chloroplasts (plant-only, 3 green ovals)
+    h += `<g opacity="${opP}">
+      <g transform="translate(446 188) rotate(-25)"><ellipse rx="14" ry="7.5" fill="#2f9e44" stroke="#fff" stroke-width="1.2"/><line x1="-8" y1="-2" x2="8" y2="-2" stroke="#b2f2bb" stroke-width="1.4"/><line x1="-6" y1="2" x2="6" y2="2" stroke="#b2f2bb" stroke-width="1.4"/></g>
+      <g transform="translate(558 100) rotate(28)"><ellipse rx="13" ry="7" fill="#2f9e44" stroke="#fff" stroke-width="1.2"/><line x1="-7" y1="0" x2="7" y2="0" stroke="#b2f2bb" stroke-width="1.4"/></g>
+      <g transform="translate(554 206) rotate(-18)"><ellipse rx="13" ry="7" fill="#2f9e44" stroke="#fff" stroke-width="1.2"/><line x1="-7" y1="0" x2="7" y2="0" stroke="#b2f2bb" stroke-width="1.4"/></g>
+    </g>`;
+    // Nucleus & mitochondrion (shared)
+    h += `<g opacity="${opB}">
+      <circle cx="448" cy="112" r="19" fill="${nuc}" stroke="${surf}" stroke-width="2"/>
+      <circle cx="443" cy="107" r="5" fill="#fff" opacity=".25"/>
+      <g transform="translate(496 95) rotate(-10)"><ellipse rx="13" ry="6.5" fill="${mito}" stroke="${surf}" stroke-width="1.3"/><path d="M-8,0 q3,-3.5 5.5,0 t5.5,0" fill="none" stroke="#fff" stroke-width="1.2"/></g>
+    </g>`;
+
+    // ---- CENTRE SHARED CALLOUTS (4 shared organelles) ----
+    const shared = [
+      { lbl: 'Nucleus', y: 102, ax: 154, ay: 132, px: 429, py: 112 },
+      { lbl: 'Cell membrane', y: 144, ax: 229, ay: 144, px: 424, py: 144 },
+      { lbl: 'Cytoplasm', y: 186, ax: 204, ay: 162, px: 432, py: 168 },
+      { lbl: 'Mitochondria', y: 228, ax: 196, ay: 188, px: 484, py: 100 }
+    ];
+    h += `<g opacity="${opB}">`;
+    h += `<rect x="262" y="58" width="124" height="22" rx="11" fill="${blue}" fill-opacity=".14" stroke="${blue}" stroke-width="1.2"/>`;
+    h += `<text x="324" y="73" text-anchor="middle" font-size="11" font-weight="800" fill="${blue}">🤝 IN BOTH CELLS</text>`;
+    shared.forEach(s => {
+      h += `<line x1="${s.ax}" y1="${s.ay}" x2="270" y2="${s.y}" stroke="${blue}" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+      h += `<line x1="${s.px}" y1="${s.py}" x2="378" y2="${s.y}" stroke="${blue}" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+      h += `<circle cx="${s.ax}" cy="${s.ay}" r="3.2" fill="${blue}"/><circle cx="${s.px}" cy="${s.py}" r="3.2" fill="${blue}"/>`;
+      h += `<rect x="270" y="${s.y - 11}" width="108" height="22" rx="8" fill="${surf}" stroke="${blue}" stroke-width="1.4"/>`;
+      h += `<text x="324" y="${s.y + 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">${s.lbl}</text>`;
+    });
+    h += `</g>`;
+
+    // ---- PLANT-ONLY CALLOUTS (bottom/right legend strip) ----
+    h += `<g opacity="${opP}">`;
+    h += `<rect x="378" y="250" width="298" height="30" rx="10" fill="${wall}" fill-opacity=".14" stroke="${wall}" stroke-width="1.4"/>`;
+    h += `<text x="527" y="269" text-anchor="middle" font-size="10.8" font-weight="800" fill="${wall}">🌿 Plant only: Cell wall · Vacuole · Chloroplasts</text>`;
+    // Direct right-edge pointers on plant cell
+    const pOnly = [
+      { lbl: 'Cell wall', px: 594, py: 82, lx: 602, ly: 82 },
+      { lbl: 'Vacuole', px: 554, py: 152, lx: 602, ly: 152 },
+      { lbl: 'Chloroplast', px: 566, py: 206, lx: 602, ly: 206 }
+    ];
+    pOnly.forEach(p => {
+      h += `<line x1="${p.px}" y1="${p.py}" x2="${p.lx - 3}" y2="${p.ly}" stroke="${wall}" stroke-width="1.8"/>`;
+      h += `<circle cx="${p.px}" cy="${p.py}" r="3.2" fill="${wall}"/>`;
+      h += `<text x="${p.lx}" y="${p.ly + 4}" font-size="10.8" font-weight="800" fill="${wall}">${p.lbl}</text>`;
+    });
+    h += `</g>`;
+
+    // Bottom left summary pill
+    h += `<rect x="34" y="250" width="228" height="30" rx="10" fill="${surf}" stroke="${CL.line || '#e3dacd'}" stroke-width="1.2"/>`;
+    h += `<text x="148" y="269" text-anchor="middle" font-size="11" font-weight="600" fill="${mut}">No cell wall · No vacuole · No chloroplasts</text>`;
+
+    svg.innerHTML = h;
+  };
+  $('#cmpMode').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.m;
+    $$('#cmpMode button').forEach(x => x.classList.toggle('on', x === b));
+    draw();
+  });
+  onTheme(draw);
+})();
+
 sorter($('#cmSorter'), [{ id: 'a', label: '🐾 Animal cells only' }, { id: 'b', label: '🤝 Both' }, { id: 'p', label: '🌿 Plant cells only' }], [
   { t: 'nucleus', b: 'b' }, { t: 'cytoplasm', b: 'b' }, { t: 'cell membrane', b: 'b' }, { t: 'mitochondria', b: 'b' }, { t: 'carries out respiration', b: 'b' },
   { t: 'cell wall', b: 'p' }, { t: 'chloroplasts', b: 'p' }, { t: 'large permanent vacuole', b: 'p' }, { t: 'fixed box-like shape', b: 'p' }, { t: 'carries out photosynthesis', b: 'p' },
@@ -999,6 +1267,191 @@ sorter($('#cmSorter'), [{ id: 'a', label: '🐾 Animal cells only' }, { id: 'b',
     qz('Has cilia that sweep mucus out of the airways.', 'Ciliated cell', ['Sperm cell', 'Nerve cell'], 'Cilia beat in waves.'),
     qz('Opens and closes the holes in a leaf.', 'Guard cells', ['Palisade cell', 'Root hair cell'], 'The holes are called stomata.')
   ]);
+})();
+
+/* ---------- 5. Step-by-step Slide Diagram + Slide order game ---------- */
+(() => {
+  const svg = $('#slSvg'), info = $('#slDiagInfo');
+  let spec = 'onion', step = 0;
+  const DATA = {
+    onion: {
+      name: 'Onion skin (epidermis)',
+      stainName: 'iodine solution',
+      stainCol: '#d97706',
+      stainSoft: '#fef3c7',
+      steps: [
+        {
+          t: 'Step 1 · Place a single-cell-thick layer on a slide',
+          d: 'Use forceps to peel a tiny, paper-thin translucent skin (epidermis) from inside an onion layer and lay it completely flat on a drop of water in the centre of a clean glass slide. Keep it flat so cells do not overlap!'
+        },
+        {
+          t: 'Step 2 · Add a drop of iodine stain',
+          d: 'Onion cells are almost transparent. Adding a drop of yellow-brown <b>iodine solution</b> stains the <b>nucleus</b> and <b>cell wall</b> darker brown (and turns any starch blue-black) so the cell structures stand out sharply.'
+        },
+        {
+          t: 'Step 3 · Lower the coverslip at a 45° angle',
+          d: 'Touch one edge of the thin coverslip to the liquid drop and gently lower it at a <b>45° angle</b> using a mounted needle. This pushes air out sideways so you <b>avoid trapping air bubbles</b> (which look like thick black rings under the microscope!).'
+        },
+        {
+          t: 'Step 4 · Clip on the stage & focus on lowest power',
+          d: 'Blot away excess stain, clip the slide onto the stage, start on the <b>lowest power (×4)</b> objective, and focus with the coarse then fine focus knob. You see neat brick-like cells with dark stained nuclei — and no chloroplasts, since onion bulbs grow underground!'
+        }
+      ]
+    },
+    cheek: {
+      name: 'Human cheek cells',
+      stainName: 'methylene blue',
+      stainCol: '#228be6',
+      stainSoft: '#dbeafe',
+      steps: [
+        {
+          t: 'Step 1 · Gently swab & smear onto a clean slide',
+          d: 'Gently rub the inside of your cheek with a clean cotton bud and smear the cells across the middle of a clean glass slide. Put the used cotton bud <b>straight into disinfectant</b> (safe hygiene!).'
+        },
+        {
+          t: 'Step 2 · Add a drop of methylene blue stain',
+          d: 'Cheek cells are colourless and tricky to spot. Adding a drop of <b>methylene blue</b> stains the <b>nucleus</b> a dark blue and the cytoplasm pale blue so every cell becomes clearly visible.'
+        },
+        {
+          t: 'Step 3 · Lower the coverslip at a 45° angle',
+          d: 'Rest one edge of the coverslip next to the blue stain and slowly lower it at a <b>45° angle</b> using a mounted needle. Lowering at an angle sweeps air out smoothly instead of trapping air bubbles over your cells.'
+        },
+        {
+          t: 'Step 4 · Clip on the stage & focus on lowest power',
+          d: 'Clip the slide onto the stage, start on the <b>lowest power (×4)</b> objective, and focus with coarse then fine focus. You see irregular, rounded animal cells with a dark blue nucleus and flexible cell membrane (no cell wall!).'
+        }
+      ]
+    }
+  };
+
+  const draw = () => {
+    const ink = CL.ink || '#1f1c18', mut = CL['ink-2'] || '#5d564d', surf = CL.surface || '#fff', acc = CL.accent || '#099268', bad = CL.bad || '#c92a2a';
+    const D = DATA[spec], cur = D.steps[step];
+    const isDark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    const glass = isDark ? '#334155' : '#e0f2fe', glassEdge = isDark ? '#7dd3fc' : '#0284c7';
+
+    let h = `<text x="270" y="24" text-anchor="middle" font-size="13.5" font-weight="800" fill="${ink}">${cur.t}</text>`;
+
+    if (step === 0) {
+      // Slide in perspective + water drop + onion skin / cotton bud
+      h += `<polygon points="80,175 430,175 460,140 110,140" fill="${glass}" stroke="${glassEdge}" stroke-width="2"/>`;
+      h += `<ellipse cx="270" cy="158" rx="44" ry="11" fill="#74c0fc" opacity=".55" stroke="#228be6" stroke-width="1.4"/>`;
+      if (spec === 'onion') {
+        h += `<rect x="244" y="150" width="52" height="16" rx="2" fill="#fff3bf" fill-opacity=".85" stroke="#f59f00" stroke-width="1.5"/>`;
+        h += `<path d="M255,150 v16 M267,150 v16 M279,150 v16 M244,158 h52" stroke="#f59f00" stroke-width=".9" opacity=".6"/>`;
+        // Forceps lowering onion skin
+        h += `<path d="M350,62 L286,148 M366,68 L292,150" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>`;
+        h += `<text x="372" y="80" font-size="11.5" font-weight="700" fill="${ink}">Forceps</text>`;
+        h += `<text x="270" y="204" text-anchor="middle" font-size="12" font-weight="700" fill="${mut}">Thin single layer of onion epidermis laid flat on a drop of water</text>`;
+      } else {
+        // Cotton bud smearing cheek cells
+        h += `<line x1="364" y1="68" x2="284" y2="152" stroke="#d4a373" stroke-width="4.5" stroke-linecap="round"/>`;
+        h += `<ellipse cx="280" cy="155" rx="14" ry="7" transform="rotate(-44 280 155)" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/>`;
+        h += `<text x="372" y="80" font-size="11.5" font-weight="700" fill="${ink}">Clean cotton bud</text>`;
+        h += `<rect x="360" y="188" width="155" height="28" rx="8" fill="${isDark ? '#163222' : '#e6f6e9'}" stroke="${acc}" stroke-width="1.3"/>`;
+        h += `<text x="437" y="206" text-anchor="middle" font-size="10.8" font-weight="700" fill="${acc}">Dispose in disinfectant ✓</text>`;
+        h += `<text x="210" y="206" text-anchor="middle" font-size="11.5" font-weight="700" fill="${mut}">Gentle cheek smear on glass slide</text>`;
+      }
+      h += `<text x="95" y="192" font-size="11" font-weight="700" fill="${glassEdge}">Glass slide</text>`;
+    } else if (step === 1) {
+      // Pipette dropping stain onto specimen
+      h += `<polygon points="80,188 430,188 460,152 110,152" fill="${glass}" stroke="${glassEdge}" stroke-width="2"/>`;
+      h += `<ellipse cx="270" cy="170" rx="50" ry="13" fill="${D.stainCol}" opacity=".45" stroke="${D.stainCol}" stroke-width="1.8"/>`;
+      // Pipette body + rubber bulb
+      h += `<rect x="256" y="42" width="28" height="28" rx="12" fill="${bad}" opacity=".85"/>`;
+      h += `<path d="M261,70 L279,70 L274,116 L266,116 Z" fill="${glass}" stroke="${glassEdge}" stroke-width="1.8"/>`;
+      h += `<path d="M264,96 L276,96 L273,115 L267,115 Z" fill="${D.stainCol}"/>`;
+      // Falling stain drop
+      h += `<path d="M270,124 C275,134 277,140 270,145 C263,140 265,134 270,124 Z" fill="${D.stainCol}"/>`;
+      h += `<text x="304" y="92" font-size="12" font-weight="800" fill="${D.stainCol}">Drop of ${D.stainName}</text>`;
+      h += `<text x="304" y="109" font-size="11" fill="${mut}">Makes the colourless nucleus visible!</text>`;
+      h += `<text x="270" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="${mut}">Stain colours the cell structures so they stand out clearly</text>`;
+    } else if (step === 2) {
+      // Side cross-section: 45° coverslip with mounted needle pushing air out!
+      h += `<rect x="44" y="168" width="280" height="14" rx="2" fill="${glass}" stroke="${glassEdge}" stroke-width="2"/>`;
+      h += `<text x="64" y="198" font-size="11" font-weight="700" fill="${glassEdge}">Glass slide (side view)</text>`;
+      // Liquid drop on slide
+      h += `<path d="M126,168 Q166,144 206,168 Z" fill="${D.stainCol}" opacity=".55" stroke="${D.stainCol}" stroke-width="1.5"/>`;
+      // Coverslip at 45° touching left edge of drop
+      h += `<line x1="126" y1="166" x2="218" y2="82" stroke="${glassEdge}" stroke-width="4" stroke-linecap="round"/>`;
+      h += `<text x="118" y="112" text-anchor="end" font-size="11.5" font-weight="800" fill="${glassEdge}">Coverslip</text>`;
+      h += `<line x1="122" y1="112" x2="162" y2="128" stroke="${glassEdge}" stroke-width="1.3" stroke-dasharray="3 2"/>`;
+      // 45° angle arc
+      h += `<path d="M164,166 A38,38 0 0,0 153,139" fill="none" stroke="${acc}" stroke-width="2"/>`;
+      h += `<text x="172" y="156" font-size="12" font-weight="800" fill="${acc}">45°</text>`;
+      // Mounted needle supporting top edge
+      h += `<line x1="214" y1="88" x2="292" y2="56" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>`;
+      h += `<line x1="274" y1="63" x2="318" y2="45" stroke="#92400e" stroke-width="8" stroke-linecap="round"/>`;
+      h += `<text x="234" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">Mounted needle</text>`;
+      // Curved arrow showing gentle lowering + air escaping right
+      h += `<path d="M228,96 Q242,122 240,152" fill="none" stroke="${acc}" stroke-width="2.2" stroke-dasharray="4 3"/>`;
+      h += `<polygon points="240,158 235,148 245,148" fill="${acc}"/>`;
+      h += `<text x="246" y="136" font-size="10.5" font-weight="700" fill="${acc}">Air pushed out →</text>`;
+      // Right comparison panel: Good vs Bad
+      h += `<rect x="348" y="64" width="176" height="68" rx="10" fill="${isDark ? '#163222' : '#e6f6e9'}" stroke="${acc}" stroke-width="1.5"/>`;
+      h += `<text x="436" y="86" text-anchor="middle" font-size="11.5" font-weight="800" fill="${acc}">✓ Lowered at 45°</text>`;
+      h += `<text x="436" y="104" text-anchor="middle" font-size="10.8" fill="${ink}">Liquid spreads evenly;</text>`;
+      h += `<text x="436" y="120" text-anchor="middle" font-size="10.8" fill="${ink}">no trapped air bubbles!</text>`;
+      h += `<rect x="348" y="144" width="176" height="68" rx="10" fill="${isDark ? '#3a1a1a' : '#fdeaea'}" stroke="${bad}" stroke-width="1.5"/>`;
+      h += `<text x="436" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="${bad}">✗ Dropped flat</text>`;
+      h += `<text x="436" y="184" text-anchor="middle" font-size="10.8" fill="${ink}">Traps big dark air rings</text>`;
+      h += `<text x="436" y="200" text-anchor="middle" font-size="10.8" fill="${ink}">that hide the cells!</text>`;
+    } else {
+      // Step 4: Slide clipped on stage under x4 objective + microscope circular view inset
+      // Left: stage + slide + objective
+      h += `<rect x="36" y="176" width="210" height="16" rx="3" fill="${isDark ? '#1e293b' : '#334155'}"/>`;
+      h += `<rect x="74" y="168" width="134" height="8" rx="2" fill="${glass}" stroke="${glassEdge}" stroke-width="1.5"/>`;
+      h += `<rect x="120" y="165" width="42" height="3" fill="${D.stainCol}"/>`;
+      // Clips
+      h += `<path d="M62,176 v-12 h30 M220,176 v-12 h-30" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>`;
+      // Low-power objective lens above
+      h += `<rect x="128" y="76" width="26" height="44" rx="4" fill="#94a3b8" stroke="${ink}" stroke-width="1.8"/>`;
+      h += `<rect x="129" y="110" width="24" height="6" fill="#e03131"/>`;
+      h += `<text x="141" y="66" text-anchor="middle" font-size="11.5" font-weight="800" fill="${ink}">Lowest power (×4) first</text>`;
+      h += `<text x="141" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="${mut}">Coarse focus → then fine focus</text>`;
+      // Right: Circular microscope view of stained cells!
+      h += `<circle cx="404" cy="134" r="82" fill="${D.stainSoft}" stroke="${ink}" stroke-width="4"/>`;
+      if (spec === 'onion') {
+        for (let r = 0; r < 4; r++) {
+          const y = 78 + r * 28, off = (r % 2) * 24;
+          for (let c = 0; c < 3; c++) {
+            const x = 332 + c * 52 + off - 12;
+            if (Math.hypot(x + 24 - 404, y + 12 - 134) < 68) {
+              h += `<rect x="${x}" y="${y}" width="50" height="25" rx="2" fill="none" stroke="#92400e" stroke-width="2"/>`;
+              h += `<circle cx="${x + 22}" cy="${y + 12}" r="4.5" fill="#78350f"/>`;
+            }
+          }
+        }
+        h += `<text x="404" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="${D.stainCol}">Onion view: brick walls + brown nuclei</text>`;
+      } else {
+        [[376, 114], [428, 108], [392, 154], [434, 152]].forEach(([cx, cy]) => {
+          h += `<path d="M${cx - 22},${cy} C${cx - 20},${cy - 18} ${cx + 18},${cy - 20} ${cx + 22},${cy - 2} C${cx + 24},${cy + 16} ${cx - 18},${cy + 18} ${cx - 22},${cy} Z" fill="#93c5fd" fill-opacity=".65" stroke="#1d4ed8" stroke-width="1.8"/>`;
+          h += `<circle cx="${cx + 2}" cy="${cy - 1}" r="5.5" fill="#1e3a8a"/>`;
+        });
+        h += `<text x="404" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="${D.stainCol}">Cheek view: rounded cells + dark blue nuclei</text>`;
+      }
+    }
+
+    svg.innerHTML = h;
+    info.innerHTML = `<h3>${spec === 'onion' ? '🧅' : '👄'} ${D.name}</h3><p style="margin:0 0 .5em"><b>${cur.t}</b></p><p style="margin:0">${cur.d}</p>`;
+    $$('#slStepSeg button').forEach(x => x.classList.toggle('on', +x.dataset.k === step));
+    $('#slPrev').disabled = step === 0;
+    $('#slNext').disabled = step === 3;
+  };
+
+  $('#slSpec').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    spec = b.dataset.s;
+    $$('#slSpec button').forEach(x => x.classList.toggle('on', x === b));
+    draw();
+  });
+  $('#slStepSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    step = +b.dataset.k; draw();
+  });
+  $('#slPrev').onclick = () => { if (step > 0) { step--; draw(); } };
+  $('#slNext').onclick = () => { if (step < 3) { step++; draw(); } };
+  onTheme(draw);
 })();
 
 /* ---------- 5. Slide order game ---------- */
