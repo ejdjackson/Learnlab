@@ -519,6 +519,12 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro4"></div>
   <div class="card">
+    <h3>Photosynthesis ↔ Respiration life-support cycle</h3>
+    <div class="seg" id="suSeg" role="group" aria-label="Environment condition"></div>
+    <svg class="scene" id="suSvg" viewBox="0 0 800 440" role="img" aria-label="Interactive life-support cycle showing how green plants and animals depend on each other for oxygen, food and carbon dioxide" style="background:var(--surface-2);margin-top:12px"><g id="suStatic"></g><g id="suAnim" pointer-events="none"></g></svg>
+    <div class="info" id="suCycleInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
     <div class="src-cards" id="suCards"></div>
     <div class="info" id="suInfo" style="margin-top:14px"></div>
   </div>
@@ -1043,6 +1049,185 @@ const LEAF = (cx, cy, s) => `M${cx},${cy - 95 * s} C${cx + 70 * s},${cy - 70 * s
 
 /* ---------- 5. Why plants sustain life ---------- */
 (() => {
+  const suSvg = $('#suSvg'), suStatic = $('#suStatic'), suAnim = $('#suAnim');
+  if (suSvg && suStatic && suAnim) {
+    const MODES = [
+      {
+        k: 'day', lab: '☀️ Daytime (Sun out)',
+        title: '☀️ Daytime: plants power Earth\'s life-support loop',
+        body: 'In sunlight, green plants <b>photosynthesise</b> much faster than they respire. They trap light energy to build <b>glucose</b> (food for every food web) and release <b>oxygen (O₂)</b> into the air. Animals and humans breathe that O₂ and eat plant-based food to respire, breathing out <b>carbon dioxide (CO₂)</b> and water — which plants absorb to keep the cycle turning.'
+      },
+      {
+        k: 'night', lab: '🌙 Night-time (Dark)',
+        title: '🌙 Night-time: photosynthesis pauses, respiration continues',
+        body: 'Without light energy, plants <b>stop photosynthesising</b>, so they stop making new glucose and stop releasing oxygen. However, both animals <b>and green plants</b> keep <b>respiring 24 hours a day</b> — using oxygen already in the air and releasing <b>carbon dioxide (CO₂)</b>. At sunrise, photosynthesis switches back on and refills the oxygen supply.'
+      },
+      {
+        k: 'gone', lab: '🪓 If plants disappeared',
+        title: '🪓 Without plants, food webs and Earth\'s oxygen supply collapse',
+        body: 'Green plants (and ocean phytoplankton) are the <b>producers</b> at the base of almost every food web on Earth. If plants disappeared, animals would lose their <b>food energy</b>, <b>oxygen</b> would stop being replaced, <b>carbon dioxide</b> would build up in the atmosphere, and habitats, timber, fibres and plant-based medicines would vanish.'
+      }
+    ];
+    const TOP_P = { p0: [244, 174], pc: [400, 82], p1: [556, 174] };
+    const BOT_P = { p0: [556, 294], pc: [400, 374], p1: [244, 294] };
+    const qPt = (p, u) => {
+      const m = 1 - u;
+      return [m * m * p.p0[0] + 2 * m * u * p.pc[0] + u * u * p.p1[0], m * m * p.p0[1] + 2 * m * u * p.pc[1] + u * u * p.p1[1]];
+    };
+    const qArrow = (p, w, c, dash = '', op = 0.9) => {
+      const a = Math.atan2(p.p1[1] - p.pc[1], p.p1[0] - p.pc[0]);
+      const hl = Math.max(12, w * 2.1), hw = Math.max(7, w * 1.25);
+      const bx = p.p1[0] - hl * Math.cos(a), by = p.p1[1] - hl * Math.sin(a);
+      const sx = p.p1[0] - (hl * 0.72) * Math.cos(a), sy = p.p1[1] - (hl * 0.72) * Math.sin(a);
+      const pts = `${p.p1[0].toFixed(1)},${p.p1[1].toFixed(1)} ${(bx + hw * Math.sin(a)).toFixed(1)},${(by - hw * Math.cos(a)).toFixed(1)} ${(bx - hw * Math.sin(a)).toFixed(1)},${(by + hw * Math.cos(a)).toFixed(1)}`;
+      return `<path d="M${p.p0[0]},${p.p0[1]} Q${p.pc[0]},${p.pc[1]} ${sx.toFixed(1)},${sy.toFixed(1)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''} opacity="${op}"/><polygon points="${pts}" fill="${c}" opacity="${op}"/>`;
+    };
+    const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    let phase = 0;
+    const getMode = segOpts('#suSeg', MODES.map(m => m.lab), 0, () => { drawStatic(); drawAnim(); });
+    const drawStatic = () => {
+      const m = getMode(), dark = isDark();
+      const good = CL.good, blue = CL.blue, bad = CL.bad;
+      const goodSoft = cssv('--good-soft'), blueSoft = cssv('--blue-soft'), badSoft = cssv('--bad-soft');
+      const skyCol = m === 0 ? (dark ? '#13232b' : '#ebf7fc') : m === 1 ? (dark ? '#111626' : '#e3e8f5') : (dark ? '#261b18' : '#f6ece8');
+      const soilCol = m === 2 ? (dark ? '#2a1f1b' : '#dfd2c8') : (dark ? '#232018' : '#e6decb');
+      let h = `<defs><clipPath id="suClip"><rect x="10" y="10" width="780" height="420" rx="14"/></clipPath></defs>`;
+      // Backdrop sky + soil
+      h += `<g clip-path="url(#suClip)"><rect x="10" y="10" width="780" height="420" fill="${skyCol}"/><rect x="10" y="346" width="780" height="84" fill="${soilCol}"/></g>`;
+      h += `<rect x="10" y="10" width="780" height="420" rx="14" fill="none" stroke="${CL.line}" stroke-width="1.5"/>`;
+      // Top-left Sun / Moon
+      if (m === 1) {
+        h += `<circle cx="74" cy="60" r="20" fill="#ffe066"/><circle cx="84" cy="54" r="17" fill="${skyCol}"/>`;
+        [[36, 38], [104, 34], [44, 88], [218, 42], [234, 72]].forEach(([sx, sy]) => {
+          h += `<circle cx="${sx}" cy="${sy}" r="2.2" fill="${dark ? '#fff3bf' : '#748ffc'}" opacity=".85"/>`;
+        });
+        h += `<text x="112" y="55" font-size="12.5" font-weight="800" fill="${CL.ink}">🌙 Night-time</text><text x="112" y="72" font-size="11" fill="${CL['ink-2']}">no sunlight</text>`;
+      } else {
+        h += `<circle cx="74" cy="60" r="28" fill="#ffd43b" opacity="${m === 0 ? '.22' : '.12'}"/><circle cx="74" cy="60" r="19" fill="#ffd43b" stroke="#f59f00" stroke-width="2"/>`;
+        if (m === 0) {
+          h += [0, 1, 2].map(i => arrow(78 + i * 16, 90, 108 + i * 16, 138, 2.4, '#f59f00', .88)).join('');
+          h += `<text x="112" y="55" font-size="12.5" font-weight="800" fill="${CL.ink}">☀️ Sunlight</text><text x="112" y="72" font-size="11" fill="${CL['ink-2']}">powers leaves</text>`;
+        } else {
+          h += `<text x="112" y="55" font-size="12.5" font-weight="800" fill="${CL.ink}">☀️ Sunlight</text><text x="112" y="72" font-size="11" fill="${bad}">no leaves to trap it</text>`;
+        }
+      }
+      // Top-right Mode badge
+      const badgeCol = m === 0 ? good : m === 1 ? blue : bad;
+      const badgeBg = m === 0 ? goodSoft : m === 1 ? blueSoft : badSoft;
+      const badgeTxt = m === 0 ? '☀️ Photosynthesis ACTIVE' : m === 1 ? '🌙 Photosynthesis PAUSED' : '🪓 NO PRODUCERS LEFT';
+      h += `<rect x="566" y="34" width="206" height="34" rx="17" fill="${badgeBg}" stroke="${badgeCol}" stroke-width="1.6"/>`;
+      h += `<text x="669" y="56" text-anchor="middle" font-size="12" font-weight="800" fill="${badgeCol}">${badgeTxt}</text>`;
+      // Top arrow (Green: Plant -> Animals)
+      if (m === 0) {
+        h += qArrow(TOP_P, 6, good, '', 0.92);
+      } else if (m === 1) {
+        h += qArrow(TOP_P, 3.2, good, '7 6', 0.42);
+      } else {
+        h += qArrow(TOP_P, 3.5, bad, '8 6', 0.55);
+        h += `<circle cx="400" cy="128" r="15" fill="${badSoft}" stroke="${bad}" stroke-width="2"/><text x="400" y="133" text-anchor="middle" font-size="15" font-weight="800" fill="${bad}">✕</text>`;
+      }
+      // Top arrow label pill
+      const topStroke = m === 0 ? good : m === 1 ? CL.line : bad;
+      const topHeadCol = m === 0 ? good : m === 1 ? CL['ink-2'] : bad;
+      const topL1 = m === 0 ? 'Oxygen (O₂) + Food / Glucose' : m === 1 ? 'O₂ & Glucose Making Paused' : '✖ No Oxygen or Food Supply!';
+      const topL2 = m === 0 ? 'chemical energy animals need to survive & respire' : m === 1 ? 'no light — animals use stored food & air O₂' : 'food chains collapse & O₂ is not replaced';
+      h += `<rect x="256" y="32" width="288" height="48" rx="12" fill="${CL.surface}" stroke="${topStroke}" stroke-width="1.6"/>`;
+      h += `<text x="400" y="52" text-anchor="middle" font-size="12.5" font-weight="800" fill="${topHeadCol}">${topL1}</text>`;
+      h += `<text x="400" y="70" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">${topL2}</text>`;
+      // Bottom arrow (Blue: Animals -> Plant)
+      if (m === 0) {
+        h += qArrow(BOT_P, 6, blue, '', 0.92);
+      } else if (m === 1) {
+        h += qArrow(BOT_P, 4.5, blue, '', 0.82);
+      } else {
+        h += `<path d="M556,294 Q465,346 392,334" fill="none" stroke="${bad}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="6 5" opacity=".75"/>`;
+        h += `<circle cx="384" cy="332" r="14" fill="${badSoft}" stroke="${bad}" stroke-width="2"/><text x="384" y="337" text-anchor="middle" font-size="13" font-weight="800" fill="${bad}">↑</text>`;
+      }
+      // Bottom arrow label pill
+      const botStroke = m === 2 ? bad : blue;
+      const botHeadCol = m === 2 ? bad : blue;
+      const botL1 = m === 2 ? 'CO₂ Builds Up in the Air' : 'Carbon dioxide (CO₂) + Water';
+      const botL2 = m === 0 ? 'plants use CO₂ + sunlight to photosynthesise' : m === 1 ? 'breathed out by animals & plants — waits for dawn' : 'no plants left to absorb carbon dioxide';
+      h += `<rect x="252" y="362" width="296" height="48" rx="12" fill="${CL.surface}" stroke="${botStroke}" stroke-width="1.6"/>`;
+      h += `<text x="400" y="382" text-anchor="middle" font-size="12.5" font-weight="800" fill="${botHeadCol}">${botL1}</text>`;
+      h += `<text x="400" y="400" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">${botL2}</text>`;
+      // Centre status box
+      const midL1 = m === 0 ? '♻️ Life-Support Cycle' : m === 1 ? '🌙 Dark: Respiration Only' : '⚠️ Ecosystem Collapse!';
+      const midL2 = m === 0 ? 'Sunlight drives the whole loop' : m === 1 ? 'Both plants & animals release CO₂' : 'No producers → no food or O₂';
+      h += `<rect x="284" y="204" width="232" height="64" rx="12" fill="${CL.surface}" stroke="${badgeCol}" stroke-width="1.6"/>`;
+      h += `<text x="400" y="230" text-anchor="middle" font-size="13" font-weight="800" fill="${badgeCol}">${midL1}</text>`;
+      h += `<text x="400" y="250" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">${midL2}</text>`;
+      // Left node: Green Plant (or removed stump)
+      h += `<rect x="28" y="146" width="212" height="184" rx="16" fill="${CL.surface}" stroke="${m === 2 ? bad : good}" stroke-width="2"${m === 2 ? ' stroke-dasharray="6 4"' : ''}/>`;
+      if (m === 2) {
+        // Tree stump
+        h += `<ellipse cx="134" cy="240" rx="46" ry="9" fill="${dark ? '#4e3f32' : '#c9b399'}"/>`;
+        h += `<path d="M114,240 L118,204 L150,204 L154,240 Z" fill="#8d6e48" stroke="#5c3d1e" stroke-width="2"/>`;
+        h += `<ellipse cx="134" cy="204" rx="16" ry="5" fill="#d4b996" stroke="#5c3d1e" stroke-width="1.5"/>`;
+        h += `<circle cx="164" cy="184" r="14" fill="${badSoft}" stroke="${bad}" stroke-width="2"/><text x="164" y="189" text-anchor="middle" font-size="14" font-weight="800" fill="${bad}">✕</text>`;
+        h += `<text x="134" y="273" text-anchor="middle" font-size="14.5" font-weight="800" fill="${bad}">🪓 Plants Removed</text>`;
+        h += `<text x="134" y="292" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">No producers remain</text>`;
+        h += `<text x="134" y="313" text-anchor="middle" font-size="11.5" font-weight="750" fill="${bad}">✖ Photosynthesis stopped</text>`;
+      } else {
+        const lfCol = m === 0 ? '#2f9e44' : '#3a7d5c';
+        const lfHi = m === 0 ? '#40c057' : '#4d9470';
+        h += `<ellipse cx="134" cy="240" rx="46" ry="9" fill="${dark ? '#4a3d2d' : '#c5b093'}"/>`;
+        h += `<path d="M134,240 l-14,10 M134,240 l0,12 M134,240 l14,10" stroke="${dark ? '#a68f74' : '#8d6e48'}" stroke-width="2" fill="none"/>`;
+        h += `<path d="M134,240 L134,180" stroke="${lfCol}" stroke-width="5" stroke-linecap="round"/>`;
+        h += `<path d="M134,218 C108,214 94,196 100,178 C116,182 130,196 134,218 Z" fill="${lfCol}" stroke="#1b5e20" stroke-width="1.5"/>`;
+        h += `<path d="M134,212 C160,208 174,190 168,172 C152,176 138,190 134,212 Z" fill="${lfHi}" stroke="#1b5e20" stroke-width="1.5"/>`;
+        h += `<path d="M134,192 C122,174 124,158 134,154 C144,158 146,174 134,192 Z" fill="${lfHi}" stroke="#1b5e20" stroke-width="1.5"/>`;
+        h += `<text x="134" y="273" text-anchor="middle" font-size="14.5" font-weight="800" fill="${CL.ink}">🌿 Green Plant</text>`;
+        h += `<text x="134" y="292" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Producer (makes glucose)</text>`;
+        h += `<text x="134" y="313" text-anchor="middle" font-size="11.5" font-weight="750" fill="${m === 0 ? good : blue}">${m === 0 ? 'Photosynthesis + respiration' : 'Respires only (no light)'}</text>`;
+      }
+      // Right node: Animals & Humans
+      h += `<rect x="560" y="146" width="212" height="184" rx="16" fill="${CL.surface}" stroke="${m === 2 ? bad : blue}" stroke-width="2"/>`;
+      h += `<circle cx="666" cy="202" r="38" fill="${m === 2 ? badSoft : blueSoft}" stroke="${m === 2 ? bad : blue}" stroke-width="1.5"/>`;
+      h += `<text x="649" y="212" text-anchor="middle" font-size="27">🦊</text><text x="684" y="212" text-anchor="middle" font-size="27">🧍</text>`;
+      h += `<text x="666" y="273" text-anchor="middle" font-size="14.5" font-weight="800" fill="${CL.ink}">Animals &amp; Humans</text>`;
+      h += `<text x="666" y="292" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Consumers (eat &amp; breathe)</text>`;
+      h += `<text x="666" y="313" text-anchor="middle" font-size="11.5" font-weight="750" fill="${m === 2 ? bad : blue}">${m === 0 ? 'Need O₂ &amp; food to respire' : m === 1 ? 'Still respiring (24/7)' : '⚠️ Cannot survive!'}</text>`;
+      // Bottom side captions (zero overlap with bottom pill x=252..548)
+      const leftCap = m === 0 ? '☀️ Net: CO₂ in, O₂ out' : m === 1 ? '🌙 Plant also releases CO₂' : '✖ No carbon store or habitat';
+      const rightCap = m === 0 ? '🌬️ Breathe O₂ · Eat food' : m === 1 ? '🌬️ Breathe O₂ · Release CO₂' : '⚠️ Food webs collapse';
+      h += `<rect x="28" y="368" width="204" height="34" rx="10" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.2"/><text x="130" y="389" text-anchor="middle" font-size="11.5" font-weight="700" fill="${m === 2 ? bad : CL.ink}">${leftCap}</text>`;
+      h += `<rect x="568" y="368" width="204" height="34" rx="10" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.2"/><text x="670" y="389" text-anchor="middle" font-size="11.5" font-weight="700" fill="${m === 2 ? bad : CL.ink}">${rightCap}</text>`;
+      suStatic.innerHTML = h;
+      const info = MODES[m];
+      $('#suCycleInfo').innerHTML = `<h3>${info.title}</h3><p style="margin:0">${info.body}</p>`;
+    };
+    const drawAnim = () => {
+      const m = getMode(), good = CL.good, blue = CL.blue;
+      let a = '';
+      if (m === 0) {
+        // Rotating sun rays
+        for (let i = 0; i < 8; i++) {
+          const ang = i * Math.PI / 4 + phase * Math.PI * 0.5;
+          a += `<line x1="${(74 + Math.cos(ang) * 23).toFixed(1)}" y1="${(60 + Math.sin(ang) * 23).toFixed(1)}" x2="${(74 + Math.cos(ang) * 32).toFixed(1)}" y2="${(60 + Math.sin(ang) * 32).toFixed(1)}" stroke="#f59f00" stroke-width="2.8" stroke-linecap="round" opacity=".9"/>`;
+        }
+        // Flowing O2 + glucose particles on top arrow
+        for (let k = 0; k < 5; k++) {
+          const u = ((phase + k / 5) % 1) * 0.86 + 0.05;
+          const [x, y] = qPt(TOP_P, u);
+          a += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.8" fill="${k % 2 ? '#f59f00' : good}" stroke="${CL.surface}" stroke-width="1.4"/>`;
+        }
+      }
+      if (m === 0 || m === 1) {
+        // Flowing CO2 particles on bottom arrow
+        const n = m === 0 ? 5 : 4;
+        for (let k = 0; k < n; k++) {
+          const u = ((phase + k / n + 0.1) % 1) * 0.86 + 0.05;
+          const [x, y] = qPt(BOT_P, u);
+          a += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.4" fill="${blue}" stroke="${CL.surface}" stroke-width="1.4"/>`;
+        }
+      }
+      suAnim.innerHTML = a;
+    };
+    onTheme(() => { drawStatic(); drawAnim(); });
+    if (!reduceMotion.matches) visibleLoop(suSvg, dt => { phase = (phase + dt / 1000 * 0.24) % 1; drawAnim(); });
+  }
+
   cards('#suCards', '#suInfo', [
     { e: '🫁', n: 'Oxygen', t: 'Photosynthesis puts oxygen into the air. Animals, people and plants themselves use it for respiration.', x: 'About 21% of the air is oxygen. Roughly half of it is made by tiny ocean plants called phytoplankton.' },
     { e: '🍞', n: 'Food', t: 'Plants are the producers at the start of almost every food chain. Even meat comes from animals that ate plants.', x: 'Wheat, rice, potatoes, oats and barley grown in Scotland all store energy as starch.' },

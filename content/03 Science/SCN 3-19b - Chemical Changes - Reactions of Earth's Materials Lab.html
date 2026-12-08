@@ -537,6 +537,16 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro4"></div>
   <div class="card">
+    <h3>Inside a catalytic converter</h3>
+    <p class="small muted">Toggle the catalytic converter off and on to see how a hot platinum and rhodium honeycomb cleans toxic car exhaust gases before they reach the air.</p>
+    <div class="row" style="justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="seg" id="ccMode" role="group" aria-label="Toggle catalytic converter off or on"></div>
+      <span class="small muted" id="ccStatus" style="font-weight:700"></span>
+    </div>
+    <svg class="scene" id="ccConvSvg" viewBox="0 0 760 338" role="img" aria-label="Cutaway diagram of a car catalytic converter showing raw exhaust gases entering and cleaner gases exiting" style="background:var(--surface-2)"></svg>
+    <div class="info" id="ccInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
     <div class="src-cards" id="clCards"></div>
     <div class="info" id="clInfo" style="margin-top:14px"></div>
   </div>
@@ -1012,6 +1022,215 @@ const flame = (x, y, s, t) => { const f = 1 + .08 * Math.sin(t / 70) + .05 * Mat
 
 /* ---------- 5. Cutting pollution ---------- */
 (() => {
+  const isDark = () => {
+    const t = document.documentElement.getAttribute('data-theme');
+    return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  };
+  const svg = $('#ccConvSvg');
+  let t = 0;
+
+  const gasBadge = (x, y, sym, label, chipCol, borderCol, bgCol, txtCol) => {
+    const fs = label.length > 17 ? '10.2' : '11';
+    return `<g>`
+      + `<rect x="${x}" y="${y}" width="192" height="26" rx="13" fill="${bgCol}" stroke="${borderCol}" stroke-width="1.5"/>`
+      + `<rect x="${x + 3}" y="${y + 3}" width="46" height="20" rx="10" fill="${chipCol}"/>`
+      + `<text x="${x + 26}" y="${y + 17}" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">${sym}</text>`
+      + `<text x="${x + 56}" y="${y + 17}" font-size="${fs}" font-weight="700" fill="${txtCol}">${label}</text>`
+      + `</g>`;
+  };
+
+  const hexPath = (cx, cy, r) => {
+    let d = '';
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i;
+      d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1);
+    }
+    return d + 'Z';
+  };
+
+  const draw = () => {
+    const on = curMode() === 1;
+    const dk = isDark();
+    const s = t / 1000;
+    const pipeTop = dk ? '#737980' : '#ced4da';
+    const pipeMid = dk ? '#4d5359' : '#f1f3f5';
+    const pipeBot = dk ? '#2e3338' : '#868e96';
+    const boreCol = dk ? '#1b1d20' : '#2b3035';
+    const badgeBg = dk ? '#26211c' : '#ffffff';
+    const redChip = '#c92a2a';
+    const greenChip = '#2b8a3e';
+    const tealChip = '#0b7285';
+    const blueChip = '#1864ab';
+    const sumBg = on ? (dk ? '#142a1e' : '#edf8f0') : (dk ? '#331919' : '#fdf0f0');
+    const sumStroke = on ? CL.good : CL.bad;
+
+    let h = `<defs>`
+      + `<linearGradient id="ccPipeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${pipeTop}"/><stop offset="45%" stop-color="${pipeMid}"/><stop offset="100%" stop-color="${pipeBot}"/></linearGradient>`
+      + `<linearGradient id="ccCeramGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${dk ? '#7c5329' : '#f3d9a4'}"/><stop offset="50%" stop-color="${dk ? '#9a652d' : '#f6c978'}"/><stop offset="100%" stop-color="${dk ? '#6e522e' : '#e6cf9c'}"/></linearGradient>`
+      + `<linearGradient id="ccGlowGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e03131" stop-opacity="0.35"/><stop offset="50%" stop-color="#f59f00" stop-opacity="0.28"/><stop offset="100%" stop-color="#2f9e44" stop-opacity="0.35"/></linearGradient>`
+      + `</defs>`;
+
+    // Section headers
+    h += `<text x="114" y="26" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.bad}">1 · ENGINE EXHAUST IN</text>`;
+    h += `<text x="380" y="26" text-anchor="middle" font-size="11.5" font-weight="800" fill="${on ? CL.accent : CL.bad}">${on ? '2 · CATALYTIC CONVERTER (CUTAWAY)' : '2 · NO CONVERTER (STRAIGHT PIPE)'}</text>`;
+    h += `<text x="646" y="26" text-anchor="middle" font-size="11.5" font-weight="800" fill="${on ? CL.good : CL.bad}">${on ? '3 · CLEANER EXHAUST OUT' : '3 · HARMFUL POLLUTION OUT'}</text>`;
+
+    // Left incoming red hazard badges
+    h += gasBadge(18, 44, 'CO', 'Carbon monoxide', redChip, CL.bad, badgeBg, CL.ink);
+    h += gasBadge(18, 78, 'NOₓ', 'Nitrogen oxides', redChip, CL.bad, badgeBg, CL.ink);
+    h += gasBadge(18, 196, 'CₓHᵧ', 'Unburnt hydrocarbons', redChip, CL.bad, badgeBg, CL.ink);
+    h += `<line x1="114" y1="104" x2="114" y2="129" stroke="${CL.bad}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+    h += `<line x1="114" y1="196" x2="114" y2="179" stroke="${CL.bad}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+    h += `<text x="114" y="242" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.bad}">Toxic &amp; acid-rain gases</text>`;
+
+    // Left inlet pipe + engine flange
+    h += `<rect x="30" y="132" width="182" height="44" fill="url(#ccPipeGrad)" stroke="${CL.ink}" stroke-width="1.8"/>`;
+    h += `<rect x="30" y="139" width="182" height="30" fill="${boreCol}"/>`;
+    h += `<rect x="18" y="120" width="14" height="68" rx="4" fill="url(#ccPipeGrad)" stroke="${CL.ink}" stroke-width="1.8"/>`;
+    h += `<circle cx="25" cy="128" r="2.3" fill="${CL.ink}"/><circle cx="25" cy="180" r="2.3" fill="${CL.ink}"/>`;
+
+    // Right outlet pipe + tailpipe flare
+    h += `<rect x="548" y="132" width="156" height="44" fill="url(#ccPipeGrad)" stroke="${CL.ink}" stroke-width="1.8"/>`;
+    h += `<rect x="548" y="139" width="156" height="30" fill="${boreCol}"/>`;
+    h += `<rect x="700" y="128" width="10" height="52" rx="3" fill="url(#ccPipeGrad)" stroke="${CL.ink}" stroke-width="1.8"/>`;
+
+    // Centre chamber (ON vs OFF)
+    if (on) {
+      // Temperature badge above cutaway drum
+      h += `<rect x="320" y="62" width="120" height="22" rx="11" fill="${dk ? '#3d2414' : '#fff3e0'}" stroke="#e8590c" stroke-width="1.3"/>`;
+      h += `<text x="380" y="77" text-anchor="middle" font-size="10.5" font-weight="800" fill="${dk ? '#ffa94d' : '#d9480f'}">🔥 Hot ~400 °C</text>`;
+
+      // Outer stainless steel cutaway body
+      h += `<path d="M210,132 L252,92 L508,92 L550,132 L550,176 L508,216 L252,216 L210,176 Z" fill="url(#ccPipeGrad)" stroke="${CL.ink}" stroke-width="2" stroke-linejoin="round"/>`;
+      // Inner cutaway cavity
+      h += `<path d="M210,139 L256,101 L504,101 L550,139 L550,169 L504,207 L256,207 L210,169 Z" fill="${boreCol}"/>`;
+      h += `<rect x="262" y="103" width="236" height="102" rx="8" fill="url(#ccGlowGrad)"/>`;
+
+      // Ceramic honeycomb cutaway block
+      h += `<rect x="272" y="109" width="216" height="90" rx="6" fill="url(#ccCeramGrad)" stroke="${CL.ink}" stroke-width="1.5"/>`;
+      // Longitudinal honeycomb channels (right cutaway portion)
+      for (let r = 0; r < 8; r++) {
+        const ly = 115 + r * 10.8;
+        h += `<line x1="306" y1="${ly}" x2="484" y2="${ly}" stroke="${dk ? '#3b2814' : '#8d6630'}" stroke-width="1.3" opacity="0.72"/>`;
+      }
+      // Left 3D hexagonal honeycomb face
+      h += `<rect x="272" y="109" width="36" height="90" rx="4" fill="${dk ? '#5c4022' : '#d9b574'}" stroke="${CL.ink}" stroke-width="1.2"/>`;
+      for (let col = 0; col < 3; col++) {
+        for (let row = 0; row < 7; row++) {
+          const hx = 280 + col * 10;
+          const hy = 117 + row * 12 + (col % 2) * 6;
+          if (hy < 194) h += `<path d="${hexPath(hx, hy, 4.6)}" fill="${dk ? '#2b1e10' : '#6c4f24'}" stroke="${dk ? '#c9a66b' : '#f7e5be'}" stroke-width="0.9"/>`;
+        }
+      }
+      // Platinum (silver) & Rhodium (gold) catalyst speckles along channel walls
+      const rnd = seeded(19);
+      for (let i = 0; i < 42; i++) {
+        const sx = 312 + rnd() * 168;
+        const sy = 114 + Math.floor(rnd() * 8) * 10.8;
+        const isPt = i % 2 === 0;
+        h += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${isPt ? 1.8 : 1.6}" fill="${isPt ? '#ffffff' : '#ffe066'}" opacity="0.95"/>`;
+      }
+      // Animated reacting gas particles through honeycomb
+      for (let i = 0; i < 12; i++) {
+        const lane = i % 4;
+        const py = 122 + lane * 21;
+        const k = (s * 0.42 + i / 12) % 1;
+        const px = 312 + k * 170;
+        const pCol = k < 0.42 ? '#ff6b6b' : k < 0.58 ? '#ffe066' : '#51cf66';
+        h += `<circle cx="${px.toFixed(1)}" cy="${py}" r="${k > 0.42 && k < 0.58 ? 4.4 : 3.2}" fill="${pCol}" opacity="0.92"/>`;
+      }
+
+      // Honeycomb labels cleanly below drum
+      h += `<text x="380" y="236" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">Ceramic honeycomb coated with platinum &amp; rhodium</text>`;
+      h += `<text x="380" y="252" text-anchor="middle" font-size="10.5" font-weight="600" fill="${CL['ink-2']}">Tiny channels give a huge surface area for catalysts</text>`;
+    } else {
+      // Straight bypassed exhaust pipe + dashed ghost chamber
+      h += `<rect x="252" y="92" width="256" height="124" rx="14" fill="none" stroke="${CL.bad}" stroke-width="1.8" stroke-dasharray="6 5" opacity="0.6"/>`;
+      h += `<rect x="210" y="132" width="340" height="44" fill="url(#ccPipeGrad)" stroke="${CL.ink}" stroke-width="1.8"/>`;
+      h += `<rect x="210" y="139" width="340" height="30" fill="${boreCol}"/>`;
+      h += `<text x="380" y="116" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.bad}">NO CATALYTIC CONVERTER FITTED</text>`;
+      h += `<text x="380" y="198" text-anchor="middle" font-size="10.5" font-weight="600" fill="${CL['ink-2']}">Harmful gases pass straight through unchanged</text>`;
+      h += `<text x="380" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.bad}">No catalyst → CO &amp; NOₓ pour straight into the air!</text>`;
+      for (let i = 0; i < 8; i++) {
+        const k = (s * 0.48 + i / 8) % 1;
+        const px = 216 + k * 328;
+        const py = 146 + (i % 3) * 8;
+        h += `<circle cx="${px.toFixed(1)}" cy="${py}" r="3.6" fill="#ff6b6b" opacity="0.9"/>`;
+      }
+    }
+
+    // Animated inlet gas particles (always harmful red)
+    for (let i = 0; i < 6; i++) {
+      const k = (s * 0.55 + i / 6) % 1;
+      const px = 38 + k * 166;
+      const py = 146 + (i % 3) * 8;
+      h += `<circle cx="${px.toFixed(1)}" cy="${py}" r="3.5" fill="#ff6b6b" opacity="0.9"/>`;
+    }
+
+    // Animated outlet gas particles (green/blue if ON, red if OFF)
+    for (let i = 0; i < 6; i++) {
+      const k = (s * 0.55 + i / 6) % 1;
+      const px = 556 + k * 140;
+      const py = 146 + (i % 3) * 8;
+      const col = on ? (i % 3 === 0 ? '#69db7c' : i % 3 === 1 ? '#66d9e8' : '#74c0fc') : '#ff6b6b';
+      h += `<circle cx="${px.toFixed(1)}" cy="${py}" r="3.5" fill="${col}" opacity="0.92"/>`;
+    }
+
+    // Tailpipe exhaust puffs exiting right (x: 714..750)
+    for (let i = 0; i < 4; i++) {
+      const k = (s * 0.45 + i / 4) % 1;
+      const cx = 716 + k * 30;
+      const cy = 154 + Math.sin(k * 5 + i) * 10 - k * 8;
+      const r = 6 + k * 11;
+      const puffCol = on ? (dk ? '#a5d8ff' : '#8ce99a') : (dk ? '#fa5252' : '#c92a2a');
+      h += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${puffCol}" opacity="${((1 - k) * (on ? 0.42 : 0.62)).toFixed(2)}"/>`;
+    }
+
+    // Direction arrows inside inlet/outlet bores
+    h += arrow(52, 154, 86, 154, 2.2, '#ffffff', 0.55);
+    h += arrow(634, 154, 668, 154, 2.2, '#ffffff', 0.55);
+
+    // Right outgoing gas badges
+    if (on) {
+      h += gasBadge(550, 44, 'CO₂', 'Carbon dioxide', tealChip, CL.good, badgeBg, CL.ink);
+      h += gasBadge(550, 78, 'N₂', 'Nitrogen gas', greenChip, CL.good, badgeBg, CL.ink);
+      h += gasBadge(550, 196, 'H₂O', 'Water vapour', blueChip, CL.good, badgeBg, CL.ink);
+      h += `<line x1="646" y1="104" x2="646" y2="129" stroke="${CL.good}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      h += `<line x1="646" y1="196" x2="646" y2="179" stroke="${CL.good}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      h += `<text x="646" y="242" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.good}">Harmless N₂ &amp; H₂O + CO₂</text>`;
+    } else {
+      h += gasBadge(550, 44, 'CO', 'Toxic gas!', redChip, CL.bad, badgeBg, CL.ink);
+      h += gasBadge(550, 78, 'NOₓ', 'Acid rain & smog!', redChip, CL.bad, badgeBg, CL.ink);
+      h += gasBadge(550, 196, 'CₓHᵧ', 'Unburnt hydrocarbons!', redChip, CL.bad, badgeBg, CL.ink);
+      h += `<line x1="646" y1="104" x2="646" y2="129" stroke="${CL.bad}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      h += `<line x1="646" y1="196" x2="646" y2="179" stroke="${CL.bad}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      h += `<text x="646" y="242" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.bad}">Acid rain &amp; toxic pollution!</text>`;
+    }
+
+    // Bottom chemical reaction summary bar
+    h += `<rect x="18" y="268" width="724" height="56" rx="12" fill="${sumBg}" stroke="${sumStroke}" stroke-width="1.5"/>`;
+    if (on) {
+      h += `<text x="380" y="286" text-anchor="middle" font-size="10.2" font-weight="800" letter-spacing="0.06em" fill="${CL.good}">PLATINUM &amp; RHODIUM CATALYSTS SPEED UP CONVERSION (WITHOUT BEING USED UP)</text>`;
+      h += `<text x="380" y="303" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">CO + NOₓ  →  CO₂ + N₂   (toxic carbon monoxide &amp; acid-rain NOₓ removed)</text>`;
+      h += `<text x="380" y="318" text-anchor="middle" font-size="11" font-weight="600" fill="${CL['ink-2']}">Unburnt hydrocarbons (CₓHᵧ) + O₂  →  CO₂ + H₂O (water vapour)</text>`;
+    } else {
+      h += `<text x="380" y="286" text-anchor="middle" font-size="10.2" font-weight="800" letter-spacing="0.06em" fill="${CL.bad}">RAW UNTREATED EXHAUST POURED DIRECTLY INTO THE AIR</text>`;
+      h += `<text x="380" y="303" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">CO poisons red blood cells  ·  NOₓ dissolves in clouds to form acid rain &amp; smog</text>`;
+      h += `<text x="380" y="318" text-anchor="middle" font-size="11" font-weight="600" fill="${CL['ink-2']}">Switch the catalytic converter ON above to see how the honeycomb cleans these gases</text>`;
+    }
+
+    svg.innerHTML = h;
+    $('#ccStatus').textContent = on ? 'Status: Cleaning exhaust gases' : 'Status: Raw pollution escaping';
+    $('#ccStatus').style.color = on ? CL.good : CL.bad;
+    $('#ccInfo').innerHTML = on
+      ? `<h3>✅ Catalytic converter ON: platinum &amp; rhodium honeycomb</h3><p style="margin:0 0 .45em">Hot exhaust gases flow through thousands of tiny <b>ceramic honeycomb</b> channels coated with a thin layer of precious metals (<b>platinum</b> and <b>rhodium</b>). The honeycomb gives a huge <b>surface area</b> so the catalyst speeds up reactions without being used up.</p><p style="margin:0">Toxic <b>carbon monoxide (CO)</b> and acid-rain <b>nitrogen oxides (NOₓ)</b> are converted into <b>carbon dioxide (CO₂)</b>, harmless <b>nitrogen gas (N₂)</b> and <b>water vapour (H₂O)</b>. Note: CO₂ is still a greenhouse gas, which is why electric vehicles and renewables are also needed!</p>`
+      : `<h3>⚠️ Catalytic converter OFF: raw engine exhaust</h3><p style="margin:0">Without a catalytic converter, poisonous <b>carbon monoxide (CO)</b>, <b>nitrogen oxides (NOₓ)</b> and <b>unburnt hydrocarbons</b> pour straight out of the tailpipe into city streets — causing breathing problems, smog and <b>acid rain</b>. Switch the converter <b>ON</b> to clean the exhaust.</p>`;
+  };
+
+  const curMode = segOpts('#ccMode', ['⚠️ Catalytic Converter: OFF (Raw Exhaust)', '✅ Catalytic Converter: ON (Platinum/Rhodium Honeycomb)'], 1, () => draw());
+  onTheme(draw);
+  visibleLoop(svg, dt => { if (reduceMotion.matches) return; t += dt; draw(); });
+
   cards('#clCards', '#clInfo', [
     { e: '🏭', n: 'Scrubbers', r: 'Sulfur dioxide', h: 'Waste gases from power-station chimneys are sprayed with powdered <b>limestone</b> and water. The sulfur dioxide (an acidic gas) is neutralised, making gypsum, which is used for plasterboard.' },
     { e: '⛽', n: 'Low-sulfur fuels', r: 'Sulfur dioxide', h: 'Sulfur is removed from petrol and diesel at the refinery before they are sold. UK road fuels have been almost sulfur-free since 2009.' },

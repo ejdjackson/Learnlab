@@ -559,6 +559,22 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro4"></div>
   <div class="card">
+    <h3>Inside a real battery: single-use vs rechargeable</h3>
+    <p class="small muted">Compare the inside of a single-use alkaline AA cell and a rechargeable lithium-ion cell while powering a device or plugged into a charger.</p>
+    <div class="row" style="margin-bottom:12px">
+      <div class="seg" id="btCutType" role="group" aria-label="Cell type">
+        <button type="button" data-k="alk" class="on">🔋 Alkaline AA (Single-use)</button>
+        <button type="button" data-k="li">⚡ Lithium-Ion (Rechargeable)</button>
+      </div>
+      <div class="seg" id="btCutMode" role="group" aria-label="Cell action">
+        <button type="button" data-k="dis" class="on">💡 Discharging (Powering device)</button>
+        <button type="button" data-k="chg">🔌 Recharging (Plugged in)</button>
+      </div>
+    </div>
+    <svg class="scene" id="btCutSvg" viewBox="0 0 760 410" role="img" aria-label="Interactive cutaway diagram comparing single-use alkaline AA and rechargeable lithium-ion cells"></svg>
+    <div class="info" id="btCutInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
     <div class="src-cards" id="btCards"></div>
     <div class="info" id="btInfo" style="margin-top:14px"></div>
     <div class="callout" style="margin-top:14px"><b>Cell or battery?</b> Strictly, a <b>cell</b> is one unit, and a <b>battery</b> is two or more cells joined together. A car battery is six 2 V cells in series, giving 12 V. In everyday speech we call a single AA cell a "battery" too.</div>
@@ -1093,6 +1109,377 @@ quiz($('#fxQuiz'), [
 })();
 
 /* ---------- 5. Real batteries ---------- */
+(() => {
+  const svg = $('#btCutSvg');
+  if (!svg) return;
+  let cell = 'alk', mode = 'dis', q = 0, phase = 0;
+
+  const info = () => {
+    const el = $('#btCutInfo');
+    if (cell === 'alk' && mode === 'dis') {
+      el.innerHTML = `<p style="margin:0 0 .35em"><b>Alkaline AA (Discharging · 1.5 V):</b> Zinc powder inside the negative anode reacts with the manganese dioxide cathode through the alkaline electrolyte paste. Electrons flow out of the <b>negative (−) base</b>, light the bulb, and return to the <b>positive (+) cap</b>.</p><p class="small muted" style="margin:0">Because the reaction steadily uses up the zinc and manganese dioxide in a one-way change, the cell eventually goes flat and must be recycled.</p>`;
+    } else if (cell === 'alk' && mode === 'chg') {
+      el.innerHTML = `<p style="margin:0 0 .35em;color:var(--bad)"><b>Warning — Single-use cell:</b> The chemical reaction inside an alkaline AA cell is <b>non-reversible</b>. Forcing electricity backwards into it does not restore the chemicals properly.</p><p class="small muted" style="margin:0">Instead, it builds up heat and gas pressure inside the sealed steel casing, which can make the battery overheat, burst or leak corrosive alkaline paste.</p>`;
+    } else if (cell === 'li' && mode === 'dis') {
+      el.innerHTML = `<p style="margin:0 0 .35em"><b>Lithium-Ion (Discharging · 3.7 V):</b> Lithium ions (<b>Li⁺</b>) leave the layered <b>graphite anode (−)</b> and travel <b>left → right</b> through the liquid electrolyte and porous separator into the <b>lithium metal oxide cathode (+)</b>.</p><p class="small muted" style="margin:0">At the same time, electrons (<b>e⁻</b>) travel through the outside circuit to power your phone — no electrodes are destroyed, only shuttled!</p>`;
+    } else {
+      el.innerHTML = `<p style="margin:0 0 .35em"><b>Lithium-Ion (Recharging):</b> Plugging in a charger pushes electrons (<b>e⁻</b>) backwards from <b>right → left</b> through the external wire.</p><p class="small muted" style="margin:0">This reverses the chemical change cleanly, pulling <b>Li⁺</b> ions back <b>right → left</b> through the separator and storing them neatly between the graphite layers again, ready for hundreds of cycles.</p>`;
+    }
+  };
+
+  const leader = (x1, y1, x2, y2, col) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="1.3" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="2.8" fill="${col}"/>`;
+
+  const draw = () => {
+    const isDark = document.documentElement.dataset.theme === 'dark' ||
+      (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    const bg = CL['surface-2'] || '#f1ece4';
+    const cardBg = CL.surface || '#ffffff';
+    const ink = CL.ink || '#1f1c18';
+    const ink2 = CL['ink-2'] || '#5d564d';
+    const line = CL.line || '#e3dacd';
+    const blue = CL.blue || '#1864ab';
+    const good = CL.good || '#2b8a3e';
+    const bad = CL.bad || '#c92a2a';
+    const blueSoft = cssv('--blue-soft') || '#e3f0fb';
+    const goodSoft = cssv('--good-soft') || '#e6f6e9';
+    const badSoft = cssv('--bad-soft') || '#fdeaea';
+
+    let s = `<rect width="760" height="410" fill="${bg}"/>`;
+
+    if (cell === 'alk') {
+      const dis = mode === 'dis';
+      const steelFill = isDark ? '#5c646d' : '#9aa3ad';
+      const steelStroke = isDark ? '#ced4da' : '#495057';
+      const capFill = isDark ? '#ced4da' : '#dee2e6';
+      const mno2Fill = isDark ? '#66534a' : '#57463e';
+      const mno2Dot = isDark ? '#8c7468' : '#3a2d27';
+      const sepFill = isDark ? '#e9d8a6' : '#fff9db';
+      const sepDash = isDark ? '#b57400' : '#e67700';
+      const pasteFill = isDark ? '#1e4a56' : '#c5f6fa';
+      const znDot = isDark ? '#adb5bd' : '#5c646d';
+      const brassFill = '#e6a817';
+      const brassStroke = isDark ? '#ffd43b' : '#8f6200';
+      const level = reduceMotion.matches ? 0.62 : (0.92 - ((phase * 0.08) % 0.72));
+
+      // Header
+      s += `<text x="20" y="27" font-size="14" font-weight="800" fill="${ink}">Alkaline AA cell (1.5 V) — cutaway</text>`;
+      if (dis) {
+        s += `<rect x="572" y="10" width="168" height="24" rx="12" fill="${blueSoft}" stroke="${blue}" stroke-width="1.2"/>`;
+        s += `<text x="656" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="${blue}">Single-use · Discharging</text>`;
+      } else {
+        s += `<rect x="556" y="10" width="184" height="24" rx="12" fill="${badSoft}" stroke="${bad}" stroke-width="1.5"/>`;
+        s += `<text x="648" y="26" text-anchor="middle" font-size="11.5" font-weight="800" fill="${bad}">⚠ Single-use · Do not charge</text>`;
+      }
+
+      // External circuit wires
+      const wCol = dis ? ink : bad;
+      const wDash = dis ? '' : ' stroke-dasharray="7 5"';
+      s += `<path d="M174,199 V66 H356 M404,66 H570 V232" fill="none" stroke="${wCol}" stroke-width="3" stroke-linecap="round"${wDash}/>`;
+
+      if (dis) {
+        // Animated electrons flowing − -> + through bulb
+        const l1 = 199 - 66, l2 = 356 - 174, l3 = 570 - 404;
+        s += dots(174, 199, 174, 66, q, blue);
+        s += dots(174, 66, 356, 66, q - l1, blue);
+        s += dots(404, 66, 570, 66, q - l1 - l2, blue);
+        s += dots(570, 66, 570, 232, q - l1 - l2 - l3, blue);
+        s += `<text x="265" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="${blue}">e⁻ flow (from − to +) →</text>`;
+        s += `<text x="488" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="${blue}">e⁻ return to + cap →</text>`;
+
+        // Glowing torch bulb
+        const pulse = reduceMotion.matches ? 0 : Math.sin(phase * 3) * 2.5;
+        s += `<circle cx="380" cy="66" r="${33 + pulse}" fill="#ffd43b" opacity="${isDark ? .24 : .32}"/>`;
+        s += `<circle cx="380" cy="66" r="22" fill="${isDark ? '#3a3014' : '#fff9db'}" stroke="#e67700" stroke-width="2.2"/>`;
+        s += `<path d="M368,66 H373 L376,58 L380,72 L384,58 L387,66 H392" fill="none" stroke="#f59f00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+        s += `<rect x="373" y="85" width="14" height="6" rx="2" fill="#868e96"/>`;
+
+        // Discharging status strip (chemicals being used up)
+        s += `<rect x="122" y="100" width="516" height="32" rx="10" fill="${cardBg}" stroke="${line}" stroke-width="1.2"/>`;
+        s += `<text x="138" y="120" font-size="11.5" font-weight="700" fill="${ink}">💡 Bulb lit — chemicals left:</text>`;
+        s += `<rect x="318" y="110" width="150" height="12" rx="6" fill="${bg}" stroke="${line}" stroke-width="1"/>`;
+        s += `<rect x="319" y="111" width="${Math.max(12, Math.round(148 * level))}" height="10" rx="5" fill="${level > 0.35 ? good : '#f59f00'}"/>`;
+        s += `<text x="480" y="120" font-size="11.5" font-weight="600" fill="${ink2}">used up (one-way)</text>`;
+      } else {
+        // Blocked charger + red warning badge
+        s += `<rect x="336" y="47" width="88" height="36" rx="9" fill="${cardBg}" stroke="${bad}" stroke-width="2"/>`;
+        s += `<text x="380" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="${bad}">🔌 Charger</text>`;
+        [258, 492].forEach(bx => {
+          s += `<circle cx="${bx}" cy="66" r="11" fill="${bad}"/><text x="${bx}" y="70" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">✗</text>`;
+        });
+        // Subtle overheating heat waves clear of all labels & leaders
+        [196, 355, 550].forEach(hx => {
+          s += `<path d="M${hx},191 q-3,-3 0,-6 q3,-3 0,-5" fill="none" stroke="${bad}" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>`;
+        });
+        [292, 446].forEach(hx => {
+          s += `<path d="M${hx},329 q-3,3 0,6 q3,3 0,5" fill="none" stroke="${bad}" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>`;
+        });
+        // Clear red warning badge
+        s += `<rect x="44" y="96" width="672" height="44" rx="10" fill="${badSoft}" stroke="${bad}" stroke-width="2.2"/>`;
+        s += `<text x="380" y="114" text-anchor="middle" font-size="12.5" font-weight="800" fill="${bad}">✗ Non-reversible reaction — NEVER try to recharge single-use cells</text>`;
+        s += `<text x="380" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="${bad}">(risk of overheating &amp; leaking)!</text>`;
+      }
+
+      // AA Cutaway Cylinder (x: 180..560, y: 194..326, cy: 260)
+      s += `<rect x="180" y="194" width="380" height="132" rx="10" fill="${steelFill}" stroke="${dis ? steelStroke : bad}" stroke-width="2.5"/>`;
+      // Negative (−) base cap on left
+      s += `<rect x="168" y="199" width="14" height="122" rx="4" fill="${capFill}" stroke="${steelStroke}" stroke-width="2"/>`;
+      // Positive (+) cap nub on right
+      s += `<path d="M560,232 H575 Q581,232 581,238 V282 Q581,288 575,288 H560 Z" fill="${capFill}" stroke="${steelStroke}" stroke-width="2"/>`;
+
+      // Polarity circles
+      s += `<circle cx="152" cy="216" r="10" fill="${blue}"/><text x="152" y="220" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">−</text>`;
+      s += `<circle cx="596" cy="216" r="10" fill="${bad}"/><text x="596" y="220" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">+</text>`;
+
+      // Manganese dioxide cathode (outer ring inside steel casing)
+      s += `<rect x="188" y="203" width="364" height="114" rx="5" fill="${mno2Fill}"/>`;
+      for (let gx = 198; gx <= 544; gx += 18) {
+        s += `<circle cx="${gx}" cy="211" r="2.2" fill="${mno2Dot}" opacity=".75"/>`;
+        s += `<circle cx="${gx + 7}" cy="221" r="1.8" fill="${mno2Dot}" opacity=".65"/>`;
+        s += `<circle cx="${gx}" cy="309" r="2.2" fill="${mno2Dot}" opacity=".75"/>`;
+        s += `<circle cx="${gx + 7}" cy="299" r="1.8" fill="${mno2Dot}" opacity=".65"/>`;
+      }
+      for (let gy = 232; gy <= 288; gy += 14) {
+        s += `<circle cx="536" cy="${gy}" r="2.2" fill="${mno2Dot}" opacity=".75"/>`;
+        s += `<circle cx="545" cy="${gy + 6}" r="1.8" fill="${mno2Dot}" opacity=".65"/>`;
+      }
+
+      // Separator (porous insulating sleeve)
+      s += `<rect x="188" y="229" width="338" height="62" rx="4" fill="${sepFill}" stroke="${sepDash}" stroke-width="1.3"/>`;
+      s += `<rect x="188" y="232.5" width="334.5" height="55" rx="3" fill="none" stroke="${sepDash}" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+
+      // Alkaline electrolyte paste + Zinc powder anode core
+      s += `<rect x="188" y="236" width="331" height="48" rx="3" fill="${pasteFill}"/>`;
+      // Zinc powder granules (subtle fade with chemical usage when discharging)
+      const znOp = dis ? (0.45 + 0.5 * level) : 0.85;
+      for (let zx = 198; zx <= 508; zx += 16) {
+        s += `<circle cx="${zx}" cy="244" r="2.6" fill="${znDot}" opacity="${znOp.toFixed(2)}"/>`;
+        s += `<circle cx="${zx + 8}" cy="251" r="2.1" fill="${znDot}" opacity="${(znOp * 0.85).toFixed(2)}"/>`;
+        s += `<circle cx="${zx + 3}" cy="276" r="2.6" fill="${znDot}" opacity="${znOp.toFixed(2)}"/>`;
+        s += `<circle cx="${zx + 10}" cy="269" r="2.1" fill="${znDot}" opacity="${(znOp * 0.85).toFixed(2)}"/>`;
+      }
+      // Brass current-collector pin linked to negative base
+      s += `<rect x="180" y="256" width="308" height="8" rx="3" fill="${brassFill}" stroke="${brassStroke}" stroke-width="1.2"/>`;
+
+      // Callout Labels (zero clipping, zero overlap)
+      // 1. Negative (−) base
+      s += `<text x="150" y="258" text-anchor="end" font-size="12" font-weight="800" fill="${ink}">Negative (−) base</text>`;
+      s += `<text x="150" y="272" text-anchor="end" font-size="10.5" fill="${ink2}">electron terminal</text>`;
+      s += leader(154, 260, 171, 260, ink2);
+
+      // 2. Positive (+) cap
+      s += `<text x="602" y="258" text-anchor="start" font-size="12" font-weight="800" fill="${ink}">Positive (+) cap</text>`;
+      s += `<text x="602" y="272" text-anchor="start" font-size="10.5" fill="${ink2}">cathode terminal</text>`;
+      s += leader(598, 260, 578, 260, ink2);
+
+      // 3. Steel casing
+      s += `<text x="262" y="160" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}">Steel casing</text>`;
+      s += `<text x="262" y="174" text-anchor="middle" font-size="10.5" fill="${ink2}">(protective outer can)</text>`;
+      s += leader(262, 179, 262, 198, ink2);
+
+      // 4. Manganese dioxide cathode
+      s += `<text x="462" y="160" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}">Manganese dioxide cathode (+)</text>`;
+      s += `<text x="462" y="174" text-anchor="middle" font-size="10.5" fill="${ink2}">(MnO₂ outer layer)</text>`;
+      s += leader(462, 179, 462, 215, ink2);
+
+      // 5. Zinc powder anode
+      s += `<text x="184" y="368" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}">Zinc powder anode (−)</text>`;
+      s += `<text x="184" y="383" text-anchor="middle" font-size="10.5" fill="${ink2}">(releases electrons)</text>`;
+      s += leader(208, 353, 246, 275, ink2);
+
+      // 6. Alkaline electrolyte paste
+      s += `<text x="384" y="368" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}">Alkaline electrolyte paste</text>`;
+      s += `<text x="384" y="383" text-anchor="middle" font-size="10.5" fill="${ink2}">(KOH gel carries ions)</text>`;
+      s += leader(384, 353, 384, 274, ink2);
+
+      // 7. Separator
+      s += `<text x="582" y="368" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}">Separator</text>`;
+      s += `<text x="582" y="383" text-anchor="middle" font-size="10.5" fill="${ink2}">(stops short-circuit)</text>`;
+      s += leader(552, 353, 502, 287, ink2);
+
+    } else {
+      // LITHIUM-ION CELL CUTAWAY
+      const dis = mode === 'dis';
+      const eCol = dis ? blue : good;
+      const elecFill = isDark ? '#17364f' : '#d0ebff';
+      const graphFill = isDark ? '#6c757d' : '#495057';
+      const graphStroke = isDark ? '#adb5bd' : '#212529';
+      const oxFill = isDark ? '#2b8a9c' : '#1864ab';
+      const oxStroke = isDark ? '#66d9e8' : '#104478';
+      const sepFill = isDark ? '#544926' : '#fff9db';
+      const sepStroke = isDark ? '#ffd43b' : '#e67700';
+
+      // Header
+      s += `<text x="20" y="27" font-size="14" font-weight="800" fill="${ink}">Lithium-ion cell (3.7 V) — cutaway</text>`;
+      if (dis) {
+        s += `<rect x="554" y="10" width="186" height="24" rx="12" fill="${blueSoft}" stroke="${blue}" stroke-width="1.2"/>`;
+        s += `<text x="647" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="${blue}">Rechargeable · Discharging</text>`;
+      } else {
+        s += `<rect x="558" y="10" width="182" height="24" rx="12" fill="${goodSoft}" stroke="${good}" stroke-width="1.2"/>`;
+        s += `<text x="649" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="${good}">Rechargeable · Recharging</text>`;
+      }
+
+      // External wires (left wire x=152, right wire x=608)
+      s += `<path d="M152,194 V66 H342 M418,66 H608 V194" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+
+      const l1 = 194 - 66, l2 = 342 - 152, l3 = 608 - 418;
+      if (dis) {
+        // Electrons left -> right powering phone
+        s += dots(152, 194, 152, 66, q, eCol);
+        s += dots(152, 66, 342, 66, q - l1, eCol);
+        s += dots(418, 66, 608, 66, q - l1 - l2, eCol);
+        s += dots(608, 66, 608, 194, q - l1 - l2 - l3, eCol);
+        s += `<text x="247" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="${blue}">e⁻ flow (left → right) →</text>`;
+        s += `<text x="513" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="${blue}">e⁻ power phone →</text>`;
+
+        // Smartphone icon (powered on)
+        s += `<rect x="358" y="38" width="44" height="56" rx="8" fill="${isDark ? '#111315' : '#212529'}" stroke="${blue}" stroke-width="2"/>`;
+        s += `<rect x="363" y="45" width="34" height="40" rx="3" fill="${isDark ? '#1864ab' : '#4dabf7'}"/>`;
+        s += `<rect x="369" y="56" width="20" height="10" rx="2" fill="none" stroke="#fff" stroke-width="1.6"/>`;
+        s += `<rect x="371" y="58" width="13" height="6" rx="1" fill="#69db7c"/>`;
+        s += `<rect x="389" y="59" width="2.5" height="4" rx="1" fill="#fff"/>`;
+        s += `<text x="380" y="79" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">ON</text>`;
+        s += `<circle cx="380" cy="89.5" r="1.8" fill="#adb5bd"/>`;
+
+        // Status pill
+        s += `<rect x="96" y="102" width="568" height="30" rx="10" fill="${blueSoft}" stroke="${blue}" stroke-width="1.2"/>`;
+        s += `<text x="380" y="121" text-anchor="middle" font-size="11.8" font-weight="700" fill="${blue}">💡 Discharging: Li⁺ ions move left → right inside · e⁻ power the phone outside</text>`;
+      } else {
+        // Reversed electrons right -> left driven by charger
+        s += dots(608, 194, 608, 66, q, eCol);
+        s += dots(608, 66, 418, 66, q - l1, eCol);
+        s += dots(342, 66, 152, 66, q - l1 - l3, eCol);
+        s += dots(152, 66, 152, 194, q - l1 - l3 - l2, eCol);
+        s += `<text x="247" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="${good}">← e⁻ pushed back to anode</text>`;
+        s += `<text x="513" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="${good}">← charger reverses e⁻</text>`;
+
+        // Charger box
+        s += `<rect x="342" y="45" width="76" height="42" rx="10" fill="${goodSoft}" stroke="${good}" stroke-width="2.2"/>`;
+        s += `<text x="380" y="63" text-anchor="middle" font-size="11.5" font-weight="800" fill="${good}">🔌 Charger</text>`;
+        s += `<text x="380" y="78" text-anchor="middle" font-size="10" font-weight="700" fill="${good}">◀ pushes e⁻</text>`;
+
+        // Status pill
+        s += `<rect x="88" y="102" width="584" height="30" rx="10" fill="${goodSoft}" stroke="${good}" stroke-width="1.2"/>`;
+        s += `<text x="380" y="121" text-anchor="middle" font-size="11.8" font-weight="700" fill="${good}">🔌 Recharging: Charger reverses e⁻ · Li⁺ ions shuttle cleanly back right → left</text>`;
+      }
+
+      // Cell outer housing (x: 146..614, y: 190..330)
+      s += `<rect x="146" y="190" width="468" height="140" rx="10" fill="${elecFill}" stroke="${ink2}" stroke-width="2.5"/>`;
+
+      // Copper foil collector (left) & Aluminium foil collector (right)
+      s += `<rect x="150" y="194" width="12" height="132" rx="3" fill="#d9783a" stroke="#8a4b20" stroke-width="1.2"/>`;
+      s += `<rect x="598" y="194" width="12" height="132" rx="3" fill="#adb5bd" stroke="#6c757d" stroke-width="1.2"/>`;
+
+      // Layered graphite anode (−) on left (x: 162..304)
+      for (let i = 0; i < 6; i++) {
+        const ly = 202 + i * 20;
+        s += `<rect x="164" y="${ly}" width="138" height="9" rx="2.5" fill="${graphFill}" stroke="${graphStroke}" stroke-width="1"/>`;
+        for (let cx = 176; cx <= 292; cx += 22) {
+          s += `<circle cx="${cx}" cy="${ly + 4.5}" r="1.5" fill="${isDark ? '#dee2e6' : '#adb5bd'}" opacity=".7"/>`;
+        }
+      }
+
+      // Layered lithium metal oxide cathode (+) on right (x: 458..596)
+      for (let i = 0; i < 6; i++) {
+        const ly = 202 + i * 20;
+        s += `<rect x="458" y="${ly}" width="138" height="9" rx="2.5" fill="${oxFill}" stroke="${oxStroke}" stroke-width="1"/>`;
+        for (let cx = 470; cx <= 586; cx += 22) {
+          s += `<rect x="${cx - 2}" y="${ly + 2.5}" width="4" height="4" rx="1" fill="${isDark ? '#c5f6fa' : '#a5d8ff'}" opacity=".75"/>`;
+        }
+      }
+
+      // Porous separator (centre x: 372..388)
+      s += `<rect x="372" y="194" width="16" height="132" fill="${sepFill}" stroke="${sepStroke}" stroke-width="1.4"/>`;
+      s += `<line x1="380" y1="198" x2="380" y2="322" stroke="${sepStroke}" stroke-width="1.8" stroke-dasharray="5 5"/>`;
+
+      // Directional Li+ flow guide arrows inside electrolyte gaps
+      const aCol = dis ? blue : good;
+      if (dis) {
+        s += arrow(316, 236, 364, 236, 2.2, aCol, .55);
+        s += arrow(396, 236, 444, 236, 2.2, aCol, .55);
+        s += arrow(316, 276, 364, 276, 2.2, aCol, .55);
+        s += arrow(396, 276, 444, 276, 2.2, aCol, .55);
+      } else {
+        s += arrow(444, 236, 396, 236, 2.2, aCol, .6);
+        s += arrow(364, 236, 316, 236, 2.2, aCol, .6);
+        s += arrow(444, 276, 396, 276, 2.2, aCol, .6);
+        s += arrow(364, 276, 316, 276, 2.2, aCol, .6);
+      }
+
+      // Animated Li+ ions shuttling between graphite layers & metal oxide layers
+      const lanes = [216.5, 256.5, 296.5];
+      const xMin = 186, xMax = 574, span = xMax - xMin;
+      lanes.forEach((ly, row) => {
+        for (let i = 0; i < 3; i++) {
+          const raw = ((phase * 0.22) + i / 3 + row * 0.13) % 1;
+          const u = dis ? raw : (1 - raw);
+          const ix = xMin + u * span;
+          s += `<circle cx="${ix.toFixed(1)}" cy="${ly}" r="9.5" fill="#fab005" stroke="${isDark ? '#fff3bf' : '#8f5400'}" stroke-width="1.4"/>`;
+          s += `<text x="${ix.toFixed(1)}" y="${ly + 3.2}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1f1c18">Li⁺</text>`;
+        }
+      });
+
+      // Side terminal markers
+      s += `<circle cx="122" cy="244" r="10" fill="${blue}"/><text x="122" y="248" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">−</text>`;
+      s += `<text x="132" y="272" text-anchor="end" font-size="11.5" font-weight="700" fill="${ink}">− terminal</text>`;
+      s += `<text x="132" y="286" text-anchor="end" font-size="10" fill="${ink2}">copper foil</text>`;
+
+      s += `<circle cx="638" cy="244" r="10" fill="${bad}"/><text x="638" y="248" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">+</text>`;
+      s += `<text x="628" y="272" text-anchor="start" font-size="11.5" font-weight="700" fill="${ink}">+ terminal</text>`;
+      s += `<text x="628" y="286" text-anchor="start" font-size="10" fill="${ink2}">aluminium foil</text>`;
+
+      // Callout labels (zero clipping, zero overlap)
+      // 1. Layered graphite anode
+      s += `<text x="254" y="158" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}">Layered graphite anode (−)</text>`;
+      s += `<text x="254" y="172" text-anchor="middle" font-size="10.5" fill="${ink2}">(carbon sheets store Li⁺)</text>`;
+      s += leader(254, 177, 254, 202, ink2);
+
+      // 2. Lithium metal oxide cathode
+      s += `<text x="502" y="158" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}">Lithium metal oxide cathode (+)</text>`;
+      s += `<text x="502" y="172" text-anchor="middle" font-size="10.5" fill="${ink2}">(layered oxide structure)</text>`;
+      s += leader(502, 177, 502, 202, ink2);
+
+      // 3. Electrolyte
+      s += `<text x="200" y="368" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}">Electrolyte</text>`;
+      s += `<text x="200" y="383" text-anchor="middle" font-size="10.5" fill="${ink2}">(liquid lets Li⁺ move freely)</text>`;
+      s += leader(242, 353, 336, 314, ink2);
+
+      // 4. Separator
+      s += `<text x="380" y="368" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}">Separator</text>`;
+      s += `<text x="380" y="383" text-anchor="middle" font-size="10.5" fill="${ink2}">(passes Li⁺, blocks electrons)</text>`;
+      s += leader(380, 353, 380, 324, ink2);
+
+      // 5. Li+ shuttle badge
+      s += `<text x="564" y="368" text-anchor="middle" font-size="12" font-weight="800" fill="${dis ? blue : good}">Reversible Li⁺ shuttle</text>`;
+      s += `<text x="564" y="383" text-anchor="middle" font-size="10.5" fill="${ink2}">${dis ? '(moves left → right to power)' : '(shuttles right → left to charge)'}</text>`;
+      s += leader(528, 353, 424, 304, dis ? blue : good);
+    }
+
+    svg.innerHTML = s;
+  };
+
+  const wireSeg = (id, set) => $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    set(b.dataset.k);
+    $$(id + ' button').forEach(z => z.classList.toggle('on', z === b));
+    info(); draw();
+  });
+  wireSeg('#btCutType', k => cell = k);
+  wireSeg('#btCutMode', k => mode = k);
+  info();
+  onTheme(draw);
+  if (!reduceMotion.matches) {
+    visibleLoop(svg, dt => {
+      const s = dt / 1000;
+      if (!(cell === 'alk' && mode === 'chg')) {
+        q += s * 56;
+        phase += s;
+        draw();
+      }
+    });
+  }
+})();
+
 (() => {
   const B = [
     ['🔋', 'Alkaline AA', '1.5 V', 'Zinc powder and manganese dioxide, with an alkaline paste as the electrolyte.', 'Single-use', 'TV remotes, clocks, torches and toys.'],

@@ -442,6 +442,7 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro1"></div>
   <div class="card">
+    <svg class="scene" id="bdSvg" viewBox="0 0 760 232" role="img" aria-label="Interactive electromagnetic spectrum wave bar showing all seven bands from radio waves to gamma rays" style="background:var(--surface-2);margin-bottom:14px"></svg>
     <div class="src-cards" id="bdCards"></div>
     <div class="info" id="bdInfo" style="margin-top:14px"></div>
   </div>
@@ -511,6 +512,19 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="lock-veil" id="veil4"><span class="lock-ico">🔒</span><h3>Section 05 is locked</h3><p>Complete the intro gaps and "I can" check in <b>Section 04: Uses and research</b> to unlock this section!</p><button type="button" class="btn primary" data-jump="uses">Go to Section 04 ↑</button></div>
   <div class="sec-content">
     <div class="intro-cloze" id="intro4"></div>
+  <div class="card">
+    <h3>Non-ionising vs ionising radiation: energy &amp; cell safety</h3>
+    <p class="small muted" style="margin-bottom:10px">Pick a band (or click directly on the scale) to compare wave energy, how it interacts with atoms and cells, and how we protect ourselves.</p>
+    <div class="seg" id="sfBandBtns" role="group" aria-label="Select radiation band">
+      <button type="button" data-k="low">📻 Radio / Micro / IR</button>
+      <button type="button" data-k="vis">🌈 Visible</button>
+      <button type="button" data-k="uv" class="on">🟣 Ultraviolet</button>
+      <button type="button" data-k="xr">🩻 X-rays</button>
+      <button type="button" data-k="gamma">☢️ Gamma</button>
+    </div>
+    <svg class="scene" id="sfSvg" viewBox="0 0 760 368" role="img" aria-label="Interactive non-ionising versus ionising radiation energy and cell-safety scale" style="background:var(--surface-2);margin-top:12px"></svg>
+    <div class="info" id="sfSafetyInfo" style="margin-top:12px"></div>
+  </div>
   <div class="card chart">
     <h3>How many waves pass each second (frequency)</h3>
     <div id="sfChart"></div>
@@ -882,10 +896,122 @@ const SUP = n => String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['012
 /* ---------- 2. Band cards and ordering game ---------- */
 (() => {
   let cur = 0;
+  const svg = $('#bdSvg');
+  const BD_META = [
+    { short: 'Radio', wl: '~1 km – 30 cm', col: '#339af0' },
+    { short: 'Microwaves', wl: '~30 cm – 1 mm', col: '#12b886' },
+    { short: 'Infrared', wl: '~1 mm – 700 nm', col: '#fa5252' },
+    { short: 'Visible', wl: '700 – 400 nm', col: 'url(#bdRainbow)' },
+    { short: 'Ultraviolet', wl: '400 – 10 nm', col: '#845ef7' },
+    { short: 'X-rays', wl: '10 – 0.01 nm', col: '#868e96' },
+    { short: 'Gamma', wl: '< 0.01 nm', col: '#2f9e44' }
+  ];
   $('#bdCards').innerHTML = BANDS.map((b, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${b.e}</span>${b.n}</button>`).join('');
-  const draw = () => { $$('#bdCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur)); const b = BANDS[cur]; $('#bdInfo').innerHTML = `<h3>${b.e} ${b.n}</h3><dl class="kv"><dt>Wavelength</dt><dd>${b.range}</dd><dt>Where it comes from</dt><dd>${b.src}</dd><dt>Uses</dt><dd>${b.use}</dd><dt>Dangers</dt><dd>${b.risk}</dd></dl>`; };
+
+  const drawSvg = () => {
+    if (!svg) return;
+    const X0 = 26, X1 = 734, W = X1 - X0, bw = W / 7;
+    const surf = CL.surface || '#ffffff', surf2 = CL['surface-2'] || '#f1ece4';
+    const ink = CL.ink || '#1f1c18', ink2 = CL['ink-2'] || '#5d564d', line = CL.line || '#e3dacd';
+    const blue = CL.blue || '#1864ab', bad = CL.bad || '#c92a2a';
+    const accSoft = cssv('--accent-soft') || '#f8f0fc';
+
+    const f0 = 4.2, r = 16, logR = Math.log(r), cy = 128, amp = 24;
+    let waveD = '';
+    for (let x = X0 + 2; x <= X1 - 2; x += 1) {
+      const u = (x - X0) / W;
+      const phi = (2 * Math.PI * f0 / logR) * (Math.pow(r, u) - 1);
+      const y = cy - amp * Math.sin(phi);
+      waveD += (x === X0 + 2 ? 'M' : 'L') + x + ',' + y.toFixed(1);
+    }
+
+    const ax = X0 + cur * bw, acx = ax + bw / 2;
+    let s = `<defs>
+      <linearGradient id="bdRainbow" x1="0" x2="1">
+        <stop offset="0" stop-color="#ff3b3b"/>
+        <stop offset=".2" stop-color="#ff922b"/>
+        <stop offset=".4" stop-color="#ffe066"/>
+        <stop offset=".6" stop-color="#40c057"/>
+        <stop offset=".8" stop-color="#339af0"/>
+        <stop offset="1" stop-color="#9775fa"/>
+      </linearGradient>
+      <linearGradient id="bdWaveGrad" x1="0" x2="1">
+        <stop offset="0" stop-color="#339af0"/>
+        <stop offset=".21" stop-color="#12b886"/>
+        <stop offset=".36" stop-color="#fa5252"/>
+        <stop offset=".45" stop-color="#ff922b"/>
+        <stop offset=".50" stop-color="#40c057"/>
+        <stop offset=".56" stop-color="#339af0"/>
+        <stop offset=".64" stop-color="#845ef7"/>
+        <stop offset=".80" stop-color="#868e96"/>
+        <stop offset="1" stop-color="#2f9e44"/>
+      </linearGradient>
+      <clipPath id="bdBarClip"><rect x="${X0}" y="38" width="${W}" height="148" rx="12"/></clipPath>
+      <clipPath id="bdActClip"><rect x="${ax.toFixed(2)}" y="88" width="${bw.toFixed(2)}" height="80"/></clipPath>
+    </defs>`;
+
+    /* Top arrow: Longer wavelength */
+    s += `<line x1="${X0 + 10}" y1="18" x2="${X1}" y2="18" stroke="${blue}" stroke-width="2" opacity=".75"/>`;
+    s += `<polygon points="${X0},18 ${X0 + 13},12.5 ${X0 + 13},23.5" fill="${blue}"/>`;
+    s += `<rect x="272" y="6" width="216" height="24" rx="12" fill="${surf}" stroke="${line}" stroke-width="1"/>`;
+    s += `<text x="380" y="22" text-anchor="middle" font-size="11.5" font-weight="750" fill="${blue}">← Longer wavelength (λ)</text>`;
+
+    /* Outer bar frame */
+    s += `<rect x="${X0}" y="38" width="${W}" height="148" rx="12" fill="${surf}" stroke="${line}" stroke-width="1.3"/>`;
+
+    /* Clipped band columns & top colour strips */
+    s += `<g clip-path="url(#bdBarClip)">`;
+    BD_META.forEach((m, i) => {
+      const xa = X0 + i * bw, act = i === cur;
+      s += `<rect x="${xa.toFixed(2)}" y="38" width="${bw.toFixed(2)}" height="148" fill="${act ? accSoft : surf}"/>`;
+      s += `<rect x="${xa.toFixed(2)}" y="38" width="${bw.toFixed(2)}" height="24" fill="${m.col}" opacity="${act ? 1 : .62}"/>`;
+      if (act) s += `<rect x="${xa.toFixed(2)}" y="62" width="${bw.toFixed(2)}" height="124" fill="${m.col}" opacity=".10"/>`;
+      if (i > 0) s += `<line x1="${xa.toFixed(2)}" y1="38" x2="${xa.toFixed(2)}" y2="186" stroke="${line}" stroke-width="1"/>`;
+    });
+    s += `<line x1="${X0}" y1="${cy}" x2="${X1}" y2="${cy}" stroke="${line}" stroke-width="1" stroke-dasharray="4 4"/>`;
+    s += `<path d="${waveD}" fill="none" stroke="url(#bdWaveGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".78"/>`;
+    s += `<g clip-path="url(#bdActClip)"><path d="${waveD}" fill="none" stroke="url(#bdWaveGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    s += `</g>`;
+
+    /* Band titles, wavelength hints & interactive hit zones */
+    BD_META.forEach((m, i) => {
+      const xa = X0 + i * bw, cx = xa + bw / 2, act = i === cur;
+      s += `<g data-band="${i}" tabindex="0" role="button" aria-pressed="${act}" aria-label="${BANDS[i].n}: ${m.wl}" style="cursor:pointer">`;
+      s += `<rect x="${xa.toFixed(2)}" y="38" width="${bw.toFixed(2)}" height="148" fill="transparent"><title>${BANDS[i].n} (${m.wl}) — click to explore</title></rect>`;
+      s += `<text x="${cx.toFixed(1)}" y="80" text-anchor="middle" font-size="12" font-weight="${act ? 800 : 650}" fill="${act ? ink : ink2}">${m.short}</text>`;
+      s += `<text x="${cx.toFixed(1)}" y="175" text-anchor="middle" font-size="9.5" font-weight="${act ? 700 : 500}" fill="${act ? ink : ink2}">${m.wl}</text>`;
+      s += `</g>`;
+    });
+
+    /* Crisp active band frame + pointer triangle toward cards */
+    s += `<rect x="${(ax + 1).toFixed(2)}" y="39" width="${(bw - 2).toFixed(2)}" height="146" rx="10" fill="none" stroke="${ink}" stroke-width="2.4" pointer-events="none"/>`;
+    s += `<polygon points="${(acx - 7).toFixed(1)},186 ${(acx + 7).toFixed(1)},186 ${acx.toFixed(1)},194" fill="${ink}" pointer-events="none"/>`;
+
+    /* Bottom arrow: Higher frequency & energy */
+    s += `<line x1="${X0}" y1="212" x2="${X1 - 10}" y2="212" stroke="${bad}" stroke-width="2" opacity=".8"/>`;
+    s += `<polygon points="${X1},212 ${X1 - 13},206.5 ${X1 - 13},217.5" fill="${bad}"/>`;
+    s += `<rect x="250" y="200" width="260" height="24" rx="12" fill="${surf}" stroke="${line}" stroke-width="1"/>`;
+    s += `<text x="380" y="216" text-anchor="middle" font-size="11.5" font-weight="750" fill="${bad}">Higher frequency (f) &amp; energy →</text>`;
+
+    svg.innerHTML = s;
+  };
+
+  const draw = () => {
+    $$('#bdCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    const b = BANDS[cur];
+    $('#bdInfo').innerHTML = `<h3>${b.e} ${b.n}</h3><dl class="kv"><dt>Wavelength</dt><dd>${b.range}</dd><dt>Where it comes from</dt><dd>${b.src}</dd><dt>Uses</dt><dd>${b.use}</dd><dt>Dangers</dt><dd>${b.risk}</dd></dl>`;
+    drawSvg();
+  };
   $('#bdCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; cur = +b.dataset.i; draw(); });
-  draw();
+  if (svg) {
+    svg.addEventListener('click', e => { const g = e.target.closest('[data-band]'); if (!g) return; cur = +g.dataset.band; draw(); });
+    svg.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const g = e.target.closest('[data-band]'); if (!g) return;
+      e.preventDefault(); cur = +g.dataset.band; draw();
+    });
+  }
+  onTheme(draw);
 })();
 (() => {
   const box = $('#orBox');
@@ -985,6 +1111,307 @@ quiz($('#apQuiz'), [
 ]);
 
 /* ---------- 5. Energy and safety ---------- */
+(() => {
+  const svg = $('#sfSvg'), btns = $('#sfBandBtns'), info = $('#sfSafetyInfo');
+  if (!svg || !btns || !info) return;
+  let cur = 'uv';
+
+  const SF_DATA = [
+    {
+      k: 'low', label: 'Radio / Micro / IR', title: '📻 Radio, Microwaves & Infrared', ion: false,
+      x: 30, w: 228, col: '#12b886', cycles: 2.4, miniCycles: 2.2, wlTag: 'Long λ · low frequency',
+      eBadge: 'Low wave energy', eLines: ['Too little energy to strip', 'electrons from atoms'],
+      aBadge: 'Electrons stay bound', aLines: ['Wiggles molecules & warms tissue', 'Cannot ionise atoms or break DNA'],
+      pBadge: 'Contain strong beams', pLines: ['Metal door mesh in microwaves', 'Avoid skin burns from hot IR'],
+      summary: '<b>Non-ionising radiation.</b> Radio waves, microwaves and infrared carry too little energy per wave to knock electrons off atoms. Strong microwaves or infrared can heat or burn tissue, so microwave ovens use a metal mesh door and heaters need sensible distance.'
+    },
+    {
+      k: 'vis', label: 'Visible', title: '🌈 Visible light', ion: false,
+      x: 266, w: 112, col: 'url(#sfRainbow)', waveCol: '#f59f00', cycles: 4.5, miniCycles: 3.5, wlTag: '700 – 400 nm',
+      eBadge: 'Moderate wave energy', eLines: ['Just below the ionisation', 'threshold on the spectrum'],
+      aBadge: 'Electrons stay bound', aLines: ['Detected safely by eye retina', 'Cannot knock electrons off atoms'],
+      pBadge: 'Protect your eyes', pLines: ['Never stare at the Sun or lasers', 'Very bright beams burn the retina'],
+      summary: '<b>Non-ionising radiation.</b> Visible light sits just below the ionisation threshold — it stimulates light-sensitive cells in your retina without ionising atoms. However, intense beams such as direct sunlight or lasers can still damage the retina.'
+    },
+    {
+      k: 'uv', label: 'Ultraviolet', title: '🟣 Ultraviolet (UV)', ion: true,
+      x: 418, w: 98, col: '#845ef7', cycles: 8, miniCycles: 5, wlTag: '400 – 10 nm · high f',
+      eBadge: 'High energy (ionising)', eLines: ['Crosses the ionisation', 'threshold beyond violet'],
+      aBadge: 'Strips electrons · DNA risk', aLines: ['Knocks electrons off skin atoms', 'Causes sunburn & skin cancer'],
+      pBadge: 'Sun cream, shade & UV400', pLines: ['High-SPF sun cream & midday shade', 'Wear a hat & UV400 sunglasses'],
+      summary: '<b>Ionising radiation.</b> Ultraviolet is the first band with enough energy to knock electrons off atoms in skin cells and damage DNA, leading to sunburn, premature ageing, eye cataracts and skin cancer. Protect yourself with shade around midday, sun cream, clothing, a hat and UV400 sunglasses.'
+    },
+    {
+      k: 'xr', label: 'X-rays', title: '🩻 X-rays', ion: true,
+      x: 524, w: 98, col: '#868e96', cycles: 13, miniCycles: 7.5, wlTag: '10 – 0.01 nm · very high f',
+      eBadge: 'Very high energy (ionising)', eLines: ['Short wavelength & high f;', 'passes through soft tissue'],
+      aBadge: 'Strips electrons · DNA risk', aLines: ['Ionises atoms inside body cells', 'Repeated doses raise cancer risk'],
+      pBadge: 'Lead apron & lead screen', pLines: ['Lead apron shields sensitive areas', 'Radiographers stand behind screens'],
+      summary: '<b>Ionising radiation.</b> X-rays penetrate skin and muscle and can ionise atoms deep inside the body. One hospital X-ray is a tiny dose, but staff would face large repeated doses each day — so patients wear lead shielding where needed and radiographers step behind a lead-lined screen.'
+    },
+    {
+      k: 'gamma', label: 'Gamma', title: '☢️ Gamma rays', ion: true,
+      x: 630, w: 100, col: '#2f9e44', cycles: 19, miniCycles: 10.5, wlTag: '< 0.01 nm · extreme f',
+      eBadge: 'Extreme energy (ionising)', eLines: ['Shortest wavelength and', 'highest energy in EM family'],
+      aBadge: 'Severe DNA & cell damage', aLines: ['Strongly ionises atoms along path', 'Can mutate or kill living cells'],
+      pBadge: 'Thick lead / concrete wall', pLines: ['Stored behind thick lead/concrete', 'Handled remotely; limit exposure'],
+      summary: '<b>Ionising radiation.</b> Gamma rays carry the most energy and are the most penetrating EM waves. Because they easily ionise atoms and damage DNA, radioactive sources are kept behind thick lead or concrete shielding and handled remotely for the shortest possible time.'
+    }
+  ];
+
+  const sinePath = (x0, x1, cy, amp, cycles) => {
+    let d = '';
+    const stepsN = Math.max(40, Math.round((x1 - x0) * 1.2));
+    for (let i = 0; i <= stepsN; i++) {
+      const u = i / stepsN, x = x0 + u * (x1 - x0);
+      const y = cy - amp * Math.sin(u * cycles * 2 * Math.PI);
+      d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+    }
+    return d;
+  };
+
+  const atomArt = (d, pal) => {
+    const { ink, ink2, good, bad, blue, warn, surf } = pal;
+    const ax = 316, ay = 240;
+    let s = '';
+    /* Bohr atom */
+    s += `<circle cx="${ax}" cy="${ay}" r="30" fill="none" stroke="${ink2}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".65"/>`;
+    s += `<circle cx="${ax}" cy="${ay}" r="18" fill="none" stroke="${ink2}" stroke-width="1.2" opacity=".75"/>`;
+    s += `<circle cx="${ax}" cy="${ay}" r="8" fill="${d.ion ? bad : blue}" opacity=".9"/>`;
+    s += `<text x="${ax}" y="${ay + 3.2}" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">+</text>`;
+    /* Inner bound electrons */
+    s += `<circle cx="${ax - 18}" cy="${ay}" r="3.8" fill="${blue}"/><circle cx="${ax + 18}" cy="${ay}" r="3.8" fill="${blue}"/>`;
+    s += `<circle cx="${ax}" cy="${ay + 30}" r="3.8" fill="${blue}"/>`;
+
+    if (!d.ion) {
+      /* Outer bound electron stays safely in orbit */
+      s += `<circle cx="${ax}" cy="${ay - 30}" r="4.5" fill="${good}" stroke="${surf}" stroke-width="1"/>`;
+      s += `<text x="${ax}" y="${ay - 37}" text-anchor="middle" font-size="9" font-weight="700" fill="${good}">e⁻ stays bound</text>`;
+      if (d.k === 'low') {
+        /* Wiggling warm water molecule */
+        const mx = 434, my = 240;
+        s += `<circle cx="${mx}" cy="${my}" r="12" fill="#fa5252" opacity=".88"/>`;
+        s += `<text x="${mx}" y="${my + 3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">O</text>`;
+        s += `<circle cx="${mx - 14}" cy="${my - 11}" r="6.5" fill="${blue}"/><text x="${mx - 14}" y="${my - 8.5}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">H</text>`;
+        s += `<circle cx="${mx + 14}" cy="${my - 11}" r="6.5" fill="${blue}"/><text x="${mx + 14}" y="${my - 8.5}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">H</text>`;
+        s += `<path d="M${mx - 26},${my - 4} q-5,6 0,12 M${mx + 26},${my - 4} q5,6 0,12" fill="none" stroke="${warn}" stroke-width="2.2" stroke-linecap="round"/>`;
+        s += `<text x="${mx}" y="278" text-anchor="middle" font-size="9.5" font-weight="700" fill="${warn}">Wiggles &amp; warms</text>`;
+      } else {
+        /* Gentle eye icon for visible light */
+        const ex = 434, ey = 238;
+        s += `<path d="M${ex - 32},${ey} Q${ex},${ey - 22} ${ex + 32},${ey} Q${ex},${ey + 22} ${ex - 32},${ey}Z" fill="${surf}" stroke="${ink}" stroke-width="1.8"/>`;
+        s += `<circle cx="${ex}" cy="${ey}" r="11" fill="${blue}"/><circle cx="${ex}" cy="${ey}" r="5" fill="${ink}"/><circle cx="${ex - 3}" cy="${ey - 3}" r="2" fill="#fff"/>`;
+        s += `<line x1="${ex - 42}" y1="${ey - 6}" x2="${ex - 26}" y2="${ey - 2}" stroke="#ff922b" stroke-width="2" stroke-linecap="round"/>`;
+        s += `<line x1="${ex - 42}" y1="${ey + 6}" x2="${ex - 26}" y2="${ey + 2}" stroke="#40c057" stroke-width="2" stroke-linecap="round"/>`;
+        s += `<text x="${ex}" y="278" text-anchor="middle" font-size="9.5" font-weight="700" fill="${good}">Safe retinal detection</text>`;
+      }
+    } else {
+      /* Ionisation event: electron knocked off + DNA double helix with damage spark */
+      const ix = ax + 21, iy = ay - 21;
+      s += `<path d="M${ax - 44},${ay - 30} L${ax - 22},${ay - 22} L${ax - 28},${ay - 16} L${ix - 6},${iy - 2}" fill="none" stroke="${bad}" stroke-width="2.2" stroke-linejoin="round"/>`;
+      /* Ejected electron flying out */
+      s += `<line x1="${ix}" y1="${iy}" x2="${ax + 56}" y2="${ay - 32}" stroke="${bad}" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+      s += `<polygon points="${ax + 60},${ay - 34} ${ax + 51},${ay - 35} ${ax + 55},${ay - 27}" fill="${bad}"/>`;
+      s += `<circle cx="${ax + 65}" cy="${ay - 35}" r="7" fill="${bad}"/>`;
+      s += `<text x="${ax + 65}" y="${ay - 32}" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">e⁻</text>`;
+      s += `<text x="${ax + 64}" y="${ay - 12}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${bad}">ionised!</text>`;
+
+      /* Mini DNA double helix on right */
+      const dx = 452, dy0 = 202, dy1 = 270;
+      let p1 = '', p2 = '', rungs = '';
+      for (let i = 0; i <= 24; i++) {
+        const u = i / 24, y = dy0 + u * (dy1 - dy0), off = Math.sin(u * 2.4 * Math.PI) * 14;
+        p1 += (i ? 'L' : 'M') + (dx + off).toFixed(1) + ',' + y.toFixed(1);
+        p2 += (i ? 'L' : 'M') + (dx - off).toFixed(1) + ',' + y.toFixed(1);
+        if (i % 4 === 2 && i !== 14) rungs += `<line x1="${(dx - off).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(dx + off).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${ink2}" stroke-width="1.5" opacity=".7"/>`;
+      }
+      s += rungs;
+      s += `<path d="${p1}" fill="none" stroke="${blue}" stroke-width="2.2" stroke-linecap="round"/>`;
+      s += `<path d="${p2}" fill="none" stroke="#845ef7" stroke-width="2.2" stroke-linecap="round"/>`;
+      /* DNA break / mutation starburst */
+      const by = 240;
+      s += `<polygon points="${dx},${by - 10} ${dx + 3},${by - 3} ${dx + 10},${by - 3} ${dx + 4},${by + 2} ${dx + 7},${by + 9} ${dx},${by + 5} ${dx - 7},${by + 9} ${dx - 4},${by + 2} ${dx - 10},${by - 3} ${dx - 3},${by - 3}" fill="${bad}" stroke="${surf}" stroke-width="1"/>`;
+      s += `<text x="${dx}" y="282" text-anchor="middle" font-size="9.5" font-weight="800" fill="${bad}">DNA damage risk</text>`;
+    }
+    return s;
+  };
+
+  const protArt = (d, pal) => {
+    const { ink, ink2, line, surf, surf2, good, bad, blue, warn } = pal;
+    if (d.k === 'low') {
+      /* Microwave oven door mesh keeping waves inside */
+      let s = `<rect x="564" y="206" width="128" height="66" rx="8" fill="${surf2}" stroke="${ink}" stroke-width="2"/>`;
+      s += `<rect x="574" y="216" width="84" height="46" rx="4" fill="${surf}" stroke="${ink2}" stroke-width="1.4"/>`;
+      for (let gx = 582; gx <= 650; gx += 10) for (let gy = 224; gy <= 254; gy += 10) s += `<circle cx="${gx}" cy="${gy}" r="1.4" fill="${ink2}" opacity=".55"/>`;
+      s += `<rect x="666" y="218" width="18" height="10" rx="2" fill="${good}"/><circle cx="675" cy="242" r="5" fill="${ink2}"/><circle cx="675" cy="256" r="5" fill="${ink2}"/>`;
+      s += `<text x="616" y="243" text-anchor="middle" font-size="9.5" font-weight="800" fill="${good}">Metal mesh</text>`;
+      return s;
+    }
+    if (d.k === 'vis') {
+      /* Sunglasses + eye safety */
+      let s = `<circle cx="590" cy="220" r="11" fill="#ffd43b" stroke="${warn}" stroke-width="1.5"/>`;
+      for (let a = 0; a < 8; a++) { const r = a * Math.PI / 4; s += `<line x1="${(590 + Math.cos(r) * 14).toFixed(1)}" y1="${(220 + Math.sin(r) * 14).toFixed(1)}" x2="${(590 + Math.cos(r) * 18).toFixed(1)}" y2="${(220 + Math.sin(r) * 18).toFixed(1)}" stroke="${warn}" stroke-width="1.8" stroke-linecap="round"/>`; }
+      s += `<line x1="608" y1="226" x2="628" y2="236" stroke="${bad}" stroke-width="2" stroke-dasharray="3 2"/>`;
+      s += `<rect x="630" y="232" width="32" height="20" rx="6" fill="${ink}" opacity=".88"/><rect x="668" y="232" width="32" height="20" rx="6" fill="${ink}" opacity=".88"/>`;
+      s += `<path d="M624,236 h6 M662,238 q3,-3 6,0 M700,236 h6" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>`;
+      s += `<text x="628" y="274" text-anchor="middle" font-size="9.5" font-weight="700" fill="${ink2}">Don’t stare at bright sources</text>`;
+      return s;
+    }
+    if (d.k === 'uv') {
+      /* Sun cream bottle + shade umbrella + UV400 sunglasses */
+      let s = '';
+      /* Sun cream tube */
+      s += `<rect x="546" y="220" width="34" height="46" rx="6" fill="#ffd43b" stroke="${warn}" stroke-width="1.6"/>`;
+      s += `<rect x="554" y="210" width="18" height="10" rx="2" fill="${surf}" stroke="${warn}" stroke-width="1.5"/>`;
+      s += `<text x="563" y="242" text-anchor="middle" font-size="9" font-weight="800" fill="#1f1c18">SPF</text>`;
+      s += `<text x="563" y="254" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1f1c18">50+</text>`;
+      /* Shade umbrella */
+      s += `<path d="M598,238 A30,26 0 0,1 658,238 Z" fill="#845ef7" stroke="${ink}" stroke-width="1.4"/>`;
+      s += `<line x1="628" y1="210" x2="628" y2="270" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
+      s += `<path d="M628,270 q0,6 -6,6" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
+      s += `<text x="628" y="233" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">Shade</text>`;
+      /* UV400 sunglasses */
+      s += `<rect x="668" y="232" width="22" height="16" rx="5" fill="${ink}" opacity=".9"/><rect x="694" y="232" width="22" height="16" rx="5" fill="${ink}" opacity=".9"/>`;
+      s += `<path d="M664,236 h4 M690,238 h4 M716,236 h4" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
+      s += `<text x="692" y="264" text-anchor="middle" font-size="9" font-weight="800" fill="${blue}">UV400</text>`;
+      return s;
+    }
+    if (d.k === 'xr') {
+      /* Lead apron + lead screen + radiographer standing safely behind */
+      let s = '';
+      /* Lead apron vest */
+      s += `<path d="M548,210 l10,0 l4,8 l14,0 l4,-8 l10,0 l4,18 l-6,46 l-38,0 l-6,-46 Z" fill="#5c7cfa" opacity=".88" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>`;
+      s += `<text x="569" y="246" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Pb</text>`;
+      s += `<text x="569" y="261" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">Apron</text>`;
+      /* Incoming X-rays blocked by lead screen */
+      s += `<line x1="604" y1="226" x2="634" y2="226" stroke="${bad}" stroke-width="2"/><polygon points="638,226 631,222 631,230" fill="${bad}"/>`;
+      s += `<line x1="604" y1="248" x2="634" y2="248" stroke="${bad}" stroke-width="2"/><polygon points="638,248 631,244 631,252" fill="${bad}"/>`;
+      /* Lead-glass screen */
+      s += `<rect x="640" y="204" width="14" height="72" rx="3" fill="#495057" stroke="${ink}" stroke-width="1.5"/>`;
+      s += `<rect x="643" y="212" width="8" height="24" rx="1" fill="#74c0fc" opacity=".85"/>`;
+      /* Radiographer safely behind screen */
+      s += `<circle cx="688" cy="222" r="9" fill="${good}"/><rect x="678" y="234" width="20" height="28" rx="6" fill="${good}"/>`;
+      s += `<text x="688" y="275" text-anchor="middle" font-size="8.5" font-weight="800" fill="${good}">Safe behind</text>`;
+      return s;
+    }
+    /* Gamma: thick Lead + Concrete wall stopping rays */
+    let s = '';
+    for (let y of [222, 240, 258]) {
+      s += `<line x1="534" y1="${y}" x2="586" y2="${y}" stroke="${bad}" stroke-width="2.2"/><polygon points="592,${y} 584,${y - 4} 584,${y + 4}" fill="${bad}"/>`;
+    }
+    s += `<rect x="594" y="206" width="36" height="68" rx="3" fill="#495057" stroke="${ink}" stroke-width="1.6"/>`;
+    s += `<text x="612" y="237" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Pb</text>`;
+    s += `<text x="612" y="252" text-anchor="middle" font-size="8.5" font-weight="700" fill="#dee2e6">Lead</text>`;
+    s += `<rect x="632" y="206" width="54" height="68" rx="3" fill="${surf2}" stroke="${ink}" stroke-width="1.6"/>`;
+    for (let gy = 220; gy <= 262; gy += 14) s += `<line x1="632" y1="${gy}" x2="686" y2="${gy}" stroke="${line}" stroke-width="1"/>`;
+    s += `<text x="659" y="244" text-anchor="middle" font-size="9.5" font-weight="800" fill="${ink}">Concrete</text>`;
+    /* Warning triangle on right */
+    s += `<polygon points="708,220 724,252 692,252" fill="#ffd43b" stroke="#1f1c18" stroke-width="1.6" stroke-linejoin="round"/>`;
+    s += `<text x="708" y="247" text-anchor="middle" font-size="13" font-weight="900" fill="#1f1c18">!</text>`;
+    s += `<text x="708" y="268" text-anchor="middle" font-size="8.5" font-weight="700" fill="${good}">Blocked</text>`;
+    return s;
+  };
+
+  const draw = () => {
+    const d = SF_DATA.find(x => x.k === cur) || SF_DATA[2];
+    $$('button', btns).forEach(b => b.classList.toggle('on', b.dataset.k === cur));
+
+    const surf = CL.surface || '#ffffff', surf2 = CL['surface-2'] || '#f1ece4';
+    const ink = CL.ink || '#1f1c18', ink2 = CL['ink-2'] || '#5d564d', line = CL.line || '#e3dacd';
+    const good = CL.good || '#2b8a3e', bad = CL.bad || '#c92a2a', blue = CL.blue || '#1864ab';
+    const goodSoft = cssv('--good-soft') || '#e6f6e9', badSoft = cssv('--bad-soft') || '#fdeaea';
+    const warn = cssv('--warn') || '#d97706';
+    const pal = { surf, surf2, ink, ink2, line, good, bad, blue, warn };
+
+    let s = `<defs>
+      <linearGradient id="sfRainbow" x1="0" x2="1">
+        <stop offset="0" stop-color="#ff3b3b"/>
+        <stop offset=".25" stop-color="#ff922b"/>
+        <stop offset=".5" stop-color="#40c057"/>
+        <stop offset=".75" stop-color="#339af0"/>
+        <stop offset="1" stop-color="#9775fa"/>
+      </linearGradient>
+    </defs>`;
+
+    /* Safe (Non-ionising) & Hazard (Ionising) zone containers */
+    s += `<rect x="20" y="10" width="368" height="114" rx="12" fill="${goodSoft}" stroke="${good}" stroke-width="1.5"/>`;
+    s += `<text x="204" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="${good}">✓ NON-IONISING · wiggles molecules / warms tissue</text>`;
+    s += `<rect x="408" y="10" width="332" height="114" rx="12" fill="${badSoft}" stroke="${bad}" stroke-width="1.5"/>`;
+    s += `<text x="574" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="${bad}">⚠ IONISING · knocks electrons off atoms &amp; DNA</text>`;
+
+    /* 5 clickable band tiles along the scale */
+    SF_DATA.forEach(item => {
+      const act = item.k === cur, cx = item.x + item.w / 2;
+      const borderCol = act ? (item.ion ? bad : good) : line;
+      s += `<g data-sf-k="${item.k}" tabindex="0" role="button" aria-pressed="${act}" aria-label="${item.label} (${item.ion ? 'ionising' : 'non-ionising'})" style="cursor:pointer">`;
+      s += `<rect x="${item.x}" y="38" width="${item.w}" height="76" rx="9" fill="${surf}" stroke="${borderCol}" stroke-width="${act ? 2.8 : 1.2}"/>`;
+      if (item.k === 'low') {
+        const sw = (item.w - 12) / 3;
+        s += `<rect x="${item.x + 6}" y="44" width="${sw.toFixed(1)}" height="12" rx="3" fill="#339af0" opacity="${act ? 1 : .7}"/>`;
+        s += `<rect x="${(item.x + 6 + sw).toFixed(1)}" y="44" width="${sw.toFixed(1)}" height="12" rx="3" fill="#12b886" opacity="${act ? 1 : .7}"/>`;
+        s += `<rect x="${(item.x + 6 + sw * 2).toFixed(1)}" y="44" width="${sw.toFixed(1)}" height="12" rx="3" fill="#fa5252" opacity="${act ? 1 : .7}"/>`;
+      } else {
+        s += `<rect x="${item.x + 6}" y="44" width="${item.w - 12}" height="12" rx="4" fill="${item.col}" opacity="${act ? 1 : .7}"/>`;
+      }
+      s += `<text x="${cx.toFixed(1)}" y="73" text-anchor="middle" font-size="11.5" font-weight="${act ? 800 : 700}" fill="${act ? ink : ink2}">${item.label}</text>`;
+      const miniPath = sinePath(item.x + 12, item.x + item.w - 12, 95, 9, item.miniCycles);
+      s += `<path d="${miniPath}" fill="none" stroke="${item.waveCol || item.col}" stroke-width="${act ? 2.4 : 1.8}" stroke-linecap="round" opacity="${act ? 1 : .7}"/>`;
+      if (act) s += `<polygon points="${(cx - 6).toFixed(1)},114 ${(cx + 6).toFixed(1)},114 ${cx.toFixed(1)},122" fill="${borderCol}"/>`;
+      s += `</g>`;
+    });
+
+    /* Dividing threshold line between Visible light and Ultraviolet */
+    s += `<line x1="398" y1="8" x2="398" y2="156" stroke="${bad}" stroke-width="2.6" stroke-dasharray="5 4"/>`;
+    s += `<rect x="318" y="128" width="160" height="22" rx="11" fill="${bad}"/>`;
+    s += `<text x="398" y="143" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">⚡ Ionisation threshold</text>`;
+
+    /* Bottom 3-panel visual comparison */
+    const zoneCol = d.ion ? bad : good, zoneSoft = d.ion ? badSoft : goodSoft;
+    const panels = [
+      { x: 20, w: 224, head: '1 · WAVE ENERGY', badge: d.eBadge, lines: d.eLines },
+      { x: 258, w: 244, head: '2 · ATOM & CELL EFFECT', badge: d.aBadge, lines: d.aLines },
+      { x: 516, w: 224, head: '3 · KEY SAFETY MEASURE', badge: d.pBadge, lines: d.pLines }
+    ];
+    panels.forEach((p, idx) => {
+      const cx = p.x + p.w / 2;
+      s += `<rect x="${p.x}" y="162" width="${p.w}" height="192" rx="12" fill="${surf}" stroke="${idx === 1 ? zoneCol : line}" stroke-width="${idx === 1 ? 1.8 : 1.3}"/>`;
+      s += `<path d="M${p.x + 12},162 h${p.w - 24} a12,12 0 0,1 12,12 v12 h-${p.w} v-12 a12,12 0 0,1 12,-12 Z" fill="${idx === 2 ? surf2 : zoneSoft}"/>`;
+      s += `<text x="${cx}" y="178" text-anchor="middle" font-size="10.5" font-weight="800" fill="${idx === 2 ? ink : zoneCol}">${p.head}</text>`;
+      s += `<rect x="${p.x + 14}" y="292" width="${p.w - 28}" height="20" rx="10" fill="${idx === 2 ? (d.ion ? badSoft : goodSoft) : zoneSoft}"/>`;
+      s += `<text x="${cx}" y="305.5" text-anchor="middle" font-size="10" font-weight="800" fill="${idx === 2 ? zoneCol : zoneCol}">${p.badge}</text>`;
+      s += `<text x="${cx}" y="328" text-anchor="middle" font-size="10.5" fill="${ink2}">${p.lines[0]}</text>`;
+      s += `<text x="${cx}" y="343" text-anchor="middle" font-size="10.5" fill="${ink2}">${p.lines[1]}</text>`;
+    });
+
+    /* Flow arrows between panels */
+    s += `<polygon points="256,240 247,234 247,246" fill="${zoneCol}"/>`;
+    s += `<polygon points="514,240 505,234 505,246" fill="${zoneCol}"/>`;
+
+    /* Panel 1 artwork: enlarged wave packet */
+    s += `<text x="132" y="205" text-anchor="middle" font-size="9.5" font-weight="700" fill="${ink2}">${d.wlTag}</text>`;
+    s += `<line x1="36" y1="242" x2="218" y2="242" stroke="${line}" stroke-width="1" stroke-dasharray="4 4"/>`;
+    s += `<path d="${sinePath(38, 206, 242, 24, d.cycles)}" fill="none" stroke="${d.waveCol || d.col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += `<polygon points="224,242 211,236 211,248" fill="${d.waveCol || d.col}"/>`;
+
+    /* Panel 2 artwork: atom & cell interaction */
+    s += atomArt(d, pal);
+
+    /* Panel 3 artwork: tailored protection icon */
+    s += protArt(d, pal);
+
+    svg.innerHTML = s;
+    info.innerHTML = `<h3>${d.title} <span class="badge ${d.ion ? 'b' : 'g'}">${d.ion ? 'Ionising' : 'Non-ionising'}</span></h3><p style="margin:0">${d.summary}</p>`;
+  };
+
+  btns.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = b.dataset.k; draw(); });
+  svg.addEventListener('click', e => { const g = e.target.closest('[data-sf-k]'); if (!g) return; cur = g.dataset.sfK; draw(); });
+  svg.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const g = e.target.closest('[data-sf-k]'); if (!g) return;
+    e.preventDefault(); cur = g.dataset.sfK; draw();
+  });
+  onTheme(draw);
+})();
 barChart($('#sfChart'), [['📻 Radio', 8], ['📶 Microwaves', 10], ['🌡️ Infrared', 13], ['🌈 Visible', 14.7], ['🟣 Ultraviolet', 16], ['🩻 X-rays', 18], ['☢️ Gamma', 20]].map(([l, e], i) => ({ l, v: e, lab: '10' + SUP(Math.round(e)) + ' per second', alt: i >= 4, s: i >= 4 ? 'ionising' : '' })), false, '', 20);
 (() => {
   const C = [[0, 2, 'Low', '#40c057', 'You can safely enjoy being outside. Most people need no protection.'], [3, 5, 'Moderate', '#fab005', 'Seek shade around midday. Cover up, and wear a hat, sunglasses and sun cream.'], [6, 7, 'High', '#fd7e14', 'Seek shade around midday. Cover up, and wear a hat, sunglasses and sun cream. Unprotected skin can burn quickly.'], [8, 10, 'Very high', '#e03131', 'Avoid being outside around midday if you can. Shade, a shirt, sun cream, a hat and sunglasses are a must.'], [11, 11, 'Extreme', '#9c36b5', 'Avoid being outside around midday. Unprotected skin can burn in minutes.']];

@@ -552,6 +552,18 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
     <div class="info" id="usInfo" style="margin-top:14px"></div>
   </div>
   <div class="card">
+    <h3>Aseptic technique: 4-step agar-plate safety diagram</h3>
+    <p class="small muted">Step through the four key aseptic steps used to grow microbes safely on nutrient agar without contamination.</p>
+    <div class="seg" id="asSteps" role="group" aria-label="Aseptic technique steps"></div>
+    <svg class="scene" id="asSvg" viewBox="0 0 720 340" role="img" aria-label="Interactive 4-step aseptic agar-plate safety diagram" style="background:var(--surface-2);margin-top:12px"></svg>
+    <div class="row" style="justify-content:space-between;margin-top:10px">
+      <button class="btn" type="button" id="asPrev">← Previous</button>
+      <span class="small muted" id="asStepLbl" style="font-weight:700"></span>
+      <button class="btn primary" type="button" id="asNext">Next →</button>
+    </div>
+    <div class="info" id="asInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
     <h3>Growing microbes safely: put the steps in order</h3>
     <p class="small muted">Click the steps for streaking a nutrient agar plate, from first to last.</p>
     <div id="asBox"></div>
@@ -1000,6 +1012,337 @@ const rod = (x, y, l, w, r, c) => `<rect x="${x - l / 2}" y="${y - w / 2}" width
     { e: '🍞', n: 'Food spoilage', who: 'Moulds and bacteria', d: 'Microbes feed on our food too, making it go mouldy, slimy or sour. Fridges, freezers, tins, drying and preservatives all slow them down.' }
   ];
   cards('#usCards', '#usInfo', U, u => `<h3>${u.e} ${u.n}</h3><dl class="kv"><dt>Microbe</dt><dd>${u.who}</dd><dt>What happens</dt><dd>${u.d}</dd></dl>`);
+
+  /* Interactive 4-Step Aseptic Agar-Plate Safety Diagram */
+  (() => {
+    const svg = $('#asSvg'), seg = $('#asSteps'), info = $('#asInfo'), prev = $('#asPrev'), nextBtn = $('#asNext'), lbl = $('#asStepLbl');
+    if (!svg || !seg) return;
+    const AS_STEPS = [
+      {
+        btn: '1 · Sterilise loop',
+        title: '1. Sterilise the inoculating loop, then let it cool',
+        info: '<h3>🔥 Step 1: Sterilise and cool the inoculating loop</h3><p style="margin:0">Pass the metal wire inoculating loop through the <b>hottest part of a blue Bunsen flame</b> until it glows red-hot. This kills any unwanted microbes already on the wire. Then hold the loop in the air for a few seconds to <b>cool</b> (never set it down on the bench) — if it is still red-hot, it will kill the sample microbes you want to transfer!</p>'
+      },
+      {
+        btn: '2 · Tilt lid slightly',
+        title: '2. Tilt the Petri dish lid slightly while streaking',
+        info: '<h3>🛡️ Step 2: Lift the lid only slightly at an angle</h3><p style="margin:0">Hold the Petri dish lid open at a <b>small angle</b> like an umbrella while gently streaking the agar in a zig-zag pattern, then close it straight away. This shields the sterile nutrient agar from <b>airborne bacteria and mould spores</b> floating down from the air, keeping your culture uncontaminated.</p>'
+      },
+      {
+        btn: '3 · Tape with 2 strips',
+        title: '3. Secure the lid with 2 small tape strips (never seal all round)',
+        info: '<h3>🩹 Step 3: Tape with 2 strips on opposite sides</h3><p style="margin:0">Fasten the lid to the base using <b>only two short strips of tape on opposite sides</b>. This stops the lid falling off or being opened accidentally, while still letting <b>oxygen (O₂)</b> enter the dish. Sealing all the way round cuts off oxygen and can encourage <b>dangerous anaerobic bacteria</b> to grow.</p>'
+      },
+      {
+        btn: '4 · Incubate upside down',
+        title: '4. Incubate upside down at ≤ 25 °C (never 37 °C)',
+        info: '<h3>🌡️ Step 4: Incubate upside down at 25 °C or below</h3><p style="margin:0">Store the labelled plate <b>upside down</b> (agar at the top, lid on the bottom) so water <b>condensation</b> stays on the lid instead of dripping onto the agar and smearing colonies. School incubators are set to <b>≤ 25 °C</b> rather than human body temperature (<b>37 °C</b>) so harmful human pathogens are far less likely to grow.</p>'
+      }
+    ];
+    let cur = 0;
+    seg.innerHTML = AS_STEPS.map((st, i) => `<button type="button" data-i="${i}">${st.btn}</button>`).join('');
+
+    const draw = () => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark' || (!document.documentElement.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+      const goodSoft = cssv('--good-soft'), badSoft = cssv('--bad-soft'), blueSoft = cssv('--blue-soft'), accSoft = cssv('--accent-soft');
+      const agarFill = dark ? '#7c5c1e' : '#ffe39f', agarStroke = dark ? '#d9a441' : '#c98a1c';
+      const dishFill = dark ? '#34302a' : '#f8f9fa', dishEdge = dark ? '#8c8376' : '#868e96';
+      const metalFill = dark ? '#6c757d' : '#adb5bd', metalDark = dark ? '#495057' : '#6c757d';
+      const st = AS_STEPS[cur];
+
+      $$('#asSteps button').forEach((b, i) => b.classList.toggle('on', i === cur));
+      prev.disabled = cur === 0;
+      nextBtn.disabled = cur === AS_STEPS.length - 1;
+      lbl.textContent = `Step ${cur + 1} of ${AS_STEPS.length}`;
+      info.innerHTML = st.info;
+
+      let s = `<defs>
+        <radialGradient id="as-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff922b" stop-opacity=".95"/>
+          <stop offset="55%" stop-color="#ff5900" stop-opacity=".45"/>
+          <stop offset="100%" stop-color="#ff5900" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="as-flame-out" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#1971c2" stop-opacity=".85"/>
+          <stop offset="70%" stop-color="#4dabf7" stop-opacity=".68"/>
+          <stop offset="100%" stop-color="#a5d8ff" stop-opacity=".45"/>
+        </linearGradient>
+        <linearGradient id="as-flame-in" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#1864ab" stop-opacity=".95"/>
+          <stop offset="100%" stop-color="#74c0fc" stop-opacity=".9"/>
+        </linearGradient>
+      </defs>`;
+
+      /* Header strip */
+      s += `<rect x="24" y="14" width="98" height="24" rx="12" fill="${accSoft}" stroke="${CL.accent}" stroke-width="1.5"/>
+        <text x="73" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.accent}">STEP ${cur + 1} OF 4</text>
+        <text x="136" y="31" font-size="14.5" font-weight="800" fill="${CL.ink}">${st.title}</text>
+        <line x1="24" y1="47" x2="696" y2="47" stroke="${CL.line}" stroke-width="1.2"/>`;
+
+      if (cur === 0) {
+        /* STEP 1: Bunsen flame sterilisation + cool briefly in air */
+        s += `<rect x="24" y="58" width="320" height="258" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.4"/>
+          <text x="184" y="80" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">1a. Flame until glowing red-hot</text>`;
+
+        /* Bunsen burner */
+        s += `<path d="M104,292 L196,292 L188,274 L112,274Z" fill="${metalDark}" stroke="${CL['ink-2']}" stroke-width="1.4"/>
+          <rect x="140" y="198" width="20" height="76" fill="${metalFill}" stroke="${CL['ink-2']}" stroke-width="1.4"/>
+          <rect x="136" y="246" width="28" height="18" rx="3" fill="${metalDark}" stroke="${CL['ink-2']}" stroke-width="1.4"/>
+          <ellipse cx="150" cy="255" rx="6" ry="5" fill="${dark ? '#15130f' : '#2b2824'}"/>
+          <line x1="168" y1="255" x2="196" y2="255" stroke="${CL['ink-2']}" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <text x="202" y="252" font-size="11" font-weight="700" fill="${CL['ink-2']}">Air hole open</text>
+          <text x="202" y="266" font-size="10.5" fill="${CL['ink-2']}">(hot blue flame)</text>`;
+
+        /* Roaring blue flame */
+        s += `<path d="M140,198 Q128,154 150,100 Q172,154 160,198Z" fill="url(#as-flame-out)"/>
+          <path d="M143,198 Q138,166 150,134 Q162,166 157,198Z" fill="url(#as-flame-in)"/>`;
+
+        /* Inoculating loop entering flame */
+        s += `<circle cx="150" cy="134" r="20" fill="url(#as-glow)"/>
+          <line x1="252" y1="158" x2="326" y2="174" stroke="${CL.blue}" stroke-width="9" stroke-linecap="round"/>
+          <line x1="157" y1="136" x2="252" y2="158" stroke="${metalDark}" stroke-width="2.4"/>
+          <line x1="157" y1="136" x2="190" y2="143.5" stroke="#ff5900" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="150" cy="134" r="6.5" fill="none" stroke="#ff4d00" stroke-width="3"/>`;
+
+        /* Callout labels left panel */
+        s += `<text x="36" y="122" font-size="11" font-weight="700" fill="${CL.blue}">Hottest blue</text>
+          <text x="36" y="136" font-size="11" font-weight="700" fill="${CL.blue}">flame cone</text>
+          ${arrow(108, 130, 134, 134, 1.8, CL.blue)}
+          <text x="192" y="108" font-size="11" font-weight="700" fill="${CL.accent}">Wire loop glows</text>
+          <text x="192" y="122" font-size="11" font-weight="700" fill="${CL.accent}">red-hot (sterile)</text>
+          ${arrow(190, 118, 166, 128, 1.8, CL.accent)}
+          <rect x="34" y="206" width="96" height="44" rx="8" fill="${goodSoft}" stroke="${CL.good}" stroke-width="1.2"/>
+          <text x="82" y="224" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.good}">✓ Kills unwanted</text>
+          <text x="82" y="239" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.good}">microbes</text>`;
+
+        /* Middle connector arrow */
+        s += arrow(347, 186, 373, 186, 3, CL.accent);
+
+        /* Right panel: Cool in air */
+        s += `<rect x="376" y="58" width="320" height="258" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.4"/>
+          <text x="536" y="80" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">1b. Cool briefly in air (do not put down)</text>`;
+
+        /* Timer icon */
+        s += `<circle cx="486" cy="112" r="14" fill="${blueSoft}" stroke="${CL.blue}" stroke-width="1.6"/>
+          <line x1="486" y1="112" x2="486" y2="103" stroke="${CL.blue}" stroke-width="2" stroke-linecap="round"/>
+          <line x1="486" y1="112" x2="493" y2="115" stroke="${CL.blue}" stroke-width="2" stroke-linecap="round"/>
+          <text x="508" y="116" font-size="11.5" font-weight="700" fill="${CL.blue}">Wait ~5 seconds to cool</text>`;
+
+        /* Cooled inoculating loop in air */
+        s += `<path d="M422,158 q4,-7 0,-14 M432,156 q4,-7 0,-14 M442,158 q4,-7 0,-14" fill="none" stroke="${CL['ink-2']}" stroke-width="1.5" stroke-linecap="round" opacity=".65"/>
+          <line x1="532" y1="158" x2="606" y2="144" stroke="${CL.blue}" stroke-width="9" stroke-linecap="round"/>
+          <line x1="438" y1="176" x2="532" y2="158" stroke="${metalDark}" stroke-width="2.4"/>
+          <circle cx="431" cy="177" r="6.5" fill="none" stroke="${metalDark}" stroke-width="2.6"/>
+          <text x="431" y="200" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL.good}">Cool &amp; sterile</text>`;
+
+        /* Culture tube on right */
+        s += `<g transform="translate(636,232) rotate(-14)">
+            <rect x="-18" y="-36" width="36" height="72" rx="14" fill="${dishFill}" stroke="${dishEdge}" stroke-width="2"/>
+            <path d="M-16,4 L16,4 L16,22 Q16,34 0,34 Q-16,34 -16,22Z" fill="${agarFill}"/>
+            <circle cx="-5" cy="16" r="2.2" fill="${CL.accent}"/><circle cx="6" cy="21" r="2.2" fill="${CL.accent}"/><circle cx="2" cy="12" r="2" fill="${CL.accent}"/>
+            <rect x="-20" y="-42" width="40" height="8" rx="3" fill="${metalFill}" stroke="${dishEdge}" stroke-width="1.2"/>
+          </g>
+          <text x="636" y="294" text-anchor="middle" font-size="10.5" font-weight="700" fill="${CL['ink-2']}">Sample culture</text>`;
+
+        /* Why cool callout box */
+        s += `<rect x="392" y="218" width="194" height="82" rx="10" fill="${blueSoft}" stroke="${CL.blue}" stroke-width="1.3"/>
+          <text x="404" y="238" font-size="11.5" font-weight="800" fill="${CL.blue}">Why let it cool first?</text>
+          <text x="404" y="256" font-size="11" fill="${CL.ink}">A red-hot loop would kill</text>
+          <text x="404" y="272" font-size="11" fill="${CL.ink}">the sample microbes you</text>
+          <text x="404" y="288" font-size="11" fill="${CL.ink}">want to transfer and grow.</text>`;
+      } else if (cur === 1) {
+        /* STEP 2: Tilt lid slightly while streaking */
+        s += `<rect x="24" y="58" width="444" height="258" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.4"/>
+          <text x="246" y="79" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.bad}">Airborne bacteria &amp; mould spores falling from the air</text>`;
+
+        /* Airborne spores & bouncing arrows */
+        const spores = [[126, 98], [184, 94], [244, 96], [300, 100]];
+        spores.forEach(([sx, sy], idx) => {
+          const hitY = 194 - (sx - 110) * 0.36;
+          s += `<circle cx="${sx}" cy="${sy}" r="4.5" fill="${CL.bad}" opacity=".85"/>
+            <circle cx="${sx + 7}" cy="${sy + 4}" r="2.6" fill="${CL.accent}" opacity=".8"/>
+            <line x1="${sx}" y1="${sy + 8}" x2="${sx}" y2="${hitY - 10}" stroke="${CL.bad}" stroke-width="1.6" stroke-dasharray="4 3" opacity=".8"/>
+            <path d="M${sx},${hitY - 10} Q${sx - 14},${hitY - 22} ${sx - 24},${hitY - 14}" fill="none" stroke="${CL.good}" stroke-width="2" stroke-linecap="round"/>`;
+          if (idx === 0) s += `<rect x="38" y="132" width="110" height="24" rx="12" fill="${goodSoft}" stroke="${CL.good}" stroke-width="1.2"/><text x="93" y="148" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.good}">✓ Blocked by lid</text>`;
+        });
+
+        /* Lab bench line */
+        s += `<line x1="42" y1="276" x2="450" y2="276" stroke="${CL['ink-2']}" stroke-width="2" opacity=".5"/>`;
+
+        /* Petri dish base + agar */
+        s += `<rect x="108" y="232" width="214" height="44" rx="6" fill="${dishFill}" stroke="${dishEdge}" stroke-width="2.2"/>
+          <rect x="114" y="246" width="202" height="24" rx="3" fill="${agarFill}" stroke="${agarStroke}" stroke-width="1.2"/>
+          <path d="M142,248 Q162,242 182,248 T222,248 T262,248" fill="none" stroke="${CL.accent}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="5 3"/>
+          <text x="215" y="298" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Nutrient agar jelly inside Petri dish base</text>`;
+
+        /* Tilted Petri dish lid acting as shield */
+        s += `<g transform="translate(104,230) rotate(-21)">
+            <rect x="-4" y="-14" width="228" height="16" rx="5" fill="${blueSoft}" stroke="${CL.blue}" stroke-width="2.4" opacity=".92"/>
+            <text x="110" y="-3" text-anchor="middle" font-size="10" font-weight="800" fill="${CL.blue}">PETRI DISH LID (TILTED AS A SHIELD)</text>
+          </g>`;
+
+        /* Inoculating loop streaking gently through narrow gap */
+        s += `<line x1="378" y1="210" x2="450" y2="190" stroke="${CL.blue}" stroke-width="8" stroke-linecap="round"/>
+          <line x1="274" y1="242" x2="378" y2="210" stroke="${metalDark}" stroke-width="2.4"/>
+          <ellipse cx="268" cy="244" rx="7" ry="4" fill="none" stroke="${CL.accent}" stroke-width="2.4" transform="rotate(-16 268 244)"/>
+          <text x="348" y="156" font-size="11" font-weight="700" fill="${CL.ink}">Small angle</text>
+          <text x="348" y="170" font-size="11" font-weight="700" fill="${CL.ink}">gap only</text>
+          ${arrow(345, 166, 326, 188, 1.8, CL['ink-2'])}
+          <text x="352" y="246" font-size="11" font-weight="700" fill="${CL.accent}">Zig-zag streak</text>
+          <text x="352" y="260" font-size="11" font-weight="700" fill="${CL.accent}">gently on agar</text>`;
+
+        /* Right panel: Do / Don't cards */
+        s += `<rect x="484" y="58" width="212" height="258" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.4"/>
+          <rect x="498" y="72" width="184" height="114" rx="10" fill="${goodSoft}" stroke="${CL.good}" stroke-width="1.4"/>
+          <text x="510" y="94" font-size="12" font-weight="800" fill="${CL.good}">✓ Tilt lid like a shield</text>
+          <text x="510" y="116" font-size="11" fill="${CL.ink}">• Acts like an umbrella</text>
+          <text x="510" y="135" font-size="11" fill="${CL.ink}">• Blocks falling spores</text>
+          <text x="510" y="154" font-size="11" fill="${CL.ink}">• Keeps culture pure</text>
+          <text x="510" y="173" font-size="11" fill="${CL.ink}">• Close immediately</text>
+          <rect x="498" y="198" width="184" height="104" rx="10" fill="${badSoft}" stroke="${CL.bad}" stroke-width="1.4"/>
+          <text x="510" y="220" font-size="11.5" font-weight="800" fill="${CL.bad}">✗ Never lift lid right off</text>
+          <text x="510" y="242" font-size="11" fill="${CL.ink}">• Exposed agar catches</text>
+          <text x="518" y="258" font-size="11" fill="${CL.ink}">germs from air &amp; breath</text>
+          <text x="510" y="280" font-size="11" fill="${CL.ink}">• Never set lid on bench</text>`;
+      } else if (cur === 2) {
+        /* STEP 3: Side-by-side ✓ 2 strips vs ✗ Sealed all round */
+        /* LEFT PANEL: ✓ 2 strips */
+        s += `<rect x="24" y="58" width="324" height="258" rx="12" fill="${CL.surface}" stroke="${CL.good}" stroke-width="1.8"/>
+          <rect x="25" y="59" width="322" height="32" rx="11" fill="${goodSoft}"/>
+          <text x="186" y="80" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.good}">✓ 2 strips (air enters)</text>`;
+
+        /* Top-down Petri dish (safe) */
+        s += `<circle cx="186" cy="176" r="58" fill="${dishFill}" stroke="${dishEdge}" stroke-width="2.4"/>
+          <circle cx="186" cy="176" r="50" fill="${agarFill}" stroke="${agarStroke}" stroke-width="1.3"/>
+          <path d="M158,158 Q186,152 214,162 Q186,174 158,184 Q186,192 212,196" fill="none" stroke="${CL.good}" stroke-width="2.2" opacity=".75"/>
+          <rect x="115" y="166" width="24" height="20" rx="3" fill="#fcc419" stroke="#e67700" stroke-width="1.6" opacity=".92"/>
+          <rect x="233" y="166" width="24" height="20" rx="3" fill="#fcc419" stroke="#e67700" stroke-width="1.6" opacity=".92"/>
+          <text x="109" y="180" text-anchor="end" font-size="11" font-weight="700" fill="${CL.ink}">Tape strip</text>
+          <text x="263" y="180" text-anchor="start" font-size="11" font-weight="700" fill="${CL.ink}">Tape strip</text>`;
+
+        /* O2 arrows entering top & bottom */
+        s += `${arrow(186, 102, 186, 122, 2.2, CL.blue)}
+          <text x="200" y="113" font-size="11" font-weight="800" fill="${CL.blue}">O₂ enters</text>
+          ${arrow(186, 250, 186, 230, 2.2, CL.blue)}
+          <text x="200" y="246" font-size="11" font-weight="800" fill="${CL.blue}">O₂ enters</text>`;
+
+        /* Safe bottom callout */
+        s += `<rect x="38" y="262" width="296" height="44" rx="8" fill="${goodSoft}"/>
+          <text x="186" y="280" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.good}">Lid stays shut, yet oxygen still enters</text>
+          <text x="186" y="296" text-anchor="middle" font-size="11" fill="${CL.ink}">→ harmless aerobic growth only.</text>`;
+
+        /* RIGHT PANEL: ✗ Sealed all round */
+        s += `<rect x="372" y="58" width="324" height="258" rx="12" fill="${CL.surface}" stroke="${CL.bad}" stroke-width="1.8"/>
+          <rect x="373" y="59" width="322" height="32" rx="11" fill="${badSoft}"/>
+          <text x="534" y="80" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.bad}">✗ Sealed all round (blocks O₂!)</text>`;
+
+        /* Top-down Petri dish sealed 360° */
+        s += `<circle cx="534" cy="176" r="59" fill="${dishFill}" stroke="#e67700" stroke-width="8"/>
+          <circle cx="534" cy="176" r="59" fill="none" stroke="${CL.bad}" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle cx="534" cy="176" r="49" fill="${badSoft}" stroke="${CL.bad}" stroke-width="1.3"/>
+          ${[[514, 162, 20], [546, 158, -30], [526, 188, 40], [552, 186, -15], [534, 173, 10]].map(([rx, ry, rot]) => rod(rx, ry, 20, 7, rot, CL.bad)).join('')}
+          <text x="604" y="172" font-size="11" font-weight="700" fill="${CL.bad}">Tape all</text>
+          <text x="604" y="186" font-size="11" font-weight="700" fill="${CL.bad}">way round</text>
+          <text x="462" y="172" text-anchor="end" font-size="11" font-weight="700" fill="${CL.bad}">No air</text>
+          <text x="462" y="186" text-anchor="end" font-size="11" font-weight="700" fill="${CL.bad}">can enter</text>`;
+
+        /* Blocked O2 marks */
+        s += `<line x1="534" y1="98" x2="534" y2="112" stroke="${CL.bad}" stroke-width="2.2"/>
+          <text x="534" y="114" text-anchor="middle" font-size="13" font-weight="900" fill="${CL.bad}">✗</text>
+          <text x="550" y="110" font-size="11" font-weight="800" fill="${CL.bad}">O₂ blocked</text>
+          <line x1="534" y1="254" x2="534" y2="240" stroke="${CL.bad}" stroke-width="2.2"/>
+          <text x="534" y="248" text-anchor="middle" font-size="13" font-weight="900" fill="${CL.bad}">✗</text>
+          <text x="550" y="248" font-size="11" font-weight="800" fill="${CL.bad}">O₂ blocked</text>`;
+
+        /* Unsafe bottom callout */
+        s += `<rect x="386" y="262" width="296" height="44" rx="8" fill="${badSoft}"/>
+          <text x="534" y="280" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.bad}">Blocks O₂ → dangerous anaerobic</text>
+          <text x="534" y="296" text-anchor="middle" font-size="11" fill="${CL.ink}">bacteria can grow! Never seal 360°.</text>`;
+      } else {
+        /* STEP 4: Incubate upside down at <= 25 °C */
+        /* LEFT PANEL: Upside-down Petri dish cross-section */
+        s += `<rect x="24" y="58" width="392" height="258" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.4"/>
+          <text x="220" y="80" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">Incubate UPSIDE DOWN (agar on top)</text>`;
+
+        /* Incubator shelf */
+        s += `<rect x="78" y="206" width="248" height="10" rx="4" fill="${metalFill}" opacity=".7"/>`;
+
+        /* Inverted Petri dish: Base on top (x=108..296, y=114..166), Lid on bottom (x=98..306, y=166..206) */
+        s += `<path d="M108,166 L108,120 Q108,112 116,112 L288,112 Q296,112 296,120 L296,166" fill="${dishFill}" stroke="${dishEdge}" stroke-width="2.4"/>
+          <rect x="112" y="116" width="180" height="26" rx="3" fill="${agarFill}" stroke="${agarStroke}" stroke-width="1.2"/>`;
+
+        /* Neat separate colonies on underside of agar */
+        s += `${[138, 168, 202, 236, 266].map((cx, i) => `<ellipse cx="${cx}" cy="144" rx="${i % 2 ? 7 : 5.5}" ry="3.6" fill="${CL.accent}"/>`).join('')}`;
+
+        /* Inverted lid resting on shelf */
+        s += `<path d="M98,158 L98,198 Q98,206 106,206 L298,206 Q306,206 306,198 L306,158" fill="none" stroke="${CL.blue}" stroke-width="2.6"/>`;
+
+        /* Condensation droplets sitting safely on bottom lid */
+        s += `${[124, 152, 184, 218, 250, 278].map(dx => `<path d="M${dx},202 Q${dx + 5},194 ${dx + 10},202Z" fill="${CL.blue}" opacity=".85"/>`).join('')}`;
+
+        /* Crisp labels with zero overlap */
+        s += `<text x="90" y="128" text-anchor="end" font-size="11" font-weight="700" fill="${CL.ink}">Agar</text>
+          <text x="90" y="142" text-anchor="end" font-size="10.5" fill="${CL['ink-2']}">(on top)</text>
+          <line x1="94" y1="130" x2="110" y2="130" stroke="${CL['ink-2']}" stroke-width="1.2"/>
+
+          <text x="90" y="186" text-anchor="end" font-size="11" font-weight="700" fill="${CL.blue}">Lid</text>
+          <text x="90" y="200" text-anchor="end" font-size="10.5" fill="${CL['ink-2']}">(bottom)</text>
+          <line x1="94" y1="188" x2="100" y2="188" stroke="${CL.blue}" stroke-width="1.2"/>
+
+          <text x="318" y="142" font-size="10.5" font-weight="700" fill="${CL.accent}">Colonies stay</text>
+          <text x="318" y="156" font-size="10.5" font-weight="700" fill="${CL.accent}">dry &amp; clear</text>
+          <line x1="276" y1="145" x2="314" y2="145" stroke="${CL.accent}" stroke-width="1.2" stroke-dasharray="3 2"/>
+
+          <text x="318" y="191" font-size="10.5" font-weight="700" fill="${CL.blue}">Water drops</text>
+          <text x="318" y="205" font-size="10.5" font-weight="700" fill="${CL.blue}">stay on lid</text>
+          <line x1="290" y1="198" x2="314" y2="198" stroke="${CL.blue}" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+
+        /* Bottom explanation callout */
+        s += `<rect x="38" y="232" width="364" height="72" rx="10" fill="${blueSoft}" stroke="${CL.blue}" stroke-width="1.3"/>
+          <text x="52" y="252" font-size="11.5" font-weight="800" fill="${CL.blue}">Why upside down?</text>
+          <text x="52" y="270" font-size="11" fill="${CL.ink}">Condensation collects on the lid at the bottom instead</text>
+          <text x="52" y="286" font-size="11" fill="${CL.ink}">of dripping down onto the agar and flooding colonies.</text>`;
+
+        /* RIGHT PANEL: <= 25 °C vs 37 °C thermometer */
+        s += `<rect x="432" y="58" width="264" height="258" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.4"/>
+          <text x="564" y="80" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">Incubator temperature: ≤ 25 °C</text>`;
+
+        /* Thermometer */
+        s += `<rect x="472" y="102" width="16" height="148" rx="8" fill="${CL['surface-2']}" stroke="${CL['ink-2']}" stroke-width="1.8"/>
+          <rect x="475" y="104" width="10" height="44" rx="5" fill="${badSoft}"/>
+          <rect x="475" y="176" width="10" height="72" fill="${CL.good}"/>
+          <circle cx="480" cy="256" r="14" fill="${CL.good}" stroke="${CL['ink-2']}" stroke-width="1.8"/>
+          <line x1="466" y1="126" x2="472" y2="126" stroke="${CL.bad}" stroke-width="2"/>
+          <text x="462" y="130" text-anchor="end" font-size="10.5" font-weight="800" fill="${CL.bad}">37°</text>
+          <line x1="466" y1="176" x2="472" y2="176" stroke="${CL.good}" stroke-width="2"/>
+          <text x="462" y="180" text-anchor="end" font-size="10.5" font-weight="800" fill="${CL.good}">25°</text>
+          <line x1="466" y1="226" x2="472" y2="226" stroke="${CL['ink-2']}" stroke-width="1.4"/>
+          <text x="462" y="230" text-anchor="end" font-size="10" fill="${CL['ink-2']}">10°</text>`;
+
+        /* 37 °C danger box */
+        s += `<line x1="488" y1="126" x2="508" y2="126" stroke="${CL.bad}" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <rect x="508" y="102" width="174" height="66" rx="9" fill="${badSoft}" stroke="${CL.bad}" stroke-width="1.4"/>
+          <text x="518" y="121" font-size="11.5" font-weight="800" fill="${CL.bad}">✗ 37 °C (body temp)</text>
+          <text x="518" y="139" font-size="10.8" fill="${CL.ink}">Encourages harmful</text>
+          <text x="518" y="155" font-size="10.8" fill="${CL.ink}">human pathogens!</text>`;
+
+        /* <= 25 °C safe box */
+        s += `<line x1="488" y1="176" x2="508" y2="176" stroke="${CL.good}" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <rect x="508" y="176" width="174" height="68" rx="9" fill="${goodSoft}" stroke="${CL.good}" stroke-width="1.4"/>
+          <text x="518" y="195" font-size="11.5" font-weight="800" fill="${CL.good}">✓ ≤ 25 °C (school lab)</text>
+          <text x="518" y="213" font-size="10.8" fill="${CL.ink}">Safe growth; human</text>
+          <text x="518" y="229" font-size="10.8" fill="${CL.ink}">pathogens grow slowly.</text>
+          <text x="564" y="298" text-anchor="middle" font-size="11" font-weight="700" fill="${CL['ink-2']}">Never open the plate once grown!</text>`;
+      }
+
+      svg.innerHTML = s;
+    };
+
+    seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; draw(); });
+    prev.addEventListener('click', () => { if (cur > 0) { cur--; draw(); } });
+    nextBtn.addEventListener('click', () => { if (cur < AS_STEPS.length - 1) { cur++; draw(); } });
+    onTheme(draw);
+  })();
   const STEPS = ['Wash your hands and wipe the bench with disinfectant.', 'Heat the inoculating loop in a Bunsen flame until it glows red hot.', 'Let the loop cool for a few seconds, without putting it down.', 'Dip the loop into the culture of microbes.', 'Lift the lid of the agar plate just a little and streak the loop across the agar.', 'Tape the lid on with two short strips of tape (do not seal it all round).', 'Label the plate and incubate it upside down at 25 °C.'];
   const box = $('#asBox'); let next = 0, miss = 0;
   const render = () => { next = 0; miss = 0; box.innerHTML = `<div id="asPool" style="display:flex;flex-direction:column;gap:8px">${shuffle(STEPS.map((s, i) => i)).map(i => `<button class="btn" type="button" data-i="${i}" style="text-align:left;justify-content:flex-start">${STEPS[i]}</button>`).join('')}</div><ol id="asList" style="margin:14px 0 0;padding-left:22px"></ol><div class="row" style="margin-top:10px"><span class="fb" id="asFb"></span><button class="btn" type="button" id="asReset">Start again</button></div>`; };

@@ -502,6 +502,19 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro3"></div>
   <div class="card">
+    <h3>Real-life neutralisation: watch the pH shift</h3>
+    <p class="small muted">Choose a real-life problem, then toggle the neutraliser to see how an acid and an alkali or base cancel each other out towards neutral green (pH 7).</p>
+    <div class="row" style="justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="seg" id="evNeutSeg" role="group" aria-label="Choose a real-life neutralisation scene"></div>
+      <div class="row" style="gap:8px;align-items:center">
+        <span class="small" style="font-weight:750">⚗️ Add Neutraliser:</span>
+        <div class="seg" id="evNeutMode" role="group" aria-label="Toggle neutraliser before or after"></div>
+      </div>
+    </div>
+    <svg class="scene" id="evNeutSvg" viewBox="0 0 760 324" role="img" aria-label="Interactive real-life neutralisation diagram with visual scene and live pH 1 to 14 scale bar" style="background:var(--surface-2)"></svg>
+    <div class="info" id="evNeutInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
     <div class="src-cards" id="evCards"></div>
     <div class="info" id="evInfo" style="margin-top:14px"></div>
   </div>
@@ -969,6 +982,333 @@ const tube = (x, y, w, h, col, op = 1) => `<path d="M${x},${y} L${x},${y + h - w
 
 /* ---------- 4. Everyday neutralisation ---------- */
 (() => {
+  const isDark = () => {
+    const t = document.documentElement.getAttribute('data-theme');
+    return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  };
+  const SC = [
+    {
+      id: 'stomach',
+      btn: '💊 Indigestion tablet',
+      title: 'Stomach indigestion',
+      p0: 1.5,
+      p1: 6.8,
+      neutShort: 'antacid tablet',
+      beforeBadge: 'BEFORE · Excess stomach acid',
+      afterBadge: 'AFTER · Calmed by antacid',
+      beforeCap: 'Excess hydrochloric acid irritates the stomach lining',
+      afterCap: 'Antacid cancels excess acid into salt and water',
+      acidPair: 'Hydrochloric acid (stomach)',
+      basePair: 'Magnesium hydroxide (antacid)',
+      prodPair: 'Salt + water (~pH 6.8)',
+      infoBefore: 'Your stomach produces strong <b>hydrochloric acid</b> (around pH 1.5) to digest food and kill germs. Too much acid causes painful indigestion and heartburn. Click <b>After</b> to drop in an alkaline antacid tablet.',
+      infoAfter: 'The <b>antacid tablet</b> contains a weak base/alkali such as <b>magnesium hydroxide</b> or <b>calcium carbonate</b>. It neutralises the excess hydrochloric acid, raising the pH towards neutral green (~pH 6.8) and easing the pain.'
+    },
+    {
+      id: 'soil',
+      btn: '🌱 Liming acidic soil',
+      title: 'Liming acidic soil',
+      p0: 4.5,
+      p1: 6.8,
+      neutShort: 'agricultural lime',
+      beforeBadge: 'BEFORE · Acidic upland soil',
+      afterBadge: 'AFTER · Neutralised with lime',
+      beforeCap: 'Most farm crops grow poorly in acidic soil',
+      afterCap: 'Lime raises soil pH so crops grow strong and healthy',
+      acidPair: 'Acidic soil (pH 4.5)',
+      basePair: 'Agricultural lime (base)',
+      prodPair: 'Neutral soil + water (~pH 6.8)',
+      infoBefore: 'Rainwater and rotting plant matter make much Scottish upland soil <b>acidic</b> (around pH 4.5). Most crops cannot absorb nutrients well in acidic soil. Click <b>After</b> to spread agricultural lime.',
+      infoAfter: 'Farmers spread <b>lime</b> (calcium oxide or crushed limestone, calcium carbonate) across the field. The alkaline lime neutralises soil acids, raising the pH to around <b>6.8</b> so crops thrive.'
+    },
+    {
+      id: 'bee',
+      btn: '🐝 Bee sting',
+      title: 'Bee sting (acidic venom)',
+      p0: 4.5,
+      p1: 7.0,
+      neutShort: 'baking soda paste',
+      beforeBadge: 'BEFORE · Acidic bee sting',
+      afterBadge: 'AFTER · Soothed with baking soda',
+      beforeCap: 'Bee venom is acidic and makes skin sting and swell',
+      afterCap: 'Weak alkali neutralises the acidic venom',
+      acidPair: 'Bee venom (acidic)',
+      basePair: 'Baking soda (weak alkali)',
+      prodPair: 'Neutral salt + water (pH 7.0)',
+      infoBefore: 'A <b>bee sting</b> injects <b>acidic venom</b> (around pH 4.5) under the skin, causing a sharp burning pain. Click <b>After</b> to dab on a weak alkali.',
+      infoAfter: 'Dabbing on <b>baking soda paste</b> (sodium hydrogencarbonate, a weak alkali around pH 9) neutralises the acidic bee venom, bringing the sting site towards <b>neutral pH 7.0</b>. (Always remove a bee stinger carefully first!)'
+    },
+    {
+      id: 'wasp',
+      btn: '🐝 Wasp sting',
+      title: 'Wasp sting (alkaline venom)',
+      p0: 10.0,
+      p1: 7.0,
+      neutShort: 'dilute vinegar',
+      beforeBadge: 'BEFORE · Alkaline wasp sting',
+      afterBadge: 'AFTER · Soothed with vinegar',
+      beforeCap: 'Wasp venom is alkaline — notice the pH starts above 7!',
+      afterCap: 'Weak acid brings alkaline venom down towards pH 7',
+      acidPair: 'Vinegar (ethanoic acid)',
+      basePair: 'Wasp venom (alkaline)',
+      prodPair: 'Neutral salt + water (pH 7.0)',
+      infoBefore: 'Unlike a bee sting, a <b>wasp sting</b> injects <b>alkaline venom</b> (around pH 10.0). Neutralisation works from the alkaline side too! Click <b>After</b> to apply a weak acid.',
+      infoAfter: 'A dab of <b>vinegar</b> (dilute ethanoic acid, pH 3) neutralises the alkaline wasp venom, pulling the pH <b>down from 10.0 to neutral pH 7.0</b>. Notice how acid + alkali cancel out from either side of 7!'
+    }
+  ];
+
+  const svg = $('#evNeutSvg');
+  let sceneIdx = 0, modeIdx = 0, prog = 0, animRaf = 0;
+
+  const phKind = p => p < 6.4 ? 'Acidic' : p > 7.6 ? 'Alkaline' : 'Neutral';
+
+  const drawScene = (sc, p, curPh, dk) => {
+    const liqCol = ui(curPh);
+    const pillBg = dk ? '#26211c' : '#ffffff';
+    const cardSoft = dk ? '#332d26' : '#f7f3ec';
+    let s = '';
+    if (sc.id === 'stomach') {
+      const stomPath = 'M116,66 L116,96 C92,102 74,126 76,158 C78,194 108,214 142,210 C174,206 196,184 196,152 C196,126 178,112 162,114 C150,116 144,106 134,94 L134,66';
+      s += `<defs><clipPath id="evNeutStomClip"><path d="${stomPath} Z"/></clipPath></defs>`;
+      s += `<path d="${stomPath} Z" fill="${dk ? '#3b2c2a' : '#fde8e8'}" stroke="${CL.ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
+      s += `<rect x="70" y="138" width="134" height="80" fill="${liqCol}" fill-opacity="0.88" clip-path="url(#evNeutStomClip)"/>`;
+      s += `<path d="M74,140 Q106,134 136,140 T198,139" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2" clip-path="url(#evNeutStomClip)"/>`;
+      s += `<path d="${stomPath}" fill="none" stroke="${CL.ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (p < 0.5) {
+        s += `<path d="M120,94 q-4,-6 0,-12 q4,-6 0,-12 M129,94 q-4,-6 0,-12 q4,-6 0,-12" fill="none" stroke="${CL.bad}" stroke-width="2.2" stroke-linecap="round"/>`;
+        s += `<text x="108" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">H⁺</text><text x="148" y="186" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">H⁺</text><text x="166" y="164" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">H⁺</text>`;
+        s += `<rect x="208" y="96" width="128" height="50" rx="10" fill="${pillBg}" stroke="${CL.bad}" stroke-width="1.6"/>`;
+        s += `<text x="272" y="117" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.bad}">Hydrochloric acid</text>`;
+        s += `<text x="272" y="134" text-anchor="middle" font-size="10.5" fill="${CL['ink-2']}">Strong acid (pH 1.5)</text>`;
+        s += `<line x1="208" y1="126" x2="184" y2="146" stroke="${CL.bad}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      } else {
+        s += `<g><ellipse cx="125" cy="102" rx="10" ry="6" fill="#ffffff" stroke="${CL.blue}" stroke-width="1.8"/><line x1="118" y1="102" x2="132" y2="102" stroke="${CL.blue}" stroke-width="1.2"/></g>`;
+        s += `<g><ellipse cx="132" cy="128" rx="9" ry="5.5" fill="#ffffff" stroke="${CL.blue}" stroke-width="1.8"/><line x1="126" y1="128" x2="138" y2="128" stroke="${CL.blue}" stroke-width="1.2"/></g>`;
+        s += `<circle cx="116" cy="158" r="3" fill="#fff" opacity="0.8"/><circle cx="144" cy="152" r="4" fill="#fff" opacity="0.75"/><circle cx="162" cy="166" r="2.8" fill="#fff" opacity="0.8"/><circle cx="132" cy="176" r="3.2" fill="#fff" opacity="0.7"/>`;
+        s += `<rect x="208" y="76" width="128" height="52" rx="10" fill="${pillBg}" stroke="${CL.blue}" stroke-width="1.6"/>`;
+        s += `<text x="272" y="96" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.blue}">Antacid tablet</text>`;
+        s += `<text x="272" y="111" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Magnesium hydroxide</text>`;
+        s += `<text x="272" y="123" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">(weak base / alkali)</text>`;
+        s += `<rect x="208" y="140" width="128" height="44" rx="10" fill="${pillBg}" stroke="${CL.good}" stroke-width="1.6"/>`;
+        s += `<text x="272" y="159" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.good}">Calm &amp; neutralised</text>`;
+        s += `<text x="272" y="174" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">Salt + water (~pH 6.8)</text>`;
+      }
+    } else if (sc.id === 'soil') {
+      const sky = dk ? '#1b2b3a' : '#e4f3ff';
+      const soilCol = mix(dk ? '#5c422c' : '#8b6340', dk ? '#4d3b27' : '#6f4e31', p);
+      s += `<defs><clipPath id="evNeutSoilClip"><rect x="30" y="60" width="306" height="158" rx="10"/></clipPath></defs>`;
+      s += `<g clip-path="url(#evNeutSoilClip)">`;
+      s += `<rect x="30" y="60" width="306" height="92" fill="${sky}"/>`;
+      s += `<path d="M30,148 Q110,136 190,146 T336,144 L336,218 L30,218 Z" fill="${soilCol}"/>`;
+      s += `<rect x="30" y="196" width="306" height="22" fill="${liqCol}" fill-opacity="0.9"/>`;
+      s += `<text x="183" y="211" text-anchor="middle" font-size="11" font-weight="800" fill="#181818">Soil water pH ${curPh.toFixed(1)}</text>`;
+      const xs = [82, 146, 210];
+      xs.forEach((x, idx) => {
+        const baseY = 145 + (idx === 1 ? -1 : 1);
+        const h = 24 + p * 34;
+        const droop = (1 - p) * 14;
+        const leafCol = mix('#b89b44', '#2f9e44', p);
+        s += `<path d="M${x},${baseY} Q${x + droop * 0.5},${baseY - h * 0.55} ${x + droop},${baseY - h}" fill="none" stroke="${leafCol}" stroke-width="3.2" stroke-linecap="round"/>`;
+        s += `<ellipse cx="${x - 8 + droop * 0.5}" cy="${baseY - h * 0.55}" rx="${8 + p * 4}" ry="${4 + p * 2}" transform="rotate(${-25 + (1 - p) * 35} ${x - 8 + droop * 0.5} ${baseY - h * 0.55})" fill="${leafCol}"/>`;
+        s += `<ellipse cx="${x + 9 + droop * 0.6}" cy="${baseY - h * 0.72}" rx="${8 + p * 4}" ry="${4 + p * 2}" transform="rotate(${25 + (1 - p) * 20} ${x + 9 + droop * 0.6} ${baseY - h * 0.72})" fill="${leafCol}"/>`;
+        if (p > 0.5) s += `<circle cx="${x + droop}" cy="${baseY - h - 3}" r="4.5" fill="#ffd43b" stroke="${leafCol}" stroke-width="1.2"/>`;
+      });
+      if (p < 0.5) {
+        [62, 118, 178, 248].forEach(x => {
+          s += `<text x="${x}" y="176" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffd8a8">H⁺</text>`;
+        });
+        s += `<rect x="220" y="68" width="110" height="44" rx="9" fill="${pillBg}" stroke="${CL.bad}" stroke-width="1.5"/>`;
+        s += `<text x="275" y="87" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.bad}">Acidic soil</text>`;
+        s += `<text x="275" y="102" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">pH 4.5 (poor growth)</text>`;
+      } else {
+        for (let i = 0; i < 18; i++) {
+          const lx = 44 + i * 16;
+          s += `<circle cx="${lx}" cy="${146 + (i % 3) * 3}" r="2.6" fill="#ffffff" opacity="0.92"/>`;
+        }
+        s += `<rect x="220" y="66" width="108" height="48" rx="9" fill="${pillBg}" stroke="${CL.good}" stroke-width="1.5"/>`;
+        s += `<text x="274" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.good}">Lime spread</text>`;
+        s += `<text x="274" y="98" text-anchor="middle" font-size="9.8" fill="${CL['ink-2']}">CaO / limestone</text>`;
+        s += `<text x="274" y="110" text-anchor="middle" font-size="9.5" fill="${CL['ink-2']}">(neutralises acid)</text>`;
+      }
+      s += `</g><rect x="30" y="60" width="306" height="158" rx="10" fill="none" stroke="${CL.line}" stroke-width="1.6"/>`;
+    } else if (sc.id === 'bee' || sc.id === 'wasp') {
+      const isBee = sc.id === 'bee';
+      const skinTop = dk ? '#7d5642' : '#f3c6a5';
+      const skinDeep = dk ? '#5c3c2d' : '#e2a67f';
+      s += `<defs><clipPath id="evNeutSkinClip"><rect x="30" y="60" width="306" height="158" rx="10"/></clipPath></defs>`;
+      s += `<g clip-path="url(#evNeutSkinClip)">`;
+      s += `<rect x="30" y="60" width="306" height="158" fill="${cardSoft}"/>`;
+      s += `<path d="M30,164 L132,164 Q158,150 184,164 L336,164 L336,218 L30,218 Z" fill="${skinTop}"/>`;
+      s += `<rect x="30" y="186" width="306" height="32" fill="${skinDeep}" opacity="0.55"/>`;
+      s += `<path d="M30,164 L132,164 Q158,150 184,164 L336,164" fill="none" stroke="${CL.ink}" stroke-width="1.8" opacity="0.6"/>`;
+      s += `<text x="58" y="206" font-size="10.5" font-weight="700" fill="${dk ? '#f5dcc9' : '#5e3b25'}">Skin surface</text>`;
+      // Insect illustration on upper left
+      if (isBee) {
+        s += `<g transform="translate(88,108) rotate(14)">`;
+        s += `<ellipse cx="-4" cy="-16" rx="16" ry="8" fill="#dbeeff" fill-opacity="0.82" stroke="${CL.ink}" stroke-width="1.2" transform="rotate(-18 -4 -16)"/>`;
+        s += `<ellipse cx="8" cy="-14" rx="14" ry="7" fill="#dbeeff" fill-opacity="0.72" stroke="${CL.ink}" stroke-width="1.2" transform="rotate(12 8 -14)"/>`;
+        s += `<ellipse cx="0" cy="0" rx="22" ry="14" fill="#fab005" stroke="#222" stroke-width="1.8"/>`;
+        s += `<path d="M-9,-13 L-9,13 M0,-14 L0,14 M9,-12 L9,12" stroke="#222" stroke-width="4"/>`;
+        s += `<circle cx="-22" cy="-2" r="9" fill="#222"/><circle cx="-25" cy="-4" r="2" fill="#fff"/>`;
+        s += `<path d="M-28,-8 Q-34,-16 -38,-14 M-24,-10 Q-28,-18 -31,-17" fill="none" stroke="#222" stroke-width="1.4" stroke-linecap="round"/>`;
+        s += `<polygon points="22,0 32,3 22,5" fill="#222"/>`;
+        s += `</g>`;
+      } else {
+        s += `<g transform="translate(86,108) rotate(14)">`;
+        s += `<ellipse cx="-4" cy="-15" rx="18" ry="6" fill="#e7f5ff" fill-opacity="0.82" stroke="${CL.ink}" stroke-width="1.2" transform="rotate(-14 -4 -15)"/>`;
+        s += `<ellipse cx="10" cy="-12" rx="14" ry="5" fill="#e7f5ff" fill-opacity="0.72" stroke="${CL.ink}" stroke-width="1.2" transform="rotate(10 10 -12)"/>`;
+        s += `<ellipse cx="12" cy="1" rx="18" ry="10" fill="#ffe066" stroke="#222" stroke-width="1.6"/>`;
+        s += `<path d="M3,-8 L3,10 M11,-9 L11,11 M19,-7 L19,9" stroke="#222" stroke-width="3.2"/>`;
+        s += `<ellipse cx="-12" cy="-1" rx="9" ry="7" fill="#222"/>`;
+        s += `<circle cx="-24" cy="-2" r="7.5" fill="#ffe066" stroke="#222" stroke-width="1.5"/><circle cx="-26" cy="-4" r="1.8" fill="#222"/>`;
+        s += `<polygon points="30,1 40,3 30,5" fill="#222"/>`;
+        s += `</g>`;
+      }
+      // Sting site glow + treatment
+      const rawGlow = isBee ? CL.bad : CL.blue;
+      if (p < 0.5) {
+        s += `<circle cx="158" cy="160" r="16" fill="${rawGlow}" opacity="0.22"/>`;
+        s += `<circle cx="158" cy="160" r="7" fill="${rawGlow}" opacity="0.85"/>`;
+        s += `<path d="M144,146 Q158,136 172,146 M136,138 Q158,124 180,138" fill="none" stroke="${rawGlow}" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>`;
+        s += `<rect x="194" y="72" width="134" height="50" rx="10" fill="${pillBg}" stroke="${rawGlow}" stroke-width="1.6"/>`;
+        s += `<text x="261" y="93" text-anchor="middle" font-size="11.5" font-weight="800" fill="${rawGlow}">${isBee ? 'Acidic bee venom' : 'Alkaline wasp venom'}</text>`;
+        s += `<text x="261" y="110" text-anchor="middle" font-size="10.2" fill="${CL['ink-2']}">${isBee ? 'Acidic (pH 4.5)' : 'Alkaline (pH 10.0)'}</text>`;
+      } else {
+        s += `<circle cx="158" cy="160" r="22" fill="${CL.good}" opacity="0.2"/>`;
+        if (isBee) {
+          s += `<path d="M138,162 Q158,140 178,162 Z" fill="#ffffff" stroke="${CL.blue}" stroke-width="1.6"/>`;
+          s += `<text x="158" y="157" text-anchor="middle" font-size="8.5" font-weight="800" fill="${CL.blue}">paste</text>`;
+        } else {
+          s += `<ellipse cx="158" cy="158" rx="18" ry="6" fill="#ffd8a8" stroke="${CL.accent}" stroke-width="1.4" opacity="0.9"/>`;
+          s += `<circle cx="158" cy="136" r="4" fill="#f59f00"/><circle cx="158" cy="147" r="3" fill="#f59f00"/>`;
+        }
+        s += `<rect x="194" y="70" width="134" height="56" rx="10" fill="${pillBg}" stroke="${CL.good}" stroke-width="1.6"/>`;
+        s += `<text x="261" y="89" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.good}">${isBee ? 'Baking soda paste' : 'Dilute vinegar'}</text>`;
+        s += `<text x="261" y="104" text-anchor="middle" font-size="10" fill="${CL['ink-2']}">${isBee ? 'Weak alkali (pH 9)' : 'Weak acid (pH 3)'}</text>`;
+        s += `<text x="261" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="${CL.good}">Neutralises → pH 7.0</text>`;
+      }
+      s += `</g><rect x="30" y="60" width="306" height="158" rx="10" fill="none" stroke="${CL.line}" stroke-width="1.6"/>`;
+    }
+    return s;
+  };
+
+  const draw = () => {
+    const sc = SC[sceneIdx];
+    const dk = isDark();
+    const curPh = sc.p0 + (sc.p1 - sc.p0) * prog;
+    const isAfter = prog >= 0.5;
+    const badgeCol = isAfter ? CL.good : (sc.p0 < 7 ? CL.bad : CL.blue);
+    const badgeSoft = isAfter ? (dk ? '#163222' : '#e6f6e9') : (sc.p0 < 7 ? (dk ? '#3a1a1a' : '#fdeaea') : (dk ? '#162a3d' : '#e3f0fb'));
+    const phX = p => 387 + (clamp(p, 1, 14) - 1) * 24 + 12;
+    const px = phX(curPh), bx = phX(sc.p0);
+    const pillCx = clamp(px, 424, 686);
+
+    let h = '';
+    // Left visual scene panel
+    h += `<rect x="16" y="14" width="334" height="244" rx="14" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.4"/>`;
+    h += `<rect x="44" y="24" width="278" height="26" rx="13" fill="${badgeSoft}" stroke="${badgeCol}" stroke-width="1.3"/>`;
+    h += `<text x="183" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="${badgeCol}">${isAfter ? sc.afterBadge : sc.beforeBadge}</text>`;
+    h += drawScene(sc, prog, curPh, dk);
+    h += `<text x="183" y="242" text-anchor="middle" font-size="11" font-weight="600" fill="${CL['ink-2']}">${isAfter ? sc.afterCap : sc.beforeCap}</text>`;
+
+    // Right pH 1-14 live scale bar panel
+    h += `<rect x="366" y="14" width="378" height="244" rx="14" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.4"/>`;
+    h += `<text x="555" y="37" text-anchor="middle" font-size="13" font-weight="800" fill="${CL.ink}">Live pH 1–14 Scale</text>`;
+    h += `<rect x="445" y="45" width="220" height="26" rx="13" fill="${CL['surface-2']}" stroke="${ui(curPh)}" stroke-width="2"/>`;
+    h += `<circle cx="463" cy="58" r="6" fill="${ui(curPh)}" stroke="${CL.ink}" stroke-width="1"/>`;
+    h += `<text x="562" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.ink}">pH ${curPh.toFixed(1)} · ${phKind(curPh)}</text>`;
+
+    // Full-colour pH 1-14 bar
+    h += `<defs><clipPath id="evNeutBarClip"><rect x="387" y="134" width="336" height="36" rx="7"/></clipPath></defs>`;
+    h += `<g clip-path="url(#evNeutBarClip)">`;
+    for (let k = 1; k <= 14; k++) {
+      h += `<rect x="${387 + (k - 1) * 24}" y="134" width="24.5" height="36" fill="${ui(k)}"/>`;
+    }
+    h += `</g>`;
+    h += `<rect x="387" y="134" width="336" height="36" rx="7" fill="none" stroke="${CL.line}" stroke-width="1.4"/>`;
+    // Highlight pH 7 neutral cell
+    h += `<rect x="${387 + 6 * 24}" y="131" width="24" height="42" rx="4" fill="none" stroke="${CL.good}" stroke-width="2.4"/>`;
+    // Numbers 1..14
+    for (let k = 1; k <= 14; k++) {
+      const cx = phX(k);
+      h += `<text x="${cx}" y="186" text-anchor="middle" font-size="11" font-weight="${k === 7 ? '800' : '600'}" fill="${k === 7 ? CL.good : CL['ink-2']}">${k}</text>`;
+    }
+    // Zone labels
+    h += `<text x="387" y="206" text-anchor="start" font-size="11" font-weight="700" fill="${CL.bad}">◀ Acidic</text>`;
+    h += `<text x="${phX(7)}" y="206" text-anchor="middle" font-size="11" font-weight="800" fill="${CL.good}">Neutral (7)</text>`;
+    h += `<text x="723" y="206" text-anchor="end" font-size="11" font-weight="700" fill="${CL.blue}">Alkaline ▶</text>`;
+
+    // Shift trail from Before pH to current pH inside bar
+    if (Math.abs(px - bx) > 10) {
+      h += `<line x1="${bx}" y1="134" x2="${bx}" y2="170" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 2" opacity="0.9"/>`;
+      h += `<circle cx="${bx}" cy="152" r="4.5" fill="none" stroke="#ffffff" stroke-width="2.2"/>`;
+      const dir = px > bx ? 1 : -1;
+      const ax2 = px - dir * 10;
+      if (Math.abs(ax2 - bx) > 8) {
+        h += `<line x1="${bx + dir * 6}" y1="152" x2="${ax2}" y2="152" stroke="#181818" stroke-width="5" stroke-linecap="round" opacity="0.45"/>`;
+        h += `<line x1="${bx + dir * 6}" y1="152" x2="${ax2}" y2="152" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>`;
+      }
+    }
+
+    // Bold sliding pointer
+    h += `<rect x="${pillCx - 38}" y="82" width="76" height="24" rx="12" fill="${CL.ink}"/>`;
+    h += `<text x="${pillCx}" y="98" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.surface}">pH ${curPh.toFixed(1)}</text>`;
+    h += `<line x1="${px}" y1="106" x2="${px}" y2="122" stroke="${CL.ink}" stroke-width="2.6"/>`;
+    h += `<polygon points="${px},131 ${px - 7},119 ${px + 7},119" fill="${CL.ink}"/>`;
+    h += `<circle cx="${px}" cy="152" r="7.5" fill="#ffffff" stroke="${CL.ink}" stroke-width="3"/>`;
+
+    // Directional shift caption
+    const shiftText = isAfter
+      ? `Shifted: pH ${sc.p0.toFixed(1)} → pH ${sc.p1.toFixed(1)} (towards neutral green!)`
+      : `Before: pH ${sc.p0.toFixed(1)} — select "After" to add ${sc.neutShort}`;
+    h += `<text x="555" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="${isAfter ? CL.good : CL['ink-2']}">${shiftText}</text>`;
+
+    // Bottom full-width Acid + Alkali/Base pair banner
+    h += `<rect x="16" y="268" width="728" height="44" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.4"/>`;
+    h += `<text x="380" y="284" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="0.08em" fill="${CL['ink-2']}">ACID + ALKALI / BASE PAIR</text>`;
+    h += `<text x="380" y="303" text-anchor="middle" font-size="12.5" font-weight="800"><tspan fill="${CL.bad}">${sc.acidPair}</tspan><tspan fill="${CL['ink-2']}">  +  </tspan><tspan fill="${CL.blue}">${sc.basePair}</tspan><tspan fill="${CL['ink-2']}">  →  </tspan><tspan fill="${CL.good}">${sc.prodPair}</tspan></text>`;
+
+    svg.innerHTML = h;
+    $('#evNeutInfo').innerHTML = `<h3>${sc.btn} — ${isAfter ? 'After adding neutraliser' : 'Before neutralisation'}</h3><p style="margin:0">${isAfter ? sc.infoAfter : sc.infoBefore}</p>`;
+  };
+
+  const animateTo = target => {
+    cancelAnimationFrame(animRaf);
+    if (reduceMotion.matches) { prog = target; draw(); return; }
+    const start = prog, t0 = performance.now(), dur = 420;
+    const step = now => {
+      const k = clamp((now - t0) / dur, 0, 1);
+      const ease = 1 - Math.pow(1 - k, 3);
+      prog = start + (target - start) * ease;
+      draw();
+      if (k < 1) animRaf = requestAnimationFrame(step);
+    };
+    animRaf = requestAnimationFrame(step);
+  };
+
+  const setModeUI = idx => {
+    modeIdx = idx;
+    $$('#evNeutMode button').forEach((b, i) => b.classList.toggle('on', i === modeIdx));
+  };
+
+  $('#evNeutMode').innerHTML = ['Before', 'After'].map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join('');
+  $('#evNeutMode').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    setModeUI(+b.dataset.i);
+    animateTo(modeIdx);
+  });
+  setModeUI(0);
+
+  segOpts('#evNeutSeg', SC.map(s => s.btn), 0, () => {
+    const btns = $$('#evNeutSeg button');
+    sceneIdx = btns.findIndex(b => b.classList.contains('on'));
+    setModeUI(0);
+    cancelAnimationFrame(animRaf);
+    prog = 0;
+    draw();
+  });
+  onTheme(draw);
+
   cards('#evCards', '#evInfo', [
     { e: '💊', n: 'Indigestion', p: 'Too much hydrochloric acid in the stomach causes indigestion and heartburn.', f: '<b>Antacid tablets</b> contain bases such as calcium carbonate or magnesium hydroxide, which neutralise the extra acid.' },
     { e: '🦷', n: 'Tooth decay', p: 'Bacteria on your teeth feed on sugar and make acids, which dissolve tooth enamel.', f: '<b>Toothpaste</b> is slightly alkaline and helps neutralise the acid. Brushing also removes the bacteria. Cutting down on sugary drinks helps most of all.' },

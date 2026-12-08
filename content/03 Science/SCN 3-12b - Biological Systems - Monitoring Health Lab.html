@@ -450,6 +450,13 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro1"></div>
   <div class="card">
+    <h3>How medical monitoring devices work</h3>
+    <p class="small muted">Choose a monitoring device to see what it detects and how it turns a body signal into a reading.</p>
+    <div class="seg" id="htDevSeg" role="group" aria-label="Medical monitoring device" style="margin-top:8px"></div>
+    <svg class="scene" id="htDevSvg" viewBox="0 0 700 340" role="img" aria-label="Interactive visualiser of medical monitoring devices" style="background:var(--surface-2);margin-top:12px"></svg>
+    <div class="info" id="htDevInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
     <div class="src-cards" id="tcCards"></div>
     <div class="info" id="tcInfo" style="margin-top:14px"></div>
   </div>
@@ -894,6 +901,336 @@ const ecgY = f => f < .08 ? 0 : f < .14 ? -Math.sin((f - .08) / .06 * Math.PI) *
 
 /* ---------- 2. Health technology ---------- */
 (() => {
+  const HT_DEVS = [
+    {
+      btn: '📈 ECG Monitor',
+      title: 'ECG Monitor — Electrical Activity of the Heart',
+      info: `<h3>📈 Electrocardiogram (ECG)</h3><p style="margin:0">Sticky <b>electrodes</b> placed on the skin detect tiny electrical impulses travelling through the heart muscle with every beat. On the trace, the small <b>P wave</b> shows the top chambers (atria) contracting, the sharp <b>QRS spike</b> shows the powerful lower chambers (ventricles) pumping blood out, and the <b>T wave</b> shows the heart resetting ready for the next beat.</p>`
+    },
+    {
+      btn: '🔴 Pulse Oximeter',
+      title: 'Pulse Oximeter — Blood Oxygen & Pulse Rate',
+      info: `<h3>🔴 Pulse oximeter</h3><p style="margin:0">A hinged clip shines <b>red</b> and <b>infrared</b> light straight through a fingertip to a <b>photodetector</b> on the other side. Oxygen-rich blood absorbs these two wavelengths differently from low-oxygen blood, letting the device calculate oxygen saturation (<b>SpO₂</b>, normally <b>95–100%</b>) and pulse rate (<b>bpm</b>) painlessly in seconds.</p>`
+    },
+    {
+      btn: '🩺 Stethoscope',
+      title: 'Stethoscope — Listening to Heart & Lung Sounds',
+      info: `<h3>🩺 Stethoscope</h3><p style="margin:0">When pressed against the chest, the thin <b>diaphragm</b> vibrates in response to internal sounds and channels acoustic waves through hollow tubing to the doctor's ears. A healthy heart makes a steady <b>"lub-dub"</b> as its valves snap shut, while healthy lungs sound smooth and clear without wheezes or crackles.</p>`
+    },
+    {
+      btn: '🌡️ Infrared Thermometer',
+      title: 'Infrared Thermometer — Non-Contact Fever Check',
+      info: `<h3>🌡️ Infrared thermometer</h3><p style="margin:0">Every warm object gives off invisible <b>infrared (IR)</b> heat radiation — the warmer the skin, the stronger the infrared signal. A non-contact forehead (or ear) thermometer focuses these IR rays onto a sensor to give a fast, hygienic temperature check: normal body temperature is about <b>37 °C</b>, and <b>38 °C or above</b> is a fever.</p>`
+    }
+  ];
+  let htCur = 0;
+  const htSeg = $('#htDevSeg'), htSvg = $('#htDevSvg'), htInfo = $('#htDevInfo');
+  if (htSeg && htSvg && htInfo) {
+    htSeg.innerHTML = HT_DEVS.map((d, i) => `<button type="button" data-i="${i}">${d.btn}</button>`).join('');
+    const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+
+    const drawHt = () => {
+      $$('#htDevSeg button').forEach((b, i) => b.classList.toggle('on', i === htCur));
+      const dark = isDark();
+      const ink = CL.ink || (dark ? '#f2ede5' : '#1f1c18');
+      const ink2 = CL['ink-2'] || (dark ? '#b5ab9d' : '#5d564d');
+      const surf = CL.surface || (dark ? '#1f1c18' : '#ffffff');
+      const line = CL.line || (dark ? '#3b352d' : '#e3dacd');
+      const acc = CL.accent || (dark ? '#a9e34b' : '#5c940d');
+      const good = CL.good || (dark ? '#69db7c' : '#2b8a3e');
+      const bad = CL.bad || (dark ? '#ff8787' : '#c92a2a');
+      const blue = CL.blue || (dark ? '#74b9f0' : '#1864ab');
+      const warn = cssv('--warn') || (dark ? '#fbbf24' : '#d97706');
+
+      const d = HT_DEVS[htCur];
+      let s = `<text x="350" y="26" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">${d.title}</text>`;
+
+      if (htCur === 0) {
+        // 0: ECG Monitor
+        const torsoFill = dark ? '#2d2924' : '#efe7dc';
+        const torsoStr = dark ? '#6e6459' : '#b8aa98';
+        const bezelFill = dark ? '#262420' : '#dce3e0';
+        const bezelStr = dark ? '#4c4840' : '#9aa8a1';
+
+        // Left: Chest + Heart + Electrodes
+        s += `<text x="118" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink2}">Electrical impulses</text>`;
+        s += `<path d="M 88,68 C 72,72 52,84 48,108 L 44,242 C 44,250 52,254 62,254 L 174,254 C 184,254 192,250 192,242 L 188,108 C 184,84 164,72 148,68 L 138,62 L 98,62 Z" fill="${torsoFill}" stroke="${torsoStr}" stroke-width="2"/>`;
+        // Heart inside chest
+        s += `<path d="${heartPath(122, 154, 1.2)}" fill="${dark ? '#9c2424' : '#f06565'}" stroke="${bad}" stroke-width="2.2"/>`;
+        // Electrical conduction pathway inside heart (SA node -> AV node -> ventricles)
+        s += `<circle cx="109" cy="136" r="4.5" fill="#ffd43b" stroke="#5c3c00" stroke-width="1"/>`;
+        s += `<path d="M 111,139 Q 120,147 122,155 L 122,174 M 122,168 L 111,160 M 122,168 L 133,160" fill="none" stroke="#ffd43b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+        // Sticky electrode pads + lead wires to monitor
+        const pads = [[74, 108, 'RA', '#e03131'], [162, 108, 'LA', '#fab005'], [156, 214, 'LL', '#2f9e44']];
+        s += `<path d="M 74,108 C 74,174 140,186 232,186" fill="none" stroke="#e03131" stroke-width="2" opacity=".75"/>`;
+        s += `<path d="M 162,108 C 186,138 192,180 232,186" fill="none" stroke="#fab005" stroke-width="2" opacity=".8"/>`;
+        s += `<path d="M 156,214 C 188,214 202,190 232,186" fill="none" stroke="#2f9e44" stroke-width="2" opacity=".8"/>`;
+        pads.forEach(([x, y, lb, c]) => {
+          s += `<circle cx="${x}" cy="${y}" r="11" fill="${surf}" stroke="${c}" stroke-width="2.2"/>`;
+          s += `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="${ink}">${lb}</text>`;
+        });
+        s += `<text x="118" y="274" text-anchor="middle" font-size="11" font-weight="700" fill="${ink2}">Sticky electrode pads on skin</text>`;
+
+        // Right: ECG Monitor Bezel & Dark Grid Screen
+        s += `<rect x="232" y="46" width="444" height="236" rx="14" fill="${bezelFill}" stroke="${bezelStr}" stroke-width="2"/>`;
+        s += `<rect x="246" y="58" width="416" height="186" rx="8" fill="#0d1b14" stroke="#234232" stroke-width="1.5"/>`;
+
+        // Fine & major ECG grid inside screen
+        for (let gx = 262; gx < 660; gx += 16) {
+          s += `<line x1="${gx}" y1="60" x2="${gx}" y2="242" stroke="${(gx - 246) % 48 === 0 ? '#1f4734' : '#153023'}" stroke-width="${(gx - 246) % 48 === 0 ? 1.1 : 0.7}"/>`;
+        }
+        for (let gy = 74; gy < 242; gy += 16) {
+          s += `<line x1="248" y1="${gy}" x2="660" y2="${gy}" stroke="${(gy - 58) % 48 === 0 ? '#1f4734' : '#153023'}" stroke-width="${(gy - 58) % 48 === 0 ? 1.1 : 0.7}"/>`;
+        }
+
+        // Screen HUD header
+        s += `<text x="258" y="76" font-size="10.5" font-weight="700" fill="#8ce99a">LEAD II · ECG TRACE</text>`;
+        s += `<text x="650" y="76" text-anchor="end" font-size="11.5" font-weight="800" fill="#69db7c">♥ 72 bpm · Regular</text>`;
+
+        // Crisp 2-beat P-QRS-T waveform
+        const wave = 'M 252,184 L 302,184 Q 316,162 330,184 L 348,184 L 355,198 L 368,108 L 380,208 L 388,184 L 412,184 Q 434,152 456,184 L 496,184 Q 510,162 524,184 L 542,184 L 549,198 L 562,108 L 574,208 L 582,184 L 606,184 Q 628,152 650,184 L 656,184';
+        s += `<path d="${wave}" fill="none" stroke="#69db7c" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round" opacity=".2"/>`;
+        s += `<path d="${wave}" fill="none" stroke="#69db7c" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+        s += `<circle cx="654" cy="184" r="4" fill="#d8f5a2"/>`;
+
+        // P, Q, R, S, T labels cleanly placed on first cycle
+        s += `<text x="316" y="156" text-anchor="middle" font-size="12" font-weight="800" fill="#ffd43b">P</text>`;
+        s += `<text x="352" y="216" text-anchor="middle" font-size="12" font-weight="800" fill="#74c0fc">Q</text>`;
+        s += `<text x="368" y="99" text-anchor="middle" font-size="12" font-weight="800" fill="#ff8787">R</text>`;
+        s += `<text x="383" y="226" text-anchor="middle" font-size="12" font-weight="800" fill="#74c0fc">S</text>`;
+        s += `<text x="434" y="148" text-anchor="middle" font-size="12" font-weight="800" fill="#b197fc">T</text>`;
+
+        // Bracket showing 1 full heartbeat between R spikes
+        s += `<line x1="368" y1="234" x2="562" y2="234" stroke="#8ce99a" stroke-width="1.2" opacity=".7"/>`;
+        s += `<line x1="368" y1="229" x2="368" y2="238" stroke="#8ce99a" stroke-width="1.2" opacity=".7"/>`;
+        s += `<line x1="562" y1="229" x2="562" y2="238" stroke="#8ce99a" stroke-width="1.2" opacity=".7"/>`;
+        s += `<text x="465" y="230" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8ce99a">1 heartbeat (≈ 0.83 s)</text>`;
+
+        // Key along monitor bottom bezel
+        s += `<text x="316" y="267" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">P = atria contract</text>`;
+        s += `<text x="458" y="267" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">QRS = ventricles pump</text>`;
+        s += `<text x="596" y="267" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">T = heart resets</text>`;
+
+        // Bottom summary bar
+        s += `<rect x="24" y="296" width="652" height="32" rx="9" fill="${surf}" stroke="${line}" stroke-width="1.2"/>`;
+        s += `<text x="350" y="316" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">Electrodes detect electrical heart impulses — a steady P–QRS–T trace shows a regular rhythm.</text>`;
+      } else if (htCur === 1) {
+        // 1: Pulse Oximeter
+        const clipFill = dark ? '#32373d' : '#dee4ea';
+        const clipStr = dark ? '#6c757d' : '#7b8794';
+        const skinFill = dark ? '#7d5642' : '#f3c6a8';
+        const skinStr = dark ? '#b88a72' : '#b57b59';
+        const nailFill = dark ? '#a67b68' : '#fde2d2';
+        const pillBg = dark ? '#1f1c18' : '#ffffff';
+
+        // Top LED emitter label + pointer
+        s += `<text x="238" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">Red &amp; Infrared LEDs</text>`;
+        s += arrow(238, 62, 238, 98, 2.2, ink2, 0.85);
+
+        // Clip hinge on right
+        s += `<rect x="372" y="106" width="30" height="114" rx="10" fill="${dark ? '#25292e' : '#ced6de'}" stroke="${clipStr}" stroke-width="2"/>`;
+        s += `<circle cx="387" cy="163" r="8" fill="${surf}" stroke="${clipStr}" stroke-width="2"/>`;
+
+        // Upper & lower clip jaws
+        s += `<rect x="114" y="74" width="268" height="44" rx="16" fill="${clipFill}" stroke="${clipStr}" stroke-width="2.2"/>`;
+        s += `<rect x="114" y="210" width="268" height="42" rx="14" fill="${clipFill}" stroke="${clipStr}" stroke-width="2.2"/>`;
+
+        // Finger entering from left
+        s += `<path d="M 32,122 L 294,122 C 328,122 346,140 346,164 C 346,188 328,206 294,206 L 32,206 Z" fill="${skinFill}" stroke="${skinStr}" stroke-width="2.2"/>`;
+        // Fingernail
+        s += `<path d="M 288,124 L 322,124 C 334,124 340,132 340,138 L 288,138 Z" fill="${nailFill}" stroke="${skinStr}" stroke-width="1.3"/>`;
+        // Oxygenated blood capillary bed running through finger
+        s += `<rect x="36" y="154" width="286" height="24" rx="12" fill="${dark ? '#5c1919' : '#ffc9c9'}" stroke="${bad}" stroke-width="1.5"/>`;
+        [86, 134, 182, 238, 286].forEach(bx => {
+          s += `<ellipse cx="${bx}" cy="166" rx="10" ry="5.5" fill="#e03131" stroke="#a61e1e" stroke-width="1"/>`;
+        });
+        s += `<text x="64" y="144" text-anchor="middle" font-size="11.5" font-weight="800" fill="${dark ? '#fff0e6' : '#4a2c1d'}">Finger</text>`;
+
+        // Pointer to blood vessels
+        s += `<line x1="76" y1="234" x2="128" y2="180" stroke="${bad}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+        s += `<text x="72" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="${bad}">Blood vessels</text>`;
+
+        // LED emitter block (upper jaw) & Photodetector block (lower jaw)
+        s += `<rect x="206" y="102" width="64" height="16" rx="5" fill="${dark ? '#495057' : '#343a40'}" stroke="${ink2}" stroke-width="1.2"/>`;
+        s += `<circle cx="222" cy="110" r="4.5" fill="#ff4d4f"/>`;
+        s += `<circle cx="254" cy="110" r="4.5" fill="#cc5de8"/>`;
+
+        s += `<rect x="206" y="210" width="64" height="16" rx="5" fill="${dark ? '#1864ab' : '#1c7ed6'}" stroke="${blue}" stroke-width="1.4"/>`;
+
+        // Red & Infrared light rays passing straight through finger & blood to photodetector
+        s += arrow(222, 118, 222, 208, 3.6, '#ff4d4f', 0.92);
+        s += `<line x1="254" y1="118" x2="254" y2="198" stroke="#cc5de8" stroke-width="3.6" stroke-dasharray="7 4" opacity=".95"/>`;
+        s += `<polygon points="254,208 247,196 261,196" fill="#cc5de8"/>`;
+
+        // Crisp pill tags for Red & IR rays
+        s += `<rect x="164" y="135" width="44" height="20" rx="8" fill="${pillBg}" stroke="#ff4d4f" stroke-width="1.5"/>`;
+        s += `<text x="186" y="149" text-anchor="middle" font-size="10.5" font-weight="800" fill="#e03131">Red</text>`;
+        s += `<rect x="268" y="135" width="38" height="20" rx="8" fill="${pillBg}" stroke="#cc5de8" stroke-width="1.5"/>`;
+        s += `<text x="287" y="149" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9c36b5">IR</text>`;
+
+        // Bottom photodetector label
+        s += `<line x1="238" y1="226" x2="238" y2="262" stroke="${blue}" stroke-width="1.8"/>`;
+        s += `<text x="238" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="${blue}">Photodetector measures light received</text>`;
+
+        // Signal cable to OLED readout
+        s += `<path d="M 402,164 L 460,164" fill="none" stroke="${clipStr}" stroke-width="4" stroke-linecap="round"/>`;
+
+        // Right: Dark OLED Oximeter Display
+        s += `<rect x="460" y="58" width="214" height="212" rx="16" fill="#101820" stroke="${clipStr}" stroke-width="2.5"/>`;
+        s += `<text x="567" y="80" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1" fill="#868e96">OXIMETER DISPLAY</text>`;
+        s += `<text x="540" y="134" text-anchor="middle" font-size="38" font-weight="800" fill="#3bc9db">98%</text>`;
+        s += `<text x="614" y="126" text-anchor="middle" font-size="14" font-weight="800" fill="#99e9f2">SpO₂</text>`;
+        s += `<text x="567" y="154" text-anchor="middle" font-size="10.5" fill="#adb5bd">Blood oxygen (normal 95–100%)</text>`;
+        s += `<line x1="482" y1="168" x2="652" y2="168" stroke="#2c3540" stroke-width="1.2"/>`;
+        s += `<text x="540" y="210" text-anchor="middle" font-size="34" font-weight="800" fill="#69db7c">♥ 72</text>`;
+        s += `<text x="614" y="206" text-anchor="middle" font-size="14" font-weight="800" fill="#b2f2bb">bpm</text>`;
+        // Plethysmograph pulse wave
+        s += `<path d="M 484,248 Q 496,248 504,228 Q 512,248 522,242 Q 530,248 544,248 Q 556,248 564,228 Q 572,248 582,242 Q 590,248 604,248 Q 616,248 624,228 Q 632,248 648,248" fill="none" stroke="#69db7c" stroke-width="2.2" stroke-linecap="round"/>`;
+
+        s += `<rect x="24" y="296" width="652" height="32" rx="9" fill="${surf}" stroke="${line}" stroke-width="1.2"/>`;
+        s += `<text x="350" y="316" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">Oxygen-rich blood absorbs red &amp; IR light differently from low-oxygen blood, giving SpO₂ &amp; pulse.</text>`;
+      } else if (htCur === 2) {
+        // 2: Stethoscope
+        const torsoFill = dark ? '#2d2924' : '#efe7dc';
+        const torsoStr = dark ? '#6e6459' : '#b8aa98';
+        const lungFill = dark ? '#4a2834' : '#fcc2d7';
+        const lungStr = dark ? '#c27a96' : '#d6336c';
+        const tubeCol = dark ? '#74b9f0' : '#1864ab';
+        const metalCol = dark ? '#adb5bd' : '#495057';
+
+        // Left: Chest with lungs and heart
+        s += `<text x="98" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink2}">Lungs</text>`;
+        s += `<text x="164" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink2}">Heart</text>`;
+        s += `<path d="M 96,68 C 72,72 48,88 44,116 L 40,248 C 40,258 48,262 60,262 L 246,262 C 258,262 266,258 266,248 L 262,116 C 258,88 234,72 210,68 Z" fill="${torsoFill}" stroke="${torsoStr}" stroke-width="2"/>`;
+
+        // Trachea & bronchi
+        s += `<path d="M 153,70 L 153,118 M 153,112 L 114,136 M 153,112 L 194,136" fill="none" stroke="${ink2}" stroke-width="5" stroke-linecap="round"/>`;
+        // Left & right lungs
+        s += `<path d="M 140,104 C 102,98 68,124 64,174 C 62,212 78,232 108,228 C 128,224 140,210 140,194 Z" fill="${lungFill}" stroke="${lungStr}" stroke-width="1.8" opacity=".88"/>`;
+        s += `<path d="M 166,104 C 204,98 238,124 242,174 C 244,212 228,232 198,228 C 178,224 166,210 166,194 Z" fill="${lungFill}" stroke="${lungStr}" stroke-width="1.8" opacity=".88"/>`;
+        // Subtle airways inside lungs
+        s += `<path d="M 118,134 L 96,154 M 114,142 L 106,174 M 192,134 L 214,154 M 196,142 L 204,174" fill="none" stroke="${lungStr}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`;
+
+        // Heart with valves
+        s += `<path d="${heartPath(162, 168, 1.05)}" fill="${dark ? '#9c2424' : '#fa5252'}" stroke="${bad}" stroke-width="2"/>`;
+        s += `<circle cx="155" cy="162" r="3" fill="#fff"/><circle cx="169" cy="162" r="3" fill="#fff"/>`;
+
+        // Acoustic sound wave arcs radiating toward chest piece
+        [18, 30, 42].forEach((r, idx) => {
+          s += `<path d="M ${186 + idx * 8},${168 - r * 0.55} A ${r},${r} 0 0,1 ${186 + idx * 8},${168 + r * 0.55}" fill="none" stroke="${acc}" stroke-width="2.4" stroke-linecap="round" opacity="${(0.95 - idx * 0.22).toFixed(2)}"/>`;
+        });
+
+        // Chest piece diaphragm positioned on chest
+        s += `<circle cx="232" cy="172" r="24" fill="${surf}" stroke="${metalCol}" stroke-width="5"/>`;
+        s += `<circle cx="232" cy="172" r="15" fill="${dark ? '#2b3035' : '#e9ecef'}" stroke="${acc}" stroke-width="2" stroke-dasharray="4 3"/>`;
+        s += `<text x="232" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="${ink2}">Chest piece (diaphragm)</text>`;
+
+        // Hollow flexible tubing + travelling sound pulses
+        s += `<path d="M 256,172 C 308,172 332,146 394,146" fill="none" stroke="${tubeCol}" stroke-width="9" stroke-linecap="round"/>`;
+        s += `<path d="M 268,172 C 312,172 334,146 388,146" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="8 8" opacity=".75"/>`;
+        s += `<text x="334" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="${tubeCol}">Acoustic waves</text>`;
+        s += `<text x="334" y="212" text-anchor="middle" font-size="10.5" fill="${ink2}">travel along tube</text>`;
+
+        // Binaural metal fork + earpieces
+        s += `<path d="M 392,146 C 420,146 436,102 468,100" fill="none" stroke="${metalCol}" stroke-width="5" stroke-linecap="round"/>`;
+        s += `<path d="M 392,146 C 420,146 436,190 468,192" fill="none" stroke="${metalCol}" stroke-width="5" stroke-linecap="round"/>`;
+        s += `<ellipse cx="474" cy="100" rx="8" ry="6" fill="${ink}" stroke="${metalCol}" stroke-width="1.5"/>`;
+        s += `<ellipse cx="474" cy="192" rx="8" ry="6" fill="${ink}" stroke="${metalCol}" stroke-width="1.5"/>`;
+        s += `<text x="458" y="80" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">Earpieces</text>`;
+
+        // Right: Two acoustic sound-wave panels (Heart + Lungs)
+        s += `<rect x="504" y="56" width="172" height="100" rx="12" fill="${surf}" stroke="${line}" stroke-width="1.5"/>`;
+        s += `<text x="590" y="76" text-anchor="middle" font-size="11.5" font-weight="800" fill="${bad}">♥ Heart: "lub-dub"</text>`;
+        s += `<path d="M 518,116 L 534,116 L 540,94 L 546,134 L 552,102 L 558,116 L 574,116 L 580,102 L 586,128 L 592,116 L 616,116 L 622,94 L 628,134 L 634,102 L 640,116 L 662,116" fill="none" stroke="${bad}" stroke-width="2.2" stroke-linejoin="round"/>`;
+        s += `<text x="546" y="146" text-anchor="middle" font-size="10" font-weight="700" fill="${ink2}">lub</text>`;
+        s += `<text x="583" y="146" text-anchor="middle" font-size="10" font-weight="700" fill="${ink2}">dub</text>`;
+        s += `<text x="630" y="146" text-anchor="middle" font-size="10" fill="${ink2}">valves shut</text>`;
+
+        s += `<rect x="504" y="168" width="172" height="100" rx="12" fill="${surf}" stroke="${line}" stroke-width="1.5"/>`;
+        s += `<text x="590" y="188" text-anchor="middle" font-size="11.5" font-weight="800" fill="${good}">🫁 Lungs: airflow</text>`;
+        s += `<path d="M 518,224 Q 536,204 554,224 T 590,224 T 626,224 T 662,224" fill="none" stroke="${good}" stroke-width="2.4" stroke-linecap="round"/>`;
+        s += `<text x="590" y="254" text-anchor="middle" font-size="10.5" fill="${ink2}">Clear breathing sounds</text>`;
+
+        s += `<rect x="24" y="296" width="652" height="32" rx="9" fill="${surf}" stroke="${line}" stroke-width="1.2"/>`;
+        s += `<text x="350" y="316" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">The diaphragm vibrates with heart valves ("lub-dub") and lung airflow, sending sound to the ears.</text>`;
+      } else {
+        // 3: Infrared Thermometer
+        const headFill = dark ? '#3c3128' : '#f3d5bf';
+        const headStr = dark ? '#9c8372' : '#a87d60';
+        const bodyFill = dark ? '#32373d' : '#f1f3f5';
+        const bodyStr = dark ? '#868e96' : '#6c757d';
+        const pillBg = dark ? '#1f1c18' : '#ffffff';
+
+        // Left: Person's head side profile facing right
+        s += `<text x="128" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">Forehead skin</text>`;
+        s += `<path d="M 78,256 L 78,224 C 60,204 56,164 62,130 C 68,88 104,70 144,72 C 178,74 198,94 202,126 L 204,154 L 216,178 L 204,186 L 206,200 L 198,208 L 200,222 C 194,234 176,238 158,236 L 154,256 Z" fill="${headFill}" stroke="${headStr}" stroke-width="2.2" stroke-linejoin="round"/>`;
+        // Warm thermal highlight along forehead
+        s += `<path d="M 192,102 C 201,116 204,136 204,154" fill="none" stroke="${warn}" stroke-width="6" stroke-linecap="round" opacity=".75"/>`;
+        // Simple eye detail
+        s += `<circle cx="182" cy="162" r="3" fill="${ink2}"/>`;
+        s += `<text x="128" y="276" text-anchor="middle" font-size="11" font-weight="700" fill="${warn}">Warm skin emits IR radiation</text>`;
+
+        // Centre: Non-contact distance bracket + wavy IR rays
+        s += `<text x="314" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="${ink2}">Non-contact gap (3–5 cm)</text>`;
+        s += `<line x1="216" y1="90" x2="412" y2="90" stroke="${ink2}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+        s += `<line x1="216" y1="84" x2="216" y2="96" stroke="${ink2}" stroke-width="1.5"/>`;
+        s += `<line x1="412" y1="84" x2="412" y2="96" stroke="${ink2}" stroke-width="1.5"/>`;
+
+        // Three wavy infrared heat rays moving from forehead into lens
+        [118, 148, 178].forEach((ry, idx) => {
+          const col = idx === 1 ? '#e8590c' : warn;
+          let wp = `M 216,${ry}`;
+          for (let x = 216; x < 394; x += 24) {
+            wp += ` Q ${x + 6},${ry - 8} ${x + 12},${ry} T ${x + 24},${ry}`;
+          }
+          s += `<path d="${wp}" fill="none" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>`;
+          s += `<polygon points="410,${ry} 396,${ry - 6} 396,${ry + 6}" fill="${col}"/>`;
+        });
+        s += `<rect x="246" y="202" width="136" height="22" rx="11" fill="${pillBg}" stroke="${warn}" stroke-width="1.6"/>`;
+        s += `<text x="314" y="217" text-anchor="middle" font-size="11" font-weight="700" fill="${warn}">Infrared (IR) rays</text>`;
+
+        // Right: Non-contact infrared thermometer gun/wand
+        // Handle
+        s += `<path d="M 526,184 L 584,184 L 604,254 C 606,262 600,266 592,266 L 552,266 C 544,266 540,260 538,252 Z" fill="${bodyFill}" stroke="${bodyStr}" stroke-width="2.2" stroke-linejoin="round"/>`;
+        // Trigger button
+        s += `<rect x="520" y="198" width="16" height="26" rx="6" fill="${acc}" opacity=".85"/>`;
+        // Main barrel housing
+        s += `<path d="M 448,104 C 448,94 456,88 468,88 L 650,88 C 662,88 670,96 670,108 L 670,186 C 670,198 662,204 650,204 L 468,204 C 456,204 448,196 448,186 Z" fill="${bodyFill}" stroke="${bodyStr}" stroke-width="2.2"/>`;
+        // Front IR sensor cone & lens
+        s += `<path d="M 416,118 L 448,106 L 448,186 L 416,174 Z" fill="${dark ? '#212529' : '#343a40'}" stroke="${bodyStr}" stroke-width="2" stroke-linejoin="round"/>`;
+        s += `<ellipse cx="422" cy="146" rx="5" ry="20" fill="#4dabf7" opacity=".75"/>`;
+        s += `<line x1="432" y1="184" x2="432" y2="230" stroke="${blue}" stroke-width="1.6"/>`;
+        s += `<text x="432" y="244" text-anchor="middle" font-size="11" font-weight="700" fill="${blue}">IR sensor &amp; lens</text>`;
+
+        // Backlit LCD Screen inside thermometer
+        s += `<rect x="478" y="102" width="176" height="88" rx="10" fill="#0f2419" stroke="#2b8a3e" stroke-width="1.8"/>`;
+        s += `<circle cx="534" cy="120" r="4.5" fill="#69db7c"/>`;
+        s += `<text x="572" y="124" text-anchor="middle" font-size="10.5" font-weight="800" fill="#8ce99a">NORMAL</text>`;
+        s += `<text x="566" y="160" text-anchor="middle" font-size="30" font-weight="800" fill="#ffffff">36.8 °C</text>`;
+        // Temperature scale bar inside screen
+        s += `<rect x="494" y="172" width="96" height="7" rx="3.5" fill="#40c057"/>`;
+        s += `<rect x="590" y="172" width="48" height="7" rx="3.5" fill="#fa5252"/>`;
+        s += `<circle cx="556" cy="175.5" r="5" fill="#ffffff" stroke="#0f2419" stroke-width="1.5"/>`;
+
+        s += `<text x="568" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="${ink2}">Normal ≈ 37 °C · Fever ≥ 38 °C</text>`;
+
+        s += `<rect x="24" y="296" width="652" height="32" rx="9" fill="${surf}" stroke="${line}" stroke-width="1.2"/>`;
+        s += `<text x="350" y="316" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">The sensor detects forehead infrared heat radiation for an instant, non-contact fever check.</text>`;
+      }
+
+      htSvg.innerHTML = s;
+      htInfo.innerHTML = d.info;
+    };
+
+    htSeg.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      htCur = +b.dataset.i;
+      drawHt();
+    });
+    onTheme(drawHt);
+  }
+
   const T = [
     { e: '🩺', n: 'Stethoscope', m: 'The sounds of the heart, lungs and gut.', how: 'A disc on the chest picks up sounds and sends them along tubes to the doctor\'s ears.', norm: 'A steady "lub-dub" heartbeat. Clear breathing with no crackles or wheezes.', fact: 'Invented in 1816 by René Laennec, who first used a rolled-up tube of paper.' },
     { e: '🌡️', n: 'Thermometer', m: 'Body temperature.', how: 'A digital thermometer has a sensor whose electrical resistance changes with temperature. Ear thermometers detect the infrared given off by the eardrum.', norm: 'About <b>37 °C</b>. 38 °C or more is a fever, often a sign of infection.', fact: 'Your temperature is a little lower in the morning and higher in the evening.' },

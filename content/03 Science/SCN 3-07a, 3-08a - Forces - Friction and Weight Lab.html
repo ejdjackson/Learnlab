@@ -452,6 +452,31 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro1"></div>
   <div class="card">
+    <h3>Under the microscope: how surfaces meet</h3>
+    <p class="small muted">Even smooth-looking metal is covered in tiny microscopic peaks and valleys. Switch between the three modes to see how engineers reduce friction.</p>
+    <div class="seg" id="rdModeSeg" role="group" aria-label="Surface contact mode" style="margin-bottom:12px">
+      <button type="button" data-m="dry" class="on">1 · Rough dry surfaces</button>
+      <button type="button" data-m="oil">2 · Lubricant (oil layer)</button>
+      <button type="button" data-m="ball">3 · Ball bearings (rolling)</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <svg class="scene" id="rdSvg" viewBox="0 0 600 330" role="img" aria-label="Magnified microscopic cross-section showing two metal surfaces sliding" style="background:var(--surface-2)"></svg>
+      </div>
+      <div>
+        <div class="stat-grid">
+          <div class="stat"><div class="n" id="rdFricVal">58 N</div><div class="l">friction force (10 kg steel block)</div></div>
+          <div class="stat"><div class="n" id="rdHeatVal" style="font-size:1.2rem">🔥 High</div><div class="l">heat &amp; surface wear</div></div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="sl-head"><span>Friction force comparison</span><b id="rdPctVal">100% (baseline)</b></div>
+          <div class="meter"><i id="rdMeterBar" style="width:100%"></i></div>
+        </div>
+        <div class="info" id="rdMicroInfo" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
     <div class="src-cards" id="rdCards"></div>
     <div class="info" id="rdInfo" style="margin-top:14px"></div>
   </div>
@@ -512,6 +537,27 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="lock-veil" id="veil3"><span class="lock-ico">🔒</span><h3>Section 04 is locked</h3><p>Complete the intro gaps and "I can" check in <b>Section 03: Air resistance and streamlining</b> to unlock this section!</p><button type="button" class="btn primary" data-jump="air">Go to Section 03 ↑</button></div>
   <div class="sec-content">
     <div class="intro-cloze" id="intro3"></div>
+  <div class="card">
+    <h3>Mass vs weight visualiser: Balance Scale vs Newton Meter</h3>
+    <p class="small muted">Toggle between Earth and the Moon, then adjust the mass slider. The <b>balance</b> measures mass (matter), which never changes — while the <b>newton meter</b> measures weight (gravity's pull), which shrinks sixfold on the Moon.</p>
+    <div class="row" style="margin-bottom:12px">
+      <div class="seg" id="wtLocSeg" role="group" aria-label="Location">
+        <button type="button" data-loc="earth" class="on">🌍 Earth (g = 9.8 N/kg)</button>
+        <button type="button" data-loc="moon">🌕 Moon (g = 1.6 N/kg)</button>
+      </div>
+    </div>
+    <svg class="scene" id="wtSvg" viewBox="0 0 680 390" role="img" aria-label="Side-by-side comparison of a balance measuring mass and a spring newton meter measuring weight on Earth and on the Moon" style="background:var(--surface-2)"></svg>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <div class="slider"><div class="sl-head"><span>Mass of the block (m)</span><b id="wtMV">5 kg</b></div><input type="range" id="wtM" min="1" max="10" step="1" value="5"></div>
+        <div class="stat-grid" style="margin-top:12px">
+          <div class="stat"><div class="n" id="wtMassOut">5 kg</div><div class="l">mass on balance (identical everywhere)</div></div>
+          <div class="stat"><div class="n" id="wtWeightOut">49.0 N</div><div class="l">weight on newton meter (W = m × g)</div></div>
+        </div>
+      </div>
+      <div class="info" id="wtInfo"></div>
+    </div>
+  </div>
   <div class="card">
     <div class="formula">Weight = mass × gravitational field strength &nbsp; <span class="small muted" style="font-weight:500">W in newtons (N) · m in kilograms (kg) · g in newtons per kilogram (N/kg). On Earth, g = 9.8 N/kg.</span></div>
     <div style="overflow-x:auto"><table class="mag">
@@ -944,6 +990,200 @@ sorter($('#frSorter'), [{ id: 'u', label: '👍 Useful friction' }, { id: 'n', l
 
 /* ---------- 2. Ways to reduce friction ---------- */
 (() => {
+  const svg = $('#rdSvg'); if (!svg) return;
+  const MODES = {
+    dry: {
+      title: '1 · Rough dry surfaces (sliding)',
+      fric: 58, pct: 100, pctLab: '100% (maximum friction)',
+      heat: '🔥 High',
+      barBg: 'linear-gradient(90deg,#f76707,#e03131)',
+      head: 'Rough dry surfaces interlock',
+      body: 'Under a microscope, even smooth-looking metal has jagged peaks and valleys. As the top block slides, the bumps catch and grind against each other, creating a <b>large friction force (58 N)</b> and turning movement energy into <b>heat sparks and wear</b>.'
+    },
+    oil: {
+      title: '2 · Lubricant (golden oil film)',
+      fric: 8, pct: 14, pctLab: '14% (−86% less friction)',
+      heat: '🌡️ Low',
+      barBg: 'linear-gradient(90deg,#fab005,#fd7e14)',
+      head: 'Oil separates the rough bumps',
+      body: 'A golden layer of oil fills the microscopic valleys and lifts the two surfaces apart. Because the jagged peaks can no longer catch directly, the top block glides smoothly with a <b>much smaller friction force (8 N)</b> and far less heat wasted.'
+    },
+    ball: {
+      title: '3 · Ball bearings (rolling)',
+      fric: 2, pct: 4, pctLab: '4% (−96% less friction)',
+      heat: '❄️ Very low',
+      barBg: 'linear-gradient(90deg,#2b8a3e,#40c057)',
+      head: 'Rolling replaces sliding',
+      body: 'Hard, polished steel spheres sit between smooth metal tracks and roll as the top block moves. Converting scraping <b>sliding friction</b> into tiny <b>rolling friction (2 N)</b> cuts energy loss and wear dramatically.'
+    }
+  };
+  let mode = 'dry', t = 0;
+  const isDark = () => { const th = document.documentElement.dataset.theme; return th === 'dark' || (!th && matchMedia('(prefers-color-scheme: dark)').matches); };
+
+  const jaggedTop = (baseY, shift) => {
+    const P = 44; let d = `M 20,70 L 620,70 L 620,${baseY}`;
+    for (let x = 560; x >= 20; x -= P) {
+      const s = x + shift;
+      d += ` L ${s - 6},${baseY - 3} L ${s - 14},${baseY + 12} L ${s - 25},${baseY - 5} L ${s - 34},${baseY + 10} L ${s - 44},${baseY - 2}`;
+    }
+    return d + ' L 20,70 Z';
+  };
+  const jaggedBot = baseY => {
+    const P = 44; let d = `M 40,280 L 40,${baseY}`;
+    for (let x = 40; x <= 560; x += P) {
+      d += ` L ${x + 9},${baseY - 11} L ${x + 18},${baseY + 4} L ${x + 27},${baseY - 10} L ${x + 36},${baseY + 5} L ${x + 44},${baseY + 3}`;
+    }
+    return d + ' L 560,280 Z';
+  };
+
+  const updateInfo = () => {
+    const m = MODES[mode];
+    $('#rdFricVal').textContent = m.fric + ' N';
+    $('#rdHeatVal').textContent = m.heat;
+    $('#rdPctVal').textContent = m.pctLab;
+    const bar = $('#rdMeterBar');
+    bar.style.width = m.pct + '%';
+    bar.style.background = m.barBg;
+    $('#rdMicroInfo').innerHTML = `<h3>${m.head}</h3><p class="small" style="margin:0">${m.body}</p>`;
+    $$('#rdModeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  };
+
+  const draw = () => {
+    const dark = isDark(), m = MODES[mode];
+    const bg = CL['surface-2'] || (dark ? '#2a2620' : '#f1ece4');
+    const cardBg = CL.surface || (dark ? '#1f1c18' : '#ffffff');
+    const ink = CL.ink || (dark ? '#f2ede5' : '#1f1c18');
+    const ink2 = CL['ink-2'] || (dark ? '#b5ab9d' : '#5d564d');
+    const line = CL.line || (dark ? '#3b352d' : '#e3dacd');
+    const blue = CL.blue || (dark ? '#74b9f0' : '#1864ab');
+    const red = CL.bad || (dark ? '#ff8787' : '#c92a2a');
+    const good = CL.good || (dark ? '#69db7c' : '#2b8a3e');
+    const metalTopA = dark ? '#5c6773' : '#ced4da', metalTopB = dark ? '#3e464f' : '#adb5bd', metalStroke = dark ? '#868e96' : '#495057';
+    const metalBotA = dark ? '#495057' : '#dee2e6', metalBotB = dark ? '#2f353b' : '#adb5bd';
+    const pillBg = dark ? '#1f1c18' : '#ffffff';
+
+    const shift = (t * (mode === 'dry' ? 0.018 : 0.032)) % 44;
+    const judder = mode === 'dry' ? Math.sin(t * 0.025) * 1.1 : 0;
+
+    let s = `<defs>
+      <clipPath id="rdClip"><rect x="64" y="72" width="472" height="202" rx="8"/></clipPath>
+      <linearGradient id="rdMetalTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${metalTopA}"/><stop offset="100%" stop-color="${metalTopB}"/></linearGradient>
+      <linearGradient id="rdMetalBot" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${metalBotA}"/><stop offset="100%" stop-color="${metalBotB}"/></linearGradient>
+      <linearGradient id="rdOilGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd43b" stop-opacity=".92"/><stop offset="50%" stop-color="#f59f00" stop-opacity=".9"/><stop offset="100%" stop-color="#e67700" stop-opacity=".92"/></linearGradient>
+      <radialGradient id="rdBallGrad" cx="35%" cy="32%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#ced4da"/><stop offset="75%" stop-color="#868e96"/><stop offset="100%" stop-color="#343a40"/></radialGradient>
+    </defs>`;
+
+    s += `<rect width="600" height="330" fill="${bg}"/>`;
+    /* Top header */
+    s += `<text x="24" y="25" font-size="13" font-weight="800" fill="${ink}">${m.title}</text>`;
+    s += `<text x="576" y="25" text-anchor="end" font-size="11.5" font-weight="700" fill="${ink2}">×1,000 magnified cross-section</text>`;
+
+    /* Applied motion arrow above upper block */
+    s += `<text x="300" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="${blue}">Direction of motion →</text>`;
+    s += arrow(225, 57, 375, 57, 4.5, blue, 0.95);
+
+    /* Viewport frame for magnified surfaces */
+    s += `<rect x="64" y="72" width="472" height="202" rx="8" fill="${cardBg}" stroke="${line}" stroke-width="1.5"/>`;
+
+    s += `<g clip-path="url(#rdClip)">`;
+    if (mode === 'dry') {
+      const topBase = 188 + judder, botBase = 204;
+      s += `<path d="${jaggedBot(botBase)}" fill="url(#rdMetalBot)" stroke="${metalStroke}" stroke-width="1.8"/>`;
+      s += `<path d="${jaggedTop(topBase, shift)}" fill="url(#rdMetalTop)" stroke="${metalStroke}" stroke-width="1.8"/>`;
+      /* Heat sparks at interlocking contact peaks */
+      for (let i = 0; i < 5; i++) {
+        const sx = 112 + i * 88 + (shift * 0.45), sy = 196 + ((i % 2) ? 2 : -2);
+        const pulse = 0.65 + 0.35 * Math.sin(t * 0.015 + i * 1.4);
+        s += `<circle cx="${sx}" cy="${sy}" r="${9 * pulse}" fill="#ff922b" opacity="${0.42 * pulse}"/>`;
+        s += `<g stroke="#ffd43b" stroke-width="1.8" stroke-linecap="round" opacity="${pulse}">`;
+        for (let k = 0; k < 6; k++) {
+          const ang = k * Math.PI / 3 + i * 0.4, r1 = 3, r2 = 8 + (k % 2) * 4;
+          s += `<line x1="${sx + Math.cos(ang) * r1}" y1="${sy + Math.sin(ang) * r1}" x2="${sx + Math.cos(ang) * r2}" y2="${sy + Math.sin(ang) * r2}"/>`;
+        }
+        s += `</g><circle cx="${sx}" cy="${sy}" r="2.8" fill="#fff3bf" opacity="${pulse}"/>`;
+      }
+      /* Labels inside metal blocks */
+      s += `<text x="300" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">Moving upper metal block</text>`;
+      s += arrow(410, 128, 190, 128, 6.5, red, 0.96);
+      s += `<rect x="192" y="140" width="216" height="22" rx="11" fill="${pillBg}" opacity=".9" stroke="${red}" stroke-width="1"/>`;
+      s += `<text x="300" y="155" text-anchor="middle" font-size="11.5" font-weight="800" fill="${red}">← Large friction force: 58 N</text>`;
+    } else if (mode === 'oil') {
+      const topBase = 158, botBase = 210;
+      /* Golden oil film completely filling both valleys and separating the peaks */
+      s += `<rect x="60" y="150" width="480" height="72" fill="url(#rdOilGrad)"/>`;
+      s += `<path d="${jaggedBot(botBase)}" fill="url(#rdMetalBot)" stroke="${metalStroke}" stroke-width="1.8"/>`;
+      s += `<path d="${jaggedTop(topBase, shift)}" fill="url(#rdMetalTop)" stroke="${metalStroke}" stroke-width="1.8"/>`;
+      /* Laminar oil flow streaks inside the clear 26px gap (y=170..199) */
+      const oilOff = -(t * 0.04) % 36;
+      s += `<line x1="64" y1="178" x2="536" y2="178" stroke="#fff3bf" stroke-width="1.8" stroke-dasharray="18 18" stroke-dashoffset="${oilOff}" opacity=".75"/>`;
+      s += `<line x1="64" y1="191" x2="536" y2="191" stroke="#fff3bf" stroke-width="1.8" stroke-dasharray="14 22" stroke-dashoffset="${oilOff * 0.6}" opacity=".6"/>`;
+      /* Clear pill inside the oil separation gap */
+      s += `<rect x="198" y="175" width="204" height="20" rx="10" fill="${dark ? '#3d2414' : '#fff9db'}" stroke="#e67700" stroke-width="1.1"/>`;
+      s += `<text x="300" y="189" text-anchor="middle" font-size="11" font-weight="800" fill="${dark ? '#ffd43b' : '#b45309'}">Golden oil film keeps peaks apart</text>`;
+      /* Labels inside upper block */
+      s += `<text x="300" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">Moving upper metal block</text>`;
+      s += arrow(332, 114, 268, 114, 5, red, 0.92);
+      s += `<rect x="200" y="124" width="200" height="21" rx="10.5" fill="${pillBg}" opacity=".9" stroke="${red}" stroke-width="1"/>`;
+      s += `<text x="300" y="138" text-anchor="middle" font-size="11.5" font-weight="800" fill="${red}">← Small friction force: 8 N</text>`;
+    } else {
+      /* Ball bearings mode: smooth machined tracks + rolling steel spheres */
+      s += `<rect x="60" y="70" width="480" height="82" fill="url(#rdMetalTop)" stroke="${metalStroke}" stroke-width="1.8"/>`;
+      s += `<rect x="60" y="212" width="480" height="68" fill="url(#rdMetalBot)" stroke="${metalStroke}" stroke-width="1.8"/>`;
+      s += `<line x1="64" y1="152" x2="536" y2="152" stroke="${metalStroke}" stroke-width="2.2"/>`;
+      s += `<line x1="64" y1="212" x2="536" y2="212" stroke="${metalStroke}" stroke-width="2.2"/>`;
+      const sp = 78, bShift = (t * 0.022) % sp, r = 28, ang = (bShift / r) * (180 / Math.PI);
+      for (let i = -1; i < 8; i++) {
+        const cx = 96 + i * sp + bShift, cy = 182;
+        if (cx < 32 || cx > 568) continue;
+        s += `<g transform="translate(${cx},${cy})">
+          <circle r="${r}" fill="url(#rdBallGrad)" stroke="${metalStroke}" stroke-width="1.5"/>
+          <g transform="rotate(${ang})">
+            <path d="M -14,0 A 14,14 0 0 1 0,-14" fill="none" stroke="${dark ? '#f8f9fa' : '#212529'}" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+            <path d="M 14,0 A 14,14 0 0 1 0,14" fill="none" stroke="${dark ? '#f8f9fa' : '#212529'}" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+            <circle cx="0" cy="-14" r="2.2" fill="${blue}" opacity=".85"/>
+          </g>
+          <ellipse cx="-8" cy="-10" rx="6" ry="3.5" fill="#ffffff" opacity=".65" transform="rotate(-25 -8 -10)"/>
+        </g>`;
+      }
+      /* Labels inside upper block */
+      s += `<text x="300" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">Moving upper metal block</text>`;
+      s += arrow(318, 112, 282, 112, 4.5, good, 0.95);
+      s += `<rect x="196" y="122" width="208" height="21" rx="10.5" fill="${pillBg}" opacity=".92" stroke="${good}" stroke-width="1"/>`;
+      s += `<text x="300" y="136" text-anchor="middle" font-size="11.5" font-weight="800" fill="${good}">← Tiny rolling friction: 2 N</text>`;
+    }
+
+    /* Stationary bottom block label (consistent across all 3 modes) */
+    s += `<text x="300" y="253" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">Stationary lower metal surface</text>`;
+    s += `</g>`;
+
+    /* Outer crisp border over clip */
+    s += `<rect x="64" y="72" width="472" height="202" rx="8" fill="none" stroke="${line}" stroke-width="1.5"/>`;
+
+    /* Two neat summary pills below the microscope viewport (y=286..314) */
+    const pills = mode === 'dry'
+      ? ['⚡ Jagged peaks catch & interlock', '🔥 Movement energy wasted as heat']
+      : mode === 'oil'
+        ? ['🛢️ Oil fills valleys & lifts surfaces', '✓ Smooth gliding · very little heat']
+        : ['⚙️ Steel balls roll instead of sliding', '✓ ~96% less friction · minimal wear'];
+    const pStroke = mode === 'dry' ? red : mode === 'oil' ? '#e67700' : good;
+    s += `<rect x="64" y="286" width="230" height="28" rx="8" fill="${cardBg}" stroke="${pStroke}" stroke-width="1.2"/>`;
+    s += `<text x="179" y="304" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">${pills[0]}</text>`;
+    s += `<rect x="306" y="286" width="230" height="28" rx="8" fill="${cardBg}" stroke="${pStroke}" stroke-width="1.2"/>`;
+    s += `<text x="421" y="304" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">${pills[1]}</text>`;
+
+    svg.innerHTML = s;
+  };
+
+  $('#rdModeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.m; updateInfo(); draw();
+  });
+  updateInfo();
+  onTheme(draw);
+  if (!reduceMotion.matches) visibleLoop(svg, dt => { t += dt; draw(); });
+})();
+
+(() => {
   const M = [
     { e: '🛢️', n: 'Lubrication', how: 'A thin layer of oil or grease keeps the two surfaces apart, so their bumps can\'t catch on each other.', ex: 'Oil in car engines, grease on bike chains and door hinges, water on a slide.' },
     { e: '⚙️', n: 'Ball bearings', how: 'Hard steel balls roll between moving parts. Rolling causes far less friction than sliding.', ex: 'Skateboard and bike wheels, fans, washing machine drums.' },
@@ -1028,6 +1268,180 @@ quiz($('#rdQuiz'), [
 })();
 
 /* ---------- 4. Weight practice ---------- */
+(() => {
+  const svg = $('#wtSvg'); if (!svg) return;
+  const LOCS = {
+    earth: { name: 'Earth', emoji: '🌍', g: 9.8, desc: 'Earth has a large mass, creating a strong gravitational field of 9.8 N/kg. Every kilogram is pulled downwards by 9.8 N.' },
+    moon: { name: 'Moon', emoji: '🌕', g: 1.6, desc: 'The Moon has much less mass than Earth, so its gravity is about six times weaker (1.6 N/kg). Your mass is unchanged, but your weight drops dramatically!' }
+  };
+  let loc = 'earth';
+  const isDark = () => { const th = document.documentElement.dataset.theme; return th === 'dark' || (!th && matchMedia('(prefers-color-scheme: dark)').matches); };
+
+  const springPath = (x, y1, y2, coils = 8, amp = 10) => {
+    const topLead = y1 + 4, botLead = y2 - 4, span = Math.max(8, botLead - topLead), step = span / coils;
+    let d = `M ${x},${y1} L ${x},${topLead}`;
+    for (let i = 0; i < coils; i++) {
+      const ya = topLead + step * (i + 0.25), yb = topLead + step * (i + 0.75);
+      d += ` L ${x - amp},${ya.toFixed(1)} L ${x + amp},${yb.toFixed(1)}`;
+    }
+    return d + ` L ${x},${botLead} L ${x},${y2}`;
+  };
+
+  const draw = () => {
+    const m = +$('#wtM').value, L = LOCS[loc], W = m * L.g, Wearth = m * 9.8, Wmoon = m * 1.6;
+    const dark = isDark();
+    const bg = CL['surface-2'] || (dark ? '#2a2620' : '#f1ece4');
+    const panel = CL.surface || (dark ? '#1f1c18' : '#ffffff');
+    const ink = CL.ink || (dark ? '#f2ede5' : '#1f1c18');
+    const ink2 = CL['ink-2'] || (dark ? '#b5ab9d' : '#5d564d');
+    const line = CL.line || (dark ? '#3b352d' : '#e3dacd');
+    const blue = CL.blue || (dark ? '#74b9f0' : '#1864ab');
+    const good = CL.good || (dark ? '#69db7c' : '#2b8a3e');
+    const goodSoft = cssv('--good-soft') || (dark ? '#163222' : '#e6f6e9');
+    const wtCol = dark ? '#e599f7' : '#9c36b5';
+    const wtRed = dark ? '#ff8787' : '#c92a2a';
+    const wtSoft = dark ? '#2d1838' : '#f8f0fc';
+    const metalA = dark ? '#6c757d' : '#adb5bd', metalB = dark ? '#343a40' : '#6c757d', metalStr = dark ? '#ced4da' : '#343a40';
+    const scaleBody = dark ? '#343a40' : '#e9ecef', scaleStr = dark ? '#6c757d' : '#868e96';
+    const lcdBg = dark ? '#0b2520' : '#103b31', lcdInk = '#69db7c';
+
+    /* Update controls & live readouts */
+    $('#wtMV').textContent = m + ' kg';
+    $('#wtMassOut').textContent = m + ' kg';
+    $('#wtWeightOut').textContent = W.toFixed(1) + ' N';
+    $$('#wtLocSeg button').forEach(b => b.classList.toggle('on', b.dataset.loc === loc));
+    $('#wtInfo').innerHTML = `<h3>${L.emoji} On ${L.name} (g = ${L.g} N/kg)</h3>
+      <p class="small" style="margin:0 0 .5em">${L.desc}</p>
+      <p class="small" style="margin:0"><b>Mass = ${m} kg</b> (unchanged) · <b>Weight = ${m} × ${L.g} = ${W.toFixed(1)} N</b>. ${loc === 'earth' ? `On the Moon this exact same ${m} kg block would weigh only <b>${Wmoon.toFixed(1)} N</b>.` : `Back on Earth this exact same ${m} kg block weighs <b>${Wearth.toFixed(1)} N</b> — about 6× more!`}</p>`;
+
+    /* Build crisp side-by-side textbook SVG (680 x 390) */
+    let s = `<defs>
+      <linearGradient id="wtBlockGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${metalA}"/><stop offset="100%" stop-color="${metalB}"/></linearGradient>
+      <linearGradient id="wtArrowGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${wtCol}"/><stop offset="100%" stop-color="${wtRed}"/></linearGradient>
+      <linearGradient id="wtTubeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${dark ? '#2b3035' : '#f8f9fa'}"/><stop offset="50%" stop-color="${dark ? '#3b4249' : '#ffffff'}"/><stop offset="100%" stop-color="${dark ? '#2b3035' : '#e9ecef'}"/></linearGradient>
+    </defs>`;
+
+    s += `<rect width="680" height="390" fill="${bg}"/>`;
+
+    /* Top location & formula banner (y=12..44) */
+    const locFill = loc === 'earth' ? (dark ? '#162a3d' : '#e3f0fb') : (dark ? '#252338' : '#ece9f7');
+    const locStroke = loc === 'earth' ? blue : wtCol;
+    s += `<rect x="16" y="12" width="232" height="30" rx="15" fill="${locFill}" stroke="${locStroke}" stroke-width="1.2"/>`;
+    s += `<text x="132" y="31" text-anchor="middle" font-size="12.5" font-weight="800" fill="${ink}">${L.emoji} ${L.name.toUpperCase()} · g = ${L.g} N/kg</text>`;
+    s += `<rect x="260" y="12" width="404" height="30" rx="15" fill="${panel}" stroke="${line}" stroke-width="1.2"/>`;
+    s += `<text x="462" y="31" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ink}">W = m × g = ${m} kg × ${L.g} N/kg = <tspan font-weight="800" fill="${wtRed}">${W.toFixed(1)} N</tspan></text>`;
+
+    /* ================= LEFT PANEL: BALANCE SCALE (MASS) ================= */
+    const cxL = 174;
+    s += `<rect x="16" y="54" width="316" height="320" rx="14" fill="${panel}" stroke="${line}" stroke-width="1.5"/>`;
+    s += `<text x="${cxL}" y="78" text-anchor="middle" font-size="13.5" font-weight="800" fill="${blue}">⚖️ BALANCE SCALE · MASS</text>`;
+    s += `<text x="${cxL}" y="96" text-anchor="middle" font-size="11.5" fill="${ink2}">Measures amount of matter (kilograms)</text>`;
+
+    /* Metal mass block sitting on the weighing pan */
+    const panY = 204, bw = 58 + m * 4.2, bh = 46 + m * 3.0, bx = cxL - bw / 2, by = panY - bh;
+    s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="url(#wtBlockGrad)" stroke="${metalStr}" stroke-width="2"/>`;
+    /* Subtle matter particles inside block (same count on Earth & Moon) */
+    const cols = Math.min(5, Math.max(2, Math.ceil(m / 2))), rows = 2;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const dx = bx + 11 + (cols > 1 ? c * ((bw - 22) / (cols - 1)) : (bw - 22) / 2);
+        const dy = r === 0 ? by + 11 : by + bh - 11;
+        s += `<circle cx="${dx}" cy="${dy}" r="2.6" fill="#74c0fc" opacity=".78"/>`;
+      }
+    }
+    s += `<rect x="${cxL - 28}" y="${by + bh / 2 - 11}" width="56" height="22" rx="6" fill="rgba(0,0,0,.45)"/>`;
+    s += `<text x="${cxL}" y="${by + bh / 2 + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">${m} kg</text>`;
+
+    /* Pan plate & support stem */
+    s += `<rect x="${cxL - 72}" y="${panY}" width="144" height="8" rx="4" fill="${metalA}" stroke="${metalStr}" stroke-width="1.4"/>`;
+    s += `<rect x="${cxL - 10}" y="${panY + 8}" width="20" height="16" fill="${scaleStr}"/>`;
+
+    /* Digital Balance Body */
+    s += `<path d="M ${cxL - 86},228 L ${cxL + 86},228 L ${cxL + 102},302 L ${cxL - 102},302 Z" fill="${scaleBody}" stroke="${scaleStr}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    s += `<rect x="${cxL - 64}" y="242" width="128" height="44" rx="7" fill="${lcdBg}" stroke="${scaleStr}" stroke-width="1.5"/>`;
+    s += `<text x="${cxL}" y="272" text-anchor="middle" font-size="22" font-weight="800" fill="${lcdInk}" font-family="ui-monospace,Menlo,monospace">${m}.0 kg</text>`;
+    s += `<circle cx="${cxL + 78}" cy="264" r="4" fill="${good}"/>`;
+
+    /* Left Panel bottom callout */
+    s += `<rect x="28" y="318" width="292" height="44" rx="9" fill="${goodSoft}" stroke="${good}" stroke-width="1.2"/>`;
+    s += `<text x="${cxL}" y="336" text-anchor="middle" font-size="12" font-weight="800" fill="${good}">✓ Mass NEVER changes</text>`;
+    s += `<text x="${cxL}" y="353" text-anchor="middle" font-size="11.5" fill="${ink}">Same amount of matter on Earth &amp; Moon!</text>`;
+
+    /* ================= RIGHT PANEL: SPRING NEWTON METER (WEIGHT) ================= */
+    const cxR = 506, xM = 432;
+    s += `<rect x="348" y="54" width="316" height="320" rx="14" fill="${panel}" stroke="${line}" stroke-width="1.5"/>`;
+    s += `<text x="${cxR}" y="78" text-anchor="middle" font-size="13.5" font-weight="800" fill="${wtRed}">⬇️ NEWTON METER · WEIGHT</text>`;
+    s += `<text x="${cxR}" y="96" text-anchor="middle" font-size="11.5" fill="${ink2}">Measures force of gravity (newtons)</text>`;
+
+    /* Support ceiling & hanging ring */
+    s += `<line x1="${xM - 24}" y1="108" x2="${xM + 24}" y2="108" stroke="${metalStr}" stroke-width="3" stroke-linecap="round"/>`;
+    s += `<circle cx="${xM}" cy="114" r="5" fill="none" stroke="${metalStr}" stroke-width="2.2"/>`;
+
+    /* Newton meter clear body tube (y=118..200) */
+    const y0 = 128, y100 = 192, travel = y100 - y0;
+    const ptrY = y0 + (W / 100) * travel;
+    s += `<rect x="${xM - 24}" y="118" width="48" height="84" rx="10" fill="url(#wtTubeGrad)" stroke="${scaleStr}" stroke-width="1.8"/>`;
+
+    /* Graduated scale ticks & labels to the left (0..100 N) */
+    s += `<text x="${xM - 30}" y="118" text-anchor="end" font-size="10" font-weight="800" fill="${ink2}">N</text>`;
+    for (let nv = 0; nv <= 100; nv += 10) {
+      const ty = y0 + (nv / 100) * travel, major = nv % 20 === 0;
+      s += `<line x1="${xM - 24}" y1="${ty}" x2="${xM - (major ? 14 : 18)}" y2="${ty}" stroke="${ink2}" stroke-width="${major ? 1.5 : 1}"/>`;
+      if (major) s += `<text x="${xM - 29}" y="${ty + 3.5}" text-anchor="end" font-size="10.5" font-weight="700" fill="${ink2}">${nv}</text>`;
+    }
+
+    /* Stretching helical spring inside the tube */
+    const spD = springPath(xM + 4, 120, ptrY, 8, 9);
+    s += `<path d="${spD}" fill="none" stroke="${metalStr}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += `<path d="${spD}" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>`;
+
+    /* Pointer plate & lower rod */
+    const hookY = ptrY + 78;
+    s += `<line x1="${xM + 4}" y1="${ptrY}" x2="${xM + 4}" y2="${hookY}" stroke="${metalStr}" stroke-width="3" stroke-linecap="round"/>`;
+    s += `<rect x="${xM - 16}" y="${ptrY - 3}" width="32" height="6" rx="3" fill="${wtRed}"/>`;
+    /* Hook */
+    s += `<path d="M ${xM + 4},${hookY} C ${xM + 4},${hookY + 8} ${xM - 5},${hookY + 9} ${xM - 5},${hookY + 3}" fill="none" stroke="${metalStr}" stroke-width="2.4" stroke-linecap="round"/>`;
+
+    /* Hanging mass block (same metal style as balance) */
+    const hbw = 50 + m * 2.0, hbh = 34, hbx = (xM + 4) - hbw / 2, hby = hookY + 6;
+    s += `<rect x="${hbx}" y="${hby}" width="${hbw}" height="${hbh}" rx="5" fill="url(#wtBlockGrad)" stroke="${metalStr}" stroke-width="1.8"/>`;
+    s += `<text x="${xM + 4}" y="${hby + 22}" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">${m} kg</text>`;
+
+    /* Downward purple-to-red Weight Force Arrow (scales proportionally to W = m * g) */
+    const xA = 512, ayTop = 124;
+    const totalLen = Math.max(14, W * 1.68);
+    const ayBot = ayTop + totalLen;
+    const headH = Math.min(18, Math.max(9, totalLen * 0.48));
+    const headW = Math.min(13, Math.max(7, 6 + W * 0.08));
+    const stemW = Math.min(9, Math.max(4, 3.8 + W * 0.055));
+    const stemEnd = Math.max(ayTop + 2, ayBot - headH + 1);
+    s += `<line x1="${xA}" y1="${ayTop}" x2="${xA}" y2="${stemEnd}" stroke="url(#wtArrowGrad)" stroke-width="${stemW}" stroke-linecap="round"/>`;
+    s += `<polygon points="${xA},${ayBot} ${xA - headW},${ayBot - headH} ${xA + headW},${ayBot - headH}" fill="${wtRed}"/>`;
+
+    /* Crisp Weight readout card beside the arrow (x=540..654) */
+    s += `<rect x="540" y="138" width="114" height="104" rx="10" fill="${wtSoft}" stroke="${wtCol}" stroke-width="1.3"/>`;
+    s += `<text x="597" y="159" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink2}">Downward weight</text>`;
+    s += `<text x="597" y="187" text-anchor="middle" font-size="21" font-weight="800" fill="${wtRed}" font-family="ui-monospace,Menlo,monospace">${W.toFixed(1)} N</text>`;
+    s += `<line x1="554" y1="199" x2="640" y2="199" stroke="${line}" stroke-width="1"/>`;
+    s += `<text x="597" y="216" text-anchor="middle" font-size="11" font-weight="700" fill="${wtCol}">${loc === 'earth' ? 'Large gravity pull' : '~6× smaller!'}</text>`;
+    s += `<text x="597" y="232" text-anchor="middle" font-size="10.5" fill="${ink2}">${loc === 'earth' ? `Moon: ${Wmoon.toFixed(1)} N` : `Earth: ${Wearth.toFixed(1)} N`}</text>`;
+
+    /* Right Panel bottom callout */
+    s += `<rect x="360" y="318" width="292" height="44" rx="9" fill="${wtSoft}" stroke="${wtCol}" stroke-width="1.2"/>`;
+    s += `<text x="${cxR}" y="336" text-anchor="middle" font-size="12" font-weight="800" fill="${wtRed}">${loc === 'earth' ? '⚡ Strong Earth gravity (9.8 N/kg)' : '🌕 Weak Moon gravity (1.6 N/kg)'}</text>`;
+    s += `<text x="${cxR}" y="353" text-anchor="middle" font-size="11.5" fill="${ink}">${loc === 'earth' ? 'Spring stretches far · heavy downward pull' : 'Spring barely stretches · ~6× less weight!'}</text>`;
+
+    svg.innerHTML = s;
+  };
+
+  $('#wtLocSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    loc = b.dataset.loc; draw();
+  });
+  $('#wtM').addEventListener('input', draw);
+  onTheme(draw);
+})();
+
 const WORLDS = [
   { k: 'mercury', e: '🪨', n: 'Mercury', g: 3.7 }, { k: 'venus', e: '🟡', n: 'Venus', g: 8.9 }, { k: 'earth', e: '🌍', n: 'Earth', g: 9.8 }, { k: 'moon', e: '🌙', n: 'Moon', g: 1.6 },
   { k: 'mars', e: '🔴', n: 'Mars', g: 3.7 }, { k: 'jupiter', e: '🟠', n: 'Jupiter', g: 24.8, gas: 1 }, { k: 'saturn', e: '🪐', n: 'Saturn', g: 10.4, gas: 1 }, { k: 'uranus', e: '🩵', n: 'Uranus', g: 8.7, gas: 1 },

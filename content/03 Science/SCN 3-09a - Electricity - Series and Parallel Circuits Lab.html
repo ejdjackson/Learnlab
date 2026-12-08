@@ -378,6 +378,8 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
 .fc-btn-wrong:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
 .fc-btn-some:hover{background:var(--warn);color:#fff;border-color:var(--warn)}
 .fc-btn-yes:hover{background:var(--good);color:#fff;border-color:var(--good)}
+#cmpCircSvg .cmp-hit{cursor:pointer;transition:opacity .15s}
+#cmpCircSvg .cmp-hit:hover{opacity:1!important}
 
 </style>
 </head>
@@ -520,6 +522,17 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro3"></div>
   <div class="card">
+    <h3>Fault test: Fairy lights (series) vs house lighting (parallel)</h3>
+    <p class="small muted">Compare one series loop with three parallel house rooms. Click any bulb or room switch in the diagram, or use the buttons below, to see what happens when a bulb blows or a switch is opened.</p>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn primary" type="button" id="cmpBlowBtn">💥 Blow Bulb 2</button>
+      <button class="btn" type="button" id="cmpSwBtn">🔘 Open Room Switch</button>
+      <button class="btn" type="button" id="cmpResetBtn">↺ Restore all</button>
+    </div>
+    <svg class="scene" id="cmpCircSvg" viewBox="0 0 880 350" role="img" aria-label="Side-by-side interactive comparison of series fairy lights and parallel house room lighting"></svg>
+    <div class="info" id="cmpInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
     <div style="overflow-x:auto"><table class="mag">
       <tr><th></th><th>➰ Series</th><th>🔀 Parallel</th></tr>
       <tr><td><b>Paths for the current</b></td><td>One loop only</td><td>Two or more branches</td></tr>
@@ -560,6 +573,22 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="lock-veil" id="veil4"><span class="lock-ico">🔒</span><h3>Section 05 is locked</h3><p>Complete the intro gaps and "I can" check in <b>Section 04: Series or parallel?</b> to unlock this section!</p><button type="button" class="btn primary" data-jump="compare">Go to Section 04 ↑</button></div>
   <div class="sec-content">
     <div class="intro-cloze" id="intro4"></div>
+  <div class="card">
+    <h3>Live meter schematic: ammeters in series &amp; voltmeters in parallel</h3>
+    <p class="small muted">Switch between a series circuit and a parallel circuit, or change the battery voltage, to watch how <b>ammeters (A, in series)</b> and <b>voltmeters (V, in parallel across components)</b> read live values.</p>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg" id="measMode" role="group" aria-label="Circuit type">
+        <button type="button" data-mode="series" class="on">➰ Series circuit (2 identical bulbs)</button>
+        <button type="button" data-mode="parallel">🔀 Parallel circuit (2 identical bulbs)</button>
+      </div>
+      <div class="seg" id="measVolt" role="group" aria-label="Battery voltage">
+        <button type="button" data-v="6" class="on">🔋 6 V battery</button>
+        <button type="button" data-v="12">🔋 12 V battery</button>
+      </div>
+    </div>
+    <svg class="scene" id="measSvg" viewBox="0 0 880 390" role="img" aria-label="Live circuit schematic showing ammeters connected in series and voltmeters connected in parallel"></svg>
+    <div class="info" id="measInfo" style="margin-top:12px"></div>
+  </div>
   <div class="card">
     <div class="grid2 even">
       <div class="info"><h3>➰ In series</h3><p style="margin:0 0 .4em"><b>Current:</b> the same at every point. I = I₁ = I₂</p><p style="margin:0"><b>Voltage:</b> the supply voltage is shared. V = V₁ + V₂</p></div>
@@ -1074,6 +1103,215 @@ quiz($('#lightQuiz'), [
 
 /* ---------- 4. Series or parallel ---------- */
 (() => {
+  const svg = $('#cmpCircSvg'); if (!svg) return;
+  const V = 6, ROOMS = ['Kitchen', 'Lounge', 'Bedroom'];
+  let sBlown = [false, false, false], pBlown = [false, false, false], pSw = [true, true, true], q = 0;
+
+  const state = () => {
+    const sOk = sBlown.every(b => !b);
+    const sI = sOk ? V / (3 * RB) : 0;
+    const sVb = sOk ? V / 3 : 0;
+    const sBr = sOk ? (sVb * sVb) / 9 : 0;
+    const pLit = [0, 1, 2].map(i => pSw[i] && !pBlown[i]);
+    const pIb = pLit.map(on => on ? V / RB : 0);
+    const pItot = pIb[0] + pIb[1] + pIb[2];
+    const pBr = (V * V) / 9;
+    return { sOk, sI, sVb, sBr, pLit, pIb, pItot, pBr, pOn: pLit.filter(Boolean).length };
+  };
+
+  const SL = 84, SR = 392, ST = 116, SB = 246, SCY = 181, SXS = [152, 238, 324];
+  const PL = 508, PT = 94, PB = 246, PCY = 170, PXS = [626, 720, 814], PBY = 132, PSY = 206;
+
+  const renderDots = () => {
+    const { sOk, sI, pIb, pItot } = state();
+    let d = '';
+    if (sOk) {
+      const segs = [[SL, SCY - 13, SL, ST], [SL, ST, SR, ST], [SR, ST, SR, SB], [SR, SB, SL, SB], [SL, SB, SL, SCY + 11]];
+      let acc = 0;
+      segs.forEach(([a, b, c, e]) => { d += dots(a, b, c, e, q * sI - acc); acc += Math.hypot(c - a, e - b); });
+    }
+    if (pItot > 0) {
+      const after = i => pIb.slice(i).reduce((a, b) => a + b, 0);
+      d += dots(PL, PCY - 13, PL, PT, q * pItot) + dots(PL, PT, PXS[0], PT, q * pItot)
+        + dots(PXS[0], PB, PL, PB, q * pItot) + dots(PL, PB, PL, PCY + 11, q * pItot);
+      for (let i = 1; i < 3; i++) {
+        const c = after(i);
+        if (c > 0) d += dots(PXS[i - 1], PT, PXS[i], PT, q * c) + dots(PXS[i], PB, PXS[i - 1], PB, q * c);
+      }
+      PXS.forEach((x, i) => { if (pIb[i] > 0) d += dots(x, PT, x, PB, q * pIb[i]); });
+    }
+    return d;
+  };
+
+  const cmpBulb = (x, y, br, blown, key, title) => {
+    const badSoft = cssv('--bad-soft');
+    let s = '';
+    if (!blown && br > 0.01) {
+      const full = br > 1.5;
+      s += `<circle cx="${x}" cy="${y}" r="${full ? 30 : 21}" fill="#ffd43b" opacity="${full ? 0.48 : 0.24}"/>`;
+    }
+    const fill = blown ? badSoft : br > 0.01 ? (br > 1.5 ? '#ffe066' : 'rgba(255,224,102,0.52)') : CL['surface-2'];
+    const stroke = blown ? CL.bad : CL.ink;
+    s += `<circle cx="${x}" cy="${y}" r="15" fill="${fill}" stroke="${stroke}" stroke-width="2.4" ${blown ? 'stroke-dasharray="4 3"' : ''}/>`;
+    if (blown) {
+      s += `<path d="M${x - 7},${y - 7} L${x + 7},${y + 7} M${x + 7},${y - 7} L${x - 7},${y + 7}" stroke="${CL.bad}" stroke-width="2.6" stroke-linecap="round"/>`;
+    } else {
+      s += `<path d="M${x - 10},${y - 10} L${x + 10},${y + 10} M${x + 10},${y - 10} L${x - 10},${y + 10}" stroke="${CL.ink}" stroke-width="2"/>`;
+    }
+    s += `<circle cx="${x}" cy="${y}" r="22" fill="transparent" stroke="${blown ? CL.bad : CL.accent}" stroke-width="1.4" stroke-dasharray="4 3" opacity=".4" class="cmp-hit" data-cmp-bulb="${key}"><title>${title}</title></circle>`;
+    return s;
+  };
+
+  const syncButtons = () => {
+    const b2Blown = sBlown[1] && pBlown[1];
+    $('#cmpBlowBtn').textContent = b2Blown ? '💡 Replace Bulb 2' : '💥 Blow Bulb 2';
+    $('#cmpSwBtn').textContent = pSw[0] ? '🔘 Open Room Switch' : '🔘 Close Room Switch';
+  };
+
+  const updateInfo = () => {
+    const st = state();
+    const sMsg = st.sOk
+      ? `<b>Series (Fairy lights):</b> loop complete — current is <b>${nf(st.sI, 2)} A</b> everywhere, and all 3 bulbs share the ${V} V supply (<b>${nf(st.sVb, 1)} V each</b>, so they glow dimly).`
+      : `<b>Series (Fairy lights):</b> a blown bulb breaks the <b>only path</b>, so current drops to <b>0 A</b> and <b>all 3 bulbs go dark</b>.`;
+    const pMsg = st.pOn === 3
+      ? `<b>Parallel (House rooms):</b> all 3 rooms get the full <b>${V} V</b> (full brightness, ${nf(V / RB, 2)} A per room, <b>${nf(st.pItot, 2)} A</b> total).`
+      : st.pOn === 0
+        ? `<b>Parallel (House rooms):</b> every branch is either blown or switched off, so total current is <b>0 A</b>.`
+        : `<b>Parallel (House rooms):</b> <b>${st.pOn} of 3 rooms</b> stay lit at <b>full brightness (${V} V)</b> because each room has its own independent branch (${nf(st.pItot, 2)} A total).`;
+    $('#cmpInfo').innerHTML = `<p style="margin:0 0 .45em">${sMsg}</p><p style="margin:0">${pMsg} <span class="muted small">(Real UK homes use parallel branches at 230 V mains.)</span></p>`;
+  };
+
+  const draw = () => {
+    const st = state();
+    const bg = CL['surface-2'], card = CL.surface, goodSoft = cssv('--good-soft'), badSoft = cssv('--bad-soft');
+    const scv = cellsV(SL, SCY, 2, card);
+    const pcv = cellsV(PL, PCY, 2, card);
+    let g = `<rect width="880" height="350" rx="12" fill="${bg}"/>`;
+
+    // Left & Right framed panels
+    g += `<rect x="16" y="14" width="414" height="322" rx="12" fill="${card}" stroke="${CL.line}" stroke-width="1.5"/>`;
+    g += `<rect x="450" y="14" width="414" height="322" rx="12" fill="${card}" stroke="${CL.line}" stroke-width="1.5"/>`;
+
+    // Titles
+    g += `<text x="223" y="38" text-anchor="middle" font-size="14.5" font-weight="800" fill="${CL.ink}">➰ Series: Fairy Lights (1 loop)</text>`;
+    g += `<text x="223" y="55" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Click any bulb to blow or replace it</text>`;
+    g += `<text x="657" y="38" text-anchor="middle" font-size="14.5" font-weight="800" fill="${CL.ink}">🔀 Parallel: House Rooms (3 branches)</text>`;
+    g += `<text x="657" y="55" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Click any room bulb or switch to test</text>`;
+
+    // Series wires
+    g += `<path d="M${SL},${scv.y0} V${ST} H${SR} V${SB} H${SL} V${scv.y1}" fill="none" stroke="${st.sOk ? CL.ink : CL['ink-2']}" stroke-width="2.5"/>`;
+    // Parallel main rails & branches
+    g += `<path d="M${PL},${pcv.y0} V${PT} H${PXS[2]} M${PL},${pcv.y1} V${PB} H${PXS[2]}" fill="none" stroke="${CL.ink}" stroke-width="2.5"/>`;
+    PXS.forEach((x, i) => {
+      g += `<line x1="${x}" y1="${PT}" x2="${x}" y2="${PB}" stroke="${st.pLit[i] ? CL.ink : CL['ink-2']}" stroke-width="2.5"/>`;
+      if (i < 2) {
+        g += `<circle cx="${x}" cy="${PT}" r="3.6" fill="${CL.ink}"/><circle cx="${x}" cy="${PB}" r="3.6" fill="${CL.ink}"/>`;
+      }
+    });
+
+    // Live animated dots layer
+    g += `<g data-dots="1">${renderDots()}</g>`;
+
+    // Batteries
+    g += scv.s + `<text x="${SL - 28}" y="${SCY + 5}" text-anchor="end" font-size="13" font-weight="800" fill="${CL.ink}">${V} V</text>`;
+    g += pcv.s + `<text x="${PL - 28}" y="${PCY + 5}" text-anchor="end" font-size="13" font-weight="800" fill="${CL.ink}">${V} V</text>`;
+
+    // Series bulbs
+    SXS.forEach((x, i) => {
+      const bk = sBlown[i];
+      g += `<text x="${x}" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">Bulb ${i + 1}</text>`;
+      g += cmpBulb(x, ST, st.sBr, bk, 's' + i, `Click to ${bk ? 'replace' : 'blow'} Series Bulb ${i + 1}`);
+      const sub = bk ? 'BLOWN ✕' : st.sOk ? nf(st.sVb, 1) + ' V (dim)' : '0 V (dark)';
+      const col = bk ? CL.bad : st.sOk ? CL.accent : CL['ink-2'];
+      g += `<text x="${x}" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${sub}</text>`;
+    });
+
+    // Series ammeter
+    g += `<circle cx="238" cy="${SB}" r="14" fill="${card}" stroke="${st.sOk ? CL.accent : CL.bad}" stroke-width="2.5"/><text x="238" y="${SB + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${st.sOk ? CL.accent : CL.bad}">A</text>`;
+    g += `<text x="238" y="278" text-anchor="middle" font-size="12.5" font-weight="800" fill="${st.sOk ? CL.accent : CL.bad}">${st.sOk ? nf(st.sI, 2) + ' A everywhere' : '0.00 A — loop broken!'}</text>`;
+
+    // Series status pill
+    g += `<rect x="44" y="293" width="358" height="30" rx="8" fill="${st.sOk ? goodSoft : badSoft}" stroke="${st.sOk ? CL.good : CL.bad}" stroke-width="1.2"/>`;
+    g += `<text x="223" y="312" text-anchor="middle" font-size="12" font-weight="800" fill="${st.sOk ? CL.good : CL.bad}">${st.sOk ? '✓ All 3 lit (dimmer: 2.0 V shared each)' : '✕ 1 broken bulb stops ALL 3 bulbs (0 A)'}</text>`;
+
+    // Parallel room branches
+    PXS.forEach((x, i) => {
+      const bk = pBlown[i], sw = pSw[i], lit = st.pLit[i];
+      g += `<text x="${x}" y="80" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.ink}">${ROOMS[i]}</text>`;
+      g += cmpBulb(x, PBY, lit ? st.pBr : 0, bk, 'p' + i, `Click to ${bk ? 'replace' : 'blow'} ${ROOMS[i]} bulb`);
+
+      // Status pill between bulb and switch
+      const pTxt = bk ? 'BLOWN' : sw ? V + ' V · ON' : 'SW OFF';
+      const pCol = bk ? CL.bad : lit ? CL.good : CL['ink-2'];
+      const pBg = bk ? badSoft : lit ? goodSoft : bg;
+      g += `<rect x="${x - 32}" y="157" width="64" height="19" rx="5" fill="${pBg}" stroke="${pCol}" stroke-width="1"/>`;
+      g += `<text x="${x}" y="170" text-anchor="middle" font-size="10.2" font-weight="800" fill="${pCol}">${pTxt}</text>`;
+
+      // Switch in branch
+      g += `<rect x="${x - 14}" y="${PSY - 15}" width="28" height="30" fill="${card}"/>`;
+      g += `<circle cx="${x}" cy="${PSY - 13}" r="3.2" fill="${CL.ink}"/><circle cx="${x}" cy="${PSY + 13}" r="3.2" fill="${CL.ink}"/>`;
+      g += `<line x1="${x}" y1="${PSY + 13}" x2="${sw ? x : x + 15}" y2="${sw ? PSY - 13 : PSY - 9}" stroke="${sw ? CL.ink : CL.bad}" stroke-width="2.5" stroke-linecap="round"/>`;
+      g += `<rect x="${x - 24}" y="${PSY - 21}" width="48" height="42" rx="7" fill="transparent" stroke="${CL.accent}" stroke-width="1.3" stroke-dasharray="4 3" opacity=".4" class="cmp-hit" data-cmp-sw="${i}"><title>Click to ${sw ? 'open' : 'close'} ${ROOMS[i]} switch</title></rect>`;
+
+      // Branch current below bottom rail
+      g += `<text x="${x}" y="278" text-anchor="middle" font-size="11.5" font-weight="800" fill="${lit ? CL.accent : CL['ink-2']}">${nf(st.pIb[i], 1)} A</text>`;
+    });
+
+    // Parallel main ammeter
+    g += `<circle cx="558" cy="${PB}" r="13" fill="${card}" stroke="${st.pItot > 0 ? CL.accent : CL['ink-2']}" stroke-width="2.4"/><text x="558" y="${PB + 4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="${st.pItot > 0 ? CL.accent : CL['ink-2']}">A</text>`;
+    g += `<text x="546" y="278" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.accent}">Total ${nf(st.pItot, 1)} A</text>`;
+
+    // Parallel status pill
+    const pBannerGood = st.pOn > 0;
+    const pBannerTxt = st.pOn === 3
+      ? '✓ All 3 rooms lit at full brightness (6 V each)'
+      : st.pOn > 0
+        ? `✓ ${st.pOn} other room${st.pOn > 1 ? 's' : ''} stay lit at full brightness (6 V)!`
+        : 'All 3 rooms off (0 A total)';
+    g += `<rect x="478" y="293" width="358" height="30" rx="8" fill="${pBannerGood ? goodSoft : badSoft}" stroke="${pBannerGood ? CL.good : CL.bad}" stroke-width="1.2"/>`;
+    g += `<text x="657" y="312" text-anchor="middle" font-size="12" font-weight="800" fill="${pBannerGood ? CL.good : CL.bad}">${pBannerTxt}</text>`;
+
+    svg.innerHTML = g;
+    syncButtons();
+    updateInfo();
+  };
+
+  svg.addEventListener('click', e => {
+    const b = e.target.closest('[data-cmp-bulb]');
+    if (b) {
+      const k = b.dataset.cmpBulb, idx = +k[1];
+      if (k[0] === 's') sBlown[idx] = !sBlown[idx];
+      else pBlown[idx] = !pBlown[idx];
+      draw(); return;
+    }
+    const sw = e.target.closest('[data-cmp-sw]');
+    if (sw) {
+      const idx = +sw.dataset.cmpSw;
+      pSw[idx] = !pSw[idx];
+      draw();
+    }
+  });
+  $('#cmpBlowBtn').addEventListener('click', () => {
+    const both = sBlown[1] && pBlown[1];
+    sBlown[1] = !both; pBlown[1] = !both;
+    draw();
+  });
+  $('#cmpSwBtn').addEventListener('click', () => { pSw[0] = !pSw[0]; draw(); });
+  $('#cmpResetBtn').addEventListener('click', () => {
+    sBlown = [false, false, false]; pBlown = [false, false, false]; pSw = [true, true, true];
+    draw();
+  });
+
+  onTheme(draw);
+  if (!reduceMotion.matches) visibleLoop(svg, dt => {
+    q += dt / 1000 * 75;
+    if (q > 1e6) q = 0;
+    const g = svg.querySelector('[data-dots]');
+    if (g) g.innerHTML = renderDots();
+  });
+})();
+
+(() => {
   const H = [
     ['🎚️', 'Separate switches', 'Each light and socket is on its own branch with its own switch, so you can turn the kitchen light off without plunging the whole house into darkness.'],
     ['🔌', 'Full voltage for everything', 'Every branch gets the full 230 V from the mains, so a kettle works just as well whether or not the TV is on.'],
@@ -1101,6 +1339,220 @@ quiz($('#cmQuiz'), [
 ]);
 
 /* ---------- 5. Practice: missing readings ---------- */
+(() => {
+  const svg = $('#measSvg'); if (!svg) return;
+  let mode = 'series', V = 6, q = 0;
+
+  const vals = () => {
+    if (mode === 'series') {
+      const I = V / (2 * RB), V1 = V / 2, V2 = V / 2;
+      return { I, I1: I, I2: I, V1, V2, br: (V1 * V1) / 9 };
+    }
+    const I1 = V / RB, I2 = V / RB, I = I1 + I2;
+    return { I, I1, I2, V1: V, V2: V, br: (V * V) / 9 };
+  };
+
+  const renderDots = () => {
+    const { I, I1, I2 } = vals();
+    let d = '';
+    if (mode === 'series') {
+      const L = 136, Rr = 552, T = 162, B = 288, CY = 225, halfH = (V === 12 ? 21 : 13);
+      const segs = [[L, CY - halfH, L, T], [L, T, Rr, T], [Rr, T, Rr, B], [Rr, B, L, B], [L, B, L, CY + halfH]];
+      let acc = 0;
+      segs.forEach(([a, b, c, e]) => { d += dots(a, b, c, e, q * I - acc); acc += Math.hypot(c - a, e - b); });
+    } else {
+      const L = 148, T = 90, B = 298, CY = 194, B1 = 290, B2 = 456, halfH = (V === 12 ? 21 : 13);
+      d += dots(L, CY - halfH, L, T, q * I) + dots(L, T, B1, T, q * I)
+        + dots(B1, B, L, B, q * I) + dots(L, B, L, CY + halfH, q * I);
+      d += dots(B1, T, B2, T, q * I2) + dots(B2, B, B1, B, q * I2);
+      d += dots(B1, T, B1, B, q * I1) + dots(B2, T, B2, B, q * I2);
+    }
+    return d;
+  };
+
+  const pill = (cx, cy, txt, bg, fg, bd, w) =>
+    `<rect x="${cx - w / 2}" y="${cy - 11}" width="${w}" height="22" rx="6" fill="${bg}" stroke="${bd}" stroke-width="1.2"/>`
+    + `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${fg}">${txt}</text>`;
+
+  const mtr = (x, y, ch, col, card) =>
+    `<circle cx="${x}" cy="${y}" r="14" fill="${card}" stroke="${col}" stroke-width="2.6"/>`
+    + `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${col}">${ch}</text>`;
+
+  const updateInfo = () => {
+    const { I, I1, I2, V1, V2 } = vals();
+    if (mode === 'series') {
+      $('#measInfo').innerHTML = `<p style="margin:0 0 .4em"><b>Series (${V} V battery, two 5 Ω bulbs):</b> Every <b>ammeter (A)</b> sits directly in the wire path and shows the exact same current: <b>A₁ = A₂ = A₃ = ${nf(I, 2)} A</b>.</p><p style="margin:0">Each <b>voltmeter (V)</b> bridges across its component in parallel. The battery push splits between the bulbs: <b>V₁ + V₂ = ${nf(V1, 1)} V + ${nf(V2, 1)} V = ${nf(V, 1)} V (V_total)</b>.</p>`;
+    } else {
+      $('#measInfo').innerHTML = `<p style="margin:0 0 .4em"><b>Parallel (${V} V battery, two 5 Ω bulbs):</b> The <b>ammeters (A)</b> sit in series in the wires and show current splitting at the junction: <b>A_total = A₁ + A₂ = ${nf(I1, 2)} A + ${nf(I2, 2)} A = ${nf(I, 2)} A</b>.</p><p style="margin:0">Each <b>voltmeter (V)</b> bridges across its branch in parallel and measures the full supply voltage: <b>V_total = V₁ = V₂ = ${nf(V, 1)} V</b>.</p>`;
+    }
+  };
+
+  const draw = () => {
+    const { I, I1, I2, V1, V2, br } = vals();
+    const bg = CL['surface-2'], card = CL.surface, acSoft = cssv('--accent-soft'), blSoft = cssv('--blue-soft');
+    const nCells = V === 12 ? 3 : 2;
+    let g = `<rect width="880" height="390" rx="12" fill="${bg}"/>`;
+
+    // Left schematic panel + Right rule panel
+    g += `<rect x="16" y="14" width="578" height="362" rx="12" fill="${card}" stroke="${CL.line}" stroke-width="1.5"/>`;
+    g += `<rect x="610" y="14" width="254" height="362" rx="12" fill="${card}" stroke="${CL.line}" stroke-width="1.5"/>`;
+
+    // Schematic title
+    const title = mode === 'series'
+      ? `Series Circuit (${V} V battery, 2 identical bulbs)`
+      : `Parallel Circuit (${V} V battery, 2 identical bulbs)`;
+    g += `<text x="305" y="36" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.ink}">${title}</text>`;
+
+    if (mode === 'series') {
+      const L = 136, Rr = 552, T = 162, B = 288, CY = 225;
+      const cv = cellsV(L, CY, nCells, card);
+      // Main wire
+      g += `<path d="M${L},${cv.y0} V${T} H${Rr} V${B} H${L} V${cv.y1}" fill="none" stroke="${CL.ink}" stroke-width="2.6"/>`;
+      // Animated charge dots
+      g += `<g data-dots="1">${renderDots()}</g>`;
+      // Battery
+      g += cv.s;
+
+      // V_total across battery (left side loop)
+      g += `<path d="M${L},182 H70 V268 H${L}" fill="none" stroke="${CL.blue}" stroke-width="2.1" stroke-dasharray="5 3"/>`;
+      g += `<circle cx="${L}" cy="182" r="3.6" fill="${CL.blue}"/><circle cx="${L}" cy="268" r="3.6" fill="${CL.blue}"/>`;
+      g += mtr(70, CY, 'V', CL.blue, card);
+      g += `<text x="70" y="172" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.blue}">V_total</text>`;
+      g += pill(70, 290, `${nf(V, 1)} V`, blSoft, CL.blue, CL.blue, 62);
+
+      // V1 across Bulb 1 (top side loop)
+      g += `<path d="M244,${T} V100 H320 V${T}" fill="none" stroke="${CL.blue}" stroke-width="2.1" stroke-dasharray="5 3"/>`;
+      g += `<circle cx="244" cy="${T}" r="3.6" fill="${CL.blue}"/><circle cx="320" cy="${T}" r="3.6" fill="${CL.blue}"/>`;
+      g += mtr(282, 100, 'V', CL.blue, card);
+      g += pill(282, 64, `V₁ = ${nf(V1, 1)} V`, blSoft, CL.blue, CL.blue, 90);
+
+      // V2 across Bulb 2 (top side loop)
+      g += `<path d="M418,${T} V100 H494 V${T}" fill="none" stroke="${CL.blue}" stroke-width="2.1" stroke-dasharray="5 3"/>`;
+      g += `<circle cx="418" cy="${T}" r="3.6" fill="${CL.blue}"/><circle cx="494" cy="${T}" r="3.6" fill="${CL.blue}"/>`;
+      g += mtr(456, 100, 'V', CL.blue, card);
+      g += pill(456, 64, `V₂ = ${nf(V2, 1)} V`, blSoft, CL.blue, CL.blue, 90);
+
+      // Bulbs
+      g += bulb(282, T, br, false) + `<text x="282" y="198" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Bulb 1</text>`;
+      g += bulb(456, T, br, false) + `<text x="456" y="198" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Bulb 2</text>`;
+
+      // Ammeters IN SERIES (A1, A2, A3)
+      g += mtr(190, T, 'A', CL.accent, card) + pill(190, 126, `A₁ = ${nf(I, 2)} A`, acSoft, CL.accent, CL.accent, 84);
+      g += mtr(369, T, 'A', CL.accent, card) + pill(369, 198, `A₂ = ${nf(I, 2)} A`, acSoft, CL.accent, CL.accent, 84);
+      g += mtr(344, B, 'A', CL.accent, card) + pill(344, 322, `A₃ = ${nf(I, 2)} A`, acSoft, CL.accent, CL.accent, 84);
+    } else {
+      const L = 148, T = 90, B = 298, CY = 194, B1 = 290, B2 = 456;
+      const cv = cellsV(L, CY, nCells, card);
+      // Main rails & 2 branches
+      g += `<path d="M${L},${cv.y0} V${T} H${B2} M${L},${cv.y1} V${B} H${B2}" fill="none" stroke="${CL.ink}" stroke-width="2.6"/>`;
+      g += `<line x1="${B1}" y1="${T}" x2="${B1}" y2="${B}" stroke="${CL.ink}" stroke-width="2.6"/>`;
+      g += `<line x1="${B2}" y1="${T}" x2="${B2}" y2="${B}" stroke="${CL.ink}" stroke-width="2.6"/>`;
+      // Junction dots
+      g += `<circle cx="${B1}" cy="${T}" r="4" fill="${CL.ink}"/><circle cx="${B1}" cy="${B}" r="4" fill="${CL.ink}"/>`;
+      // Animated charge dots
+      g += `<g data-dots="1">${renderDots()}</g>`;
+      // Battery
+      g += cv.s;
+
+      // V_total across battery (left side loop)
+      g += `<path d="M${L},150 H74 V238 H${L}" fill="none" stroke="${CL.blue}" stroke-width="2.1" stroke-dasharray="5 3"/>`;
+      g += `<circle cx="${L}" cy="150" r="3.6" fill="${CL.blue}"/><circle cx="${L}" cy="238" r="3.6" fill="${CL.blue}"/>`;
+      g += mtr(74, CY, 'V', CL.blue, card);
+      g += `<text x="74" y="138" text-anchor="middle" font-size="11.5" font-weight="800" fill="${CL.blue}">V_total</text>`;
+      g += pill(74, 260, `${nf(V, 1)} V`, blSoft, CL.blue, CL.blue, 62);
+
+      // V1 across Bulb 1 (right side loop of branch 1)
+      g += `<path d="M${B1},192 H352 V266 H${B1}" fill="none" stroke="${CL.blue}" stroke-width="2.1" stroke-dasharray="5 3"/>`;
+      g += `<circle cx="${B1}" cy="192" r="3.6" fill="${CL.blue}"/><circle cx="${B1}" cy="266" r="3.6" fill="${CL.blue}"/>`;
+      g += mtr(352, 229, 'V', CL.blue, card);
+      g += pill(352, 171, `V₁ = ${nf(V1, 1)} V`, blSoft, CL.blue, CL.blue, 86);
+
+      // V2 across Bulb 2 (right side loop of branch 2)
+      g += `<path d="M${B2},192 H524 V266 H${B2}" fill="none" stroke="${CL.blue}" stroke-width="2.1" stroke-dasharray="5 3"/>`;
+      g += `<circle cx="${B2}" cy="192" r="3.6" fill="${CL.blue}"/><circle cx="${B2}" cy="266" r="3.6" fill="${CL.blue}"/>`;
+      g += mtr(524, 229, 'V', CL.blue, card);
+      g += pill(524, 171, `V₂ = ${nf(V2, 1)} V`, blSoft, CL.blue, CL.blue, 86);
+
+      // Bulbs
+      g += bulb(B1, 229, br, false) + `<text x="${B1 - 24}" y="233" text-anchor="end" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Bulb 1</text>`;
+      g += bulb(B2, 229, br, false) + `<text x="${B2 - 24}" y="233" text-anchor="end" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">Bulb 2</text>`;
+
+      // Ammeters IN SERIES (A_total in main wire, A1 in branch 1, A2 in branch 2)
+      g += mtr(220, T, 'A', CL.accent, card) + pill(220, 60, `A_total = ${nf(I, 2)} A`, acSoft, CL.accent, CL.accent, 114);
+      g += mtr(B1, 132, 'A', CL.accent, card) + pill(220, 132, `A₁ = ${nf(I1, 2)} A`, acSoft, CL.accent, CL.accent, 84);
+      g += mtr(B2, 132, 'A', CL.accent, card) + pill(524, 132, `A₂ = ${nf(I2, 2)} A`, acSoft, CL.accent, CL.accent, 84);
+      g += `<text x="220" y="320" text-anchor="middle" font-size="11" font-weight="700" fill="${CL.accent}">← ${nf(I, 2)} A rejoins back to battery</text>`;
+    }
+
+    // Bottom legend inside schematic
+    g += `<line x1="36" y1="340" x2="574" y2="340" stroke="${CL.line}" stroke-width="1"/>`;
+    g += `<circle cx="52" cy="358" r="9" fill="${card}" stroke="${CL.accent}" stroke-width="2"/><text x="52" y="362" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.accent}">A</text>`;
+    g += `<text x="67" y="362" font-size="11.2" font-weight="700" fill="${CL['ink-2']}">Ammeter = in series (in the wire)</text>`;
+    g += `<circle cx="304" cy="358" r="9" fill="${card}" stroke="${CL.blue}" stroke-width="2"/><text x="304" y="362" text-anchor="middle" font-size="10.5" font-weight="800" fill="${CL.blue}">V</text>`;
+    g += `<text x="319" y="362" font-size="11.2" font-weight="700" fill="${CL['ink-2']}">Voltmeter = in parallel (across component)</text>`;
+
+    // Right panel: Live Meter Rules
+    g += `<text x="737" y="40" text-anchor="middle" font-size="14.5" font-weight="800" fill="${CL.ink}">Live Meter Rules</text>`;
+    g += `<text x="737" y="59" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL['ink-2']}">${mode === 'series' ? 'Series' : 'Parallel'} · ${V} V battery</text>`;
+
+    // Current rule box
+    g += `<rect x="626" y="76" width="222" height="126" rx="10" fill="${acSoft}" stroke="${CL.accent}" stroke-width="1.4"/>`;
+    g += `<text x="737" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">⚡ CURRENT (Ammeters)</text>`;
+    if (mode === 'series') {
+      g += `<text x="737" y="121" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">SAME everywhere</text>`;
+      g += `<text x="737" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="${CL['ink-2']}">A₁ = A₂ = A₃</text>`;
+      g += `<text x="737" y="166" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.accent}">${nf(I, 2)} A = ${nf(I, 2)} A = ${nf(I, 2)} A</text>`;
+      g += `<text x="737" y="188" text-anchor="middle" font-size="10.8" fill="${CL['ink-2']}">Wired IN SERIES (in the loop)</text>`;
+    } else {
+      g += `<text x="737" y="121" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">SPLITS across branches</text>`;
+      g += `<text x="737" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="${CL['ink-2']}">A_total = A₁ + A₂</text>`;
+      g += `<text x="737" y="166" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.accent}">${nf(I, 2)} A = ${nf(I1, 2)} A + ${nf(I2, 2)} A</text>`;
+      g += `<text x="737" y="188" text-anchor="middle" font-size="10.8" fill="${CL['ink-2']}">Wired IN SERIES (in each wire)</text>`;
+    }
+
+    // Voltage rule box
+    g += `<rect x="626" y="216" width="222" height="126" rx="10" fill="${blSoft}" stroke="${CL.blue}" stroke-width="1.4"/>`;
+    g += `<text x="737" y="238" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.blue}">🔋 VOLTAGE (Voltmeters)</text>`;
+    if (mode === 'series') {
+      g += `<text x="737" y="261" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">SPLITS across bulbs</text>`;
+      g += `<text x="737" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="${CL['ink-2']}">V_total = V₁ + V₂</text>`;
+      g += `<text x="737" y="306" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.blue}">${nf(V, 1)} V = ${nf(V1, 1)} V + ${nf(V2, 1)} V</text>`;
+      g += `<text x="737" y="328" text-anchor="middle" font-size="10.8" fill="${CL['ink-2']}">Wired IN PARALLEL (across)</text>`;
+    } else {
+      g += `<text x="737" y="261" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.ink}">SAME on every branch</text>`;
+      g += `<text x="737" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="${CL['ink-2']}">V_total = V₁ = V₂</text>`;
+      g += `<text x="737" y="306" text-anchor="middle" font-size="12.5" font-weight="800" fill="${CL.blue}">${nf(V, 1)} V = ${nf(V1, 1)} V = ${nf(V2, 1)} V</text>`;
+      g += `<text x="737" y="328" text-anchor="middle" font-size="10.8" fill="${CL['ink-2']}">Wired IN PARALLEL (across)</text>`;
+    }
+
+    g += `<text x="737" y="362" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">Each identical bulb = ${RB} Ω</text>`;
+
+    svg.innerHTML = g;
+    updateInfo();
+  };
+
+  $('#measMode').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.mode;
+    $$('#measMode button').forEach(x => x.classList.toggle('on', x === b));
+    draw();
+  });
+  $('#measVolt').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    V = +b.dataset.v;
+    $$('#measVolt button').forEach(x => x.classList.toggle('on', x === b));
+    draw();
+  });
+
+  onTheme(draw);
+  if (!reduceMotion.matches) visibleLoop(svg, dt => {
+    q += dt / 1000 * 65;
+    if (q > 1e6) q = 0;
+    const g = svg.querySelector('[data-dots]');
+    if (g) g.innerHTML = renderDots();
+  });
+})();
+
 (() => {
   const box = $('#mqBox'); let Q = null;
   const make = () => {

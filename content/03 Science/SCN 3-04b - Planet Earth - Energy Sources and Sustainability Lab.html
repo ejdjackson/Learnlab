@@ -488,6 +488,19 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro1"></div>
   <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0">How power stations make electricity</h3>
+      <div class="seg" id="genSeg" role="group" aria-label="Power generation method">
+        <button type="button" class="on" data-m="direct">💨 Wind / Hydro / Wave</button>
+        <button type="button" data-m="steam">🔥 Fossil / Nuclear (Steam)</button>
+        <button type="button" data-m="solar">☀️ Solar PV (Direct)</button>
+      </div>
+    </div>
+    <p class="small muted" style="margin:0 0 12px">Most power stations spin a <b>turbine</b> and <b>generator</b> — only solar PV panels turn light straight into electric current with no moving parts.</p>
+    <svg class="scene" id="genSvg" viewBox="0 0 760 314" role="img" aria-label="Interactive diagram comparing how turbine power stations and solar PV panels generate electricity"></svg>
+    <div class="info" id="genInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
     <h3>Sort it: renewable or non-renewable?</h3>
     <div id="srSorter"></div>
     <p class="small muted" style="margin:.8em 0 0"><b>⚠️ Watch out:</b> nuclear is <i>low carbon</i> but <i>non-renewable</i>. Biomass is <i>renewable</i> but still gives out CO₂ when burned.</p>
@@ -898,6 +911,327 @@ function addSteppers(root = document) {
   };
   ['olUse', 'olGr'].forEach(id => $('#' + id).addEventListener('input', draw)); onTheme(draw);
 })();
+/* ---------- 4b. How power stations make electricity ---------- */
+(() => {
+  const svg = $('#genSvg'), seg = $('#genSeg'), info = $('#genInfo');
+  if (!svg || !seg || !info) return;
+  let mode = 'direct', ang = 0, flow = 0;
+  const INFO = {
+    direct: {
+      t: '💨 Wind, hydro and wave: direct turbine drive',
+      c: 'Kinetic energy (moving air or water) → Kinetic energy (spinning turbine & magnet) → Electrical energy',
+      b: 'Moving air (wind) or moving water (hydro dams, rivers, tides and waves) pushes the turbine blades directly. The turbine turns a drive shaft connected to a magnet inside a copper coil (the generator), inducing an electric current with no boiler and no fuel burned.',
+      sc: 'Whitelee Wind Farm (East Renfrewshire), Cruachan & Pitlochry Hydro, and MeyGen tidal turbines in the Pentland Firth.'
+    },
+    steam: {
+      t: '🔥 Fossil fuels, nuclear and biomass: steam turbine',
+      c: 'Chemical or nuclear energy → Thermal energy (high-pressure steam) → Kinetic energy (turbine) → Electrical energy',
+      b: 'Burning coal, gas or biomass — or splitting uranium atoms in a nuclear reactor — releases heat to boil water into high-pressure steam. The steam blasts past turbine blades, spinning the generator. Afterwards, a condenser and cooling tower cool the exhaust steam back into water to be reused.',
+      sc: 'Torness nuclear station (East Lothian), Peterhead gas station (Aberdeenshire) and Lockerbie biomass station.'
+    },
+    solar: {
+      t: '☀️ Solar PV: direct light-to-electricity (no turbine!)',
+      c: 'Light energy (sunlight) → Electrical energy (direct current in silicon cells → alternating current for the grid)',
+      b: 'Solar photovoltaic (PV) panels work completely differently. When sunlight hits layers of silicon, it knocks electrons loose and pushes them around a circuit as direct electric current (DC). An inverter converts DC into AC for homes and the National Grid — with no boiler, no turbine and no moving parts.',
+      sc: 'Rooftop solar arrays on Scottish homes, schools, community buildings and farms.'
+    }
+  };
+  const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  const draw = () => {
+    const dk = isDark();
+    const bg = dk ? '#16212c' : '#f4f8fb';
+    const card = cssv('--surface') || (dk ? '#1f1c18' : '#ffffff');
+    const card2 = cssv('--surface-2') || (dk ? '#2a2620' : '#f1ece4');
+    const ink = cssv('--ink') || (dk ? '#f2ede5' : '#1f1c18');
+    const mut = cssv('--ink-2') || (dk ? '#b5ab9d' : '#5d564d');
+    const ln = cssv('--line') || (dk ? '#3b352d' : '#d8cfc2');
+    const acc = cssv('--accent') || (dk ? '#3bc9db' : '#0b7285');
+    const accS = cssv('--accent-soft') || (dk ? '#0f2f35' : '#dcf2f5');
+    const blu = cssv('--blue') || (dk ? '#74b9f0' : '#1864ab');
+    const bluS = cssv('--blue-soft') || (dk ? '#162a3d' : '#e3f0fb');
+    const gd = cssv('--good') || (dk ? '#69db7c' : '#2b8a3e');
+    const gdS = cssv('--good-soft') || (dk ? '#163222' : '#e6f6e9');
+    const bd = cssv('--bad') || (dk ? '#ff8787' : '#c92a2a');
+    const wn = cssv('--warn') || (dk ? '#fbbf24' : '#d97706');
+    const wnS = cssv('--warn-soft') || (dk ? '#3a2a10' : '#fef3c7');
+    const sun = cssv('--sun') || '#f59f00';
+    const shaftC = dk ? '#94a3b8' : '#64748b';
+    const copper = dk ? '#f59f00' : '#d97706';
+
+    const pill = (cx, y, w, txt, fill, stroke, col) =>
+      `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="26" rx="13" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>` +
+      `<text x="${cx}" y="${y + 17}" text-anchor="middle" font-size="11" font-weight="750" fill="${col}">${txt}</text>`;
+
+    const cap = (x, title, sub) =>
+      `<text x="${x}" y="282" text-anchor="middle" font-size="12" font-weight="800" fill="${ink}">${title}</text>` +
+      `<text x="${x}" y="299" text-anchor="middle" font-size="10.5" font-weight="600" fill="${mut}">${sub}</text>`;
+
+    const genBox = (cx, cy) => {
+      let s = `<rect x="${cx - 72}" y="${cy - 64}" width="144" height="128" rx="14" fill="${card}" stroke="${ln}" stroke-width="1.8"/>`;
+      /* Copper coils top and bottom */
+      for (let k = -3; k <= 3; k++) {
+        const x = cx + k * 12;
+        s += `<ellipse cx="${x}" cy="${cy - 34}" rx="4.5" ry="9" fill="none" stroke="${copper}" stroke-width="2.4"/>`;
+        s += `<ellipse cx="${x}" cy="${cy + 34}" rx="4.5" ry="9" fill="none" stroke="${copper}" stroke-width="2.4"/>`;
+      }
+      s += `<text x="${cx}" y="${cy - 48}" text-anchor="middle" font-size="10.5" font-weight="750" fill="${copper}">Copper coil</text>`;
+      /* Rotating bar magnet */
+      s += `<g data-rot="mag" data-cx="${cx}" data-cy="${cy}" transform="rotate(${ang.toFixed(1)} ${cx} ${cy})">
+        <rect x="${cx - 32}" y="${cy - 11}" width="32" height="22" rx="3" fill="#e03131"/>
+        <rect x="${cx}" y="${cy - 11}" width="32" height="22" rx="3" fill="#1971c2"/>
+        <rect x="${cx - 32}" y="${cy - 11}" width="64" height="22" rx="3" fill="none" stroke="${card}" stroke-width="1.5"/>
+        <text x="${cx - 16}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">N</text>
+        <text x="${cx + 16}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">S</text>
+        <circle cx="${cx}" cy="${cy}" r="3.6" fill="${card}" stroke="${shaftC}" stroke-width="1.6"/>
+      </g>`;
+      s += `<text x="${cx}" y="${cy + 56}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${mut}">Spinning magnet</text>`;
+      return s;
+    };
+
+    const pylonBlock = (x0, cy) => {
+      const px = x0 + 106, topY = cy - 52, botY = cy + 64;
+      let s = '';
+      /* AC wires from generator to transformer */
+      s += `<path d="M${x0 - 18},${cy - 14} L${x0 + 8},${cy - 14} M${x0 - 18},${cy + 14} L${x0 + 8},${cy + 14}" stroke="${wn}" stroke-width="2.6" fill="none"/>`;
+      s += `<path data-flow="1" d="M${x0 - 18},${cy - 14} L${x0 + 8},${cy - 14}" stroke="#fff" stroke-width="1.8" stroke-dasharray="5 9" fill="none" opacity=".85"/>`;
+      /* Transformer */
+      s += `<rect x="${x0 + 8}" y="${cy - 24}" width="44" height="48" rx="9" fill="${wnS}" stroke="${wn}" stroke-width="1.8"/>`;
+      s += `<text x="${x0 + 30}" y="${cy - 3}" text-anchor="middle" font-size="16">⚡</text>`;
+      s += `<text x="${x0 + 30}" y="${cy + 15}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${ink}">AC</text>`;
+      /* Wire to pylon */
+      s += `<path d="M${x0 + 52},${cy - 14} Q${x0 + 72},${cy - 26} ${px - 24},${topY + 22}" stroke="${wn}" stroke-width="2.4" fill="none"/>`;
+      s += `<path data-flow="1" d="M${x0 + 52},${cy - 14} Q${x0 + 72},${cy - 26} ${px - 24},${topY + 22}" stroke="${acc}" stroke-width="2" stroke-dasharray="6 10" fill="none"/>`;
+      /* Pylon steel lattice */
+      s += `<path d="M${px - 20},${botY} L${px - 5},${topY} L${px + 5},${topY} L${px + 20},${botY} M${px - 26},${topY + 22} L${px + 26},${topY + 22} M${px - 22},${topY + 46} L${px + 22},${topY + 46} M${px - 10},${topY + 34} L${px + 12},${topY + 62} M${px + 10},${topY + 34} L${px - 12},${topY + 62} M${px - 14},${topY + 68} L${px + 17},${botY - 8} M${px + 14},${topY + 68} L${px - 17},${botY - 8}" stroke="${shaftC}" stroke-width="2" stroke-linejoin="round" fill="none"/>`;
+      /* Outgoing grid cables */
+      s += `<path d="M${px + 26},${topY + 22} Q${px + 44},${topY + 32} 746,${topY + 24}" stroke="${wn}" stroke-width="2.4" fill="none"/>`;
+      s += `<path d="M${px + 22},${topY + 46} Q${px + 42},${topY + 56} 746,${topY + 48}" stroke="${wn}" stroke-width="2.2" fill="none" opacity=".8"/>`;
+      s += `<path data-flow="1" d="M${px + 26},${topY + 22} Q${px + 44},${topY + 32} 746,${topY + 24}" stroke="${acc}" stroke-width="2" stroke-dasharray="6 10" fill="none"/>`;
+      return s;
+    };
+
+    let g = `<rect width="760" height="314" fill="${bg}"/>`;
+    g += `<line x1="18" y1="264" x2="742" y2="264" stroke="${ln}" stroke-width="1" opacity=".75"/>`;
+
+    if (mode === 'direct') {
+      /* Top energy chain */
+      g += pill(128, 14, 208, 'Kinetic (moving air / water)', bluS, blu, blu);
+      g += arrow(236, 27, 266, 27, 2.5, mut);
+      g += pill(382, 14, 218, 'Kinetic (turbine & magnet)', accS, acc, acc);
+      g += arrow(496, 27, 526, 27, 2.5, mut);
+      g += pill(636, 14, 206, 'Electrical (National Grid)', wnS, wn, ink);
+
+      /* Stage 1: Moving air & water */
+      g += `<rect x="24" y="84" width="144" height="132" rx="14" fill="${bluS}" stroke="${blu}" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+      g += `<text x="96" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="${blu}">Moving air (wind)</text>`;
+      for (let k = 0; k < 2; k++) {
+        const y = 122 + k * 18;
+        g += `<path d="M36,${y} Q66,${y - 8} 96,${y} T156,${y}" fill="none" stroke="${blu}" stroke-width="2.5" stroke-linecap="round"/>`;
+        g += `<path data-flow="1" d="M36,${y} Q66,${y - 8} 96,${y} T156,${y}" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="8 12" opacity=".75"/>`;
+      }
+      g += `<line x1="38" y1="154" x2="154" y2="154" stroke="${blu}" stroke-opacity=".28" stroke-dasharray="3 3"/>`;
+      g += `<text x="96" y="172" text-anchor="middle" font-size="11" font-weight="800" fill="${acc}">or moving water</text>`;
+      for (let k = 0; k < 2; k++) {
+        const y = 186 + k * 16;
+        g += `<path d="M36,${y} Q66,${y + 7} 96,${y} T156,${y}" fill="none" stroke="${acc}" stroke-width="2.5" stroke-linecap="round"/>`;
+        g += `<path data-flow="1" d="M36,${y} Q66,${y + 7} 96,${y} T156,${y}" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="8 12" opacity=".75"/>`;
+      }
+      /* Flow arrows into turbine */
+      g += arrow(172, 130, 206, 136, 3, blu);
+      g += arrow(172, 174, 206, 168, 3, acc);
+
+      /* Stage 2: Direct-drive turbine */
+      const tx = 266, ty = 150;
+      g += `<circle cx="${tx}" cy="${ty}" r="56" fill="none" stroke="${ln}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+      /* Drive shaft behind hub */
+      g += `<rect x="${tx}" y="${ty - 5}" width="144" height="10" rx="4" fill="${shaftC}"/>`;
+      g += `<text x="366" y="${ty - 13}" text-anchor="middle" font-size="10.5" font-weight="750" fill="${mut}">drive shaft</text>`;
+      /* Spinning 3-blade rotor */
+      g += `<g data-rot="turb" data-cx="${tx}" data-cy="${ty}" transform="rotate(${ang.toFixed(1)} ${tx} ${ty})">`;
+      for (let b = 0; b < 3; b++) {
+        g += `<path d="M${tx},${ty} Q${tx - 10},${ty - 28} ${tx},${ty - 54} Q${tx + 12},${ty - 28} ${tx},${ty} Z" transform="rotate(${b * 120} ${tx} ${ty})" fill="${acc}" stroke="${card}" stroke-width="1.5"/>`;
+      }
+      g += `<circle cx="${tx}" cy="${ty}" r="9" fill="${card}" stroke="${acc}" stroke-width="3"/>`;
+      g += `</g>`;
+
+      /* Stage 3: Generator */
+      g += genBox(482, 150);
+
+      /* Stage 4: Grid */
+      g += pylonBlock(572, 150);
+
+      /* Bottom captions */
+      g += cap(96, '1. Moving air or water', 'Wind, river, tide or wave');
+      g += cap(266, '2. Turbine', 'Blades spin directly');
+      g += cap(482, '3. Generator', 'Magnet spins in coil');
+      g += cap(662, '4. National Grid', 'Electricity to homes');
+    } else if (mode === 'steam') {
+      /* Top energy chain */
+      g += pill(104, 14, 164, 'Chemical / Nuclear', dk ? '#3a1f16' : '#ffe8d9', bd, bd);
+      g += arrow(190, 27, 212, 27, 2.2, mut);
+      g += pill(294, 14, 156, 'Thermal (steam)', wnS, wn, ink);
+      g += arrow(376, 27, 398, 27, 2.2, mut);
+      g += pill(480, 14, 156, 'Kinetic (turbine)', accS, acc, acc);
+      g += arrow(562, 27, 584, 27, 2.2, mut);
+      g += pill(662, 14, 148, 'Electrical (Grid)', gdS, gd, gd);
+
+      /* Stage 1: Boiler / Reactor */
+      g += `<rect x="24" y="76" width="134" height="150" rx="14" fill="${card}" stroke="${ln}" stroke-width="1.8"/>`;
+      /* Steam dome */
+      g += `<rect x="32" y="84" width="118" height="44" rx="8" fill="${dk ? '#2c3540' : '#edf2f7'}"/>`;
+      g += `<text x="91" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="${ink}">High-pressure</text>`;
+      g += `<text x="91" y="116" text-anchor="middle" font-size="10.5" font-weight="800" fill="${ink}">steam</text>`;
+      /* Boiling water chamber */
+      g += `<rect x="32" y="130" width="118" height="48" rx="6" fill="${bluS}" stroke="${blu}" stroke-width="1.2"/>`;
+      [[56, 166], [78, 156], [102, 164], [124, 152], [90, 142]].forEach(([bx, by]) => {
+        g += `<circle cx="${bx}" cy="${by}" r="3.5" fill="none" stroke="${blu}" stroke-width="1.5"/>`;
+      });
+      g += `<text x="91" y="159" text-anchor="middle" font-size="10.5" font-weight="750" fill="${blu}">Boiling water</text>`;
+      /* Heat source at bottom */
+      g += `<rect x="32" y="182" width="118" height="36" rx="8" fill="${dk ? '#4a1d11' : '#ffe3cc'}" stroke="${bd}" stroke-width="1.4"/>`;
+      g += `<text x="91" y="204" text-anchor="middle" font-size="11" font-weight="800" fill="${bd}">🔥 Fuel / ⚛️ Heat</text>`;
+
+      /* High-pressure steam pipe from boiler to turbine */
+      g += `<path d="M158,104 L204,104" stroke="${bd}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+      g += `<path data-flow="1" d="M158,104 L204,104" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 8" fill="none" opacity=".9"/>`;
+      g += `<text x="181" y="92" text-anchor="middle" font-size="10" font-weight="800" fill="${bd}">steam</text>`;
+
+      /* Stage 2: Steam turbine */
+      const tx = 254, ty = 124;
+      g += `<path d="M204,90 L304,76 L304,172 L204,158 Z" fill="${card2}" stroke="${acc}" stroke-width="1.8" stroke-linejoin="round"/>`;
+      /* Drive shaft to generator */
+      g += `<rect x="304" y="${ty - 5}" width="92" height="10" rx="4" fill="${shaftC}"/>`;
+      g += `<text x="350" y="${ty - 13}" text-anchor="middle" font-size="10.5" font-weight="750" fill="${mut}">drive shaft</text>`;
+      /* Spinning multi-blade steam rotor */
+      g += `<g data-rot="turb" data-cx="${tx}" data-cy="${ty}" transform="rotate(${ang.toFixed(1)} ${tx} ${ty})">`;
+      for (let b = 0; b < 6; b++) {
+        g += `<line x1="${tx}" y1="${ty}" x2="${tx}" y2="${ty - 32}" transform="rotate(${b * 60} ${tx} ${ty})" stroke="${acc}" stroke-width="5" stroke-linecap="round"/>`;
+      }
+      g += `<circle cx="${tx}" cy="${ty}" r="8" fill="${card}" stroke="${acc}" stroke-width="2.6"/>`;
+      g += `</g>`;
+
+      /* Exhaust steam down to condenser + cooled water back to boiler */
+      g += `<path d="M${tx},166 L${tx},198" stroke="${mut}" stroke-width="5" fill="none"/>`;
+      g += `<rect x="206" y="198" width="96" height="32" rx="8" fill="${bluS}" stroke="${blu}" stroke-width="1.5"/>`;
+      g += `<text x="254" y="218" text-anchor="middle" font-size="10.5" font-weight="800" fill="${blu}">Condenser</text>`;
+      g += arrow(206, 214, 162, 214, 2.8, blu);
+      g += `<text x="184" y="236" text-anchor="middle" font-size="9.5" font-weight="700" fill="${blu}">cooled water</text>`;
+
+      /* Cooling tower beside condenser */
+      g += `<path d="M302,214 L326,214" stroke="${blu}" stroke-width="3" fill="none"/>`;
+      g += `<path d="M332,178 Q340,206 326,236 L372,236 Q358,206 366,178 Z" fill="${card2}" stroke="${shaftC}" stroke-width="1.8" stroke-linejoin="round"/>`;
+      /* Soft water-vapour puffs above cooling tower */
+      g += `<circle cx="343" cy="168" r="8" fill="${dk ? '#64748b' : '#cbd5e1'}" opacity=".75"/>`;
+      g += `<circle cx="355" cy="162" r="10" fill="${dk ? '#64748b' : '#cbd5e1'}" opacity=".65"/>`;
+      g += `<circle cx="366" cy="156" r="7" fill="${dk ? '#64748b' : '#cbd5e1'}" opacity=".5"/>`;
+      g += `<text x="349" y="252" text-anchor="middle" font-size="10" font-weight="750" fill="${mut}">Cooling tower</text>`;
+
+      /* Stage 3: Generator */
+      g += genBox(468, 124);
+
+      /* Stage 4: Grid */
+      g += pylonBlock(558, 124);
+
+      /* Bottom captions */
+      g += cap(91, '1. Boiler / reactor', 'Heat boils water');
+      g += cap(254, '2. Steam turbine', 'Steam spins blades');
+      g += cap(468, '3. Generator', 'Magnet spins in coil');
+      g += cap(652, '4. National Grid', 'Electricity to homes');
+    } else {
+      /* Solar PV (Direct) */
+      g += pill(134, 14, 194, 'Light (sunlight)', wnS, wn, ink);
+      g += arrow(236, 27, 266, 27, 2.5, mut);
+      g += pill(382, 14, 218, 'Electrical (PV silicon cells)', bluS, blu, blu);
+      g += arrow(496, 27, 526, 27, 2.5, mut);
+      g += pill(634, 14, 202, 'Inverter → National Grid', gdS, gd, gd);
+
+      /* Stage 1: Sun & light rays */
+      const sx = 88, sy = 132;
+      g += `<circle cx="${sx}" cy="${sy}" r="42" fill="${sun}" opacity=".18"/>`;
+      g += `<circle cx="${sx}" cy="${sy}" r="30" fill="${sun}"/>`;
+      for (let r = 0; r < 10; r++) {
+        const a = r * 36 * Math.PI / 180;
+        g += `<line x1="${(sx + 34 * Math.cos(a)).toFixed(1)}" y1="${(sy + 34 * Math.sin(a)).toFixed(1)}" x2="${(sx + 44 * Math.cos(a)).toFixed(1)}" y2="${(sy + 44 * Math.sin(a)).toFixed(1)}" stroke="${sun}" stroke-width="3" stroke-linecap="round"/>`;
+      }
+      g += `<text x="${sx}" y="204" text-anchor="middle" font-size="11" font-weight="800" fill="${wn}">Sunlight</text>`;
+      g += `<text x="${sx}" y="219" text-anchor="middle" font-size="10" font-weight="600" fill="${mut}">(light energy)</text>`;
+      /* Sunlight beams hitting panel */
+      [[130, 114, 224, 118], [134, 134, 224, 144], [128, 156, 224, 170]].forEach(([x1, y1, x2, y2]) => {
+        g += arrow(x1, y1, x2, y2, 3, sun, .92);
+        g += `<path data-flow="1" d="M${x1},${y1} L${x2 - 10},${y2}" stroke="#fff" stroke-width="1.8" stroke-dasharray="6 10" fill="none" opacity=".85"/>`;
+      });
+
+      /* Stage 2: Silicon PV cell panel */
+      const px = 230, py = 74, pw = 204, ph = 148;
+      g += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="14" fill="${dk ? '#143352' : '#184e82'}" stroke="${blu}" stroke-width="2.2"/>`;
+      /* Grid of silicon cells */
+      for (let c = 1; c < 4; c++) g += `<line x1="${px + c * 51}" y1="${py + 8}" x2="${px + c * 51}" y2="${py + ph - 34}" stroke="#90caf9" stroke-width="1.2" opacity=".55"/>`;
+      for (let r = 1; r < 3; r++) g += `<line x1="${px + 8}" y1="${py + r * 38}" x2="${px + pw - 8}" y2="${py + r * 38}" stroke="#90caf9" stroke-width="1.2" opacity=".55"/>`;
+      /* Flowing electrons inside silicon panel */
+      g += `<path d="M${px + 20},${py + 62} L${px + pw - 16},${py + 62}" stroke="#ffd43b" stroke-width="2.6" stroke-dasharray="5 9" fill="none" data-flow="1"/>`;
+      [[264, 118], [316, 152], [368, 118], [404, 152]].forEach(([ex, ey]) => {
+        g += `<circle cx="${ex}" cy="${ey}" r="9.5" fill="#ffd43b" stroke="#184e82" stroke-width="1.5"/>`;
+        g += `<text x="${ex}" y="${ey + 3.5}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#1f1c18">e⁻</text>`;
+      });
+      /* Bottom bar inside panel */
+      g += `<rect x="${px + 8}" y="${py + ph - 30}" width="${pw - 16}" height="22" rx="6" fill="rgba(0,0,0,.35)"/>`;
+      g += `<text x="${px + pw / 2}" y="${py + ph - 15}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">Silicon photovoltaic (PV) cells</text>`;
+      /* No moving parts highlight pill */
+      g += `<rect x="202" y="232" width="260" height="24" rx="12" fill="${gdS}" stroke="${gd}" stroke-width="1.4"/>`;
+      g += `<text x="332" y="248" text-anchor="middle" font-size="11" font-weight="800" fill="${gd}">✓ No boiler · No turbine · No moving parts</text>`;
+
+      /* DC wire to Inverter */
+      g += `<path d="M434,146 L488,146" stroke="${wn}" stroke-width="3.2" fill="none"/>`;
+      g += `<path data-flow="1" d="M434,146 L488,146" stroke="#fff" stroke-width="2" stroke-dasharray="6 8" fill="none"/>`;
+      g += `<text x="461" y="136" text-anchor="middle" font-size="10.5" font-weight="800" fill="${wn}">DC</text>`;
+
+      /* Stage 3: Inverter + Home & Grid */
+      g += `<rect x="488" y="114" width="84" height="64" rx="12" fill="${card}" stroke="${acc}" stroke-width="2"/>`;
+      g += `<text x="530" y="142" text-anchor="middle" font-size="11.5" font-weight="800" fill="${ink}">Inverter</text>`;
+      g += `<text x="530" y="160" text-anchor="middle" font-size="10.5" font-weight="750" fill="${acc}">DC → AC</text>`;
+
+      /* AC wire to Home + Grid */
+      g += `<path d="M572,146 L622,146" stroke="${gd}" stroke-width="3.2" fill="none"/>`;
+      g += `<path data-flow="1" d="M572,146 L622,146" stroke="#fff" stroke-width="2" stroke-dasharray="6 8" fill="none"/>`;
+      g += `<text x="597" y="136" text-anchor="middle" font-size="10.5" font-weight="800" fill="${gd}">AC ⚡</text>`;
+
+      /* House + mini pylon */
+      const hx = 626, hy = 122;
+      g += `<polygon points="${hx - 6},${hy + 20} ${hx + 34},${hy - 12} ${hx + 74},${hy + 20}" fill="${bd}"/>`;
+      g += `<rect x="${hx + 2}" y="${hy + 20}" width="64" height="52" rx="4" fill="${card}" stroke="${ln}" stroke-width="1.8"/>`;
+      g += `<rect x="${hx + 12}" y="${hy + 32}" width="16" height="16" rx="2" fill="${sun}"/>`;
+      g += `<rect x="${hx + 40}" y="${hy + 32}" width="16" height="16" rx="2" fill="${sun}"/>`;
+      g += `<rect x="${hx + 28}" y="${hy + 52}" width="14" height="20" rx="2" fill="${mut}" opacity=".6"/>`;
+      /* Mini grid feed out to right */
+      g += `<path d="M${hx + 66},${hy + 34} Q720,${hy + 22} 746,${hy + 28}" stroke="${gd}" stroke-width="2.4" fill="none"/>`;
+      g += `<text x="${hx + 34}" y="${hy + 89}" text-anchor="middle" font-size="10.5" font-weight="750" fill="${mut}">Home &amp; grid</text>`;
+
+      /* Bottom captions */
+      g += cap(90, '1. Sunlight', 'Photons hit the panel');
+      g += cap(332, '2. Silicon PV cells', 'Direct electric current');
+      g += cap(610, '3. Inverter & grid', 'Powers homes directly');
+    }
+
+    svg.innerHTML = g;
+    const d = INFO[mode];
+    info.innerHTML = `<h3>${d.t}</h3><dl class="kv"><dt>Energy transfer</dt><dd><b>${d.c}</b></dd><dt>How it works</dt><dd>${d.b}</dd><dt>Scottish examples</dt><dd>${d.sc}</dd></dl>`;
+  };
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.m;
+    $$('#genSeg button').forEach(x => x.classList.toggle('on', x === b));
+    draw();
+  });
+  onTheme(draw);
+  visibleLoop(svg, dt => {
+    if (reduceMotion.matches) return;
+    ang = (ang + dt * (mode === 'steam' ? 0.16 : 0.11)) % 360;
+    flow = (flow + dt * 0.035) % 28;
+    $$('[data-rot]', svg).forEach(el => el.setAttribute('transform', `rotate(${ang.toFixed(1)} ${el.dataset.cx} ${el.dataset.cy})`));
+    $$('[data-flow]', svg).forEach(el => el.setAttribute('stroke-dashoffset', (-flow).toFixed(1)));
+  });
+})();
+
 sorter($('#srSorter'), [{ id: 'r', label: '♻️ Renewable' }, { id: 'n', label: '⛏️ Non-renewable' }], [
   { t: 'Wind', b: 'r' }, { t: 'Solar', b: 'r' }, { t: 'Hydroelectric', b: 'r' }, { t: 'Tidal', b: 'r' }, { t: 'Wave', b: 'r' }, { t: 'Biomass (wood)', b: 'r' }, { t: 'Geothermal', b: 'r' },
   { t: 'Coal', b: 'n' }, { t: 'Oil', b: 'n' }, { t: 'Natural gas', b: 'n' }, { t: 'Nuclear (uranium)', b: 'n' }

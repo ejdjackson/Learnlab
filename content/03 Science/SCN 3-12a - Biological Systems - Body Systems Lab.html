@@ -549,6 +549,15 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro4"></div>
   <div class="card">
+    <h3>How body systems team up for respiration</h3>
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div class="seg" id="tgSeg" role="group" aria-label="Activity state"></div>
+      <span class="small muted">Click any system box to inspect its role</span>
+    </div>
+    <svg class="scene" id="tgSvg" viewBox="0 0 800 446" role="img" aria-label="Interactive diagram showing how the respiratory, digestive, circulatory and muscular systems work together for respiration" style="background:var(--surface-2);margin-top:12px"><g id="tgStatic"></g><g id="tgAnim" pointer-events="none"></g></svg>
+    <div class="info" id="tgInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
     <div class="seg" id="exSeg" role="group" aria-label="Activity"></div>
     <div id="exChart" class="chart" style="margin-top:12px"></div>
     <div class="info" id="exInfo" style="margin-top:12px"></div>
@@ -1048,6 +1057,175 @@ const heartSvg = (cx, cy, s, fill = RED, op = 1) => `<g transform="translate(${c
 
 /* ---------- 5. Systems working together ---------- */
 (() => {
+  const tgSvg = $('#tgSvg'), tgStatic = $('#tgStatic'), tgAnim = $('#tgAnim');
+  if (tgSvg && tgStatic && tgAnim) {
+    const MODES = [
+      { k: 'rest', lab: '😌 At rest', hr: 70, br: 12, flow: '5.2 L/min', spd: 0.22, wMain: 4, wSub: 3.5, head: '😌 At rest — steady oxygen & glucose delivery', energy: 'Steady energy release' },
+      { k: 'sprint', lab: '🏃 Sprinting', hr: 185, br: 45, flow: '21.8 L/min', spd: 0.64, wMain: 7.5, wSub: 6, head: '🏃 Sprinting — heart & lungs surge to fuel muscles!', energy: '⚡ High energy burst!' }
+    ];
+    const NODES = [
+      {
+        k: 'resp', e: '🫁', n: 'Respiratory system (Lungs)', x: 20, y: 92, w: 194, h: 112,
+        rest: 'At rest you take about <b>12 gentle breaths per minute</b>. Air enters the alveoli, where <b>oxygen (O₂)</b> diffuses into the blood and waste <b>carbon dioxide (CO₂)</b> diffuses out to be breathed away.',
+        sprint: 'While sprinting your breathing rate jumps to about <b>45 deep breaths per minute</b>! This brings much more <b>oxygen (O₂)</b> into the blood and rapidly clears the extra <b>carbon dioxide (CO₂)</b> made by working muscles.'
+      },
+      {
+        k: 'dig', e: '🍽️', n: 'Digestive system (Gut)', x: 20, y: 256, w: 194, h: 112,
+        rest: 'Your digestive system breaks large insoluble food molecules into small soluble <b>glucose</b> molecules, which are absorbed through the <b>villi</b> of the small intestine into the blood plasma.',
+        sprint: 'During a sprint, muscles draw heavily on <b>glucose</b> already absorbed from the gut (and glucose released from stores in the liver and muscles). Blood flow shifts away from the gut toward the working muscles.'
+      },
+      {
+        k: 'circ', e: '❤️', n: 'Circulatory system (Heart & Blood)', x: 312, y: 168, w: 180, h: 126,
+        rest: 'At rest your heart beats about <b>70 times per minute</b>, pumping around <b>5.2 L/min</b> of blood. Red blood cells carry <b>O₂</b> and plasma carries dissolved <b>glucose</b> to cells, then veins return <b>CO₂</b> back to the heart and lungs.',
+        sprint: 'When sprinting your heart races to around <b>185 beats per minute</b>, pumping over <b>21 L/min</b>! Thicker, faster blood flow rushes <b>O₂ and glucose</b> to leg muscles and sweeps away <b>CO₂</b> back to the lungs.'
+      },
+      {
+        k: 'musc', e: '💪', n: 'Muscle cell (Respiration)', x: 590, y: 156, w: 190, h: 148,
+        rest: 'Inside your muscle cells, <b>aerobic respiration</b> steadily releases energy: <b>glucose + oxygen → carbon dioxide + water + energy</b>. At rest, demand is low so cells only need a gentle supply of O₂ and glucose.',
+        sprint: 'Sprinting muscles contract powerfully and need huge amounts of <b>energy</b>. Respiration speeds up dramatically, consuming <b>glucose + oxygen</b> rapidly and producing lots of waste <b>carbon dioxide</b> and heat.'
+      }
+    ];
+    const PATHS = [
+      { id: 'co2Lungs', p0: [378, 168], pc: [328, 86], p1: [214, 114], col: 'blue', dots: 3 },
+      { id: 'o2Heart', p0: [214, 168], pc: [263, 184], p1: [312, 202], col: 'red', dots: 3 },
+      { id: 'glucHeart', p0: [214, 304], pc: [263, 286], p1: [312, 260], col: 'gold', dots: 3 },
+      { id: 'toMuscle', p0: [492, 202], pc: [541, 180], p1: [590, 202], col: 'red', dots: 4, main: true },
+      { id: 'fromMuscle', p0: [590, 262], pc: [541, 284], p1: [492, 262], col: 'blue', dots: 4, main: true }
+    ];
+    const qPt = (p, u) => {
+      const m = 1 - u;
+      return [m * m * p.p0[0] + 2 * m * u * p.pc[0] + u * u * p.p1[0], m * m * p.p0[1] + 2 * m * u * p.pc[1] + u * u * p.p1[1]];
+    };
+    const qArrow = (p, w, c) => {
+      const a = Math.atan2(p.p1[1] - p.pc[1], p.p1[0] - p.pc[0]);
+      const hl = Math.max(11, w * 1.9), hw = Math.max(6.5, w * 1.15);
+      const bx = p.p1[0] - hl * Math.cos(a), by = p.p1[1] - hl * Math.sin(a);
+      const sx = p.p1[0] - (hl * 0.7) * Math.cos(a), sy = p.p1[1] - (hl * 0.7) * Math.sin(a);
+      const pts = `${p.p1[0].toFixed(1)},${p.p1[1].toFixed(1)} ${(bx + hw * Math.sin(a)).toFixed(1)},${(by - hw * Math.cos(a)).toFixed(1)} ${(bx - hw * Math.sin(a)).toFixed(1)},${(by + hw * Math.cos(a)).toFixed(1)}`;
+      return `<path d="M${p.p0[0]},${p.p0[1]} Q${p.pc[0]},${p.pc[1]} ${sx.toFixed(1)},${sy.toFixed(1)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity=".88"/><polygon points="${pts}" fill="${c}"/>`;
+    };
+    const pill = (cx, cy, w, txt, stroke, textCol) => `<rect x="${cx - w / 2}" y="${cy - 12}" width="${w}" height="24" rx="12" fill="${CL.surface}" stroke="${stroke}" stroke-width="1.5"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${textCol}">${txt}</text>`;
+    let mode = 0, sel = 'circ', phase = 0;
+    $('#tgSeg').innerHTML = MODES.map((m, i) => `<button type="button" data-i="${i}">${m.lab}</button>`).join('');
+    const cols = () => {
+      const warn = cssv('--warn') || '#d97706';
+      return {
+        red: CL.bad || RED,
+        blue: CL.blue || BLUE,
+        gold: warn,
+        good: CL.good,
+        accentSoft: cssv('--accent-soft'),
+        badSoft: cssv('--bad-soft'),
+        blueSoft: cssv('--blue-soft'),
+        goodSoft: cssv('--good-soft'),
+        warnSoft: cssv('--warn-soft')
+      };
+    };
+    const drawInfo = () => {
+      const m = MODES[mode], nd = NODES.find(x => x.k === sel) || NODES[2];
+      $('#tgInfo').innerHTML = `<h3>${nd.e} ${nd.n} — ${m.lab}</h3><p style="margin:0">${mode === 0 ? nd.rest : nd.sprint}</p>`;
+    };
+    const drawStatic = () => {
+      const m = MODES[mode], C = cols(), sprint = mode === 1;
+      $$('#tgSeg button').forEach((b, i) => b.classList.toggle('on', i === mode));
+      let h = '';
+      // Header bar
+      h += `<rect x="18" y="12" width="764" height="36" rx="10" fill="${CL.surface}" stroke="${sprint ? CL.accent : CL.line}" stroke-width="${sprint ? 2 : 1.2}"/>`;
+      h += `<text x="32" y="35" font-size="13" font-weight="750" fill="${sprint ? CL.accent : CL.ink}">${m.head}</text>`;
+      h += `<text x="768" y="35" text-anchor="end" font-size="12.5" font-weight="700" fill="${CL.ink}">❤️ ${m.hr} bpm  ·  🫁 ${m.br} breaths/min  ·  ${m.flow}</text>`;
+      // Arrows
+      PATHS.forEach(p => {
+        const w = p.main ? m.wMain : m.wSub;
+        const c = p.col === 'red' ? C.red : p.col === 'blue' ? C.blue : C.gold;
+        h += qArrow(p, w, c);
+      });
+      // Arrow label pills (zero overlap)
+      h += pill(338, 76, 108, 'CO₂ to lungs', C.blue, C.blue);
+      h += pill(264, 150, 86, 'O₂ absorbed', C.red, C.red);
+      h += pill(264, 322, 82, 'Glucose', C.gold, C.gold);
+      h += pill(541, 150, 92, 'O₂ + glucose', C.red, C.red);
+      h += pill(541, 314, 86, 'CO₂ waste', C.blue, C.blue);
+      // 4 interactive system nodes
+      const nodeBox = (nd, tint, strokeCol, bodyHtml) => {
+        const on = sel === nd.k;
+        return `<g class="tgNode" data-k="${nd.k}" role="button" tabindex="0" aria-label="${nd.n}" style="cursor:pointer">
+          <rect x="${nd.x}" y="${nd.y}" width="${nd.w}" height="${nd.h}" rx="14" fill="${on ? tint : CL.surface}" stroke="${on ? CL.accent : strokeCol}" stroke-width="${on ? 3.2 : 1.8}"/>
+          ${bodyHtml}
+        </g>`;
+      };
+      // 1. Respiratory
+      h += nodeBox(NODES[0], C.blueSoft, C.blue,
+        `<text x="117" y="118" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.ink}">🫁 Respiratory</text>
+         <text x="117" y="136" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Lungs &amp; alveoli</text>
+         <text x="117" y="158" text-anchor="middle" font-size="11.5" fill="${CL.ink}">Absorbs O₂ into blood</text>
+         <text x="117" y="175" text-anchor="middle" font-size="11.5" fill="${CL.ink}">Removes waste CO₂</text>
+         <text x="117" y="194" text-anchor="middle" font-size="11" font-weight="750" fill="${sprint ? CL.accent : C.blue}">${m.br} breaths/min${sprint ? ' ⚡' : ''}</text>`);
+      // 2. Digestive
+      h += nodeBox(NODES[1], C.warnSoft, C.gold,
+        `<text x="117" y="282" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.ink}">🍽️ Digestive</text>
+         <text x="117" y="300" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Small intestine &amp; villi</text>
+         <text x="117" y="322" text-anchor="middle" font-size="11.5" fill="${CL.ink}">Breaks food into glucose</text>
+         <text x="117" y="339" text-anchor="middle" font-size="11.5" fill="${CL.ink}">Absorbs glucose → blood</text>
+         <text x="117" y="358" text-anchor="middle" font-size="11" font-weight="750" fill="${C.gold}">Supplies fuel for cells</text>`);
+      // 3. Circulatory
+      h += nodeBox(NODES[2], C.badSoft, C.red,
+        `<text x="402" y="195" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.ink}">❤️ Circulatory</text>
+         <text x="402" y="213" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Heart &amp; blood vessels</text>
+         <text x="402" y="235" text-anchor="middle" font-size="11.5" fill="${CL.ink}">Pumps O₂ + glucose</text>
+         <text x="402" y="252" text-anchor="middle" font-size="11.5" fill="${CL.ink}">to working cells</text>
+         <text x="402" y="269" text-anchor="middle" font-size="11.5" fill="${CL.ink}">Returns CO₂ to lungs</text>
+         <text x="402" y="286" text-anchor="middle" font-size="11" font-weight="750" fill="${sprint ? CL.accent : C.red}">${m.hr} bpm${sprint ? ' ⚡' : ''}</text>`);
+      // 4. Muscle cell
+      h += nodeBox(NODES[3], C.goodSoft, C.good,
+        `<text x="685" y="182" text-anchor="middle" font-size="14" font-weight="800" fill="${CL.ink}">💪 Muscle Cell</text>
+         <text x="685" y="200" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Carries out respiration</text>
+         <rect x="602" y="210" width="166" height="56" rx="8" fill="${CL['surface-2']}" stroke="${CL.line}" stroke-width="1"/>
+         <text x="685" y="228" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.ink}">glucose + O₂</text>
+         <text x="685" y="243" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">↓</text>
+         <text x="685" y="258" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.good}">CO₂ + water + energy</text>
+         <text x="685" y="289" text-anchor="middle" font-size="11.5" font-weight="750" fill="${sprint ? CL.accent : C.good}">${m.energy}</text>`);
+      // Bottom respiration word equation strip
+      h += `<text x="400" y="387" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">Respiration inside cells releases energy from food:</text>`;
+      h += `<rect x="70" y="396" width="660" height="36" rx="18" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.3"/>`;
+      h += `<text x="400" y="419" text-anchor="middle" font-size="13.5" font-weight="750" fill="${CL.ink}"><tspan fill="${C.gold}">glucose</tspan> + <tspan fill="${C.red}">oxygen</tspan>  →  <tspan fill="${C.blue}">carbon dioxide</tspan> + water + <tspan fill="${C.good}">energy</tspan></text>`;
+      tgStatic.innerHTML = h;
+      drawInfo();
+    };
+    const drawAnim = () => {
+      const m = MODES[mode], C = cols(), sprint = mode === 1;
+      let a = '';
+      PATHS.forEach((p, pi) => {
+        const c = p.col === 'red' ? C.red : p.col === 'blue' ? C.blue : C.gold;
+        const r = p.main && sprint ? 5.2 : 4;
+        for (let k = 0; k < p.dots; k++) {
+          const u = ((phase + k / p.dots + pi * 0.13) % 1) * 0.86 + 0.05;
+          const [x, y] = qPt(p, u);
+          const dotCol = (p.id === 'toMuscle' && k % 2 === 1) ? C.gold : c;
+          a += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${dotCol}" stroke="${CL.surface}" stroke-width="1.4"/>`;
+        }
+      });
+      if (!reduceMotion.matches) {
+        const pulse = Math.pow(Math.max(0, Math.sin(phase * Math.PI * (sprint ? 6 : 2))), 4);
+        if (pulse > 0.05) {
+          a += `<rect x="${312 - pulse * 5}" y="${168 - pulse * 5}" width="${180 + pulse * 10}" height="${126 + pulse * 10}" rx="${14 + pulse * 3}" fill="none" stroke="${C.red}" stroke-width="2" opacity="${(pulse * 0.55).toFixed(2)}"/>`;
+        }
+      }
+      tgAnim.innerHTML = a;
+    };
+    $('#tgSeg').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      mode = +b.dataset.i; drawStatic(); drawAnim();
+    });
+    const pickNode = e => {
+      const g = e.target.closest('.tgNode'); if (!g) return;
+      sel = g.dataset.k; drawStatic();
+    };
+    tgSvg.addEventListener('click', pickNode);
+    tgSvg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickNode(e); } });
+    onTheme(() => { drawStatic(); drawAnim(); });
+    if (!reduceMotion.matches) visibleLoop(tgSvg, dt => { phase = (phase + dt / 1000 * MODES[mode].spd) % 1; drawAnim(); });
+  }
+
   const ACT = [
     { k: 'rest', e: '🛋️', n: 'Resting', hr: 70, br: 12, flow: [0.75, 0.25, 1.2, 1.4, 1.1, 0.5], tip: 'At rest the gut and kidneys get the most blood. Muscles need only a little.' },
     { k: 'walk', e: '🚶', n: 'Walking', hr: 95, br: 18, flow: [0.75, 0.35, 4.5, 1.2, 1.0, 0.8], tip: 'Your leg muscles start to need more oxygen and glucose, so the heart and lungs speed up a little.' },

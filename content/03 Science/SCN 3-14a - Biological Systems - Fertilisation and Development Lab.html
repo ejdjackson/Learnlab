@@ -378,6 +378,8 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
 .fc-btn-wrong:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
 .fc-btn-some:hover{background:var(--warn);color:#fff;border-color:var(--warn)}
 .fc-btn-yes:hover{background:var(--good);color:#fff;border-color:var(--good)}
+#rsSvg [data-part]{cursor:pointer;transition:filter .15s,opacity .15s}
+#rsSvg [data-part]:hover{filter:brightness(1.07)}
 
 </style>
 </head>
@@ -444,9 +446,20 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro1"></div>
   <div class="card">
-    <div class="seg" id="rsSeg" role="group" aria-label="System"></div>
-    <div class="src-cards" id="rsCards" style="margin-top:12px"></div>
-    <div class="info" id="rsInfo" style="margin-top:14px"></div>
+    <div class="row" style="justify-content:space-between;align-items:center;gap:10px">
+      <div class="seg" id="rsSeg" role="group" aria-label="System"></div>
+      <label class="tog"><input type="checkbox" id="rsLabels" checked> Show labels on diagram</label>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <svg class="scene" id="rsSvg" viewBox="0 0 500 360" role="img" aria-label="Interactive diagram of the reproductive system" style="background:var(--surface-2)"></svg>
+        <p class="small muted" style="margin:8px 0 0;text-align:center">Click any part on the diagram or choose a button to inspect it. Untick labels to self-test.</p>
+      </div>
+      <div>
+        <div class="src-cards" id="rsCards"></div>
+        <div class="info" id="rsInfo" style="margin-top:14px"></div>
+      </div>
+    </div>
   </div>
   <div class="card">
     <h3>Match the part to its job</h3>
@@ -528,6 +541,13 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="lock-veil" id="veil4"><span class="lock-ico">🔒</span><h3>Section 05 is locked</h3><p>Complete the intro gaps and "I can" check in <b>Section 04: The growing baby</b> to unlock this section!</p><button type="button" class="btn primary" data-jump="growth">Go to Section 04 ↑</button></div>
   <div class="sec-content">
     <div class="intro-cloze" id="intro4"></div>
+  <div class="card">
+    <h3>Placenta exchange &amp; substances barrier</h3>
+    <p class="small muted">Switch between substances to see how the thin placenta membrane transfers essentials — and how harmful substances can cross into the baby's blood.</p>
+    <div class="seg" id="plRiskSeg" role="group" aria-label="Substance mode" style="margin-top:8px"></div>
+    <svg class="scene" id="plRiskSvg" viewBox="0 0 700 360" role="img" aria-label="Interactive cross-section diagram of placenta exchange and substances barrier" style="background:var(--surface-2);margin-top:12px"></svg>
+    <div class="info" id="plRiskInfo" style="margin-top:12px"></div>
+  </div>
   <div class="card">
     <div class="src-cards" id="rkCards"></div>
     <div class="info" id="rkInfo" style="margin-top:14px"></div>
@@ -901,12 +921,213 @@ const sperm = (x, y, rot, s, c = '#7048e8') => `<g transform="translate(${x},${y
     { e: '🚿', n: 'Urethra', d: 'A tube through the penis that carries either semen or urine out of the body, but never both at the same time.' },
     { e: '➡️', n: 'Penis', d: 'Becomes stiff (erect) so that it can deliver semen into the vagina during sex.' }
   ];
-  let sys = 0;
+  let sys = 0, part = 0;
+  const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
   $('#rsSeg').innerHTML = `<button type="button" data-i="0">♀ Female</button><button type="button" data-i="1">♂ Male</button>`;
-  const setList = cards('#rsCards', '#rsInfo', F, p => `<h3>${p.e} ${p.n}</h3><p style="margin:0">${p.d}</p>`);
+  const curList = () => sys ? M : F;
   const mark = () => $$('#rsSeg button').forEach((b, i) => b.classList.toggle('on', i === sys));
-  $('#rsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sys = +b.dataset.i; mark(); setList(sys ? M : F); });
-  mark();
+
+  const drawSvg = () => {
+    const svg = $('#rsSvg'); if (!svg) return;
+    const dark = isDark();
+    const showLab = $('#rsLabels') ? $('#rsLabels').checked : true;
+    const acc = CL.accent || (dark ? '#faa2c1' : '#d6336c');
+    const ink = CL.ink || (dark ? '#f2ede5' : '#1f1c18');
+    const ink2 = CL['ink-2'] || (dark ? '#b5ab9d' : '#5d564d');
+    const surf = CL.surface || (dark ? '#1f1c18' : '#ffffff');
+    const line = CL.line || (dark ? '#3b352d' : '#e3dacd');
+    const softBg = dark ? '#33141f' : '#fff0f5';
+
+    const pill = (idx, text, bx, by, bw, lx, ly, tx, ty) => {
+      if (!showLab) return '';
+      const on = part === idx;
+      const fill = on ? acc : surf;
+      const stroke = on ? acc : line;
+      const tcol = on ? (dark ? '#2a0a16' : '#ffffff') : ink;
+      const lcol = on ? acc : ink2;
+      return `<g data-part="${idx}" role="button" tabindex="0" aria-label="${text}">` +
+        `<line x1="${lx}" y1="${ly}" x2="${tx}" y2="${ty}" stroke="${lcol}" stroke-width="${on ? 2.2 : 1.3}" stroke-linecap="round"/>` +
+        `<circle cx="${tx}" cy="${ty}" r="${on ? 4.2 : 3}" fill="${on ? acc : surf}" stroke="${lcol}" stroke-width="1.6"/>` +
+        `<rect x="${bx}" y="${by}" width="${bw}" height="24" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${on ? 2 : 1.2}"/>` +
+        `<text x="${bx + bw / 2}" y="${by + 16}" text-anchor="middle" font-size="12" font-weight="700" fill="${tcol}">${text}</text>` +
+        `</g>`;
+    };
+
+    const st = (idx, baseFill, baseStroke, hiFill) => ({
+      fill: part === idx ? (hiFill || (dark ? '#69213c' : '#fcc2d7')) : baseFill,
+      stroke: part === idx ? acc : baseStroke,
+      sw: part === idx ? 3.2 : 1.8
+    });
+
+    let s = '';
+    if (sys === 0) {
+      // Female reproductive system (front schematic view)
+      const fWall = dark ? '#3c2530' : '#f8d7e4';
+      const fCav = dark ? '#2a1a22' : '#fff5f8';
+      const fStr = dark ? '#c27a96' : '#a61e4d';
+      const fTube = dark ? '#4a2c3a' : '#f3c2d6';
+      const fOv = dark ? '#4c3818' : '#ffe8a3';
+      const fOvS = dark ? '#e0b341' : '#d97706';
+      const fCer = dark ? '#4d2738' : '#eeb4cb';
+      const fVag = dark ? '#3f2230' : '#f4c7d8';
+
+      s += `<text x="250" y="26" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">Female reproductive system (front view)</text>`;
+
+      // Subtle supporting ligaments connecting ovaries to uterus
+      s += `<line x1="168" y1="158" x2="212" y2="152" stroke="${line}" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+      s += `<line x1="332" y1="158" x2="288" y2="152" stroke="${line}" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+
+      // 1: Oviducts (fallopian tubes)
+      const ovd = st(1, fTube, fStr, dark ? '#752946' : '#faa2c1');
+      s += `<g data-part="1" role="button" tabindex="0" aria-label="Oviducts">` +
+        `<path d="M 212,108 C 194,94 162,88 140,104 C 128,113 122,126 122,138" fill="none" stroke="${ovd.stroke}" stroke-width="${ovd.sw + 14}" stroke-linecap="round"/>` +
+        `<path d="M 212,108 C 194,94 162,88 140,104 C 128,113 122,126 122,138" fill="none" stroke="${ovd.fill}" stroke-width="11" stroke-linecap="round"/>` +
+        `<path d="M 111,138 C 115,128 129,128 133,138 L 130,147 L 125,141 L 121,148 L 117,141 L 113,147 Z" fill="${ovd.fill}" stroke="${ovd.stroke}" stroke-width="1.6" stroke-linejoin="round"/>` +
+        `<path d="M 288,108 C 306,94 338,88 360,104 C 372,113 378,126 378,138" fill="none" stroke="${ovd.stroke}" stroke-width="${ovd.sw + 14}" stroke-linecap="round"/>` +
+        `<path d="M 288,108 C 306,94 338,88 360,104 C 372,113 378,126 378,138" fill="none" stroke="${ovd.fill}" stroke-width="11" stroke-linecap="round"/>` +
+        `<path d="M 367,138 C 371,128 385,128 389,138 L 387,147 L 383,141 L 379,148 L 375,141 L 370,147 Z" fill="${ovd.fill}" stroke="${ovd.stroke}" stroke-width="1.6" stroke-linejoin="round"/>` +
+        `</g>`;
+
+      // 4: Vagina
+      const vag = st(4, fVag, fStr, dark ? '#752946' : '#faa2c1');
+      s += `<g data-part="4" role="button" tabindex="0" aria-label="Vagina">` +
+        `<path d="M 228,236 L 272,236 L 278,324 C 264,330 236,330 222,324 Z" fill="${vag.fill}" stroke="${vag.stroke}" stroke-width="${vag.sw}" stroke-linejoin="round"/>` +
+        `<path d="M 240,236 L 260,236 L 264,324 C 256,327 244,327 236,324 Z" fill="${fCav}" stroke="${vag.stroke}" stroke-width="1.1" opacity=".85"/>` +
+        `<path d="M 241,258 Q 250,262 259,258 M 240,278 Q 250,282 260,278 M 239,298 Q 250,302 261,298" fill="none" stroke="${vag.stroke}" stroke-width="1.1" opacity=".55"/>` +
+        `</g>`;
+
+      // 2: Uterus
+      const ut = st(2, fWall, fStr, dark ? '#752946' : '#faa2c1');
+      s += `<g data-part="2" role="button" tabindex="0" aria-label="Uterus">` +
+        `<path d="M 206,112 C 206,74 294,74 294,112 C 294,154 274,185 268,214 L 232,214 C 226,185 206,154 206,112 Z" fill="${ut.fill}" stroke="${ut.stroke}" stroke-width="${ut.sw}" stroke-linejoin="round"/>` +
+        `<path d="M 222,116 C 222,93 278,93 278,116 C 278,148 263,174 259,208 L 241,208 C 237,174 222,148 222,116 Z" fill="${fCav}" stroke="${part === 2 ? acc : fStr}" stroke-width="1.5" stroke-dasharray="4 3"/>` +
+        `</g>`;
+
+      // 3: Cervix
+      const cer = st(3, fCer, fStr, dark ? '#8a2b50' : '#f783ac');
+      s += `<g data-part="3" role="button" tabindex="0" aria-label="Cervix">` +
+        `<path d="M 227,212 C 236,209 264,209 273,212 L 271,237 C 263,240 237,240 229,237 Z" fill="${cer.fill}" stroke="${cer.stroke}" stroke-width="${cer.sw}" stroke-linejoin="round"/>` +
+        `<rect x="245" y="212" width="10" height="25" rx="3" fill="${fCav}" stroke="${cer.stroke}" stroke-width="1.1"/>` +
+        `</g>`;
+
+      // 0: Ovaries
+      const ov = st(0, fOv, fOvS, dark ? '#8c6116' : '#ffd43b');
+      s += `<g data-part="0" role="button" tabindex="0" aria-label="Ovaries">` +
+        `<ellipse cx="144" cy="162" rx="25" ry="16" transform="rotate(-12 144 162)" fill="${ov.fill}" stroke="${ov.stroke}" stroke-width="${ov.sw}"/>` +
+        `<circle cx="136" cy="159" r="3.2" fill="${ov.stroke}" opacity=".7"/><circle cx="148" cy="165" r="2.6" fill="${ov.stroke}" opacity=".55"/><circle cx="154" cy="157" r="2.2" fill="${ov.stroke}" opacity=".5"/>` +
+        `<ellipse cx="356" cy="162" rx="25" ry="16" transform="rotate(12 356 162)" fill="${ov.fill}" stroke="${ov.stroke}" stroke-width="${ov.sw}"/>` +
+        `<circle cx="364" cy="159" r="3.2" fill="${ov.stroke}" opacity=".7"/><circle cx="352" cy="165" r="2.6" fill="${ov.stroke}" opacity=".55"/><circle cx="346" cy="157" r="2.2" fill="${ov.stroke}" opacity=".5"/>` +
+        `</g>`;
+
+      // Label pills
+      s += pill(1, 'Oviducts', 12, 58, 84, 96, 70, 152, 95);
+      s += pill(0, 'Ovaries', 12, 150, 78, 90, 162, 121, 161);
+      s += pill(2, 'Uterus', 412, 54, 76, 412, 66, 268, 86);
+      s += pill(3, 'Cervix', 412, 214, 76, 412, 226, 272, 225);
+      s += pill(4, 'Vagina', 412, 278, 76, 412, 290, 276, 290);
+      if (showLab) {
+        s += `<text x="250" y="148" text-anchor="middle" font-size="10.5" font-weight="600" fill="${ink2}" pointer-events="none">lining</text>`;
+      }
+    } else {
+      // Male reproductive system (side schematic view, facing right)
+      const mSkin = dark ? '#342b26' : '#f5e1d3';
+      const mSkinS = dark ? '#9c8372' : '#9c6b4e';
+      const mTest = dark ? '#1f3b5c' : '#d0ebff';
+      const mTestS = dark ? '#74c0fc' : '#1864ab';
+      const mGland = dark ? '#3d2859' : '#e5dbff';
+      const mGlandS = dark ? '#b197fc' : '#6741d9';
+      const mDuct = dark ? '#204542' : '#c3fae8';
+      const mDuctS = dark ? '#63e6be' : '#099268';
+      const mUr = dark ? '#4f3818' : '#fff3bf';
+      const mUrS = dark ? '#ffd43b' : '#d97706';
+      const mBlad = dark ? '#2a2620' : '#ece7de';
+
+      s += `<text x="250" y="26" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">Male reproductive system (side view)</text>`;
+
+      // Subtle reference bladder (non-interactive context)
+      s += `<ellipse cx="236" cy="144" rx="36" ry="27" fill="${mBlad}" stroke="${line}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      if (showLab) {
+        s += `<text x="236" y="148" text-anchor="middle" font-size="10.5" font-style="italic" fill="${ink2}" pointer-events="none">(bladder)</text>`;
+      }
+
+      // 1: Scrotum
+      const scr = st(1, mSkin, mSkinS, dark ? '#69213c' : '#fcc2d7');
+      s += `<g data-part="1" role="button" tabindex="0" aria-label="Scrotum">` +
+        `<path d="M 218,242 C 206,262 206,308 232,324 C 258,334 282,316 282,288 C 282,268 274,250 268,240 Z" fill="${scr.fill}" stroke="${scr.stroke}" stroke-width="${scr.sw}" stroke-linejoin="round"/>` +
+        `</g>`;
+
+      // 5: Penis
+      const pen = st(5, mSkin, mSkinS, dark ? '#69213c' : '#fcc2d7');
+      s += `<g data-part="5" role="button" tabindex="0" aria-label="Penis">` +
+        `<path d="M 254,196 L 352,206 C 368,208 377,219 375,229 C 373,240 361,248 345,246 L 264,236 Z" fill="${pen.fill}" stroke="${pen.stroke}" stroke-width="${pen.sw}" stroke-linejoin="round"/>` +
+        `</g>`;
+
+      // 2: Sperm ducts (looping up over the bladder to join glands)
+      const spd = st(2, mDuct, mDuctS, dark ? '#752946' : '#faa2c1');
+      const ductPath = 'M 250,262 C 276,244 288,188 286,132 C 284,96 254,84 220,86 C 188,88 180,118 184,150 C 188,172 204,186 226,190';
+      s += `<g data-part="2" role="button" tabindex="0" aria-label="Sperm ducts">` +
+        `<path d="${ductPath}" fill="none" stroke="transparent" stroke-width="18" stroke-linecap="round"/>` +
+        `<path d="${ductPath}" fill="none" stroke="${spd.stroke}" stroke-width="${spd.sw + 7}" stroke-linecap="round"/>` +
+        `<path d="${ductPath}" fill="none" stroke="${spd.fill}" stroke-width="5" stroke-linecap="round"/>` +
+        `</g>`;
+
+      // 3: Glands (prostate & seminal vesicle)
+      const gl = st(3, mGland, mGlandS, dark ? '#752946' : '#faa2c1');
+      s += `<g data-part="3" role="button" tabindex="0" aria-label="Glands">` +
+        `<ellipse cx="198" cy="170" rx="14" ry="8.5" transform="rotate(-24 198 170)" fill="${gl.fill}" stroke="${gl.stroke}" stroke-width="${gl.sw}"/>` +
+        `<ellipse cx="232" cy="190" rx="22" ry="15" fill="${gl.fill}" stroke="${gl.stroke}" stroke-width="${gl.sw}"/>` +
+        `</g>`;
+
+      // 4: Urethra (runs from bladder through glands and penis)
+      const ur = st(4, mUr, mUrS, dark ? '#8c6116' : '#ffd43b');
+      const urPath = 'M 234,171 C 234,194 242,212 262,216 L 372,228';
+      s += `<g data-part="4" role="button" tabindex="0" aria-label="Urethra">` +
+        `<path d="${urPath}" fill="none" stroke="transparent" stroke-width="16" stroke-linecap="round"/>` +
+        `<path d="${urPath}" fill="none" stroke="${ur.stroke}" stroke-width="${ur.sw + 6}" stroke-linecap="round"/>` +
+        `<path d="${urPath}" fill="none" stroke="${ur.fill}" stroke-width="4" stroke-linecap="round"/>` +
+        `</g>`;
+
+      // 0: Testes (inside scrotum)
+      const ts = st(0, mTest, mTestS, dark ? '#2b5888' : '#a5d8ff');
+      s += `<g data-part="0" role="button" tabindex="0" aria-label="Testes">` +
+        `<ellipse cx="246" cy="286" rx="20" ry="25" transform="rotate(-6 246 286)" fill="${ts.fill}" stroke="${ts.stroke}" stroke-width="${ts.sw}"/>` +
+        `<path d="M 232,268 C 236,258 252,256 260,264" fill="none" stroke="${ts.stroke}" stroke-width="2.4" stroke-linecap="round"/>` +
+        `</g>`;
+
+      // Label pills
+      s += pill(2, 'Sperm ducts', 12, 68, 100, 112, 80, 198, 92);
+      s += pill(3, 'Glands', 12, 174, 76, 88, 186, 212, 188);
+      s += pill(1, 'Scrotum', 12, 298, 82, 94, 310, 224, 312);
+      s += pill(5, 'Penis', 416, 140, 72, 416, 152, 336, 204);
+      s += pill(4, 'Urethra', 406, 216, 82, 406, 228, 356, 226);
+      s += pill(0, 'Testes', 412, 282, 76, 412, 294, 265, 286);
+    }
+    svg.innerHTML = s;
+  };
+
+  const showPart = () => {
+    const list = curList();
+    $$('#rsCards .src-card').forEach(x => x.classList.toggle('on', +x.dataset.i === part));
+    const p = list[part];
+    $('#rsInfo').innerHTML = `<h3>${p.e} ${p.n}</h3><p style="margin:0">${p.d}</p>`;
+    drawSvg();
+  };
+
+  const renderSystem = () => {
+    const list = curList();
+    part = 0;
+    $('#rsCards').innerHTML = list.map((d, i) => `<button type="button" class="src-card" data-i="${i}"><span class="em">${d.e}</span>${d.n}</button>`).join('');
+    mark();
+    showPart();
+  };
+
+  $('#rsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sys = +b.dataset.i; renderSystem(); });
+  $('#rsCards').addEventListener('click', e => { const b = e.target.closest('.src-card'); if (!b) return; part = +b.dataset.i; showPart(); });
+  $('#rsSvg').addEventListener('click', e => { const g = e.target.closest('[data-part]'); if (!g) return; part = +g.dataset.part; showPart(); });
+  $('#rsSvg').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const g = e.target.closest('[data-part]'); if (!g) return; e.preventDefault(); part = +g.dataset.part; showPart(); } });
+  $('#rsLabels').addEventListener('change', drawSvg);
+  renderSystem();
+  onTheme(drawSvg);
   quiz($('#rsQuiz'), [
     qz('Where are eggs made?', 'Ovaries', ['Uterus', 'Oviducts'], 'One egg is usually released each month.'),
     qz('Where does fertilisation usually happen?', 'Oviduct', ['Uterus', 'Vagina'], 'The sperm meets the egg in the oviduct.'),
@@ -992,6 +1213,293 @@ const sperm = (x, y, rot, s, c = '#7048e8') => `<g transform="translate(${x},${y
 
 /* ---------- 5. Risks ---------- */
 (() => {
+  const PL_MODES = [
+    {
+      id: 'essential',
+      btn: '✅ Essential O₂ & Nutrients',
+      title: 'Healthy Exchange Across the Placenta',
+      info: `<h3>✅ Essential oxygen, nutrients &amp; antibodies</h3><p style="margin:0">In the placenta, the mother's and baby's capillaries lie very close together, separated by a razor-thin exchange membrane. <b>Their blood never mixes.</b> Useful small molecules — <b>oxygen (O₂)</b>, <b>glucose</b>, amino acids, vitamins and protective <b>antibodies</b> — diffuse across into the baby's bloodstream and travel down the umbilical cord. At the same time, <b>carbon dioxide (CO₂)</b> and other waste products diffuse back into the mother's blood for her body to remove.</p>`
+    },
+    {
+      id: 'smoking',
+      btn: '🚬 Smoking (Nicotine & CO)',
+      title: 'Effect of Smoking: Nicotine & Carbon Monoxide (CO)',
+      info: `<h3>🚬 Smoking starves the developing baby of oxygen</h3><p style="margin:0">Tobacco smoke contains two major dangers that affect the placenta. <b>Nicotine</b> causes blood vessels to narrow, reducing blood flow through the placenta. <b>Carbon monoxide (CO)</b> crosses into the blood and binds tightly to red blood cells in place of oxygen. Because less oxygen reaches the baby, smoking increases the risk of <b>lower birth weight</b>, <b>premature birth</b> and stillbirth.</p>`
+    },
+    {
+      id: 'alcohol',
+      btn: '🍷 Alcohol',
+      title: 'Alcohol Crosses the Placenta Membrane Freely',
+      info: `<h3>🍷 Alcohol diffuses straight into the baby's bloodstream</h3><p style="margin:0">Alcohol molecules are small enough to diffuse straight across the placenta membrane into the baby's blood, reaching similar levels to the mother's. Unlike an adult's liver, a developing baby's tiny liver <b>cannot break alcohol down</b>, so it stays in the baby's circulation for longer and can damage developing brain cells and organs (<b>fetal alcohol spectrum disorder</b>, FASD). NHS advice is that the safest approach is no alcohol at all during pregnancy.</p>`
+    },
+    {
+      id: 'drugs',
+      btn: '💊 Certain Drugs / Viruses',
+      title: 'Certain Drugs, Medicines & Viruses Can Cross',
+      info: `<h3>💊 Harmful drugs and some infections cross the barrier</h3><p style="margin:0">The placenta cannot block every harmful agent. <b>Illegal drugs</b> and <b>some medicines</b> diffuse into the baby's blood and can harm growth or cause withdrawal at birth. Certain viruses — such as <b>rubella</b> (German measles) — can also cross the placenta, especially during the <b>first 12 weeks</b> while organs are forming. Getting the MMR vaccine before pregnancy and checking all medicines with a midwife, GP or pharmacist helps protect the baby.</p>`
+    }
+  ];
+  let plMode = 0;
+  const plSeg = $('#plRiskSeg'), plSvg = $('#plRiskSvg'), plInfo = $('#plRiskInfo');
+  if (plSeg && plSvg && plInfo) {
+    plSeg.innerHTML = PL_MODES.map((m, i) => `<button type="button" data-i="${i}">${m.btn}</button>`).join('');
+    const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+
+    const drawPl = () => {
+      $$('#plRiskSeg button').forEach((b, i) => b.classList.toggle('on', i === plMode));
+      const dark = isDark();
+      const ink = CL.ink || (dark ? '#f2ede5' : '#1f1c18');
+      const ink2 = CL['ink-2'] || (dark ? '#b5ab9d' : '#5d564d');
+      const surf = CL.surface || (dark ? '#1f1c18' : '#ffffff');
+      const line = CL.line || (dark ? '#3b352d' : '#e3dacd');
+      const good = CL.good || (dark ? '#69db7c' : '#2b8a3e');
+      const bad = CL.bad || (dark ? '#ff8787' : '#c92a2a');
+      const blue = CL.blue || (dark ? '#74b9f0' : '#1864ab');
+      const warn = cssv('--warn') || (dark ? '#fbbf24' : '#d97706');
+
+      const capWall = dark ? '#7a2e3f' : '#c92a2a';
+      const capFill = dark ? '#381820' : '#fde8ec';
+      const capBabyWall = dark ? '#6e2e52' : '#a61e4d';
+      const capBabyFill = dark ? '#321828' : '#fcebf3';
+      const memFill = dark ? '#3d2c20' : '#f8e6d4';
+      const memStroke = dark ? '#c99768' : '#b87a42';
+      const cordFill = dark ? '#472838' : '#f5d0e0';
+      const cordStroke = dark ? '#c77d9d' : '#b54a76';
+      const rbcFill = dark ? '#e03131' : '#fa5252';
+      const rbcStroke = dark ? '#ffa8a8' : '#a61e1e';
+      const pillBg = dark ? '#1f1c18' : '#ffffff';
+      const badgeBg = dark ? '#2d231c' : '#fff5eb';
+      const badgeStroke = dark ? '#8a623c' : '#d9985f';
+
+      const m = PL_MODES[plMode];
+      let s = '';
+
+      // Top title and "blood does NOT mix" banner
+      s += `<text x="350" y="26" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">${m.title}</text>`;
+      s += `<rect x="192" y="36" width="316" height="22" rx="11" fill="${badgeBg}" stroke="${badgeStroke}" stroke-width="1.3"/>`;
+      s += `<text x="350" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">Mother's and baby's blood do NOT mix!</text>`;
+
+      // Zone column headings
+      s += `<text x="142" y="82" text-anchor="middle" font-size="12.5" font-weight="800" fill="${ink}">Mother's blood capillary</text>`;
+      s += `<text x="142" y="97" text-anchor="middle" font-size="10.5" fill="${ink2}">(in uterus wall)</text>`;
+
+      s += `<text x="342" y="82" text-anchor="middle" font-size="12.5" font-weight="800" fill="${ink}">Placenta membrane</text>`;
+      s += `<text x="342" y="97" text-anchor="middle" font-size="10.5" fill="${ink2}">(thin exchange barrier)</text>`;
+
+      s += `<text x="518" y="82" text-anchor="middle" font-size="12.5" font-weight="800" fill="${ink}">Baby's blood capillary</text>`;
+      s += `<text x="518" y="97" text-anchor="middle" font-size="10.5" fill="${ink2}">(fetal circulation)</text>`;
+
+      // Subtle exchange zone backdrop between capillaries
+      s += `<rect x="220" y="114" width="242" height="148" rx="8" fill="${dark ? '#25211c' : '#f7f1e8'}" stroke="none"/>`;
+
+      // Mother's capillary (left)
+      const isSmoke = plMode === 1;
+      if (isSmoke) {
+        // Original width dashed ghost outline to show vasoconstriction
+        s += `<rect x="64" y="110" width="156" height="156" rx="18" fill="none" stroke="${ink2}" stroke-width="1.4" stroke-dasharray="5 4" opacity=".55"/>`;
+        // Narrowed capillary lumen
+        s += `<rect x="92" y="110" width="100" height="156" rx="16" fill="${capFill}" stroke="${capWall}" stroke-width="3.5"/>`;
+        // Constriction inward arrows
+        s += arrow(52, 166, 87, 166, 2.6, warn, 0.95);
+        s += arrow(52, 212, 87, 212, 2.6, warn, 0.95);
+        s += arrow(228, 166, 197, 166, 2.6, warn, 0.95);
+        s += arrow(228, 212, 197, 212, 2.6, warn, 0.95);
+      } else {
+        s += `<rect x="64" y="110" width="156" height="156" rx="18" fill="${capFill}" stroke="${capWall}" stroke-width="3.5"/>`;
+      }
+
+      // Subtle blood flow direction arrow inside mother's capillary
+      s += `<path d="M 106,120 L 106,144" stroke="${capWall}" stroke-width="1.6" opacity=".45"/>`;
+      s += `<polygon points="106,148 102,141 110,141" fill="${capWall}" opacity=".45"/>`;
+
+      // Umbilical cord extending right from baby's capillary
+      s += `<path d="M 574,164 C 606,164 634,158 672,158 L 672,216 C 634,216 606,210 574,210 Z" fill="${cordFill}" stroke="${cordStroke}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      // Braided umbilical vein & arteries inside cord
+      s += `<path d="M 578,178 C 602,168 624,200 648,186 C 658,180 664,174 670,174" fill="none" stroke="${bad}" stroke-width="4" stroke-linecap="round" opacity=".82"/>`;
+      s += `<path d="M 578,198 C 602,208 624,174 648,190 C 658,196 664,202 670,202" fill="none" stroke="${blue}" stroke-width="3.5" stroke-linecap="round" opacity=".82"/>`;
+      s += `<text x="626" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">Umbilical cord</text>`;
+      s += `<text x="626" y="252" text-anchor="middle" font-size="10.5" fill="${ink2}">→ to baby</text>`;
+
+      // Baby's capillary (right)
+      s += `<rect x="460" y="110" width="118" height="156" rx="18" fill="${capBabyFill}" stroke="${capBabyWall}" stroke-width="3.5"/>`;
+
+      // Thin Placenta Exchange Membrane (centre vertical barrier)
+      s += `<rect x="328" y="108" width="28" height="160" rx="10" fill="${memFill}" stroke="${memStroke}" stroke-width="2.4"/>`;
+      // Cellular membrane segments inside barrier
+      for (let y = 124; y <= 252; y += 22) {
+        s += `<line x1="331" y1="${y}" x2="353" y2="${y}" stroke="${memStroke}" stroke-width="1.2" stroke-dasharray="3 2" opacity=".75"/>`;
+      }
+      // Vertical centre dashed barrier seam
+      s += `<line x1="342" y1="112" x2="342" y2="264" stroke="${memStroke}" stroke-width="1.3" stroke-dasharray="4 4" opacity=".6"/>`;
+
+      // Helper for red blood cells
+      const rbc = (cx, cy, tag, tagCol) => {
+        let g = `<ellipse cx="${cx}" cy="${cy}" rx="17" ry="11" fill="${rbcFill}" stroke="${rbcStroke}" stroke-width="1.5"/>`;
+        g += `<ellipse cx="${cx}" cy="${cy}" rx="8" ry="4.5" fill="${dark ? '#a61e1e' : '#e03131'}" opacity=".55"/>`;
+        if (tag) {
+          g += `<circle cx="${cx + 12}" cy="${cy - 8}" r="9.5" fill="${tagCol}" stroke="${pillBg}" stroke-width="1.3"/>`;
+          g += `<text x="${cx + 12}" y="${cy - 4.8}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">${tag}</text>`;
+        }
+        return g;
+      };
+
+      // Helper for molecule pill centred over diffusion arrow
+      const pill = (cx, cy, w, txt, col) => {
+        return `<rect x="${cx - w / 2}" y="${cy - 11}" width="${w}" height="22" rx="11" fill="${pillBg}" stroke="${col}" stroke-width="1.8"/>` +
+          `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${txt}</text>`;
+      };
+
+      // Helper for spiky virus icon
+      const virus = (cx, cy, r = 8) => {
+        let v = '';
+        for (let k = 0; k < 8; k++) {
+          const a = k * Math.PI / 4;
+          v += `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a) * (r + 3.5)).toFixed(1)}" y2="${(cy + Math.sin(a) * (r + 3.5)).toFixed(1)}" stroke="${bad}" stroke-width="1.6"/>`;
+        }
+        v += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${bad}" stroke="${pillBg}" stroke-width="1.2"/>`;
+        return v;
+      };
+
+      // Mode-specific RBCs, molecules, arrows and captions
+      if (plMode === 0) {
+        // Essential O2 & Nutrients
+        s += rbc(134, 146, 'O₂', good);
+        s += rbc(168, 192, 'O₂', good);
+        s += rbc(126, 234, 'O₂', good);
+
+        s += rbc(516, 148, 'O₂', good);
+        s += rbc(524, 196, 'O₂', good);
+        s += rbc(508, 240, 'CO₂', blue);
+
+        // Diffusion arrows across membrane
+        s += arrow(228, 136, 452, 136, 3.2, good, 0.95);
+        s += pill(342, 136, 98, 'Oxygen (O₂)', good);
+
+        s += arrow(228, 174, 452, 174, 3.2, good, 0.95);
+        s += pill(342, 174, 146, 'Glucose &amp; nutrients', good);
+
+        s += arrow(228, 212, 452, 212, 3.2, good, 0.95);
+        s += pill(342, 212, 92, 'Antibodies', good);
+
+        s += arrow(452, 250, 228, 250, 3.2, blue, 0.95);
+        s += pill(342, 250, 102, 'CO₂ & waste', blue);
+
+        s += `<text x="142" y="284" text-anchor="middle" font-size="11" font-weight="600" fill="${ink2}">Rich in O₂ &amp; nutrients</text>`;
+        s += `<text x="518" y="284" text-anchor="middle" font-size="11" font-weight="600" fill="${ink2}">Absorbs O₂, sends CO₂ back</text>`;
+
+        // Bottom strip
+        s += `<rect x="24" y="302" width="652" height="42" rx="10" fill="${surf}" stroke="${line}" stroke-width="1.2"/>`;
+        s += `<circle cx="48" cy="323" r="6" fill="${good}"/><text x="62" y="327" font-size="11.5" font-weight="700" fill="${ink}">O₂, glucose &amp; antibodies → baby</text>`;
+        s += `<circle cx="316" cy="323" r="6" fill="${blue}"/><text x="330" y="327" font-size="11.5" font-weight="700" fill="${ink}">CO₂ &amp; waste → mother</text>`;
+        s += `<text x="660" y="327" text-anchor="end" font-size="11" font-weight="700" fill="${ink2}">Diffusion only</text>`;
+      } else if (plMode === 1) {
+        // Smoking: Nicotine & CO
+        const coCol = dark ? '#868e96' : '#495057';
+        s += rbc(142, 144, 'CO', coCol);
+        s += rbc(148, 190, 'CO', coCol);
+        s += rbc(136, 236, 'O₂', good);
+
+        s += rbc(516, 146, 'O₂', good);
+        s += rbc(522, 194, 'CO', coCol);
+        s += rbc(510, 240, 'CO', coCol);
+
+        // Weak reduced oxygen arrow
+        s += `<line x1="202" y1="142" x2="444" y2="142" stroke="${good}" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/>`;
+        s += `<polygon points="452,142 442,136 442,148" fill="${good}" opacity=".75"/>`;
+        s += pill(342, 142, 118, 'Much less O₂!', good);
+
+        // Carbon monoxide crossing
+        s += arrow(202, 188, 452, 188, 3.4, bad, 0.95);
+        s += pill(342, 188, 146, 'Carbon monoxide (CO)', bad);
+
+        // Nicotine crossing
+        s += arrow(202, 234, 452, 234, 3.2, warn, 0.95);
+        s += pill(342, 234, 86, 'Nicotine', warn);
+
+        s += `<text x="142" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="${warn}">Nicotine narrows vessel</text>`;
+        s += `<text x="518" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="${bad}">CO crowds red blood cells</text>`;
+
+        s += `<rect x="24" y="302" width="652" height="42" rx="10" fill="${dark ? '#331c1c' : '#fdeaea'}" stroke="${bad}" stroke-width="1.3"/>`;
+        s += `<text x="350" y="327" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">⚠️ Narrowed vessels + CO crowding RBCs → less O₂ for baby → risk of low birth weight &amp; early birth.</text>`;
+      } else if (plMode === 2) {
+        // Alcohol
+        s += rbc(116, 152, '', '');
+        s += rbc(122, 222, '', '');
+        // Red alcohol warning molecules in mother's blood
+        [[168, 134], [186, 174], [164, 206], [190, 240]].forEach(([x, y]) => {
+          s += `<circle cx="${x}" cy="${y}" r="9" fill="${bad}" stroke="${pillBg}" stroke-width="1.3"/><text x="${x}" y="${y + 3.2}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">!</text>`;
+        });
+
+        s += rbc(512, 166, '', '');
+        s += rbc(524, 230, '', '');
+        // Alcohol accumulated in baby's blood & cord
+        [[488, 136], [546, 144], [492, 204], [552, 202], [608, 184], [644, 188]].forEach(([x, y]) => {
+          s += `<circle cx="${x}" cy="${y}" r="8.5" fill="${bad}" stroke="${pillBg}" stroke-width="1.2"/><text x="${x}" y="${y + 3}" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">!</text>`;
+        });
+
+        s += arrow(228, 144, 452, 144, 3.4, bad, 0.95);
+        s += pill(342, 144, 126, 'Alcohol molecules', bad);
+
+        s += arrow(228, 190, 452, 190, 3.4, bad, 0.95);
+        s += pill(342, 190, 128, 'Crosses membrane', bad);
+
+        s += arrow(228, 236, 452, 236, 3.4, bad, 0.95);
+        s += pill(342, 236, 144, 'Enters baby\'s blood', bad);
+
+        s += `<text x="142" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="${bad}">Alcohol in mother's blood</text>`;
+        s += `<text x="518" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="${bad}">Baby's liver cannot break it down</text>`;
+
+        s += `<rect x="24" y="302" width="652" height="42" rx="10" fill="${dark ? '#331c1c' : '#fdeaea'}" stroke="${bad}" stroke-width="1.3"/>`;
+        s += `<text x="350" y="327" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">⚠️ Alcohol crosses freely → can harm the baby's developing brain &amp; organs (FASD).</text>`;
+      } else {
+        // Certain Drugs / Viruses
+        s += rbc(112, 188, '', '');
+        // Capsule drug icons in mother's blood
+        [[168, 138], [184, 182]].forEach(([x, y]) => {
+          s += `<rect x="${x - 11}" y="${y - 5.5}" width="22" height="11" rx="5.5" fill="${warn}" stroke="${pillBg}" stroke-width="1.3" transform="rotate(-20 ${x} ${y})"/>`;
+          s += `<rect x="${x}" y="${y - 5.5}" width="11" height="11" rx="5" fill="${bad}" transform="rotate(-20 ${x} ${y})"/>`;
+        });
+        // Virus icons in mother's blood
+        s += virus(166, 234, 7.5);
+        s += virus(194, 218, 6.5);
+
+        s += rbc(512, 188, '', '');
+        // Drug & virus icons inside baby's capillary and cord
+        s += `<rect x="492" y="132" width="20" height="10" rx="5" fill="${warn}" stroke="${pillBg}" stroke-width="1.2" transform="rotate(15 502 137)"/>`;
+        s += `<rect x="536" y="160" width="20" height="10" rx="5" fill="${bad}" stroke="${pillBg}" stroke-width="1.2" transform="rotate(-15 546 165)"/>`;
+        s += virus(500, 234, 7);
+        s += virus(548, 224, 6.5);
+        s += virus(618, 186, 6);
+
+        s += arrow(228, 144, 452, 144, 3.3, bad, 0.95);
+        s += pill(342, 144, 102, 'Illegal drugs', bad);
+
+        s += arrow(228, 190, 452, 190, 3.3, warn, 0.95);
+        s += pill(342, 190, 118, 'Some medicines', warn);
+
+        s += arrow(228, 236, 452, 236, 3.3, bad, 0.95);
+        s += pill(342, 236, 154, 'Viruses (e.g. rubella)', bad);
+
+        s += `<text x="142" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="${warn}">Check medicines with midwife</text>`;
+        s += `<text x="518" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="${bad}">Highest risk: first 12 weeks</text>`;
+
+        s += `<rect x="24" y="302" width="652" height="42" rx="10" fill="${dark ? '#331c1c' : '#fdeaea'}" stroke="${bad}" stroke-width="1.3"/>`;
+        s += `<text x="350" y="327" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">⚠️ Certain drugs &amp; viruses cross the placenta — MMR vaccination &amp; checking medicines protect baby.</text>`;
+      }
+
+      plSvg.innerHTML = s;
+      plInfo.innerHTML = m.info;
+    };
+
+    plSeg.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      plMode = +b.dataset.i;
+      drawPl();
+    });
+    onTheme(drawPl);
+  }
+
   cards('#rkCards', '#rkInfo', [
     { e: '🚬', n: 'Smoking', d: '<b>Carbon monoxide</b> from smoke takes the place of oxygen in the blood, and <b>nicotine</b> narrows blood vessels, so the baby gets less oxygen. It raises the risk of a small baby, being born too early, stillbirth and cot death. Breathing other people\'s smoke harms the baby too.', help: 'Free NHS stop-smoking support is available to pregnant women and their families.' },
     { e: '🍷', n: 'Alcohol', d: 'Alcohol passes through the placenta, and the baby\'s liver cannot break it down. It can cause lifelong damage to the brain and body, called <b>fetal alcohol spectrum disorder</b> (FASD).', help: 'The NHS advice is that there is no safe amount: the safest choice is no alcohol at all.' },

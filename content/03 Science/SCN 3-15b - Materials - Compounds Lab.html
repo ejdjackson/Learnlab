@@ -545,6 +545,13 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro4"></div>
   <div class="card">
+    <h3>Reactants → products: how atoms rearrange</h3>
+    <p class="small muted" style="margin:-4px 0 10px">Pick a reaction to watch how separate reactant atoms form new bonds to make a compound — every atom is still accounted for on both sides.</p>
+    <div class="seg" id="eqPartSeg" role="group" aria-label="Choose a reaction to visualise"></div>
+    <svg class="scene" id="eqPartSvg" viewBox="0 0 800 374" role="img" aria-label="Particle rearrangement from reactants to product" style="background:var(--surface-2);margin-top:12px"></svg>
+    <div class="info" id="eqPartInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
     <div class="seg" id="eqSeg" role="group" aria-label="Choose a reaction"></div>
     <div id="eqBox" style="margin-top:12px"></div>
     <div class="callout" style="margin-top:14px"><b>Atoms are not made or destroyed.</b> In a reaction the atoms are rearranged to make new substances, so the total mass of the products is the same as the total mass of the reactants. If a gas escapes, the mass in the open container seems to go down.</div>
@@ -1029,6 +1036,135 @@ const mol = (x, y, k, rot = 0) => { const c = Math.cos(rot), s = Math.sin(rot); 
     qz('Which formula shows an element?', 'O₂', ['CO₂', 'NaCl'], 'O₂ contains only one type of atom.'),
     qz('How many atoms are in one molecule of NH₃?', '4', ['3', '2'], 'One nitrogen + three hydrogen = 4.')
   ]);
+})();
+
+/* ---------- 5a. Reactants -> Products particle rearrangement ---------- */
+(() => {
+  const EL = {
+    Fe: { fill: '#9aa0a6', stroke: '#495057', txt: '#111111', tcL: '#495057', tcD: '#ced4da', r: 21 },
+    S:  { fill: '#ffd43b', stroke: '#d97706', txt: '#111111', tcL: '#b45309', tcD: '#ffd43b', r: 21 },
+    Mg: { fill: '#dee2e6', stroke: '#6c757d', txt: '#111111', tcL: '#495057', tcD: '#e9ecef', r: 21 },
+    O:  { fill: '#fa5252', stroke: '#a61e1e', txt: '#ffffff', tcL: '#c92a2a', tcD: '#ff8787', r: 21 },
+    Cu: { fill: '#e87a3d', stroke: '#9c4215', txt: '#ffffff', tcL: '#c2410c', tcD: '#ffa94d', r: 22 },
+    Cl: { fill: '#69db7c', stroke: '#2b8a3e', txt: '#111111', tcL: '#2b8a3e', tcD: '#69db7c', r: 21 },
+    H:  { fill: '#f8f9fa', stroke: '#6c757d', txt: '#111111', tcL: '#1864ab', tcD: '#74c0fc', r: 15 }
+  };
+  const RX = [
+    {
+      n: 'Iron + Sulfur', e1: 'Fe', e2: 'S', r1: 'Iron', r2: 'Sulfur', pFirst: 'Iron ', pStem: 'sulf', pEnd: 'ide',
+      sub: 'Two elements combine → the non-metal ending changes to -ide',
+      lLab1: '2 × Fe atoms', lLab2: '2 × S atoms', rLab: '2 × FeS (iron sulfide)',
+      tally: '2 Fe  +  2 S  =  4 atoms', tallyText: '2 iron + 2 sulfur on both sides',
+      lBonds: [],
+      lAtoms: [[104, 166, 'Fe'], [104, 224, 'Fe'], [260, 166, 'S'], [260, 224, 'S']],
+      rBonds: [[590, 166, 646, 166, 1], [590, 224, 646, 224, 1]],
+      rAtoms: [[590, 166, 'Fe'], [646, 166, 'S'], [590, 224, 'Fe'], [646, 224, 'S']],
+      info: 'Heating iron and sulfur causes each grey iron atom to bond with a yellow sulfur atom to form <b>iron sulfide</b> (two elements → <b>-ide</b>). All 4 atoms on the left are still present on the right.'
+    },
+    {
+      n: 'Magnesium + Oxygen', e1: 'Mg', e2: 'O', r1: 'Magnesium', r2: 'Oxygen', pFirst: 'Magnesium ', pStem: 'ox', pEnd: 'ide',
+      sub: 'Two elements combine → the non-metal ending changes to -ide',
+      lLab1: '2 × Mg atoms', lLab2: '1 × O₂ molecule', rLab: '2 × MgO (magnesium oxide)',
+      tally: '2 Mg  +  2 O  =  4 atoms', tallyText: '2 magnesium + 2 oxygen on both sides',
+      lBonds: [[234, 195, 286, 195, 2]],
+      lAtoms: [[104, 166, 'Mg'], [104, 224, 'Mg'], [234, 195, 'O'], [286, 195, 'O']],
+      rBonds: [[590, 166, 646, 166, 1], [590, 224, 646, 224, 1]],
+      rAtoms: [[590, 166, 'Mg'], [646, 166, 'O'], [590, 224, 'Mg'], [646, 224, 'O']],
+      info: 'When magnesium burns in oxygen, the O₂ molecule splits and each oxygen atom bonds to a magnesium atom to make <b>magnesium oxide</b> (<b>-ide</b>). Count both sides: 2 Mg and 2 O before and after.'
+    },
+    {
+      n: 'Copper + Chlorine', e1: 'Cu', e2: 'Cl', r1: 'Copper', r2: 'Chlorine', pFirst: 'Copper ', pStem: 'chlor', pEnd: 'ide',
+      sub: 'Two elements combine → the non-metal ending changes to -ide',
+      lLab1: '1 × Cu atom', lLab2: '1 × Cl₂ molecule', rLab: '1 × CuCl₂ (copper chloride)',
+      tally: '1 Cu  +  2 Cl  =  3 atoms', tallyText: '1 copper + 2 chlorine on both sides',
+      lBonds: [[234, 195, 286, 195, 1]],
+      lAtoms: [[104, 195, 'Cu'], [234, 195, 'Cl'], [286, 195, 'Cl']],
+      rBonds: [[556, 195, 618, 195, 1], [618, 195, 680, 195, 1]],
+      rAtoms: [[556, 195, 'Cl'], [618, 195, 'Cu'], [680, 195, 'Cl']],
+      info: 'One copper atom joins with both chlorine atoms from a Cl₂ molecule to make <b>copper chloride</b> (CuCl₂, ending in <b>-ide</b>). All 3 atoms are conserved.'
+    },
+    {
+      n: 'Hydrogen + Oxygen', e1: 'H', e2: 'O', r1: 'Hydrogen', r2: 'Oxygen', pCommon: 'Water', pFirst: 'hydrogen ', pStem: 'ox', pEnd: 'ide',
+      sub: 'Common name: water · systematic two-element name: hydrogen oxide (-ide ending)',
+      lLab1: '2 × H₂ molecules', lLab2: '1 × O₂ molecule', rLab: '2 × H₂O (water)',
+      tally: '4 H  +  2 O  =  6 atoms', tallyText: '4 hydrogen + 2 oxygen on both sides',
+      lBonds: [[84, 168, 124, 168, 1], [84, 222, 124, 222, 1], [234, 195, 286, 195, 2]],
+      lAtoms: [[84, 168, 'H'], [124, 168, 'H'], [84, 222, 'H'], [124, 222, 'H'], [234, 195, 'O'], [286, 195, 'O']],
+      rBonds: [[556, 182, 526, 214, 1], [556, 182, 586, 214, 1], [680, 182, 650, 214, 1], [680, 182, 710, 214, 1]],
+      rAtoms: [[556, 182, 'O'], [526, 214, 'H'], [586, 214, 'H'], [680, 182, 'O'], [650, 214, 'H'], [710, 214, 'H']],
+      info: 'Two H₂ molecules and one O₂ molecule break apart and rebond to form two <b>water</b> (<b>hydrogen oxide</b>) molecules. Every one of the 4 hydrogen and 2 oxygen atoms is still there.'
+    }
+  ];
+  const svg = $('#eqPartSvg'), infoEl = $('#eqPartInfo');
+  const isDark = () => { const dt = document.documentElement.getAttribute('data-theme'); return dt === 'dark' || (dt !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
+  const drawBond = ([x1, y1, x2, y2, ord], col) => {
+    if (ord === 2) {
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, nx = -dy / len * 4.5, ny = dx / len * 4.5;
+      return `<line x1="${(x1 + nx).toFixed(1)}" y1="${(y1 + ny).toFixed(1)}" x2="${(x2 + nx).toFixed(1)}" y2="${(y2 + ny).toFixed(1)}" stroke="${col}" stroke-width="3.6" stroke-linecap="round"/>` +
+        `<line x1="${(x1 - nx).toFixed(1)}" y1="${(y1 - ny).toFixed(1)}" x2="${(x2 - nx).toFixed(1)}" y2="${(y2 - ny).toFixed(1)}" stroke="${col}" stroke-width="3.6" stroke-linecap="round"/>`;
+    }
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="6.5" stroke-linecap="round"/>`;
+  };
+  const drawSphere = ([x, y, el]) => {
+    const e = EL[el], r = e.r;
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${e.fill}" stroke="${e.stroke}" stroke-width="2.2"/>` +
+      `<circle cx="${(x - r * .3).toFixed(1)}" cy="${(y - r * .3).toFixed(1)}" r="${(r * .22).toFixed(1)}" fill="#ffffff" opacity=".4"/>` +
+      `<text x="${x}" y="${y + (r < 18 ? 4.5 : 5.5)}" text-anchor="middle" font-size="${r < 18 ? 13 : 15}" font-weight="800" fill="${e.txt}">${el}</text>`;
+  };
+  const draw = () => {
+    const r = RX[cur()], dark = isDark(), goodSoft = cssv('--good-soft') || (dark ? '#163222' : '#e6f6e9');
+    const c1 = dark ? EL[r.e1].tcD : EL[r.e1].tcL, c2 = dark ? EL[r.e2].tcD : EL[r.e2].tcL;
+    const bondCol = CL['ink-2'];
+    let eqTspans = `<tspan fill="${c1}">${r.r1}</tspan><tspan fill="${CL['ink-2']}"> + </tspan><tspan fill="${c2}">${r.r2}</tspan><tspan fill="${CL.ink}">  →  </tspan>`;
+    if (r.pCommon) {
+      eqTspans += `<tspan fill="${CL.blue}">${r.pCommon} </tspan>` +
+        `<tspan font-size="16" font-weight="700" fill="${CL['ink-2']}">(</tspan>` +
+        `<tspan font-size="16" font-weight="800" fill="${c1}">${r.pFirst}</tspan>` +
+        `<tspan font-size="16" font-weight="800" fill="${c2}">${r.pStem}</tspan>` +
+        `<tspan font-size="16" font-weight="800" fill="${CL.accent}" text-decoration="underline">${r.pEnd}</tspan>` +
+        `<tspan font-size="16" font-weight="700" fill="${CL['ink-2']}">)</tspan>`;
+    } else {
+      eqTspans += `<tspan fill="${c1}">${r.pFirst}</tspan><tspan fill="${c2}">${r.pStem}</tspan><tspan fill="${CL.accent}" text-decoration="underline">${r.pEnd}</tspan>`;
+    }
+    let s = '';
+    /* Top colour-coded word equation banner */
+    s += `<rect x="24" y="14" width="752" height="66" rx="12" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.6"/>`;
+    s += `<text x="400" y="44" text-anchor="middle" font-size="20" font-weight="800">${eqTspans}</text>`;
+    s += `<text x="400" y="66" text-anchor="middle" font-size="11.5" fill="${CL['ink-2']}">${r.sub}</text>`;
+    /* Left box: REACTANTS */
+    s += `<rect x="24" y="94" width="316" height="202" rx="14" fill="${CL.surface}" stroke="${CL.line}" stroke-width="1.8"/>`;
+    s += `<text x="182" y="115" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing="1.4" fill="${CL.blue}">REACTANTS</text>`;
+    s += `<line x1="40" y1="124" x2="324" y2="124" stroke="${CL.line}"/>`;
+    r.lBonds.forEach(b => { s += drawBond(b, bondCol); });
+    r.lAtoms.forEach(a => { s += drawSphere(a); });
+    s += `<text x="182" y="203" text-anchor="middle" font-size="26" font-weight="800" fill="${CL['ink-2']}">+</text>`;
+    s += `<text x="104" y="260" text-anchor="middle" font-size="11.5" font-weight="700" fill="${c1}">${r.lLab1}</text>`;
+    s += `<text x="260" y="260" text-anchor="middle" font-size="11.5" font-weight="700" fill="${c2}">${r.lLab2}</text>`;
+    s += `<line x1="40" y1="270" x2="324" y2="270" stroke="${CL.line}" opacity=".7"/>`;
+    s += `<text x="182" y="288" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.ink}">${r.tally}</text>`;
+    /* Centre reaction arrow */
+    s += `<text x="400" y="172" text-anchor="middle" font-size="12" font-weight="800" fill="${CL.accent}">react to make</text>`;
+    s += `<line x1="354" y1="196" x2="430" y2="196" stroke="${CL.accent}" stroke-width="6" stroke-linecap="round"/>`;
+    s += `<polygon points="446,196 426,184 426,208" fill="${CL.accent}"/>`;
+    s += `<text x="400" y="224" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">atoms rearrange</text>`;
+    s += `<text x="400" y="239" text-anchor="middle" font-size="11" fill="${CL['ink-2']}">new bonds form</text>`;
+    /* Right box: PRODUCT */
+    s += `<rect x="460" y="94" width="316" height="202" rx="14" fill="${CL.surface}" stroke="${CL.good}" stroke-width="2.2"/>`;
+    s += `<text x="618" y="115" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing="1.4" fill="${CL.good}">PRODUCT</text>`;
+    s += `<line x1="476" y1="124" x2="760" y2="124" stroke="${CL.line}"/>`;
+    r.rBonds.forEach(b => { s += drawBond(b, bondCol); });
+    r.rAtoms.forEach(a => { s += drawSphere(a); });
+    s += `<text x="618" y="260" text-anchor="middle" font-size="11.5" font-weight="700" fill="${CL.good}">${r.rLab}</text>`;
+    s += `<line x1="476" y1="270" x2="760" y2="270" stroke="${CL.line}" opacity=".7"/>`;
+    s += `<text x="618" y="288" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.good}">${r.tally}</text>`;
+    /* Bottom conservation footer */
+    s += `<rect x="24" y="310" width="752" height="48" rx="10" fill="${goodSoft}" stroke="${CL.good}" stroke-width="1.5"/>`;
+    s += `<text x="400" y="339" text-anchor="middle" font-size="12" font-weight="700" fill="${CL.ink}">✓ Every atom accounted for: <tspan fill="${CL.good}">${r.tallyText}</tspan> — atoms rearrange, nothing disappears!</text>`;
+    svg.innerHTML = s;
+    infoEl.innerHTML = `<h3>${r.n} → ${r.pCommon ? r.pCommon + ' (' + r.pFirst + r.pStem + r.pEnd + ')' : r.pFirst + r.pStem + r.pEnd}</h3><p style="margin:0">${r.info}</p>`;
+  };
+  const cur = segOpts('#eqPartSeg', RX.map(r => r.n), 0, draw);
+  onTheme(draw);
 })();
 
 /* ---------- 5. Word equations ---------- */

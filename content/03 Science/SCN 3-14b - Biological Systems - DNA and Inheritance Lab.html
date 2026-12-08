@@ -378,6 +378,8 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
 .fc-btn-wrong:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
 .fc-btn-some:hover{background:var(--warn);color:#fff;border-color:var(--warn)}
 .fc-btn-yes:hover{background:var(--good);color:#fff;border-color:var(--good)}
+#bpSvg [data-base]{cursor:pointer;transition:opacity .15s,filter .15s}
+#bpSvg [data-base]:hover{filter:brightness(1.08)}
 
 </style>
 </head>
@@ -437,6 +439,13 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro1"></div>
   <div class="card">
+    <h3 style="margin-bottom:6px">DNA ladder &amp; complementary base-pairing shapes</h3>
+    <p class="small muted" style="margin-bottom:10px">Choose a base below (or click a rung on the ladder) to highlight its matching partner and see why only the complementary shape fits.</p>
+    <div class="seg" id="bpDiagSeg" role="group" aria-label="Select a DNA base"></div>
+    <svg class="scene" id="bpSvg" viewBox="0 0 640 316" role="img" aria-label="DNA double-helix ladder showing complementary base-pairing shapes A-T and C-G" style="background:var(--surface-2);margin-top:12px"></svg>
+    <div class="info" id="bpDiagInfo" style="margin-top:12px"></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+    <h3 style="margin-bottom:8px">Build the matching strand</h3>
     <div id="bpBox"></div>
     <div class="callout" style="margin-top:14px"><b>Discovering the double helix.</b> In 1953 James Watson and Francis Crick worked out the structure of DNA. A key clue was "Photo 51", an X-ray picture of DNA taken in Rosalind Franklin's laboratory. Franklin died in 1958, and her vital part in the discovery was not properly recognised for many years.</div>
   </div>
@@ -456,6 +465,20 @@ section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out b
   <div class="sec-content">
     <div class="intro-cloze" id="intro2"></div>
   <div class="card">
+    <h3 style="margin-bottom:8px">How strawberry DNA extraction works (4 steps)</h3>
+    <div class="row" style="justify-content:space-between;align-items:center;gap:10px">
+      <div class="seg" id="exStepSeg" role="group" aria-label="DNA extraction step"></div>
+      <div class="row">
+        <button class="btn" type="button" id="exPrev">◀ Back</button>
+        <button class="btn primary" type="button" id="exNext">Next ▶</button>
+        <span class="small muted" id="exStepPos"></span>
+      </div>
+    </div>
+    <svg class="scene" id="exSvg" viewBox="0 0 640 310" role="img" aria-label="Four-step practical diagram showing how DNA is extracted from strawberries" style="background:var(--surface-2);margin-top:12px"></svg>
+    <div class="info" id="exStepInfo" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:8px">Put the practical steps in order</h3>
     <div id="exBox"></div>
   </div>
 
@@ -882,6 +905,179 @@ const chromo = (x, y, s, r = 0) => `<g transform="translate(${x},${y}) rotate(${
   if (!reduceMotion.matches) visibleLoop($('#zmSvg'), dt => { if (lvl() === 3) { t += dt; draw(); } });
 })();
 
+/* ---------- 2a. Interactive base-pairing shape diagram ---------- */
+(() => {
+  const META = {
+    A: { name: 'Adenine', pair: 'T', wrong: 'C', bonds: 2, shape: 'pointed tip', pShape: 'V-notch', wShape: 'curved socket', note: '<b>Adenine (A)</b> has a pointed shape that fits neatly into <b>Thymine (T)</b>\'s V-shaped notch, joined by <b>2 hydrogen bonds</b>. It cannot fit onto Cytosine (C) or Guanine (G) because their curved shapes and 3-bond sites do not match.' },
+    T: { name: 'Thymine', pair: 'A', wrong: 'G', bonds: 2, shape: 'V-notch', pShape: 'pointed tip', wShape: 'rounded bump', note: '<b>Thymine (T)</b> has a V-shaped notch that locks neatly onto <b>Adenine (A)</b>\'s pointed tip, joined by <b>2 hydrogen bonds</b>. Guanine (G) has a rounded bump and needs 3 hydrogen bonds, so it cannot fit.' },
+    C: { name: 'Cytosine', pair: 'G', wrong: 'A', bonds: 3, shape: 'curved socket', pShape: 'rounded bump', wShape: 'pointed tip', note: '<b>Cytosine (C)</b> has a curved socket that matches <b>Guanine (G)</b>\'s rounded bump, held together by <b>3 hydrogen bonds</b>. Adenine (A) has a pointed tip and only 2 bond sites, so it will not fit.' },
+    G: { name: 'Guanine', pair: 'C', wrong: 'T', bonds: 3, shape: 'rounded bump', pShape: 'curved socket', wShape: 'V-notch', note: '<b>Guanine (G)</b> has a rounded bump that fits cleanly into <b>Cytosine (C)</b>\'s curved socket, held together by <b>3 hydrogen bonds</b>. Thymine (T) has a V-notch and only 2 bond sites, so it cannot pair with G.' }
+  };
+  const RUNGS = [['A', 'T'], ['C', 'G'], ['T', 'A'], ['G', 'C']];
+  const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  let sel = 'A';
+
+  const seg = $('#bpDiagSeg');
+  seg.innerHTML = ['A', 'T', 'C', 'G'].map(b => `<button type="button" data-b="${b}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${BASE[b]};margin-right:6px;vertical-align:-1px"></span>${b} · ${META[b].name}</button>`).join('');
+  const mark = () => $$('#bpDiagSeg button').forEach(b => b.classList.toggle('on', b.dataset.b === sel));
+
+  const basePath = (b, side, xOuter, xEdge, y, hh, d) => {
+    // side 'L': xOuter -> xEdge (pointing right); side 'R': xOuter -> xEdge (pointing left)
+    if (side === 'L') {
+      if (b === 'A') return `M ${xOuter},${y - hh} L ${xEdge - d},${y - hh} L ${xEdge},${y} L ${xEdge - d},${y + hh} L ${xOuter},${y + hh} Z`;
+      if (b === 'T') return `M ${xOuter},${y - hh} L ${xEdge},${y - hh} L ${xEdge - d},${y} L ${xEdge},${y + hh} L ${xOuter},${y + hh} Z`;
+      if (b === 'G') return `M ${xOuter},${y - hh} L ${xEdge - d},${y - hh} A ${hh},${hh} 0 0,1 ${xEdge - d},${y + hh} L ${xOuter},${y + hh} Z`;
+      return `M ${xOuter},${y - hh} L ${xEdge},${y - hh} A ${hh},${hh} 0 0,0 ${xEdge},${y + hh} L ${xOuter},${y + hh} Z`;
+    } else {
+      if (b === 'A') return `M ${xOuter},${y - hh} L ${xEdge + d},${y - hh} L ${xEdge},${y} L ${xEdge + d},${y + hh} L ${xOuter},${y + hh} Z`;
+      if (b === 'T') return `M ${xOuter},${y - hh} L ${xEdge},${y - hh} L ${xEdge + d},${y} L ${xEdge},${y + hh} L ${xOuter},${y + hh} Z`;
+      if (b === 'G') return `M ${xOuter},${y - hh} L ${xEdge + d},${y - hh} A ${hh},${hh} 0 0,0 ${xEdge + d},${y + hh} L ${xOuter},${y + hh} Z`;
+      return `M ${xOuter},${y - hh} L ${xEdge},${y - hh} A ${hh},${hh} 0 0,1 ${xEdge},${y + hh} L ${xOuter},${y + hh} Z`;
+    }
+  };
+  const bTxt = b => b === 'T' ? '#1f1c18' : '#ffffff';
+
+  const draw = () => {
+    const svg = $('#bpSvg'); if (!svg) return;
+    const dark = isDark();
+    const ink = CL.ink || (dark ? '#f2ede5' : '#1f1c18');
+    const ink2 = CL['ink-2'] || (dark ? '#b5ab9d' : '#5d564d');
+    const surf = CL.surface || (dark ? '#1f1c18' : '#ffffff');
+    const line = CL.line || (dark ? '#3b352d' : '#e3dacd');
+    const acc = CL.accent || (dark ? '#b197fc' : '#5f3dc4');
+    const good = CL.good || (dark ? '#69db7c' : '#2b8a3e');
+    const bad = CL.bad || (dark ? '#ff8787' : '#c92a2a');
+    const rail = dark ? '#9775fa' : '#5f3dc4';
+    const phos = dark ? '#d0bfff' : '#7950f2';
+    const sug = dark ? '#322659' : '#e5dbff';
+    const m = META[sel];
+    const matchSet = new Set([sel, m.pair]);
+
+    let s = '';
+    // Left panel: unwound DNA ladder
+    s += `<text x="159" y="25" text-anchor="middle" font-size="13.5" font-weight="800" fill="${ink}">DNA double-helix ladder (unwound)</text>`;
+
+    // Sugar-phosphate backbone rails
+    s += `<line x1="66" y1="50" x2="66" y2="266" stroke="${rail}" stroke-width="6" stroke-linecap="round"/>`;
+    s += `<line x1="252" y1="50" x2="252" y2="266" stroke="${rail}" stroke-width="6" stroke-linecap="round"/>`;
+
+    // Phosphate circles between rungs
+    [56, 108, 158, 208, 260].forEach((py, idx) => {
+      [66, 252].forEach((px, side) => {
+        s += `<circle cx="${px}" cy="${py}" r="8" fill="${phos}" stroke="${surf}" stroke-width="1.5"/>`;
+        if (idx === 0 && side === 0) s += `<text x="${px}" y="${py + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${dark ? '#1a0f3d' : '#ffffff'}">P</text>`;
+      });
+    });
+
+    // 4 Base-pair rungs
+    const ys = [82, 132, 182, 232];
+    RUNGS.forEach(([lb, rb], idx) => {
+      const y = ys[idx];
+      const hi = matchSet.has(lb);
+      const op = hi ? 1 : 0.28;
+      // Sugar units at each rung
+      [66, 252].forEach((sx, side) => {
+        s += `<rect x="${sx - 9}" y="${y - 9}" width="18" height="18" rx="4" fill="${sug}" stroke="${rail}" stroke-width="1.8"/>`;
+        if (idx === 0 && side === 0) s += `<text x="${sx}" y="${y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${rail}">S</text>`;
+      });
+
+      // Complementary base pair shapes centred around x = 159
+      let pL, pR, hLines = '';
+      if (lb === 'A') {
+        pL = basePath('A', 'L', 76, 159, y, 14, 14);
+        pR = basePath('T', 'R', 242, 159, y, 14, 14);
+        hLines = `<line x1="153" y1="${y - 7}" x2="165" y2="${y - 7}"/><line x1="153" y1="${y + 7}" x2="165" y2="${y + 7}"/>`;
+      } else if (lb === 'T') {
+        pL = basePath('T', 'L', 76, 159, y, 14, 14);
+        pR = basePath('A', 'R', 242, 159, y, 14, 14);
+        hLines = `<line x1="153" y1="${y - 7}" x2="165" y2="${y - 7}"/><line x1="153" y1="${y + 7}" x2="165" y2="${y + 7}"/>`;
+      } else if (lb === 'G') {
+        pL = basePath('G', 'L', 76, 159, y, 14, 14);
+        pR = basePath('C', 'R', 242, 159, y, 14, 14);
+        hLines = `<line x1="158" y1="${y - 8}" x2="169" y2="${y - 8}"/><line x1="160" y1="${y}" x2="172" y2="${y}"/><line x1="158" y1="${y + 8}" x2="169" y2="${y + 8}"/>`;
+      } else {
+        pL = basePath('C', 'L', 76, 159, y, 14, 14);
+        pR = basePath('G', 'R', 242, 159, y, 14, 14);
+        hLines = `<line x1="149" y1="${y - 8}" x2="160" y2="${y - 8}"/><line x1="146" y1="${y}" x2="158" y2="${y}"/><line x1="149" y1="${y + 8}" x2="160" y2="${y + 8}"/>`;
+      }
+      const swL = hi && lb === sel ? 2.6 : 1.2;
+      const swR = hi && rb === sel ? 2.6 : 1.2;
+      const stL = hi && lb === sel ? ink : 'rgba(0,0,0,.22)';
+      const stR = hi && rb === sel ? ink : 'rgba(0,0,0,.22)';
+
+      s += `<g opacity="${op}">` +
+        `<g stroke="${hi ? ink : ink2}" stroke-width="${hi ? 2.2 : 1.6}" stroke-dasharray="3 2.5" stroke-linecap="round">${hLines}</g>` +
+        `<g data-base="${lb}" role="button" tabindex="0" aria-label="Base ${lb}"><path d="${pL}" fill="${BASE[lb]}" stroke="${stL}" stroke-width="${swL}" stroke-linejoin="round"/><text x="112" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${bTxt(lb)}">${lb}</text></g>` +
+        `<g data-base="${rb}" role="button" tabindex="0" aria-label="Base ${rb}"><path d="${pR}" fill="${BASE[rb]}" stroke="${stR}" stroke-width="${swR}" stroke-linejoin="round"/><text x="206" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${bTxt(rb)}">${rb}</text></g>` +
+        `</g>`;
+      // Bond count badge on right edge of rung when highlighted
+      if (hi) {
+        s += `<text x="276" y="${y + 4}" font-size="10.5" font-weight="700" fill="${acc}">${META[lb].bonds} H</text>`;
+      }
+    });
+
+    // Backbone key captions (generous spacing, zero overlap)
+    s += `<text x="159" y="290" text-anchor="middle" font-size="11" font-weight="700" fill="${ink2}">Sugar (S) – Phosphate (P) backbones</text>`;
+    s += `<text x="159" y="306" text-anchor="middle" font-size="10.5" fill="${ink2}">Dashed lines = weak hydrogen bonds</text>`;
+
+    // Vertical divider
+    s += `<line x1="316" y1="20" x2="316" y2="300" stroke="${line}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+
+    // Right panel: Close-up of match vs mismatch
+    s += `<text x="478" y="25" text-anchor="middle" font-size="13.5" font-weight="800" fill="${ink}">Close-up: why ${sel} only pairs with ${m.pair}</text>`;
+
+    // Top box: Complementary Match
+    s += `<rect x="334" y="40" width="288" height="126" rx="12" fill="${surf}" stroke="${good}" stroke-width="1.8"/>`;
+    s += `<text x="478" y="59" text-anchor="middle" font-size="12" font-weight="800" fill="${good}">✓ Complementary fit · ${m.bonds} hydrogen bonds</text>`;
+
+    // Draw zoomed complementary pair at y = 100, hh = 18, d = 18
+    const zy = 100;
+    let zL, zR, zH;
+    if (sel === 'A' || sel === 'G') {
+      zL = basePath(sel, 'L', 362, 478, zy, 18, 18);
+      zR = basePath(m.pair, 'R', 594, 478, zy, 18, 18);
+      zH = sel === 'A'
+        ? `<line x1="471" y1="${zy - 9}" x2="486" y2="${zy - 9}"/><line x1="471" y1="${zy + 9}" x2="486" y2="${zy + 9}"/>`
+        : `<line x1="477" y1="${zy - 10}" x2="491" y2="${zy - 10}"/><line x1="480" y1="${zy}" x2="494" y2="${zy}"/><line x1="477" y1="${zy + 10}" x2="491" y2="${zy + 10}"/>`;
+    } else {
+      zL = basePath(sel, 'L', 362, 478, zy, 18, 18);
+      zR = basePath(m.pair, 'R', 594, 478, zy, 18, 18);
+      zH = sel === 'T'
+        ? `<line x1="471" y1="${zy - 9}" x2="486" y2="${zy - 9}"/><line x1="471" y1="${zy + 9}" x2="486" y2="${zy + 9}"/>`
+        : `<line x1="465" y1="${zy - 10}" x2="479" y2="${zy - 10}"/><line x1="462" y1="${zy}" x2="476" y2="${zy}"/><line x1="465" y1="${zy + 10}" x2="479" y2="${zy + 10}"/>`;
+    }
+    s += `<g stroke="${good}" stroke-width="2.6" stroke-dasharray="3.5 2.5" stroke-linecap="round">${zH}</g>`;
+    s += `<path d="${zL}" fill="${BASE[sel]}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><text x="412" y="${zy + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="${bTxt(sel)}">${sel}</text>`;
+    s += `<path d="${zR}" fill="${BASE[m.pair]}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/><text x="544" y="${zy + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="${bTxt(m.pair)}">${m.pair}</text>`;
+    s += `<text x="410" y="140" text-anchor="middle" font-size="11.5" font-weight="800" fill="${ink}">${m.name}</text>`;
+    s += `<text x="410" y="155" text-anchor="middle" font-size="10.5" fill="${ink2}">${m.shape}</text>`;
+    s += `<text x="546" y="140" text-anchor="middle" font-size="11.5" font-weight="800" fill="${ink}">${META[m.pair].name}</text>`;
+    s += `<text x="546" y="155" text-anchor="middle" font-size="10.5" fill="${ink2}">${m.pShape}</text>`;
+
+    // Bottom box: Mismatch demo
+    s += `<rect x="334" y="178" width="288" height="112" rx="12" fill="${surf}" stroke="${bad}" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+    s += `<text x="478" y="198" text-anchor="middle" font-size="12" font-weight="800" fill="${bad}">✗ Mismatch: ${sel} cannot pair with ${m.wrong}</text>`;
+    const my = 237;
+    const mL = basePath(sel, 'L', 362, 462, my, 15, 15);
+    const mR = basePath(m.wrong, 'R', 594, 494, my, 15, 15);
+    s += `<path d="${mL}" fill="${BASE[sel]}" opacity=".85" stroke="${ink2}" stroke-width="1.4" stroke-linejoin="round"/><text x="406" y="${my + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="${bTxt(sel)}">${sel}</text>`;
+    s += `<path d="${mR}" fill="${BASE[m.wrong]}" opacity=".85" stroke="${ink2}" stroke-width="1.4" stroke-linejoin="round"/><text x="550" y="${my + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="${bTxt(m.wrong)}">${m.wrong}</text>`;
+    s += `<circle cx="478" cy="${my}" r="11" fill="${bad}"/><text x="478" y="${my + 4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">✗</text>`;
+    s += `<text x="478" y="278" text-anchor="middle" font-size="10.4" fill="${ink2}">${m.shape} + ${m.wShape} — shapes don't fit!</text>`;
+
+    s += `<text x="478" y="307" text-anchor="middle" font-size="10.5" fill="${ink2}">Click any base button above or rung on the ladder</text>`;
+
+    svg.innerHTML = s;
+    $('#bpDiagInfo').innerHTML = `<p style="margin:0">${m.note}</p>`;
+  };
+
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sel = b.dataset.b; mark(); draw(); });
+  $('#bpSvg').addEventListener('click', e => { const g = e.target.closest('[data-base]'); if (!g) return; sel = g.dataset.base; mark(); draw(); });
+  $('#bpSvg').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const g = e.target.closest('[data-base]'); if (!g) return; e.preventDefault(); sel = g.dataset.base; mark(); draw(); } });
+  mark();
+  onTheme(draw);
+})();
+
 /* ---------- 2. Base pairing game ---------- */
 (() => {
   const box = $('#bpBox'); let seq = '', pos = 0, miss = 0;
@@ -904,6 +1100,240 @@ const chromo = (x, y, s, r = 0) => `<g transform="translate(${x},${y}) rotate(${
   });
   onTheme(() => { if (seq) paint(); });
   render();
+})();
+
+/* ---------- 3a. 4-step practical extraction diagram ---------- */
+(() => {
+  const STEPS = [
+    {
+      btn: '1 · Mash',
+      title: 'Step 1 · Mash strawberries in a sealed bag',
+      text: 'Squashing ripe strawberries inside a sealed plastic bag mechanically breaks the fruit apart and cracks open the tough <b>plant cell walls</b>. Strawberries work especially well because each cell has 8 copies of every chromosome — lots of DNA!'
+    },
+    {
+      btn: '2 · Detergent',
+      title: 'Step 2 · Add washing-up liquid (detergent)',
+      text: 'Cell membranes and nuclear membranes are made of fatty molecules (lipids). Just as washing-up liquid breaks up grease on dirty dishes, it <b>dissolves the fatty cell and nuclear membranes</b>, freeing the DNA strands into the liquid.'
+    },
+    {
+      btn: '3 · Salt',
+      title: 'Step 3 · Add salt (then filter the pulp)',
+      text: 'DNA strands carry tiny negative charges that normally push them apart. Positive ions from the <b>salt shield those charges</b>, allowing the DNA strands to <b>clump together</b>. Filtering through a coffee filter then removes solid fruit bits while letting the dissolved DNA pass through.'
+    },
+    {
+      btn: '4 · Cold ethanol',
+      title: 'Step 4 · Pour ice-cold ethanol down the side of the tube',
+      text: 'Pouring <b>ice-cold ethanol</b> (alcohol) slowly down the inside wall makes it float as a separate clear layer on top of the strawberry filtrate. DNA cannot dissolve in cold ethanol, so millions of clumped strands <b>precipitate out as white, cloudy, stringy threads</b> right at the boundary between the two layers.'
+    }
+  ];
+  const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  let cur = 0;
+
+  const seg = $('#exStepSeg');
+  seg.innerHTML = STEPS.map((st, i) => `<button type="button" data-i="${i}">${st.btn}</button>`).join('');
+
+  const draw = () => {
+    const svg = $('#exSvg'); if (!svg) return;
+    const dark = isDark();
+    const ink = CL.ink || (dark ? '#f2ede5' : '#1f1c18');
+    const ink2 = CL['ink-2'] || (dark ? '#b5ab9d' : '#5d564d');
+    const surf = CL.surface || (dark ? '#1f1c18' : '#ffffff');
+    const line = CL.line || (dark ? '#3b352d' : '#e3dacd');
+    const acc = CL.accent || (dark ? '#b197fc' : '#5f3dc4');
+    const glass = dark ? 'rgba(180,220,255,.12)' : 'rgba(205,235,255,.42)';
+    const glassS = dark ? '#74c0fc' : '#1c7ed6';
+    const pulp = dark ? '#c92a2a' : '#e03131';
+    const pulpSoft = dark ? '#5c1919' : '#ffc9c9';
+    const dnaCol = dark ? '#d0bfff' : '#5f3dc4';
+    const soap = dark ? '#51cf66' : '#2b8a3e';
+    const wall = dark ? '#69db7c' : '#2f9e44';
+    const ice = dark ? '#1c3b57' : '#d0ebff';
+
+    let s = '';
+    // Shared headers & centre divider
+    s += `<text x="158" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="${ink2}">ON THE LAB BENCH</text>`;
+    s += `<text x="478" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="${ink2}">ZOOMING IN: CELLS &amp; DNA</text>`;
+    s += `<line x1="316" y1="36" x2="316" y2="294" stroke="${line}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    s += `<circle cx="316" cy="158" r="14" fill="${surf}" stroke="${acc}" stroke-width="1.8"/><text x="316" y="163" text-anchor="middle" font-size="13" font-weight="800" fill="${acc}">→</text>`;
+
+    if (cur === 0) {
+      // STEP 1: MASH
+      // Left: Zip-lock bag with squashed strawberries
+      s += `<rect x="74" y="54" width="168" height="190" rx="14" fill="${glass}" stroke="${glassS}" stroke-width="2.2"/>`;
+      s += `<line x1="76" y1="74" x2="240" y2="74" stroke="${glassS}" stroke-width="2.2"/><line x1="76" y1="80" x2="240" y2="80" stroke="${glassS}" stroke-width="1.4" stroke-dasharray="6 3"/>`;
+      // Strawberry pulp at bottom of bag
+      s += `<path d="M 78,170 Q 116,158 158,168 T 238,166 L 238,232 Q 238,240 230,240 L 86,240 Q 78,240 78,232 Z" fill="${pulp}" opacity=".75"/>`;
+      // Two strawberries being squashed
+      const berry = (bx, by, rot) => `<g transform="translate(${bx},${by}) rotate(${rot})"><path d="M -18,-10 C -20,10 -6,22 0,24 C 6,22 20,10 18,-10 C 14,-18 -14,-18 -18,-10 Z" fill="#e03131" stroke="#a61e4d" stroke-width="1.6"/><path d="M -10,-15 L 0,-21 L 10,-15 L 4,-12 L 0,-16 L -4,-12 Z" fill="#2f9e44"/><circle cx="-6" cy="-4" r="1.4" fill="#ffe066"/><circle cx="6" cy="-3" r="1.4" fill="#ffe066"/><circle cx="0" cy="6" r="1.4" fill="#ffe066"/><circle cx="-7" cy="8" r="1.4" fill="#ffe066"/><circle cx="7" cy="9" r="1.4" fill="#ffe066"/></g>`;
+      s += berry(126, 178, -16) + berry(188, 184, 18);
+      // Downward pressing arrows
+      s += arrow(126, 100, 126, 146, 3.5, acc, 0.9) + arrow(188, 100, 188, 146, 3.5, acc, 0.9);
+      s += `<text x="158" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">Sealed bag + squashed strawberries</text>`;
+      s += `<text x="158" y="286" text-anchor="middle" font-size="11" fill="${ink2}">Squash gently for about 2 minutes</text>`;
+
+      // Right: Intact plant cell -> Cracked cell walls
+      // Intact cell
+      s += `<rect x="346" y="102" width="84" height="92" rx="12" fill="${pulpSoft}" stroke="${wall}" stroke-width="6"/>`;
+      s += `<rect x="354" y="110" width="68" height="76" rx="8" fill="none" stroke="${ink2}" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      s += `<circle cx="388" cy="148" r="22" fill="${dark ? '#3d2859' : '#e5dbff'}" stroke="${dnaCol}" stroke-width="2"/>`;
+      s += `<path d="M 378,144 Q 384,136 390,146 T 400,148 M 377,154 Q 387,160 398,152" fill="none" stroke="${dnaCol}" stroke-width="2"/>`;
+      s += `<text x="388" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">Intact cell wall</text>`;
+      s += `<line x1="388" y1="76" x2="388" y2="98" stroke="${ink2}" stroke-width="1.3"/>`;
+
+      // Arrow between intact and broken
+      s += arrow(440, 148, 476, 148, 3, acc, 0.9);
+
+      // Broken cell wall pieces + intact nucleus released
+      s += `<path d="M 494,116 L 516,96 L 548,100" fill="none" stroke="${wall}" stroke-width="6" stroke-linecap="round"/>`;
+      s += `<path d="M 566,104 L 594,122 L 590,152" fill="none" stroke="${wall}" stroke-width="6" stroke-linecap="round"/>`;
+      s += `<path d="M 492,158 L 498,192 L 530,198" fill="none" stroke="${wall}" stroke-width="6" stroke-linecap="round"/>`;
+      s += `<path d="M 556,196 L 586,184" fill="none" stroke="${wall}" stroke-width="6" stroke-linecap="round"/>`;
+      s += `<circle cx="542" cy="150" r="23" fill="${dark ? '#3d2859' : '#e5dbff'}" stroke="${dnaCol}" stroke-width="2.2"/>`;
+      s += `<path d="M 532,146 Q 538,138 544,148 T 554,150 M 531,156 Q 541,162 552,154" fill="none" stroke="${dnaCol}" stroke-width="2"/>`;
+      s += `<text x="544" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="${wall}">Cracked cell walls</text>`;
+      s += `<line x1="544" y1="76" x2="544" y2="96" stroke="${wall}" stroke-width="1.3"/>`;
+      s += `<text x="542" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="${dnaCol}">Nucleus still enclosed</text>`;
+      s += `<line x1="542" y1="216" x2="542" y2="176" stroke="${dnaCol}" stroke-width="1.3"/>`;
+      s += `<text x="478" y="286" text-anchor="middle" font-size="11" fill="${ink2}">Physical mashing breaks open tough cell walls</text>`;
+    } else if (cur === 1) {
+      // STEP 2: DETERGENT
+      // Left: Beaker + dripping washing-up liquid bottle
+      s += `<g transform="translate(88,68) rotate(32)"><rect x="-26" y="-14" width="44" height="28" rx="7" fill="${soap}" stroke="${ink}" stroke-width="1.5"/><path d="M 18,-7 L 28,-4 L 28,4 L 18,7 Z" fill="${surf}" stroke="${ink}" stroke-width="1.4"/></g>`;
+      // Green detergent drops
+      s += `<circle cx="132" cy="100" r="4.5" fill="${soap}"/><circle cx="138" cy="118" r="5" fill="${soap}"/><circle cx="144" cy="138" r="5" fill="${soap}"/>`;
+      s += `<text x="156" y="64" text-anchor="start" font-size="11.5" font-weight="700" fill="${soap}">Washing-up liquid</text>`;
+      s += `<line x1="152" y1="62" x2="122" y2="72" stroke="${soap}" stroke-width="1.3"/>`;
+      // Beaker
+      s += `<path d="M 96,120 L 96,240 Q 96,248 104,248 L 212,248 Q 220,248 220,240 L 220,120" fill="${glass}" stroke="${glassS}" stroke-width="2.4"/>`;
+      s += `<path d="M 99,164 L 217,164 L 217,238 Q 217,245 210,245 L 106,245 Q 99,245 99,238 Z" fill="${pulp}" opacity=".72"/>`;
+      // Gentle soap bubbles on surface
+      [[116, 160, 7], [134, 157, 9], [154, 161, 6], [176, 158, 8], [198, 161, 6]].forEach(([bx, by, br]) => {
+        s += `<circle cx="${bx}" cy="${by}" r="${br}" fill="${dark ? '#2b8a3e' : '#b2f2bb'}" stroke="${soap}" stroke-width="1.4" opacity=".9"/>`;
+      });
+      s += `<text x="158" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">Detergent added to strawberry pulp</text>`;
+      s += `<text x="158" y="287" text-anchor="middle" font-size="11" fill="${ink2}">Stir gently so it does not froth too much</text>`;
+
+      // Right: Detergent dissolving fatty cell & nuclear membranes
+      // Breaking outer cell membrane (dashed arc segments)
+      s += `<circle cx="478" cy="156" r="68" fill="none" stroke="#f08c00" stroke-width="4" stroke-dasharray="16 14" opacity=".85"/>`;
+      // Breaking inner nuclear membrane
+      s += `<circle cx="478" cy="156" r="36" fill="${dark ? 'rgba(95,61,196,.22)' : 'rgba(229,219,255,.65)'}" stroke="${dnaCol}" stroke-width="3" stroke-dasharray="10 10"/>`;
+      // Green detergent molecules pulling fatty lipid droplets apart
+      const det = (dx, dy, ang) => `<g transform="translate(${dx},${dy}) rotate(${ang})"><circle cx="0" cy="-7" r="4.5" fill="${soap}"/><line x1="0" y1="-2" x2="0" y2="9" stroke="${soap}" stroke-width="2.2" stroke-linecap="round"/></g>`;
+      [[418, 122, -55], [446, 92, -25], [516, 96, 30], [542, 134, 70], [534, 198, 130], [422, 196, -130]].forEach(([x, y, a]) => s += det(x, y, a));
+      // Escaping DNA strands
+      s += `<path d="M 462,152 Q 474,136 488,150 T 526,158 M 456,164 Q 472,178 492,164 T 532,174 M 470,144 Q 452,130 434,142" fill="none" stroke="${dnaCol}" stroke-width="3" stroke-linecap="round"/>`;
+      // Labels
+      s += `<text x="478" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="${soap}">Detergent breaks up fatty membranes</text>`;
+      s += `<line x1="478" y1="62" x2="454" y2="88" stroke="${soap}" stroke-width="1.3"/>`;
+      s += `<text x="478" y="254" text-anchor="middle" font-size="11.5" font-weight="700" fill="${dnaCol}">DNA strands escape into the liquid</text>`;
+      s += `<line x1="478" y1="238" x2="496" y2="176" stroke="${dnaCol}" stroke-width="1.3"/>`;
+      s += `<text x="478" y="287" text-anchor="middle" font-size="11" fill="${ink2}">Both cell and nuclear membranes dissolve</text>`;
+    } else if (cur === 2) {
+      // STEP 3: SALT
+      // Left: Salt spoon/shaker sprinkling salt into beaker
+      s += `<g transform="translate(194,68) rotate(-28)"><rect x="-24" y="-12" width="38" height="24" rx="5" fill="${surf}" stroke="${ink}" stroke-width="1.6"/><rect x="-32" y="-10" width="8" height="20" rx="2" fill="${line}" stroke="${ink}" stroke-width="1.4"/></g>`;
+      // Falling salt grains
+      [[154, 86], [146, 98], [160, 102], [150, 114], [162, 120], [144, 128], [156, 134], [150, 146]].forEach(([sx, sy]) => {
+        s += `<rect x="${sx}" y="${sy}" width="4" height="4" rx="1" fill="${dark ? '#f8f9fa' : '#ffffff'}" stroke="${ink2}" stroke-width=".8"/>`;
+      });
+      s += `<text x="128" y="66" text-anchor="end" font-size="11.5" font-weight="700" fill="${ink}">Pinch of salt</text>`;
+      s += `<line x1="132" y1="64" x2="156" y2="74" stroke="${ink2}" stroke-width="1.3"/>`;
+      // Beaker
+      s += `<path d="M 96,120 L 96,240 Q 96,248 104,248 L 212,248 Q 220,248 220,240 L 220,120" fill="${glass}" stroke="${glassS}" stroke-width="2.4"/>`;
+      s += `<path d="M 99,162 L 217,162 L 217,238 Q 217,245 210,245 L 106,245 Q 99,245 99,238 Z" fill="${pulp}" opacity=".68"/>`;
+      // Little + ions inside liquid
+      [[124, 196], [154, 186], [184, 200], [142, 222], [172, 224]].forEach(([ix, iy]) => {
+        s += `<circle cx="${ix}" cy="${iy}" r="7" fill="${surf}" opacity=".9"/><text x="${ix}" y="${iy + 3.5}" text-anchor="middle" font-size="11" font-weight="800" fill="${acc}">+</text>`;
+      });
+      s += `<text x="158" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}">Salt added, then mixture filtered</text>`;
+      s += `<text x="158" y="287" text-anchor="middle" font-size="11" fill="${ink2}">Coffee filter traps pulp; DNA passes through</text>`;
+
+      // Right: Spread-out negative DNA strands -> Clumped DNA bundle with + salt ions
+      s += `<text x="390" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">Strands spread apart</text>`;
+      [108, 152, 196].forEach(sy => {
+        s += `<path d="M 344,${sy} Q 366,${sy - 12} 390,${sy} T 436,${sy}" fill="none" stroke="${dnaCol}" stroke-width="3" stroke-linecap="round"/>`;
+        s += `<text x="366" y="${sy - 9}" font-size="12" font-weight="800" fill="${CL.bad || '#c92a2a'}">−</text><text x="412" y="${sy + 14}" font-size="12" font-weight="800" fill="${CL.bad || '#c92a2a'}">−</text>`;
+      });
+
+      s += arrow(450, 152, 488, 152, 3, acc, 0.9);
+      s += `<text x="469" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="${acc}">+ salt</text>`;
+
+      // Clumped bundle on right
+      s += `<text x="556" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="${dnaCol}">Strands clump together</text>`;
+      s += `<ellipse cx="556" cy="152" rx="54" ry="44" fill="${dark ? 'rgba(177,151,252,.16)' : 'rgba(229,219,255,.75)'}" stroke="${dnaCol}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      [134, 144, 154, 164, 172].forEach((sy, i) => {
+        s += `<path d="M 512,${sy} Q 536,${sy + (i % 2 ? -9 : 9)} 556,${sy} T 600,${sy}" fill="none" stroke="${dnaCol}" stroke-width="3" stroke-linecap="round"/>`;
+      });
+      [[526, 132], [556, 124], [586, 136], [536, 174], [574, 174]].forEach(([ix, iy]) => {
+        s += `<circle cx="${ix}" cy="${iy}" r="7.5" fill="${dark ? '#f59f00' : '#ffd43b'}" stroke="${ink}" stroke-width="1"/><text x="${ix}" y="${iy + 3.8}" text-anchor="middle" font-size="11" font-weight="800" fill="#1f1c18">+</text>`;
+      });
+      s += `<text x="478" y="252" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">Salt ions (+) shield charges so DNA clumps</text>`;
+      s += `<text x="478" y="287" text-anchor="middle" font-size="11" fill="${ink2}">Clumped strands form threads big enough to see</text>`;
+    } else {
+      // STEP 4: COLD ETHANOL
+      // Left: Test tube with red bottom layer, clear ice-cold ethanol top layer, and white stringy DNA at boundary!
+      // Tilted cold ethanol flask pouring down the inside left wall of tube
+      s += `<g transform="translate(86,68) rotate(36)"><rect x="-26" y="-14" width="44" height="28" rx="6" fill="${ice}" stroke="${glassS}" stroke-width="1.8"/><path d="M 18,-6 L 30,-4 L 30,4 L 18,6 Z" fill="${ice}" stroke="${glassS}" stroke-width="1.6"/></g>`;
+      s += `<text x="48" y="106" font-size="10.5" font-weight="800" fill="${glassS}">❄ 0 °C</text>`;
+      // Pouring stream gently down inner left side of tube
+      s += `<path d="M 118,86 Q 132,96 135,116 L 135,168" fill="none" stroke="${glassS}" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>`;
+
+      // Upright glass test tube (x = 132..192, y = 78..258)
+      // Bottom strawberry filtrate layer (y = 176..255)
+      s += `<path d="M 134,176 L 190,176 L 190,228 A 28,28 0 0,1 134,228 Z" fill="${pulp}" opacity=".68"/>`;
+      // Top ice-cold ethanol layer (y = 114..176)
+      s += `<rect x="134" y="114" width="56" height="62" fill="${ice}" opacity=".82"/>`;
+      // White cloudy stringy DNA precipitating right at boundary (y = 160..178)!
+      s += `<ellipse cx="162" cy="173" rx="24" ry="8" fill="#ffffff" opacity=".88"/>`;
+      s += `<path d="M 142,175 Q 150,162 158,170 T 174,164 T 184,173 M 146,169 Q 158,156 170,168 M 152,163 Q 162,148 172,158" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>`;
+      s += `<path d="M 142,175 Q 150,162 158,170 T 174,164 T 184,173" fill="none" stroke="${dnaCol}" stroke-width="1" stroke-linecap="round" opacity=".6"/>`;
+      // Test tube glass outline
+      s += `<path d="M 129,78 L 195,78 M 132,78 L 132,228 A 30,30 0 0,0 192,228 L 192,78" fill="none" stroke="${glassS}" stroke-width="2.6" stroke-linecap="round"/>`;
+
+      // Clean labels to right of tube (all inside left panel x <= 306)
+      s += `<line x1="194" y1="138" x2="210" y2="138" stroke="${glassS}" stroke-width="1.4"/><text x="214" y="136" font-size="11" font-weight="700" fill="${ink}">Ice-cold</text><text x="214" y="149" font-size="11" font-weight="700" fill="${ink}">ethanol</text>`;
+      s += `<line x1="192" y1="173" x2="210" y2="173" stroke="${acc}" stroke-width="1.8"/><text x="214" y="176" font-size="11.5" font-weight="800" fill="${acc}">White DNA</text>`;
+      s += `<line x1="194" y1="218" x2="210" y2="218" stroke="${pulp}" stroke-width="1.4"/><text x="214" y="216" font-size="11" font-weight="700" fill="${ink}">Strawberry</text><text x="214" y="229" font-size="11" font-weight="700" fill="${ink}">filtrate</text>`;
+      s += `<text x="158" y="286" text-anchor="middle" font-size="10.5" fill="${ink2}">Pour slowly down the side so layers stay separate</text>`;
+
+      // Right: Magnified view of the layer boundary + spooling stick
+      s += `<clipPath id="exZoomClip"><circle cx="478" cy="154" r="84"/></clipPath>`;
+      s += `<g clip-path="url(#exZoomClip)">`;
+      // Upper ethanol layer
+      s += `<rect x="390" y="66" width="176" height="92" fill="${ice}"/>`;
+      // Lower watery strawberry filtrate
+      s += `<rect x="390" y="158" width="176" height="86" fill="${pulpSoft}"/>`;
+      // Interface line
+      s += `<line x1="390" y1="158" x2="566" y2="158" stroke="${glassS}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      // White stringy DNA precipitating upwards into the cold ethanol
+      s += `<path d="M 412,158 Q 438,144 464,154 T 514,146 T 546,156" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" opacity=".9"/>`;
+      s += `<path d="M 426,154 Q 452,126 478,136 T 526,128" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".92"/>`;
+      s += `<path d="M 422,156 Q 450,130 478,138 T 530,132 M 436,158 Q 464,142 496,150 T 536,144" fill="none" stroke="${dnaCol}" stroke-width="2" stroke-linecap="round" opacity=".75"/>`;
+      // Wooden splint/stick winding up the white DNA
+      s += `<line x1="518" y1="74" x2="482" y2="148" stroke="#c0844b" stroke-width="6" stroke-linecap="round"/>`;
+      s += `<path d="M 476,140 Q 488,134 494,142 Q 482,148 474,146" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>`;
+      s += `</g>`;
+      s += `<circle cx="478" cy="154" r="84" fill="none" stroke="${acc}" stroke-width="2.4"/>`;
+
+      // Labels around magnified circle (zero overlap)
+      s += `<text x="478" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="${glassS}">Cold ethanol (DNA is insoluble here)</text>`;
+      s += `<text x="478" y="256" text-anchor="middle" font-size="11.5" font-weight="700" fill="${ink}">DNA precipitates at the layer boundary</text>`;
+      s += `<text x="478" y="286" text-anchor="middle" font-size="11" fill="${ink2}">Wind the cloudy white strands onto a wooden stick</text>`;
+    }
+
+    svg.innerHTML = s;
+    $$('#exStepSeg button').forEach((b, i) => b.classList.toggle('on', i === cur));
+    $('#exPrev').disabled = cur === 0;
+    $('#exNext').disabled = cur === STEPS.length - 1;
+    $('#exStepPos').textContent = `Step ${cur + 1} of ${STEPS.length}`;
+    $('#exStepInfo').innerHTML = `<h3>${STEPS[cur].title}</h3><p style="margin:0">${STEPS[cur].text}</p>`;
+  };
+
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; draw(); });
+  $('#exPrev').addEventListener('click', () => { cur = Math.max(0, cur - 1); draw(); });
+  $('#exNext').addEventListener('click', () => { cur = Math.min(STEPS.length - 1, cur + 1); draw(); });
+  onTheme(draw);
 })();
 
 /* ---------- 3. Extraction order ---------- */
