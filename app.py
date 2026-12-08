@@ -122,21 +122,24 @@ SECTIONS = {
     'guides': '00 Curriculum & Syllabus',
     'maths': '01 Maths',
     'science': '03 Science',
+    'n5-maths': '04 National 5 Maths',
     'more': '',
 }
 FIXED_SLUGS = {
     'S2 Mathematics Curriculum Guide.html': 'maths',
     'S2 Science Curriculum Guide.html': 'science',
+    'National 5 Mathematics Curriculum Guide.html': 'n5-maths',
     'S2 Curriculum Overview.pdf': 'overview.pdf',
 }
 SUBJECTS = [
-    # (section, label, emoji, guide slug)
-    ('maths', 'Maths', '📐', 'maths'),
-    ('science', 'Science', '🧪', 'science'),
+    # (section, label, emoji, guide slug, guide_title)
+    ('maths', 'Maths', '📐', 'maths', 'S2/S3 Maths curriculum guide'),
+    ('science', 'Science', '🧪', 'science', 'S2/S3 Science curriculum guide'),
+    ('n5-maths', 'National 5 Maths', '🎓', 'n5-maths', 'National 5 Maths curriculum guide'),
 ]
 KEY_RE = re.compile(r'const PAGE\s*=\s*\{"key":\s*"([^"]+)"')
 GUIDE_LABS_RE = re.compile(r'var LABS=(\[.*?\]);')
-CODED_LAB = re.compile(r'^(MNU|MTH|SCN) .+ Lab\.html$')
+CODED_LAB = re.compile(r'^(?:MNU |MTH |SCN |N5-[A-Z]\d+[ ,]).+ Lab\.html$')
 _key_cache = {}
 _index_cache = {}
 _guide_meta_cache = {}
@@ -331,9 +334,12 @@ def home():
     u = current_user()
     rows = {p.key: p for p in Progress.query.filter_by(user_id=u.id).all()}
     subjects = []
-    for section, label, emoji, guide in SUBJECTS:
+    for section, label, emoji, guide, guide_title in SUBJECTS:
         meta_by_file = guide_metadata(guide)
         labs = list_labs(section)
+        if section == 'n5-maths' and meta_by_file:
+            order = {fn: idx for idx, fn in enumerate(meta_by_file)}
+            labs.sort(key=lambda L: (order.get(L['file'], 999), L['file']))
         for L in labs:
             k = L['key']
             meta = meta_by_file.get(L['file'], {})
@@ -341,7 +347,7 @@ def home():
             nc = int(meta.get('nc') or 0)
             L['ticked'] = count_indices(rows[k + '-check'].value, nc) if k and k + '-check' in rows else 0
             L['ticked_total'] = nc
-            if section == 'maths':
+            if section in ('maths', 'n5-maths'):
                 np_ = int(meta.get('np') or 0)
                 prac = parse_json(rows[k + '-prac'].value, {}) if k and k + '-prac' in rows else {}
                 prac_sec = prac.get('sec') if isinstance(prac.get('sec'), list) else []
@@ -372,23 +378,29 @@ def home():
             L['last'] = max(stamps) if stamps else None
         started = [L for L in labs if L['last']]
         subjects.append({'section': section, 'label': label, 'emoji': emoji, 'labs': labs,
-                         'started': len(started), 'guide_url': f'/guides/{guide}'})
+                         'started': len(started), 'guide_url': f'/guides/{guide}',
+                         'guide_title': guide_title})
     recent = sorted((L for s in subjects for L in s['labs'] if L['last']), key=lambda L: L['last'], reverse=True)[:4]
     extras = [(f[:-5], f'/more/{sl}') for sl, f in section_index('more')[0].items()]
     return render_template('home.html', user=u, subjects=subjects, recent=recent, extras=extras,
                            overview_url='/guides/overview.pdf')
 
 
-INJECT_HEAD = '<link rel="stylesheet" href="/static/inject.css?v=4"><script>window.__LL={data};</script><script src="/static/sync.js?v=2"></script>'
+INJECT_HEAD = '<link rel="stylesheet" href="/static/inject.css?v=5"><script>window.__LL={data};</script><script src="/static/sync.js?v=3"></script>'
 INJECT_BAR = ('<div id="ll-bar" role="navigation"><a href="/">🏠 Learn Lab</a>'
               '<span id="ll-status">Signed in as <b>{name}</b> · progress saves automatically</span>'
               '<form class="ll-logout-form" method="post" action="/logout">'
               '<input type="hidden" name="csrf_token" value="{csrf}">'
-              '<button type="submit" class="ll-logout">Sign out</button></form></div>')
+              '<button type="submit" class="ll-logout">Sign out</button></form>'
+              '<button type="button" id="ll-close" class="ll-close" aria-label="Hide signed-in bar" title="Hide until needed">×</button></div>')
 
 
 # Links inside the copied pages still use the S2 folder layout; point them at the clean URLs.
-LINK_REWRITES = [('../01%20Maths/', '/maths/'), ('../03%20Science/', '/science/')]
+LINK_REWRITES = [
+    ('../01%20Maths/', '/maths/'),
+    ('../03%20Science/', '/science/'),
+    ('../04%20National%205%20Maths/', '/n5-maths/'),
+]
 
 
 @app.route('/<section>/<path:name>')

@@ -1,0 +1,1969 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brackets, Factorising and Completing the Square Lab — National 5 Mathematics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --surface-2:#f1ece4; --ink:#1f1c18; --ink-2:#5d564d; --line:#e3dacd;
+  --accent:#be123c; --accent-soft:#fff1f2; --blue:#1864ab; --blue-soft:#e3f0fb;
+  --good:#2b8a3e; --good-soft:#e6f6e9; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --p1:#4338ca; --p1-soft:#e0e7ff; --both:#6d28d9; --both-soft:#f3e8ff;
+  --x:#1c7ed6; --one:#e67700; --x2:#7048e8; --x3:#be123c; --muted:var(--ink-2); --sunk:var(--surface-2);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(80,20,35,.07);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+    --accent:#fda4af; --accent-soft:#3d1620; --blue:#74b9f0; --blue-soft:#162a3d;
+    --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2a10;
+    --p1:#a5b4fc; --p1-soft:#1e1b4b; --both:#d8b4fe; --both-soft:#2b1f4c;
+    --x:#74c0fc; --one:#ffc078; --x2:#b197fc; --x3:#fda4af;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c18; --surface-2:#2a2620; --ink:#f2ede5; --ink-2:#b5ab9d; --line:#3b352d;
+  --accent:#fda4af; --accent-soft:#3d1620; --blue:#74b9f0; --blue-soft:#162a3d;
+  --good:#69db7c; --good-soft:#163222; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2a10;
+  --p1:#a5b4fc; --p1-soft:#1e1b4b; --both:#d8b4fe; --both-soft:#2b1f4c;
+  --x:#74c0fc; --one:#ffc078; --x2:#b197fc; --x3:#fda4af;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.45rem,3vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 140% at 85% 0%,#ffe4e6 0%,#fb7185 18%,#e11d48 45%,#be123c 72%,#4c0519 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(2rem,5.4vw,3.6rem);margin:0 0 .18em;letter-spacing:-.03em;max-width:820px}
+.hero .sub{font-size:1.08rem;opacity:.94;max-width:670px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;opacity:.9;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.02rem}
+.hero-art{position:absolute;right:-35px;bottom:-45px;width:410px;opacity:.92;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.14;right:-150px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+@keyframes floatSlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulseSoft{0%,100%{opacity:.3}50%{opacity:.78}}
+.hero-float{animation:floatSlow 5s ease-in-out infinite}
+.hero-pulse{animation:pulseSoft 3.8s ease-in-out infinite}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+/* Sections */
+section.topic{padding:44px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 8px}
+.tag.p1{color:var(--p1);background:var(--p1-soft)}
+.tag.both{color:var(--both);background:var(--both-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+@media (max-width:520px){.card{padding:15px}}
+.grid2{display:grid;grid-template-columns:1.28fr 1fr;gap:20px;align-items:start}
+.grid2.even{grid-template-columns:1fr 1fr}
+.grid2>*{min-width:0}
+@media (max-width:860px){.grid2,.grid2.even{grid-template-columns:1fr}}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+:root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .btn[aria-pressed="true"],:root[data-theme="dark"] .btn.on,:root[data-theme="dark"] .seg button.on:not(.good):not(.bad){color:#3d1620}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary,:root:not([data-theme="light"]) .btn[aria-pressed="true"],:root:not([data-theme="light"]) .btn.on,:root:not([data-theme="light"]) .seg button.on:not(.good):not(.bad){color:#3d1620}}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Separated bordered .seg buttons */
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on:not(.good):not(.bad){background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.3em}
+.callout{background:var(--blue-soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.callout b{color:var(--blue)}
+.fb{min-height:1.6em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)}
+ul.clean,ol.clean{margin:0;padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.28em 0}
+
+/* Sliders & Steppers */
+input[type=range]{width:100%;accent-color:var(--accent)}
+.slider{margin:5px 0 3px}
+.sl-head{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:3px}
+.sl-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input[type=range]{flex:1;min-width:0}
+.stepper button{flex:none;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:1.25rem;font-weight:700;line-height:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;cursor:pointer;color:var(--ink);touch-action:manipulation;user-select:none}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.sl-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+@media (max-width:560px){.sl-grid{grid-template-columns:1fr}}
+
+/* Maths Lab components */
+.alg{font-family:var(--mono);font-weight:700;overflow-wrap:anywhere}
+.v{color:var(--x)} .v2{color:var(--x2)} .v3{color:var(--x3)} .k{color:var(--one)}
+.model{background:var(--surface-2);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.model h3{margin:0;font-size:1.02rem}
+.notes{display:grid;gap:12px;align-content:start;min-width:0}
+.notes p{margin:0}
+.watch{border-left:4px solid var(--bad);padding:10px 14px;background:var(--bad-soft);border-radius:0 12px 12px 0;font-size:.94rem}
+.watch b:first-child{color:var(--bad)}
+.tip{border-left:4px solid var(--good);padding:10px 14px;background:var(--good-soft);border-radius:0 12px 12px 0;font-size:.94rem}
+.tip b:first-child{color:var(--good)}
+.scroll{overflow-x:auto;max-width:100%}
+.steps{display:grid;gap:6px;font-family:var(--mono);font-size:.96rem;font-variant-numeric:tabular-nums}
+.steps div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
+.steps .why{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink-2);font-size:.84rem}
+.big{font-family:var(--mono);font-size:clamp(1.25rem,4.5vw,1.8rem);font-weight:750;letter-spacing:.01em;overflow-wrap:anywhere}
+.result{font-family:var(--mono);font-size:1.15rem;font-weight:700;overflow-wrap:anywhere}
+.num-in{font:inherit;width:190px;max-width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.model select,.model input[type=text],.model input[type=number]{font:inherit;font-family:var(--mono);padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-width:0}
+.stat .n{font-size:1.18rem;font-weight:800;color:var(--accent);line-height:1.2;font-family:var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat .l{font-size:.8rem;color:var(--ink-2);margin-top:3px}
+.badge{display:inline-block;font-size:.76rem;font-weight:800;border-radius:6px;padding:3px 9px}
+.badge.g{background:var(--good-soft);color:var(--good)}
+.badge.b{background:var(--bad-soft);color:var(--bad)}
+.badge.n{background:var(--blue-soft);color:var(--blue)}
+.ok{color:var(--good);font-weight:700}
+.no{color:var(--bad);font-weight:700}
+
+/* Factorising Decision Machine */
+.fac-pipe{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (max-width:560px){.fac-pipe{grid-template-columns:1fr}}
+.fac-node{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.fac-node.hit{border-color:var(--accent);background:var(--accent-soft)}
+.fac-node.done{border-color:var(--good);background:var(--good-soft)}
+.fac-node .fn-k{font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.fac-node.hit .fn-k{color:var(--accent)}
+.fac-node.done .fn-k{color:var(--good)}
+.fac-node .fn-t{font-weight:750;font-size:.95rem;margin-top:2px}
+.fac-node .fn-d{font-family:var(--mono);font-size:.86rem;margin-top:4px;overflow-wrap:anywhere}
+.pair-tbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.88rem;background:var(--surface);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.pair-tbl th,.pair-tbl td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+.pair-tbl th{font-family:system-ui,-apple-system,sans-serif;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);background:var(--bg)}
+.pair-tbl tr:last-child td{border-bottom:0}
+.pair-tbl tr.win{background:var(--good-soft);color:var(--good);font-weight:800}
+
+/* Quick check rows */
+.scen{display:grid;gap:10px}
+.scen-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.scen-item p{margin:0;flex:1 1 260px;font-size:.95rem}
+.scen-item .seg{max-width:100%}
+.scen-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.scen-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* Typed practice list */
+.pq-list{display:grid;gap:10px}
+.pq{display:grid;grid-template-columns:minmax(0,1fr) 210px 28px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+@media (max-width:600px){.pq{grid-template-columns:minmax(0,1fr) 28px}.pq label{grid-column:1/-1}}
+.pq input{font-family:var(--mono);font-size:1rem;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.mark{font-weight:800;text-align:center}
+.mark.ok{color:var(--good)} .mark.no{color:var(--bad)}
+
+/* Checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.check input{width:20px;height:20px;accent-color:var(--good);margin-top:3px;flex:none}
+.check .code{font-size:.75rem;font-weight:700;color:var(--blue);margin-left:6px}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Endless Practice & Mastery */
+.pr-box{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--sunk)}
+.pr-q{font-size:1.1rem;font-weight:600;margin:6px 0 4px;line-height:1.5;overflow-wrap:anywhere}
+.pr-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pr-sk{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.84rem;cursor:pointer}
+.pr-sk span{margin-left:6px;color:var(--ink-2);font-family:var(--mono);font-size:.78rem}
+.pr-sk.sec{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface));font-weight:600}
+.mq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.mq-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mq-n{font-family:var(--mono);font-weight:800;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:2px 8px}
+.mq-l{font-size:.8rem;color:var(--ink-2);flex:1;min-width:0}
+.mq-q{line-height:1.5;overflow-wrap:anywhere}
+.mq-a{margin-top:8px}
+.mq-in{width:min(260px,100%)}
+.mq-opts button.good{background:var(--good);border-color:var(--good);color:#fff}
+.mq-opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.mq-sol .steps,#prSol .steps{margin-top:8px}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">Qualifications Scotland · National 5 Mathematics (C847 75) · Algebraic Skills</div>
+    <h1>Brackets, Factorising and Completing the Square</h1>
+    <p class="sub">Build bulletproof National 5 algebra fluency: multiply out Paper 1 triple-term brackets cleanly, factorise fully in the golden 3-step order (HCF → DOTS → Trinomial), and complete the square to pinpoint parabola turning points without sign traps.</p>
+    <div class="chips">
+      <span class="chip"><b>(px+q)(rx²+sx+t)</b> Paper 1 Q1</span>
+      <span class="chip"><b>HCF → DOTS → Trinomial</b> factorise fully</span>
+      <span class="chip"><b>(x + p)² + q</b> turning point (−p, q)</span>
+      <span class="chip"><b id="chipCards"></b> practice skills</span>
+      <span class="chip"><b>10</b>-question mastery test</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true">
+    <g fill="none" stroke="#fff">
+      <!-- Area grid tile motif -->
+      <g class="hero-float">
+        <rect x="82" y="64" width="108" height="108" rx="12" fill="#fff" fill-opacity=".14" stroke-width="2.5"/>
+        <rect x="196" y="64" width="52" height="108" rx="10" fill="#fff" fill-opacity=".09" stroke-width="2"/>
+        <rect x="82" y="178" width="108" height="52" rx="10" fill="#fff" fill-opacity=".09" stroke-width="2"/>
+        <rect class="hero-pulse" x="196" y="178" width="52" height="52" rx="10" fill="#fff" fill-opacity=".22" stroke-width="2" stroke-dasharray="5 4"/>
+      </g>
+      <!-- Parabola turning point motif -->
+      <line x1="160" y1="342" x2="375" y2="342" stroke-width="1.8" opacity=".45"/>
+      <line x1="270" y1="220" x2="270" y2="352" stroke-width="1.8" stroke-dasharray="4 4" opacity=".6"/>
+      <path d="M 192 232 Q 270 398 348 232" stroke-width="3.2" opacity=".9"/>
+      <circle cx="270" cy="315" r="7" fill="#ffe4e6" stroke="#4c0519" stroke-width="2.5"/>
+    </g>
+    <g fill="#fff" font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="800">
+      <text x="136" y="128" text-anchor="middle" font-size="30" opacity=".92">x²</text>
+      <text x="222" y="126" text-anchor="middle" font-size="16" opacity=".84">px</text>
+      <text x="136" y="210" text-anchor="middle" font-size="16" opacity=".84">px</text>
+      <text x="222" y="210" text-anchor="middle" font-size="16" opacity=".92">p²</text>
+      <text x="270" y="372" text-anchor="middle" font-size="16" opacity=".88">(−p, q)</text>
+    </g>
+  </svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#expand">1 · Expanding brackets</a>
+    <a href="#factorise">2 · Factorising fully</a>
+    <a href="#complete">3 · Completing the square</a>
+    <a href="#practice">4 · Check yourself</a>
+    <a href="#checklist">5 · I can…</a>
+    <a href="#pract">6 · Practice</a>
+    <a href="#mastery">7 · Mastery test</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 EXPANDING BRACKETS (N5-A1) -->
+<section class="topic" id="expand">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Expanding brackets</h2></div>
+  <div class="tags"><span class="tag">N5-A1</span><span class="tag p1">Paper 1 · Non-Calculator</span></div>
+  <p class="lead">Expanding brackets is a classic <b>National 5 Paper 1 Question 1</b> worth 3 marks. Multiply <em>every</em> term in the first bracket by <em>every</em> term in the second, keep track of signs carefully, and collect like terms into descending powers of <span class="alg">x</span>.</p>
+
+  <div class="card">
+    <h3>Area-grid &amp; term-by-term expander</h3>
+    <div class="grid2">
+      <div class="model">
+        <div class="seg" id="exMode" role="group" aria-label="Choose bracket expansion type">
+          <button type="button" data-m="double">Double (ax + b)(cx + d)</button>
+          <button type="button" data-m="triple" class="on">Triple (px + q)(rx² + sx + t)</button>
+          <button type="button" data-m="sub">Squared &amp; Subtracted</button>
+        </div>
+
+        <div id="exDoubleCtrls" style="display:none">
+          <div class="row" style="margin-bottom:6px">
+            <span class="small muted">Exam presets:</span>
+            <button type="button" class="btn small ex-dpre" data-v="1,3,1,-5">(x + 3)(x − 5)</button>
+            <button type="button" class="btn small ex-dpre" data-v="2,-3,3,4">(2x − 3)(3x + 4)</button>
+            <button type="button" class="btn small ex-dpre" data-v="3,-2,2,-5">(3x − 2)(2x − 5)</button>
+          </div>
+          <div class="sl-grid">
+            <div class="slider"><div class="sl-head"><span>a (first x coeff)</span><b id="exDaV">2</b></div><input type="range" id="exDa" min="1" max="4" step="1" value="2"></div>
+            <div class="slider"><div class="sl-head"><span>b (first constant)</span><b id="exDbV">−3</b></div><input type="range" id="exDb" min="-6" max="6" step="1" value="-3"></div>
+            <div class="slider"><div class="sl-head"><span>c (second x coeff)</span><b id="exDcV">3</b></div><input type="range" id="exDc" min="1" max="4" step="1" value="3"></div>
+            <div class="slider"><div class="sl-head"><span>d (second constant)</span><b id="exDdV">4</b></div><input type="range" id="exDd" min="-6" max="6" step="1" value="4"></div>
+          </div>
+        </div>
+
+        <div id="exTripleCtrls">
+          <div class="row" style="margin-bottom:6px">
+            <span class="small muted">Paper 1 Q1 presets:</span>
+            <button type="button" class="btn small ex-tpre" data-v="2,3,1,-4,1">(2x + 3)(x² − 4x + 1)</button>
+            <button type="button" class="btn small ex-tpre" data-v="1,-2,3,2,-5">(x − 2)(3x² + 2x − 5)</button>
+            <button type="button" class="btn small ex-tpre" data-v="3,-1,2,-3,-4">(3x − 1)(2x² − 3x − 4)</button>
+          </div>
+          <div class="sl-grid">
+            <div class="slider"><div class="sl-head"><span>p in (px + q)</span><b id="exTpV">2</b></div><input type="range" id="exTp" min="1" max="3" step="1" value="2"></div>
+            <div class="slider"><div class="sl-head"><span>q in (px + q)</span><b id="exTqV">+3</b></div><input type="range" id="exTq" min="-5" max="5" step="1" value="3"></div>
+            <div class="slider"><div class="sl-head"><span>r in (rx² + sx + t)</span><b id="exTrV">1</b></div><input type="range" id="exTr" min="1" max="3" step="1" value="1"></div>
+            <div class="slider"><div class="sl-head"><span>s in (rx² + sx + t)</span><b id="exTsV">−4</b></div><input type="range" id="exTs" min="-5" max="5" step="1" value="-4"></div>
+            <div class="slider"><div class="sl-head"><span>t in (rx² + sx + t)</span><b id="exTtV">+1</b></div><input type="range" id="exTt" min="-5" max="5" step="1" value="1"></div>
+          </div>
+        </div>
+
+        <div id="exSubCtrls" style="display:none">
+          <div class="seg" id="exSubType" role="group" aria-label="Choose squared or subtracted pattern">
+            <button type="button" data-t="sqminus" class="on">(x + a)² − c(x + d)</button>
+            <button type="button" data-t="minussq">kx − (x + a)²</button>
+          </div>
+          <div class="sl-grid" id="exSubSliders">
+            <div class="slider"><div class="sl-head"><span>a in (x + a)²</span><b id="exSaV">−3</b></div><input type="range" id="exSa" min="-6" max="6" step="1" value="-3"></div>
+            <div class="slider" id="exScWrap"><div class="sl-head"><span>c (multiplier)</span><b id="exScV">2</b></div><input type="range" id="exSc" min="1" max="5" step="1" value="2"></div>
+            <div class="slider" id="exSdWrap"><div class="sl-head"><span>d in (x + d)</span><b id="exSdV">−5</b></div><input type="range" id="exSd" min="-6" max="6" step="1" value="-5"></div>
+            <div class="slider" id="exSkWrap" style="display:none"><div class="sl-head"><span>k in kx − (x + a)²</span><b id="exSkV">5</b></div><input type="range" id="exSk" min="1" max="9" step="1" value="5"></div>
+          </div>
+        </div>
+
+        <div class="scroll"><svg id="exSvg" viewBox="0 0 540 236" width="100%" role="img" aria-label="Colour-coded algebraic area multiplication grid"></svg></div>
+        <div class="steps" id="exSteps"></div>
+      </div>
+
+      <div class="notes">
+        <div class="info">
+          <h3>How to guarantee all 3 marks in Paper 1 Q1</h3>
+          <ol class="clean">
+            <li><b>Count your partial products:</b> a 2-term × 2-term bracket gives <b>4</b> terms; a 2-term × 3-term bracket like <span class="alg">(2x + 3)(x² − 4x + 1)</span> gives <b>6</b> terms before simplifying.</li>
+            <li><b>Use a grid or split the first bracket:</b> write <span class="alg">2x(x² − 4x + 1) + 3(x² − 4x + 1)</span> so no term is missed.</li>
+            <li><b>Collect diagonal like terms:</b> notice in the grid how <span class="v2 alg">x²</span> terms and <span class="v alg">x</span> terms line up on diagonals!</li>
+            <li><b>Write in descending powers:</b> <span class="v3 alg">x³</span>, then <span class="v2 alg">x²</span>, then <span class="v alg">x</span>, then the <span class="k alg">constant</span>.</li>
+          </ol>
+        </div>
+        <div class="watch"><b>Watch out — two classic Paper 1 sign traps:</b>
+          <ul class="clean" style="margin-top:6px">
+            <li><span class="alg">(x − 3)² = (x − 3)(x − 3) = x² − 6x + 9</span> — <b>NOT</b> <span class="alg">x² + 9</span> or <span class="alg">x² − 9</span>! Always write the bracket out twice.</li>
+            <li><b>Subtracting a squared bracket:</b> in <span class="alg">5x − (x + 2)²</span>, expand inside brackets <em>first</em>: <span class="alg">5x − (x² + 4x + 4) = 5x − x² − 4x − 4 = −x² + x − 4</span>. Every sign inside flips!</li>
+          </ul>
+        </div>
+        <div class="tip"><b>Quick numerical check:</b> Substitute <span class="alg">x = 1</span> into both the original brackets and your expanded answer — they must give the exact same number!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="exQuiz"></div>
+  </div>
+</section>
+
+<!-- 2 FACTORISING FULLY (N5-A2) -->
+<section class="topic" id="factorise">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Factorising fully</h2></div>
+  <div class="tags"><span class="tag">N5-A2</span><span class="tag both">Paper 1 &amp; Paper 2</span></div>
+  <p class="lead">Factorising is the reverse of expanding brackets. In National 5, whenever you see the words <b>"Factorise fully"</b>, run the exact <b>3-step decision checklist</b> in order so you never leave a factor behind.</p>
+
+  <div class="card">
+    <h3>3-Step "Factorise Fully" Decision Machine</h3>
+    <div class="grid2">
+      <div class="model">
+        <div class="seg" id="facMode" role="group" aria-label="Choose factorising category">
+          <button type="button" data-m="cf">Common Factor</button>
+          <button type="button" data-m="dots">DOTS (a² − b²)</button>
+          <button type="button" data-m="tri1">Unitary x² + bx + c</button>
+          <button type="button" data-m="tri2">Non-Unitary ax² + bx + c</button>
+          <button type="button" data-m="two" class="on">Two-Step Exam Classic</button>
+        </div>
+
+        <div class="row" id="facPresets" role="group" aria-label="Choose expression example"></div>
+
+        <div class="info" style="border-left-color:var(--accent);text-align:center;padding:12px">
+          <div class="small muted">Factorise fully:</div>
+          <div class="big" id="facExpr" style="margin-top:2px"></div>
+        </div>
+
+        <div class="fac-pipe" id="facPipe"></div>
+
+        <div class="scroll" id="facTableWrap" style="display:none"></div>
+
+        <div class="steps" id="facSteps"></div>
+      </div>
+
+      <div class="notes">
+        <div class="info">
+          <h3>The Golden N5 Factorising Order</h3>
+          <ol class="clean">
+            <li><b>Step 1 — Highest Common Factor (HCF):</b> Always check first! Pull out the largest number and variable power shared by every term.</li>
+            <li><b>Step 2 — Difference of Two Squares (DOTS):</b> Two terms with a <b>minus</b> sign between two squares: <span class="alg">a² − b² = (a − b)(a + b)</span>.</li>
+            <li><b>Step 3 — Trinomial (<span class="alg">ax² + bx + c</span>):</b> Find two numbers that <b>multiply to <span class="alg">ac</span></b> and <b>add to <span class="alg">b</span></b>. For <span class="alg">a &gt; 1</span>, split the middle term and factorise by grouping.</li>
+          </ol>
+        </div>
+        <div class="watch"><b>Watch out — "Factorise fully" means don't stop early!</b>
+          <ul class="clean" style="margin-top:6px">
+            <li>Writing <span class="alg">2x² − 18 = 2(x² − 9)</span> only earns 1 of 2 marks. You <b>must</b> spot the DOTS inside and finish with <span class="alg">2(x − 3)(x + 3)</span>!</li>
+            <li>A <b>sum</b> of two squares like <span class="alg">x² + 9</span> has a plus sign, so it <b>cannot</b> be factorised into real brackets.</li>
+          </ul>
+        </div>
+        <div class="tip"><b>Zero-mistake habit:</b> Multiply your brackets back out at the end. If you get the original expression back, your factorisation is 100% guaranteed correct.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="facQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 COMPLETING THE SQUARE (N5-A3) -->
+<section class="topic" id="complete">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Completing the square</h2></div>
+  <div class="tags"><span class="tag">N5-A3</span><span class="tag p1">Paper 1 · Non-Calculator</span></div>
+  <p class="lead">Rewriting <span class="alg">x² + bx + c</span> in completed-square form <span class="alg">(x + p)² + q</span> reveals the parabola's <b>turning point</b> and <b>axis of symmetry</b> instantly — without needing to sketch roots or use a calculator.</p>
+
+  <div class="card">
+    <h3>Visual Square-Tile &amp; Parabola Turning-Point Model</h3>
+    <div class="grid2">
+      <div class="model">
+        <div class="row">
+          <span class="small muted">Exam presets:</span>
+          <button type="button" class="btn small cs-pre" data-b="-6" data-c="13">x² − 6x + 13</button>
+          <button type="button" class="btn small cs-pre" data-b="8" data-c="5">x² + 8x + 5</button>
+          <button type="button" class="btn small cs-pre" data-b="-4" data-c="-7">x² − 4x − 7</button>
+          <button type="button" class="btn small cs-pre" data-b="5" data-c="2">x² + 5x + 2 (odd b)</button>
+        </div>
+
+        <div class="sl-grid">
+          <div class="slider">
+            <div class="sl-head"><span>Coefficient <strong>b</strong>x</span><b id="csBV">−6</b></div>
+            <input type="range" id="csB" min="-10" max="10" step="1" value="-6">
+          </div>
+          <div class="slider">
+            <div class="sl-head"><span>Coefficient <strong>c</strong></span><b id="csCV">+13</b></div>
+            <input type="range" id="csC" min="-12" max="15" step="1" value="13">
+          </div>
+        </div>
+
+        <div class="scroll"><svg id="csSvg" viewBox="0 0 560 264" width="100%" role="img" aria-label="Geometric completing-the-square tile diagram beside live parabola turning point graph"></svg></div>
+
+        <div class="stat-grid" id="csStats"></div>
+        <div class="steps" id="csSteps"></div>
+      </div>
+
+      <div class="notes">
+        <div class="info">
+          <h3>The 3-step formula for completing the square</h3>
+          <p>To express <span class="alg">x² + bx + c</span> in the form <span class="alg">(x + p)² + q</span>:</p>
+          <ol class="clean">
+            <li><b>Halve <span class="alg">b</span>:</b> set <span class="alg">p = b/2</span> and write <span class="alg">(x + p)²</span>.</li>
+            <li><b>Subtract <span class="alg">p²</span>:</b> expanding <span class="alg">(x + p)²</span> produces an unwanted <span class="alg">+p²</span> corner tile, so subtract <span class="alg">p²</span> straight away.</li>
+            <li><b>Combine with <span class="alg">c</span>:</b> simplify <span class="alg">q = c − p²</span> to get <span class="alg">(x + p)² + q</span>.</li>
+          </ol>
+        </div>
+        <div class="watch"><b>Watch out — the sign of the turning point!</b>
+          <p style="margin-top:6px">For <span class="alg">y = (x − 4)² + 3</span>, the squared bracket reaches its minimum value of <span class="alg">0</span> when <span class="alg">x − 4 = 0</span>, i.e. <span class="alg">x = +4</span>. So the minimum turning point is <b><span class="alg">(4, 3)</span></b> — <b>NOT</b> <span class="alg">(−4, 3)</span>! Remember: <em>flip the sign inside the bracket, keep the sign outside.</em></p>
+        </div>
+        <div class="tip"><b>Odd values of <span class="alg">b</span> on Paper 1:</b> Keep exact fractions! For <span class="alg">x² + 5x + 2</span>, halve 5 to <span class="alg">5/2</span>, subtract <span class="alg">(5/2)² = 25/4</span>, and combine: <span class="alg">2 − 25/4 = 8/4 − 25/4 = −17/4</span>, giving <span class="alg">(x + 5/2)² − 17/4</span>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Quick check</h3>
+    <div class="scen" id="csQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 CHECK YOURSELF -->
+<section class="topic" id="practice">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Check yourself</h2></div>
+  <p class="lead">Twelve National 5 exam-style questions covering expanding brackets, factorising fully and completing the square. Type powers using <span class="alg">^</span> (e.g. <span class="alg">x^2 - 6x + 9</span> or <span class="alg">(x-4)^2 + 3</span>). Equivalent bracket orders such as <span class="alg">(x+4)(x-6)</span> and <span class="alg">(x-6)(x+4)</span> are both marked right.</p>
+  <div class="card" id="qz"></div>
+</section>
+
+<!-- 5 CHECKLIST -->
+<section class="topic" id="checklist">
+  <div class="sec-head"><span class="sec-num">05</span><h2>I can… (National 5 checklist)</h2></div>
+  <p class="lead">Aligned to the Qualifications Scotland National 5 Mathematics (<span class="alg">C847 75</span>) Algebraic Skills specification. Tick each statement when you can complete it confidently without notes. Your progress is saved in this browser.</p>
+  <div class="card">
+    <div class="progress"><i id="ckBar" style="width:0"></i></div>
+    <div class="small muted" id="ckTxt" style="margin:6px 0 8px"></div>
+    <div id="ckList"></div>
+  </div>
+</section>
+
+<!-- 6 ENDLESS PRACTICE -->
+<section class="topic" id="pract">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Practice: endless questions</h2></div>
+  <p class="lead">Every question generates fresh numbers across all 12 National 5 skills. Choose a skill (or leave it on mixed) and pick a level. Get <b>3 right in a row</b> at Core or Exam style level and that skill is marked <b>secure ✓</b>. Get one wrong and you'll see a full worked solution.</p>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;gap:10px">
+      <select id="prSkill" aria-label="Skill"></select>
+      <div class="seg" id="prLevel" role="group" aria-label="Level"><button type="button" data-l="1">Starter</button><button type="button" data-l="2" class="on">Core</button><button type="button" data-l="3">Exam style</button></div>
+    </div>
+    <div class="pr-box">
+      <div class="small muted" id="prTopic"></div>
+      <div class="pr-q" id="prQ" aria-live="polite"></div>
+      <div class="row" style="margin-top:8px"><div id="prA"></div><button class="btn primary" type="button" id="prCheck">Check</button><button class="btn" type="button" id="prNext">Next question ▶</button></div>
+      <div class="fb" id="prFb" aria-live="polite"></div>
+      <div id="prSol"></div>
+    </div>
+    <div class="progress" style="margin-top:14px"><i id="prBar" style="width:0"></i></div>
+    <div class="small muted" id="prStat" style="margin-top:6px"></div>
+    <div class="pr-skills" id="prSkills"></div>
+  </div>
+</section>
+
+<!-- 7 MASTERY TEST -->
+<section class="topic" id="mastery">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Mastery test</h2></div>
+  <p class="lead">Ten National 5 exam-style questions getting progressively harder across all three outcomes. Work them out on paper, type your answers, then press <b>Mark my test</b>. Your best score is saved. <b>New test</b> gives you fresh numbers.</p>
+  <div class="card" id="mList"></div>
+  <div class="test-bar">
+    <div class="progress"><i id="mProg" style="width:0"></i></div>
+    <span class="small" id="mCount"></span>
+    <button class="btn primary" id="mCheck" type="button">Mark my test</button>
+    <button class="btn" id="mNew" type="button">🔄 New test</button>
+    <span class="small muted" id="mBest"></span>
+  </div>
+  <div class="card" id="mResult" style="display:none"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Qualifications Scotland National 5 Mathematics (C847 75) outcomes:</b> <b>N5-A1</b> — Expanding double and triple-term brackets and collecting like terms (Paper 1) · <b>N5-A2</b> — Factorising fully using common factor, difference of two squares and unitary/non-unitary trinomials (Paper 1 &amp; Paper 2) · <b>N5-A3</b> — Completing the square <span class="alg">(x + p)² + q</span> and identifying turning points, minimum values and axes of symmetry (Paper 1).</p>
+    <p>Source: Qualifications Scotland (SQA), <i>National 5 Mathematics Course Specification (C847 75)</i> · SCQF Level 5.</p>
+    <p><a href="../00%20Curriculum%20&%20Syllabus/National%205%20Mathematics%20Curriculum%20Guide.html">← Back to National 5 Mathematics Curriculum Guide</a></p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------- Theme ---------- */
+(() => {
+  const saved = store.get('energy-theme', null);
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next; store.set('energy-theme', next);
+  };
+})();
+
+/* ---------- Section nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return;
+    current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i], left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: reduce.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false;
+    if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25;
+    let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    const y = secs[i].getBoundingClientRect().top + scrollY - navH + 1;
+    setActive(i);
+    lockUntil = performance.now() + 1500;
+    scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Maths & Algebra Helpers ---------- */
+const byId = id => document.getElementById(id);
+const mcss = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const neg = n => n < 0 ? '−' + Math.abs(n) : String(n);
+const sgn = n => n < 0 ? '−' + Math.abs(n) : '+' + n;
+const rnd = (x, dp) => { const f = Math.pow(10, dp); return Math.round((x + Number.EPSILON) * f) / f; };
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };
+const _supMap = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+const sup = n => String(n).replace('−', '-').split('').map(c => _supMap[c] || c).join('');
+const steps = rows => rows.map(r => `<div><span>${r[0]}</span><span class="why">${r[1] || ''}</span></div>`).join('');
+
+const redraws = [];
+const onTheme = fn => { redraws.push(fn); fn(); };
+const onDraw = fn => onTheme(fn);
+const redrawAll = () => redraws.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+
+/* Clean algebraic polynomial & fraction formatters */
+function fmtTerm(c, pow, first, v = 'x') {
+  if (c === 0) return '';
+  const sign = first ? (c < 0 ? '−' : '') : (c < 0 ? ' − ' : ' + ');
+  const absC = Math.abs(c);
+  if (pow === 0) return sign + absC;
+  const coefStr = absC === 1 ? '' : String(absC);
+  const varStr = pow === 1 ? v : v + sup(pow);
+  return sign + coefStr + varStr;
+}
+
+function fmtPoly(coeffs, v = 'x') {
+  // coeffs descending: e.g. [c3, c2, c1, c0] or [c2, c1, c0] or [c1, c0]
+  const deg = coeffs.length - 1;
+  let out = '', first = true;
+  coeffs.forEach((c, i) => {
+    if (c !== 0) {
+      out += fmtTerm(c, deg - i, first, v);
+      first = false;
+    }
+  });
+  return out || '0';
+}
+
+function fmtLin(a, b, v = 'x') {
+  return `(${fmtPoly([a, b], v)})`;
+}
+
+function redFrac(n, d) {
+  if (d < 0) { n = -n; d = -d; }
+  const g = gcd(n, d);
+  return [n / g, d / g];
+}
+
+function fmtFrac(n, d, showPlus = false) {
+  const [rn, rd] = redFrac(n, d);
+  if (rn === 0) return '0';
+  const sign = rn < 0 ? '−' : (showPlus ? '+' : '');
+  const an = Math.abs(rn);
+  return rd === 1 ? sign + an : `${sign}${an}/${rd}`;
+}
+
+function fmtCompSq(b, c) {
+  // x² + bx + c = (x + b/2)² + (c - b²/4)
+  const [pn, pd] = redFrac(b, 2);
+  const [qn, qd] = redFrac(4 * c - b * b, 4);
+  let inner = 'x';
+  if (pn !== 0) inner += (pn > 0 ? ' + ' : ' − ') + fmtFrac(Math.abs(pn), pd);
+  let out = pn === 0 ? 'x²' : `(${inner})²`;
+  if (qn !== 0) out += (qn > 0 ? ' + ' : ' − ') + fmtFrac(Math.abs(qn), qd);
+  return out;
+}
+
+/* ---------- Safe Algebraic Equivalence & Form Checkers ---------- */
+const _fromSup = { '⁻': '-', '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
+
+function cleanAlgStr(raw) {
+  let s = String(raw || '').trim().toLowerCase();
+  s = s.replace(/[−–—]/g, '-').replace(/[×·]/g, '*');
+  // Convert unicode superscript sequences into ^(...)
+  s = s.replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^' + [...m].map(c => _fromSup[c] || c).join(''));
+  s = s.replace(/\s+/g, '');
+  // Strip leading "y=" or "f(x)=" if user typed it
+  s = s.replace(/^(?:y|f\(x\))=/, '');
+  return s;
+}
+
+function toJsExpr(clean) {
+  if (!clean) return null;
+  // Allow only x (or single letter var normalized to x), digits, operators, parens, dot
+  if (/[^0-9x+\-*/^().]/.test(clean)) return null;
+  // Reject double operators like ++, **, //, ^^ (except ^- or *-)
+  if (/[+*/^]{2}/.test(clean)) return null;
+  // Check balanced parentheses
+  let depth = 0;
+  for (const ch of clean) {
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    if (depth < 0) return null;
+  }
+  if (depth !== 0) return null;
+  // Insert implicit multiplications: 2x, 2(, x(, )(, )x, )2
+  let js = clean
+    .replace(/(\d)(x|\()/g, '$1*$2')
+    .replace(/(x)(\()/g, '$1*$2')
+    .replace(/(\))(\d|x|\()/g, '$1*$2');
+  // Replace ^ with ** (handle unary minus before base carefully: -x^2 -> -(x**2))
+  js = js.replace(/\^/g, '**');
+  // JS forbids unary - immediately before ** without parens (e.g. -x**2 throws SyntaxError)
+  // Wrap bases before ** when preceded by unary -
+  js = js.replace(/(^|[+\-*/(])-([0-9.]+|x)\*\*(-?\d+)/g, '$1-($2**$3)');
+  return js;
+}
+
+function compileAlg(raw) {
+  const clean = cleanAlgStr(raw);
+  const js = toJsExpr(clean);
+  if (!js) return null;
+  try {
+    const fn = new Function('x', `return (${js});`);
+    const v = fn(2.31);
+    if (typeof v !== 'number' || !Number.isFinite(v)) return null;
+    return { fn, clean };
+  } catch (e) {
+    return null;
+  }
+}
+
+const TEST_XS = [2.31, -1.73, 5.19, 0.67, -3.41];
+
+function algEquiv(raw, expectedExpr) {
+  const u = compileAlg(raw), e = compileAlg(expectedExpr);
+  if (!u || !e) return null;
+  for (const x of TEST_XS) {
+    const a = u.fn(x), b = e.fn(x);
+    if (!Number.isFinite(a) || Math.abs(a - b) > 1e-6 * Math.max(1, Math.abs(b))) return null;
+  }
+  return u.clean;
+}
+
+// 1. Expanded polynomial checker: algebraically equivalent AND no unexpanded brackets
+function polyCheck(expectedExpr) {
+  return raw => {
+    const clean = algEquiv(raw, expectedExpr);
+    if (!clean) return false;
+    if (clean.includes('(') || clean.includes(')')) return false;
+    return true;
+  };
+}
+
+// Check if clean expression has + or - at parenthesis depth 0 (ignoring leading -)
+function hasTopLevelAddSub(clean) {
+  let depth = 0;
+  for (let i = 0; i < clean.length; i++) {
+    const c = clean[i];
+    if (c === '(') depth++;
+    else if (c === ')') depth--;
+    else if (depth === 0 && i > 0 && (c === '+' || c === '-')) {
+      const prev = clean[i - 1];
+      if (prev !== '*' && prev !== '/' && prev !== '^') return true;
+    }
+  }
+  return false;
+}
+
+// Extract top-level parenthesised substrings
+function topParens(clean) {
+  const out = [];
+  let depth = 0, start = -1;
+  for (let i = 0; i < clean.length; i++) {
+    if (clean[i] === '(') { if (depth === 0) start = i; depth++; }
+    else if (clean[i] === ')') { depth--; if (depth === 0 && start >= 0) { out.push(clean.slice(start + 1, i)); start = -1; } }
+  }
+  return out;
+}
+
+// 2. Factorised expression checker: equivalent, pure product (no top-level +/-), and fully factorised
+function factCheck(expectedExpr, opts = {}) {
+  // opts: { minBrackets: 1|2, forbidSquareInside: true, reqLeadFactor: number|null }
+  const minB = opts.minBrackets || 2;
+  const forbidSq = opts.forbidSquareInside !== false;
+  return raw => {
+    const clean = algEquiv(raw, expectedExpr);
+    if (!clean) return false;
+    if (!clean.includes('(') || !clean.includes(')')) return false;
+    if (hasTopLevelAddSub(clean)) return false;
+    // Reject trivial 1(...)
+    if (/^1\*?\(/.test(clean)) return false;
+    const groups = topParens(clean);
+    if (!groups.length) return false;
+    // Count effective bracket factors (counting (...)^2 as 2)
+    let factorCount = 0;
+    let idx = 0;
+    for (const g of groups) {
+      const pos = clean.indexOf('(' + g + ')', idx);
+      idx = pos + g.length + 2;
+      const after = clean.slice(idx);
+      const powM = after.match(/^\^(\d+)/);
+      factorCount += powM ? parseInt(powM[1], 10) : 1;
+      if (forbidSq && /x\^2|x\*x/.test(g)) return false;
+    }
+    if (factorCount < minB) return false;
+    if (opts.reqLeadFactor) {
+      // Ensure no bracket still shares a common integer factor > 1 (e.g. (2x-6)(x+3) instead of 2(x-3)(x+3))
+      for (const g of groups) {
+        const m = g.match(/^([+-]?\d*)x([+-]\d+)$/);
+        if (m) {
+          const a = m[1] === '' || m[1] === '+' ? 1 : m[1] === '-' ? -1 : parseInt(m[1], 10);
+          const b = parseInt(m[2], 10);
+          if (gcd(a, b) > 1) return false;
+        }
+      }
+    }
+    return true;
+  };
+}
+
+// 3. Completing the square checker: equivalent to (x + p)² + q AND written in (...)^2 form
+function compSqCheck(b, c) {
+  const expected = `x^2 + (${b})*x + (${c})`;
+  return raw => {
+    const clean = algEquiv(raw, expected);
+    if (!clean) return false;
+    if (b === 0) return clean.includes('x^2');
+    // Must contain a squared bracket ( ... )^2 and no x^2 inside the bracket
+    if (!/\([^()]+\)\^2/.test(clean)) return false;
+    const groups = topParens(clean);
+    if (groups.some(g => /x\^2|x\*x/.test(g))) return false;
+    return true;
+  };
+}
+
+// 4. Coordinate pair checker: e.g. (-5, -7) or (-5/2, -17/4)
+function parseNumFrac(s) {
+  s = s.trim().replace(/[−–]/g, '-');
+  const fm = s.match(/^([+-]?\d+)\/(\d+)$/);
+  if (fm) return parseInt(fm[1], 10) / parseInt(fm[2], 10);
+  if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return parseFloat(s);
+  return NaN;
+}
+
+function coordCheck(tx, ty) {
+  return raw => {
+    let s = String(raw || '').trim().replace(/[−–]/g, '-').replace(/\s+/g, '');
+    s = s.replace(/^\(/, '').replace(/\)$/, '');
+    const parts = s.split(',');
+    if (parts.length !== 2) return false;
+    const x = parseNumFrac(parts[0]), y = parseNumFrac(parts[1]);
+    return Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - tx) < 1e-4 && Math.abs(y - ty) < 1e-4;
+  };
+}
+
+/* Typed practice helpers */
+const _norm = s => s.toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/×|\*/g, 'x').replace(/\^(-?\d+)/g, (m, d) => [...d].map(c => _supMap[c] || c).join('')).replace(/^[a-z]=(?=-?[\d./]+$)/, '');
+
+function practice(id, qs) {
+  const el = byId(id);
+  el.innerHTML = `<div class="pq-list">${qs.map((q, i) => `<div class="pq"><label for="${id}q${i}">${i + 1}. ${q[0]}</label><input id="${id}q${i}" autocomplete="off" spellcheck="false" autocapitalize="off"><span class="mark" id="${id}m${i}"></span></div>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="${id}mark">Mark my answers</button><button class="btn" type="button" id="${id}show">Show answers</button><button class="btn" type="button" id="${id}clr">Clear</button><span class="fb" id="${id}score" aria-live="polite"></span></div>`;
+  const accept = qs.map(q => q[1].map(_norm));
+  byId(id + 'mark').onclick = () => {
+    let s = 0;
+    qs.forEach((q, i) => {
+      const raw = byId(id + 'q' + i).value;
+      const v = _norm(raw);
+      const ok = !!v && (q[2] ? q[2](raw) : accept[i].includes(v));
+      if (ok) s++;
+      const m = byId(id + 'm' + i);
+      m.textContent = v ? (ok ? '✓' : '✗') : '';
+      m.className = 'mark ' + (ok ? 'ok' : 'no');
+    });
+    const n = qs.length, sc = byId(id + 'score'); sc.className = 'fb ' + (s >= n * 0.6 ? 'good' : 'bad');
+    sc.textContent = `${s} / ${n} · ` + (s >= n * 0.9 ? 'Secure: well done!' : s >= n * 0.6 ? 'Nearly there: revisit the ones you missed.' : 'Work back through the models above.');
+  };
+  byId(id + 'show').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = q[1][0].replace(/-/g, '−'); });
+  byId(id + 'clr').onclick = () => qs.forEach((q, i) => { byId(id + 'm' + i).textContent = ''; const inp = byId(id + 'q' + i); inp.value = ''; inp.placeholder = ''; byId(id + 'score').textContent = ''; });
+}
+
+/* ---------- Quick quiz helper ---------- */
+function quiz(el, items) {
+  const render = () => { el.innerHTML = items.map((it, i) => `<div class="scen-item" data-i="${i}"><p>${it.q}<span class="fb small" style="display:block;margin-top:4px"></span></p><div class="seg" role="group">${it.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`).join('') + `<div class="row"><span class="fb good" data-score></span><button class="btn" type="button" data-reset>Reset</button></div>`; };
+  const score = () => { const rows = $$('.scen-item', el), ok = rows.filter(r => r.dataset.done === '1').length; $('[data-score]', el).textContent = ok ? `${ok} of ${rows.length} solved${ok === rows.length ? ' 🎉' : '.'}` : ''; };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { render(); return; }
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.scen-item'), it = items[+row.dataset.i], k = +b.dataset.k;
+    if (row.dataset.done === '1') return;
+    const ok = k === it.a, fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => { x.classList.remove('good', 'bad'); });
+    b.classList.add(ok ? 'good' : 'bad');
+    fb.className = 'fb small ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '✓ ' + it.why : '✗ Not quite. Think again.';
+    if (ok) row.dataset.done = '1';
+    score();
+  });
+  render();
+}
+quiz = (function (orig) {
+  const seed = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const mix = it => {
+    let h = seed(it.q), idx = it.opts.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    if (idx[0] === it.a && idx.length > 1) idx.push(idx.shift());
+    return Object.assign({}, it, { opts: idx.map(i => it.opts[i]), a: idx.indexOf(it.a) });
+  };
+  return function (el, items) { return orig(el, items.every(it => it.a === 0) ? items.map(mix) : items); };
+})(quiz);
+
+/* ---------- Page Metadata & Checklist ---------- */
+const PAGE = {"key": "n5-maths-3-factor", "topic": "Brackets, Factorising and Completing the Square", "emoji": "🧩", "codes": ["N5-A1", "N5-A2", "N5-A3"], "links": {}};
+const PAGE_CHECK = [
+  ['I can expand double brackets (ax + b)(cx + d) and collect like terms accurately.', 'N5-A1'],
+  ['I can expand squared brackets (x + a)² and subtract expanded brackets without sign errors.', 'N5-A1'],
+  ['I can expand triple-term brackets (px + q)(rx² + sx + t) to Paper 1 Q1 standard.', 'N5-A1'],
+  ['I can check for and extract the highest common factor (HCF) first when factorising.', 'N5-A2'],
+  ['I can recognise and factorise a difference of two squares a² − b² = (a − b)(a + b).', 'N5-A2'],
+  ['I can factorise unitary (x² + bx + c) and non-unitary (ax² + bx + c) trinomials, including two-step "factorise fully" questions.', 'N5-A2'],
+  ['I can rewrite x² + bx + c in completed-square form (x + p)² + q for both even and odd values of b.', 'N5-A3'],
+  ['I can state the turning point (−p, q), its nature (minimum), minimum value and axis of symmetry from (x + p)² + q.', 'N5-A3']
+];
+
+/* ---------- − / + buttons beside every slider ---------- */
+function addSteppers(root = document) {
+  $$('input[type=range]', root).forEach(r => {
+    if (r.closest('.stepper')) return;
+    const w = document.createElement('div'); w.className = 'stepper'; r.parentNode.insertBefore(w, r);
+    const lab = (r.closest('.slider') && $('.sl-head span', r.closest('.slider'))) ? $('.sl-head span', r.closest('.slider')).textContent : 'value';
+    const mk = (d, t) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', (d < 0 ? 'Decrease ' : 'Increase ') + lab);
+      let timer = null, rep = null;
+      const step = () => { const before = r.value; d < 0 ? r.stepDown() : r.stepUp(); if (r.value !== before) r.dispatchEvent(new Event('input', { bubbles: true })); };
+      const stop = () => { clearTimeout(timer); clearInterval(rep); timer = rep = null; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); step(); timer = setTimeout(() => { rep = setInterval(step, 90); }, 400); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+      return b;
+    };
+    w.append(mk(-1, '−'), r, mk(1, '+'));
+  });
+}
+
+/* ---------- Question generators ---------- */
+const GEN = {};
+let _rand = Math.random;
+const ri = (a, b) => a + Math.floor(_rand() * (b - a + 1));
+const nz = (a, b) => { let v = 0; while (v === 0) v = ri(a, b); return v; };
+const pick = arr => arr[Math.floor(_rand() * arr.length)];
+const shuf = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(_rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const seeded = (seed, fn) => { let s = (seed >>> 0) || 1; const old = _rand; _rand = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; try { return fn(); } finally { _rand = old; } };
+const choice = (q, right, wrong, sol) => { const o = shuf([right, ...wrong]); return { q, opts: o, a: o.indexOf(right), sol }; };
+const _num = s => parseNumFrac(s);
+
+function gcheck(Q, raw) {
+  if (Q.opts) return +raw === Q.a;
+  if (Q.check) { try { return !!Q.check(String(raw)); } catch (e) { return false; } }
+  const v = _norm(String(raw)); if (!v) return false;
+  const acc = Q.a.map(x => _norm(String(x)));
+  if (acc.includes(v)) return true;
+  if (Q.exact) return false;
+  const n = _num(String(raw)); if (isNaN(n)) return false;
+  return acc.some(x => { const m = _num(String(x)); return !isNaN(m) && Math.abs(m - n) < 1e-6; });
+}
+const shownAns = Q => { if (Q.opts) return Q.opts[Q.a]; return String(Q.a[0]).replace(/-/g, '−'); };
+
+/* ===== N5-A1: Expanding Brackets (4 skills) ===== */
+GEN['N5-A1'] = [
+  { t: 'Expand double brackets', f: L => {
+    let a = 1, b, c = 1, d;
+    if (L === 1) { b = nz(-7, 7); d = nz(-7, 7); }
+    else if (L === 2) { a = ri(2, 4); b = nz(-6, 6); c = 1; d = nz(-6, 6); }
+    else { a = ri(2, 5); b = nz(-6, 6); c = ri(2, 4); d = nz(-6, 6); }
+    const c2 = a * c, c1 = a * d + b * c, c0 = b * d;
+    const ans = fmtPoly([c2, c1, c0]);
+    const expr = `${fmtLin(a, b)}${fmtLin(c, d)}`;
+    return {
+      q: `Expand and simplify <span class="alg">${expr}</span>.`,
+      a: [ans],
+      check: polyCheck(`${c2}*x^2 + (${c1})*x + (${c0})`),
+      sol: [
+        [`${fmtTerm(a, 1, true)}${fmtLin(c, d)} ${b < 0 ? '− ' + Math.abs(b) : '+ ' + b}${fmtLin(c, d)}`, 'multiply every term'],
+        [`${fmtPoly([c2, a * d, 0])} ${b * c < 0 ? '−' : '+'} ${fmtPoly([Math.abs(b * c), 0]).replace(/^0$/, '0')} ${c0 < 0 ? '− ' + Math.abs(c0) : '+ ' + c0}`.replace(/\s+/g, ' '), '4 partial products'],
+        [`= <strong>${ans}</strong>`, 'collect like terms']
+      ]
+    };
+  }},
+  { t: 'Squared & subtracted brackets', f: L => {
+    if (L === 1) {
+      const a = nz(-8, 8), ans = fmtPoly([1, 2 * a, a * a]);
+      return {
+        q: `Expand and simplify <span class="alg">${fmtLin(1, a)}²</span>.`,
+        a: [ans],
+        check: polyCheck(`x^2 + (${2 * a})*x + (${a * a})`),
+        sol: [
+          [`${fmtLin(1, a)}${fmtLin(1, a)}`, 'write bracket twice'],
+          [`x² ${fmtTerm(a, 1, false)} ${fmtTerm(a, 1, false)} + ${a * a}`, '4 products (do not forget middle terms!)'],
+          [`= <strong>${ans}</strong>`, 'collect like terms']
+        ]
+      };
+    } else if (L === 2) {
+      const a = nz(-5, 5), k = ri(2, 5), d = nz(-5, 5);
+      const c2 = 1, c1 = 2 * a - k, c0 = a * a - k * d;
+      const ans = fmtPoly([c2, c1, c0]);
+      return {
+        q: `Expand and simplify <span class="alg">${fmtLin(1, a)}² − ${k}${fmtLin(1, d)}</span>.`,
+        a: [ans],
+        check: polyCheck(`${c2}*x^2 + (${c1})*x + (${c0})`),
+        sol: [
+          [`${fmtLin(1, a)}² = ${fmtPoly([1, 2 * a, a * a])}`, 'expand squared bracket'],
+          [`−${k}${fmtLin(1, d)} = ${fmtPoly([-k, -k * d])}`, 'distribute −' + k + ' across second bracket'],
+          [`= <strong>${ans}</strong>`, 'collect like terms']
+        ]
+      };
+    } else {
+      const k = ri(2, 9), a = nz(-6, 6);
+      const c2 = -1, c1 = k - 2 * a, c0 = -(a * a);
+      const ans = fmtPoly([c2, c1, c0]);
+      return {
+        q: `Expand and simplify <span class="alg">${k}x − ${fmtLin(1, a)}²</span>.`,
+        a: [ans],
+        check: polyCheck(`${c2}*x^2 + (${c1})*x + (${c0})`),
+        sol: [
+          [`${k}x − (${fmtPoly([1, 2 * a, a * a])})`, 'keep brackets around expanded square!'],
+          [`${k}x ${fmtPoly([-1, -2 * a, -(a * a)])}`, 'subtract EVERY term inside'],
+          [`= <strong>${ans}</strong>`, 'collect like terms']
+        ]
+      };
+    }
+  }},
+  { t: 'Triple-term brackets (Paper 1 Q1)', f: L => {
+    const p = L === 1 ? 1 : ri(2, 3), q = nz(-5, 5);
+    const r = L === 3 ? ri(2, 3) : 1, s = nz(-5, 5), t = nz(-5, 5);
+    const c3 = p * r, c2 = p * s + q * r, c1 = p * t + q * s, c0 = q * t;
+    const ans = fmtPoly([c3, c2, c1, c0]);
+    const b1 = fmtLin(p, q), b2 = `(${fmtPoly([r, s, t])})`;
+    return {
+      q: `Expand and simplify <span class="alg">${b1}${b2}</span>.`,
+      a: [ans],
+      check: polyCheck(`${c3}*x^3 + (${c2})*x^2 + (${c1})*x + (${c0})`),
+      sol: [
+        [`${fmtTerm(p, 1, true)}${b2} = ${fmtPoly([p * r, p * s, p * t, 0])}`, 'multiply by ' + fmtTerm(p, 1, true)],
+        [`${neg(q)}${b2} = ${fmtPoly([q * r, q * s, q * t])}`, 'multiply by ' + neg(q)],
+        [`= <strong>${ans}</strong>`, 'collect x³, x², x and constant terms']
+      ]
+    };
+  }},
+  { t: 'Mixed expand & simplify', f: L => {
+    if (L === 1) {
+      const a = ri(2, 5), b = nz(-5, 5), c = ri(2, 5), d = nz(-5, 5);
+      const c1 = a - c, c0 = a * b - c * d;
+      const ans = fmtPoly([c1, c0]);
+      return {
+        q: `Expand and simplify <span class="alg">${a}${fmtLin(1, b)} − ${c}${fmtLin(1, d)}</span>.`,
+        a: [ans],
+        check: polyCheck(`(${c1})*x + (${c0})`),
+        sol: [
+          [`${fmtPoly([a, a * b])} ${fmtPoly([-c, -c * d]).replace(/^−/, '− ').replace(/^([^−])/, '+ $1')}`, 'watch the minus sign on the second bracket'],
+          [`= <strong>${ans}</strong>`, 'collect like terms']
+        ]
+      };
+    } else if (L === 2) {
+      const a = nz(-5, 5), b = nz(-5, 5), k = ri(2, 6), d = nz(-5, 5);
+      const c2 = 1, c1 = a + b + k, c0 = a * b + k * d;
+      const ans = fmtPoly([c2, c1, c0]);
+      return {
+        q: `Expand and simplify <span class="alg">${fmtLin(1, a)}${fmtLin(1, b)} + ${k}${fmtLin(1, d)}</span>.`,
+        a: [ans],
+        check: polyCheck(`${c2}*x^2 + (${c1})*x + (${c0})`),
+        sol: [
+          [`${fmtLin(1, a)}${fmtLin(1, b)} = ${fmtPoly([1, a + b, a * b])}`, 'expand double bracket'],
+          [`Add ${fmtPoly([k, k * d])}`, 'expand second bracket'],
+          [`= <strong>${ans}</strong>`, 'collect like terms']
+        ]
+      };
+    } else {
+      const a = ri(2, 3), b = nz(-4, 4), c = nz(-4, 4), d = nz(-4, 4);
+      const c2 = a - 1, c1 = a * c + b - 2 * d, c0 = b * c - d * d;
+      const ans = fmtPoly([c2, c1, c0]);
+      return {
+        q: `Expand and simplify <span class="alg">${fmtLin(a, b)}${fmtLin(1, c)} − ${fmtLin(1, d)}²</span>.`,
+        a: [ans],
+        check: polyCheck(`${c2}*x^2 + (${c1})*x + (${c0})`),
+        sol: [
+          [`${fmtLin(a, b)}${fmtLin(1, c)} = ${fmtPoly([a, a * c + b, b * c])}`, 'expand first product'],
+          [`${fmtLin(1, d)}² = ${fmtPoly([1, 2 * d, d * d])}`, 'keep brackets before subtracting'],
+          [`= <strong>${ans}</strong>`, 'subtract every term and collect']
+        ]
+      };
+    }
+  }}
+];
+
+/* ===== N5-A2: Factorising Fully (4 skills) ===== */
+GEN['N5-A2'] = [
+  { t: 'Common factor & DOTS', f: L => {
+    if (L === 1) {
+      if (_rand() < 0.5) {
+        const k = ri(2, 7), a = ri(1, 4), b = nz(-6, 6);
+        const g = gcd(a, Math.abs(b)); const aa = a / g, bb = b / g;
+        const orig = fmtPoly([k * aa, k * bb, 0]);
+        const ans = `${k}x${fmtLin(aa, bb)}`;
+        return {
+          q: `Factorise fully <span class="alg">${orig}</span>.`,
+          a: [ans],
+          check: factCheck(`${k}*x*(${aa}*x + (${bb}))`, { minBrackets: 1, forbidSquareInside: true, reqLeadFactor: k }),
+          sol: [[`Highest common factor is ${k}x`, 'shared by both terms'], [`= <strong>${ans}</strong>`, 'check by multiplying back out']]
+        };
+      }
+      const b = ri(3, 12), orig = `x² − ${b * b}`, ans = `(x − ${b})(x + ${b})`;
+      return {
+        q: `Factorise fully <span class="alg">${orig}</span>.`,
+        a: [ans],
+        check: factCheck(`(x - ${b})*(x + ${b})`, { minBrackets: 2 }),
+        sol: [[`Difference of two squares: x² − ${b}²`, 'a² − b² = (a − b)(a + b)'], [`= <strong>${ans}</strong>`, '']]
+      };
+    } else if (L === 2) {
+      const pairs = [[2, 3], [2, 5], [2, 7], [3, 2], [3, 4], [3, 5], [4, 3], [4, 5], [5, 2], [5, 4]];
+      const [a, b] = pick(pairs);
+      const orig = `${a * a}x² − ${b * b}`, ans = `(${a}x − ${b})(${a}x + ${b})`;
+      return {
+        q: `Factorise fully <span class="alg">${orig}</span>.`,
+        a: [ans],
+        check: factCheck(`(${a}*x - ${b})*(${a}*x + ${b})`, { minBrackets: 2, reqLeadFactor: 1 }),
+        sol: [[`(${a}x)² − ${b}²`, 'recognise both square terms'], [`= <strong>${ans}</strong>`, 'a² − b² = (a − b)(a + b)']]
+      };
+    } else {
+      const k = ri(2, 5), b = ri(2, 7);
+      const orig = `${k}x² − ${k * b * b}`, ans = `${k}(x − ${b})(x + ${b})`;
+      return {
+        q: `Factorise fully <span class="alg">${orig}</span>.`,
+        a: [ans],
+        check: factCheck(`${k}*(x - ${b})*(x + ${b})`, { minBrackets: 2, reqLeadFactor: k }),
+        sol: [[`Step 1 (HCF): ${k}(x² − ${b * b})`, 'do NOT stop here!'], [`Step 2 (DOTS): <strong>${ans}</strong>`, 'factorise x² − ' + (b * b)]]
+      };
+    }
+  }},
+  { t: 'Unitary trinomials x² + bx + c', f: L => {
+    let r1, r2;
+    if (L === 1) { r1 = ri(1, 7); r2 = ri(1, 7); }
+    else if (L === 2) { r1 = -ri(1, 8); r2 = -ri(1, 8); }
+    else { r1 = ri(2, 9); r2 = -ri(2, 9); if (r1 + r2 === 0) r1++; }
+    const b = r1 + r2, c = r1 * r2;
+    const orig = fmtPoly([1, b, c]);
+    const ans = r1 === r2 ? `${fmtLin(1, r1)}²` : `${fmtLin(1, r1)}${fmtLin(1, r2)}`;
+    return {
+      q: `Factorise fully <span class="alg">${orig}</span>.`,
+      a: [ans],
+      check: factCheck(`(x + (${r1}))*(x + (${r2}))`, { minBrackets: 2 }),
+      sol: [
+        [`Need two numbers with product ${neg(c)} and sum ${neg(b)}`, ''],
+        [`Numbers are ${neg(r1)} and ${neg(r2)}`, `${neg(r1)} × ${neg(r2)} = ${neg(c)}, ${neg(r1)} + ${neg(r2)} = ${neg(b)}`],
+        [`= <strong>${ans}</strong>`, '']
+      ]
+    };
+  }},
+  { t: 'Non-unitary trinomials ax² + bx + c', f: L => {
+    let a1, b1, a2, b2;
+    if (L === 1) {
+      a1 = pick([2, 3]); a2 = 1; b1 = ri(1, 5); b2 = ri(1, 5);
+      while (gcd(a1, b1) > 1) b1++;
+    } else if (L === 2) {
+      a1 = pick([2, 3, 5]); a2 = 1; b1 = nz(-5, 5); b2 = nz(-5, 5);
+      while (gcd(a1, Math.abs(b1)) > 1) b1 = nz(-5, 5);
+    } else {
+      const sets = [[2, 3], [3, 2], [2, 2], [3, 3], [4, 1], [5, 1]];
+      [a1, a2] = pick(sets);
+      b1 = nz(-5, 5); b2 = nz(-5, 5);
+      while (gcd(a1, Math.abs(b1)) > 1) b1 = nz(-5, 5);
+      while (gcd(a2, Math.abs(b2)) > 1) b2 = nz(-5, 5);
+    }
+    const A = a1 * a2, B = a1 * b2 + a2 * b1, C = b1 * b2;
+    if (B === 0) return GEN['N5-A2'][2].f(L);
+    const orig = fmtPoly([A, B, C]);
+    const ans = (a1 === a2 && b1 === b2) ? `${fmtLin(a1, b1)}²` : `${fmtLin(a1, b1)}${fmtLin(a2, b2)}`;
+    const p = a1 * b2, q = a2 * b1;
+    return {
+      q: `Factorise fully <span class="alg">${orig}</span>.`,
+      a: [ans],
+      check: factCheck(`(${a1}*x + (${b1}))*(${a2}*x + (${b2}))`, { minBrackets: 2, reqLeadFactor: 1 }),
+      sol: [
+        [`ac = ${A} × ${neg(C)} = ${neg(A * C)}, sum b = ${neg(B)}`, ''],
+        [`Split middle term using ${neg(p)} and ${neg(q)}`, `${neg(p)} × ${neg(q)} = ${neg(A * C)}, ${neg(p)} + ${neg(q)} = ${neg(B)}`],
+        [`= <strong>${ans}</strong>`, 'factorise in pairs and check by expanding']
+      ]
+    };
+  }},
+  { t: 'Two-step factorise fully', f: L => {
+    if (L === 1) {
+      const k = ri(2, 5), b = ri(2, 6);
+      const orig = `${k}x² − ${k * b * b}`, ans = `${k}(x − ${b})(x + ${b})`;
+      return {
+        q: `Factorise fully <span class="alg">${orig}</span>.`,
+        a: [ans],
+        check: factCheck(`${k}*(x - ${b})*(x + ${b})`, { minBrackets: 2, reqLeadFactor: k }),
+        sol: [[`Step 1 (HCF): ${k}(x² − ${b * b})`, 'common factor ' + k], [`Step 2 (DOTS): <strong>${ans}</strong>`, 'factorise fully']]
+      };
+    } else if (L === 2) {
+      const k = ri(2, 4);
+      let r1 = nz(-5, 5), r2 = nz(-5, 5);
+      while (r1 + r2 === 0) r2 = nz(-5, 5);
+      const orig = fmtPoly([k, k * (r1 + r2), k * r1 * r2]);
+      const inner = fmtPoly([1, r1 + r2, r1 * r2]);
+      const ans = r1 === r2 ? `${k}${fmtLin(1, r1)}²` : `${k}${fmtLin(1, r1)}${fmtLin(1, r2)}`;
+      return {
+        q: `Factorise fully <span class="alg">${orig}</span>.`,
+        a: [ans],
+        check: factCheck(`${k}*(x + (${r1}))*(x + (${r2}))`, { minBrackets: 2, reqLeadFactor: k }),
+        sol: [
+          [`Step 1 (HCF): ${k}(${inner})`, 'take out common factor ' + k],
+          [`Step 2 (Trinomial): <strong>${ans}</strong>`, `numbers ${neg(r1)} and ${neg(r2)}`]
+        ]
+      };
+    } else {
+      if (_rand() < 0.5) {
+        const k = ri(2, 4), [a, b] = pick([[2, 3], [2, 5], [3, 2], [3, 4]]);
+        const orig = `${k * a * a}x² − ${k * b * b}`, ans = `${k}(${a}x − ${b})(${a}x + ${b})`;
+        return {
+          q: `Factorise fully <span class="alg">${orig}</span>.`,
+          a: [ans],
+          check: factCheck(`${k}*(${a}*x - ${b})*(${a}*x + ${b})`, { minBrackets: 2, reqLeadFactor: k }),
+          sol: [[`Step 1 (HCF): ${k}(${a * a}x² − ${b * b})`, 'common factor ' + k], [`Step 2 (DOTS): <strong>${ans}</strong>`, 'difference of two squares']]
+        };
+      }
+      const k = ri(2, 3), a1 = pick([2, 3]), b1 = pick([-1, 1, -3, 3, -5, 5].filter(v => gcd(a1, Math.abs(v)) === 1)), b2 = nz(-4, 4);
+      const A = a1, B = a1 * b2 + b1, C = b1 * b2;
+      const orig = fmtPoly([k * A, k * B, k * C]);
+      const ans = `${k}${fmtLin(a1, b1)}${fmtLin(1, b2)}`;
+      return {
+        q: `Factorise fully <span class="alg">${orig}</span>.`,
+        a: [ans],
+        check: factCheck(`${k}*(${a1}*x + (${b1}))*(x + (${b2}))`, { minBrackets: 2, reqLeadFactor: k }),
+        sol: [
+          [`Step 1 (HCF): ${k}(${fmtPoly([A, B, C])})`, 'extract HCF = ' + k],
+          [`Step 2 (Non-unitary trinomial): <strong>${ans}</strong>`, 'factorise fully']
+        ]
+      };
+    }
+  }}
+];
+
+/* ===== N5-A3: Completing the Square (4 skills) ===== */
+GEN['N5-A3'] = [
+  { t: 'Complete the square (even b)', f: L => {
+    let p, c;
+    if (L === 1) { p = ri(1, 6); c = ri(1, 20); }
+    else if (L === 2) { p = -ri(2, 7); c = ri(1, 25); }
+    else { p = -ri(2, 8); c = -ri(1, 15); }
+    const b = 2 * p, q = c - p * p;
+    const orig = fmtPoly([1, b, c]);
+    const ans = fmtCompSq(b, c);
+    return {
+      q: `Express <span class="alg">${orig}</span> in the form <span class="alg">(x + p)² + q</span>.`,
+      a: [ans],
+      check: compSqCheck(b, c),
+      sol: [
+        [`Halve ${neg(b)} → p = ${neg(p)}`, `write ${fmtLin(1, p)}²`],
+        [`${fmtLin(1, p)}² − ${p * p} ${c < 0 ? '− ' + Math.abs(c) : '+ ' + c}`, `subtract (${neg(p)})² = ${p * p}`],
+        [`= <strong>${ans}</strong>`, `q = ${neg(c)} − ${p * p} = ${neg(q)}`]
+      ]
+    };
+  }},
+  { t: 'Complete the square (negative & odd b)', f: L => {
+    let b, c;
+    if (L === 1) { b = -2 * ri(2, 6); c = ri(-10, 18); }
+    else if (L === 2) { b = pick([3, 5, 7, 9]); c = ri(1, 12); }
+    else { b = -pick([3, 5, 7]); c = ri(-6, 8); }
+    const [pn, pd] = redFrac(b, 2), [p2n, p2d] = redFrac(b * b, 4), [qn, qd] = redFrac(4 * c - b * b, 4);
+    const orig = fmtPoly([1, b, c]);
+    const ans = fmtCompSq(b, c);
+    return {
+      q: `Express <span class="alg">${orig}</span> in the form <span class="alg">(x + p)² + q</span>. <span class="small muted">(Fractions like 5/2 or decimals like 2.5 accepted)</span>`,
+      a: [ans],
+      check: compSqCheck(b, c),
+      sol: [
+        [`Halve ${neg(b)} → p = ${fmtFrac(pn, pd)}`, 'exact fraction keeps Paper 1 clean'],
+        [`Subtract p² = ${fmtFrac(p2n, p2d)}`, `(${fmtFrac(pn, pd)})² = ${fmtFrac(p2n, p2d)}`],
+        [`q = ${neg(c)} − ${fmtFrac(p2n, p2d)} = ${fmtFrac(qn, qd)}`, 'combine constant'],
+        [`= <strong>${ans}</strong>`, '']
+      ]
+    };
+  }},
+  { t: 'Turning point & nature from (x+p)²+q', f: L => {
+    if (L === 1) {
+      const p = nz(-8, 8), q = nz(-9, 12);
+      const expr = fmtCompSq(2 * p, p * p + q);
+      const tp = `(${neg(-p)}, ${neg(q)})`;
+      return {
+        q: `State the coordinates of the minimum turning point of <span class="alg">y = ${expr}</span>. <span class="small muted">(Type like (4, 3))</span>`,
+        a: [tp],
+        check: coordCheck(-p, q),
+        sol: [
+          [`Bracket equals 0 when x = ${neg(-p)}`, 'flip the sign inside the bracket'],
+          [`Minimum y-value is ${neg(q)}`, 'keep the sign outside'],
+          [`Turning point = <strong>${tp}</strong> (Minimum)`, '']
+        ]
+      };
+    } else if (L === 2) {
+      const p = nz(-7, 7), q = nz(-10, 10);
+      const expr = fmtCompSq(2 * p, p * p + q);
+      const right = `Minimum at (${neg(-p)}, ${neg(q)})`;
+      const wrongs = [
+        `Minimum at (${neg(p)}, ${neg(q)})`,
+        `Maximum at (${neg(-p)}, ${neg(q)})`,
+        `Minimum at (${neg(-p)}, ${neg(-q)})`
+      ];
+      return choice(
+        `State the coordinates and nature of the turning point of <span class="alg">y = ${expr}</span>.`,
+        right, wrongs,
+        [[`Positive x² parabola opens upwards → Minimum`, ''], [`Bracket zero at x = ${neg(-p)}, y = ${neg(q)}`, `TP = (${neg(-p)}, ${neg(q)})`]]
+      );
+    } else {
+      const p = nz(-6, 6), q = nz(-8, 10);
+      const b = 2 * p, c = p * p + q;
+      const orig = fmtPoly([1, b, c]);
+      const cs = fmtCompSq(b, c);
+      const tp = `(${neg(-p)}, ${neg(q)})`;
+      return {
+        q: `By completing the square, find the coordinates of the turning point of <span class="alg">y = ${orig}</span>. <span class="small muted">(Type like (3, −4))</span>`,
+        a: [tp],
+        check: coordCheck(-p, q),
+        sol: [
+          [`Complete the square: y = ${cs}`, `p = ${neg(p)}, q = ${neg(c)} − ${p * p} = ${neg(q)}`],
+          [`Turning point = <strong>${tp}</strong>`, 'flip sign inside bracket, keep sign outside']
+        ]
+      };
+    }
+  }},
+  { t: 'Minimum value & axis of symmetry', f: L => {
+    if (L === 1) {
+      const p = nz(-8, 8), q = nz(-12, 14);
+      const expr = fmtCompSq(2 * p, p * p + q);
+      return {
+        q: `What is the <b>minimum value</b> of <span class="alg">f(x) = ${expr}</span>?`,
+        a: [q],
+        sol: [[`Since ${fmtLin(1, p)}² ≥ 0, the smallest possible value is 0 + (${neg(q)}) = <strong>${neg(q)}</strong>`, `occurs at x = ${neg(-p)}`]]
+      };
+    } else if (L === 2) {
+      const p = nz(-8, 8), q = nz(-12, 14);
+      const expr = fmtCompSq(2 * p, p * p + q);
+      return {
+        q: `State the equation of the <b>axis of symmetry</b> of <span class="alg">y = ${expr}</span>. <span class="small muted">(Type e.g. x = 3 or just 3)</span>`,
+        a: [`x = ${neg(-p)}`, String(-p)],
+        check: raw => {
+          const s = String(raw).trim().toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/^x=/, '');
+          return Number(s) === -p && s !== '';
+        },
+        sol: [[`Turning point is (${neg(-p)}, ${neg(q)})`, 'axis passes vertically through the turning point'], [`Axis of symmetry: <strong>x = ${neg(-p)}</strong>`, '']]
+      };
+    } else {
+      const p = nz(-6, 6), q = nz(-10, 12);
+      const b = 2 * p, c = p * p + q;
+      const orig = fmtPoly([1, b, c]);
+      const cs = fmtCompSq(b, c);
+      return {
+        q: `Find the <b>minimum value</b> of <span class="alg">f(x) = ${orig}</span>.`,
+        a: [q],
+        sol: [
+          [`Complete the square: f(x) = ${cs}`, `p = ${neg(p)}, p² = ${p * p}`],
+          [`Minimum value = <strong>${neg(q)}</strong>`, `occurs when x = ${neg(-p)}`]
+        ]
+      };
+    }
+  }}
+];
+
+/* =================================================================
+   SECTION 01: Area-Grid & Term-by-Term Expander
+   ================================================================= */
+let exMode = 'triple', exSubType = 'sqminus';
+$('#exMode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  exMode = b.dataset.m;
+  $$('#exMode button').forEach(x => x.classList.toggle('on', x === b));
+  byId('exDoubleCtrls').style.display = exMode === 'double' ? '' : 'none';
+  byId('exTripleCtrls').style.display = exMode === 'triple' ? '' : 'none';
+  byId('exSubCtrls').style.display = exMode === 'sub' ? '' : 'none';
+  redrawAll();
+});
+$('#exSubType').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  exSubType = b.dataset.t;
+  $$('#exSubType button').forEach(x => x.classList.toggle('on', x === b));
+  byId('exScWrap').style.display = exSubType === 'sqminus' ? '' : 'none';
+  byId('exSdWrap').style.display = exSubType === 'sqminus' ? '' : 'none';
+  byId('exSkWrap').style.display = exSubType === 'minussq' ? '' : 'none';
+  redrawAll();
+});
+$$('.ex-dpre').forEach(b => b.onclick = () => {
+  const [a, bb, c, d] = b.dataset.v.split(',').map(Number);
+  byId('exDa').value = a; byId('exDb').value = bb; byId('exDc').value = c; byId('exDd').value = d;
+  redrawAll();
+});
+$$('.ex-tpre').forEach(b => b.onclick = () => {
+  const [p, q, r, s, t] = b.dataset.v.split(',').map(Number);
+  byId('exTp').value = p; byId('exTq').value = q; byId('exTr').value = r; byId('exTs').value = s; byId('exTt').value = t;
+  redrawAll();
+});
+['exDa', 'exDb', 'exDc', 'exDd', 'exTp', 'exTq', 'exTr', 'exTs', 'exTt', 'exSa', 'exSc', 'exSd', 'exSk'].forEach(id => {
+  byId(id).addEventListener('input', redrawAll);
+});
+
+function powCol(p) {
+  if (p === 3) return mcss('--x3');
+  if (p === 2) return mcss('--x2');
+  if (p === 1) return mcss('--x');
+  return mcss('--one');
+}
+
+onDraw(function drawExpander() {
+  const ink = mcss('--ink'), mut = mcss('--ink-2'), acc = mcss('--accent'), accS = mcss('--accent-soft'),
+        surf = mcss('--surface'), line = mcss('--line'), good = mcss('--good'), goodS = mcss('--good-soft'),
+        bad = mcss('--bad'), badS = mcss('--bad-soft');
+
+  const drawGrid = (rowTerms, colTerms, extraBox, finalStr) => {
+    const nR = rowTerms.length, nC = colTerms.length;
+    const cellW = nC === 3 ? 124 : 138, cellH = 52, gap = 8;
+    const startX = extraBox ? 76 : (540 - (nC * cellW + (nC - 1) * gap) - 70) / 2 + 70;
+    const startY = 44;
+    let g = '';
+    // Multiplication sign in top-left
+    g += `<text x="${startX - 34}" y="${startY - 12}" text-anchor="middle" font-size="18" font-weight="800" fill="${acc}">×</text>`;
+    // Column headers
+    colTerms.forEach((ct, j) => {
+      const cx = startX + j * (cellW + gap);
+      g += `<rect x="${cx}" y="${startY - 34}" width="${cellW}" height="28" rx="8" fill="${accS}" stroke="${acc}" stroke-width="1.4"/>`;
+      g += `<text x="${cx + cellW / 2}" y="${startY - 15}" text-anchor="middle" font-size="14" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${acc}">${ct.lbl}</text>`;
+    });
+    // Row headers & cells
+    rowTerms.forEach((rt, i) => {
+      const ry = startY + i * (cellH + gap);
+      g += `<rect x="${startX - 66}" y="${ry}" width="58" height="${cellH}" rx="8" fill="${accS}" stroke="${acc}" stroke-width="1.4"/>`;
+      g += `<text x="${startX - 37}" y="${ry + 32}" text-anchor="middle" font-size="14" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${acc}">${rt.lbl}</text>`;
+      colTerms.forEach((ct, j) => {
+        const cx = startX + j * (cellW + gap);
+        const coeff = rt.c * ct.c, p = rt.p + ct.p;
+        const col = powCol(p);
+        const txt = coeff === 0 ? '0' : fmtTerm(coeff, p, true);
+        g += `<rect x="${cx}" y="${ry}" width="${cellW}" height="${cellH}" rx="10" fill="${surf}" stroke="${col}" stroke-width="2"/>`;
+        g += `<rect x="${cx}" y="${ry}" width="${cellW}" height="6" rx="3" fill="${col}" fill-opacity=".85"/>`;
+        g += `<text x="${cx + cellW / 2}" y="${ry + 34}" text-anchor="middle" font-size="17" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${col}">${txt}</text>`;
+      });
+    });
+
+    if (extraBox) {
+      const exX = startX + nC * (cellW + gap) + 18;
+      const exW = 540 - exX - 12;
+      g += `<rect x="${exX}" y="${startY}" width="${exW}" height="${nR * cellH + gap}" rx="12" fill="${badS}" stroke="${bad}" stroke-width="1.8"/>`;
+      g += `<text x="${exX + exW / 2}" y="${startY + 24}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${bad}">${extraBox.head}</text>`;
+      g += `<text x="${exX + exW / 2}" y="${startY + 54}" text-anchor="middle" font-size="14.5" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${ink}">${extraBox.line1}</text>`;
+      g += `<text x="${exX + exW / 2}" y="${startY + 82}" text-anchor="middle" font-size="13.5" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${bad}">${extraBox.line2}</text>`;
+    }
+
+    // Legend for powers + Final simplified banner
+    const yLeg = startY + nR * (cellH + gap) + 10;
+    const legend = nC === 3
+      ? [[3, 'x³'], [2, 'x² (diagonal)'], [1, 'x (diagonal)'], [0, 'constant']]
+      : [[2, 'x²'], [1, 'x (diagonal)'], [0, 'constant']];
+    let lx = 24;
+    legend.forEach(([p, lb]) => {
+      const col = powCol(p);
+      g += `<circle cx="${lx}" cy="${yLeg}" r="4.5" fill="${col}"/>`;
+      g += `<text x="${lx + 9}" y="${yLeg + 4}" font-size="11.5" font-weight="700" fill="${mut}">${lb}</text>`;
+      lx += lb.length * 7.2 + 26;
+    });
+
+    const yBan = yLeg + 16;
+    g += `<rect x="16" y="${yBan}" width="508" height="40" rx="11" fill="${goodS}" stroke="${good}" stroke-width="1.8"/>`;
+    g += `<text x="270" y="${yBan + 26}" text-anchor="middle" font-size="17" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${good}">= ${finalStr}</text>`;
+    byId('exSvg').setAttribute('viewBox', `0 0 540 ${yBan + 50}`);
+    byId('exSvg').innerHTML = g;
+  };
+
+  if (exMode === 'double') {
+    const a = +byId('exDa').value, b = +byId('exDb').value, c = +byId('exDc').value, d = +byId('exDd').value;
+    const key = `${a},${b},${c},${d}`;
+    $$('.ex-dpre').forEach(btn => { const hit = btn.dataset.v === key; btn.classList.toggle('on', hit); btn.setAttribute('aria-pressed', hit ? 'true' : 'false'); });
+    byId('exDaV').textContent = a; byId('exDbV').textContent = sgn(b);
+    byId('exDcV').textContent = c; byId('exDdV').textContent = sgn(d);
+    const c2 = a * c, c1 = a * d + b * c, c0 = b * d;
+    const ans = fmtPoly([c2, c1, c0]);
+    const rowT = [{ c: a, p: 1, lbl: fmtTerm(a, 1, true) }, { c: b, p: 0, lbl: sgn(b) }];
+    const colT = [{ c: c, p: 1, lbl: fmtTerm(c, 1, true) }, { c: d, p: 0, lbl: sgn(d) }];
+    drawGrid(rowT, colT, null, ans);
+    const p1 = fmtTerm(a * c, 2, true), p2 = fmtTerm(a * d, 1, false), p3 = fmtTerm(b * c, 1, false), p4 = fmtTerm(b * d, 0, false);
+    byId('exSteps').innerHTML = steps([
+      [`${fmtLin(a, b)}${fmtLin(c, d)}`, '2 × 2 = 4 partial products'],
+      [`= ${p1}${p2}${p3}${p4}`, 'read every cell from the grid'],
+      [`= <strong>${ans}</strong>`, `collect x terms: ${fmtTerm(a * d, 1, true)} ${fmtTerm(b * c, 1, false)} = ${fmtTerm(c1, 1, true) || '0'}`]
+    ]);
+  } else if (exMode === 'triple') {
+    const p = +byId('exTp').value, q = +byId('exTq').value, r = +byId('exTr').value, s = +byId('exTs').value, t = +byId('exTt').value;
+    const key = `${p},${q},${r},${s},${t}`;
+    $$('.ex-tpre').forEach(btn => { const hit = btn.dataset.v === key; btn.classList.toggle('on', hit); btn.setAttribute('aria-pressed', hit ? 'true' : 'false'); });
+    byId('exTpV').textContent = p; byId('exTqV').textContent = sgn(q);
+    byId('exTrV').textContent = r; byId('exTsV').textContent = sgn(s); byId('exTtV').textContent = sgn(t);
+    const c3 = p * r, c2 = p * s + q * r, c1 = p * t + q * s, c0 = q * t;
+    const ans = fmtPoly([c3, c2, c1, c0]);
+    const rowT = [{ c: p, p: 1, lbl: fmtTerm(p, 1, true) }, { c: q, p: 0, lbl: sgn(q) }];
+    const colT = [
+      { c: r, p: 2, lbl: fmtTerm(r, 2, true) },
+      { c: s, p: 1, lbl: s === 0 ? '0x' : (s > 0 ? '+' : '−') + (Math.abs(s) === 1 ? '' : Math.abs(s)) + 'x' },
+      { c: t, p: 0, lbl: sgn(t) }
+    ];
+    drawGrid(rowT, colT, null, ans);
+    const b1 = fmtLin(p, q), b2 = `(${fmtPoly([r, s, t])})`;
+    byId('exSteps').innerHTML = steps([
+      [`${b1}${b2}`, 'Paper 1 Q1: 2 × 3 = 6 partial products'],
+      [`Row 1 (${fmtTerm(p, 1, true)} × bracket): ${fmtPoly([p * r, p * s, p * t, 0])}`, 'multiply by ' + fmtTerm(p, 1, true)],
+      [`Row 2 (${sgn(q)} × bracket): ${fmtPoly([q * r, q * s, q * t])}`, 'multiply by ' + neg(q)],
+      [`= <strong>${ans}</strong>`, 'collect x², x and constant diagonals']
+    ]);
+  } else {
+    const a = +byId('exSa').value;
+    byId('exSaV').textContent = sgn(a);
+    const rowT = [{ c: 1, p: 1, lbl: 'x' }, { c: a, p: 0, lbl: sgn(a) }];
+    const colT = [{ c: 1, p: 1, lbl: 'x' }, { c: a, p: 0, lbl: sgn(a) }];
+    if (exSubType === 'sqminus') {
+      const c = +byId('exSc').value, d = +byId('exSd').value;
+      byId('exScV').textContent = c; byId('exSdV').textContent = sgn(d);
+      const c2 = 1, c1 = 2 * a - c, c0 = a * a - c * d;
+      const ans = fmtPoly([c2, c1, c0]);
+      const extra = { head: 'Subtract bracket:', line1: `−${c}${fmtLin(1, d)}`, line2: `= ${fmtPoly([-c, -c * d])}` };
+      drawGrid(rowT, colT, extra, ans);
+      byId('exSteps').innerHTML = steps([
+        [`${fmtLin(1, a)}² − ${c}${fmtLin(1, d)}`, 'expand both parts carefully'],
+        [`${fmtLin(1, a)}² = ${fmtPoly([1, 2 * a, a * a])}`, 'note the middle term ' + (fmtTerm(2 * a, 1, true) || '0')],
+        [`−${c}${fmtLin(1, d)} = ${fmtPoly([-c, -c * d])}`, 'multiply −' + c + ' into every term'],
+        [`= <strong>${ans}</strong>`, 'combine like terms']
+      ]);
+    } else {
+      const k = +byId('exSk').value;
+      byId('exSkV').textContent = k;
+      const c2 = -1, c1 = k - 2 * a, c0 = -(a * a);
+      const ans = fmtPoly([c2, c1, c0]);
+      const extra = { head: 'Flip ALL signs:', line1: `${k}x − (${fmtPoly([1, 2 * a, a * a])})`, line2: `${k}x ${fmtPoly([-1, -2 * a, -(a * a)])}` };
+      drawGrid(rowT, colT, extra, ans);
+      byId('exSteps').innerHTML = steps([
+        [`${k}x − ${fmtLin(1, a)}²`, 'keep brackets around expanded square!'],
+        [`= ${k}x − (${fmtPoly([1, 2 * a, a * a])})`, 'grid gives ' + fmtLin(1, a) + '²'],
+        [`= ${k}x ${fmtPoly([-1, -2 * a, -(a * a)])}`, 'subtract every term inside the brackets'],
+        [`= <strong>${ans}</strong>`, 'collect like terms']
+      ]);
+    }
+  }
+});
+
+/* =================================================================
+   SECTION 02: 3-Step "Factorise Fully" Decision Machine
+   ================================================================= */
+const FAC_DB = {
+  cf: [
+    { expr: '6x² − 15x', hcf: '3x', hcfRes: '3x(2x − 5)', dots: null, tri: null, final: '3x(2x − 5)', verify: '3x · 2x − 3x · 5 = 6x² − 15x ✓' },
+    { expr: '12a³ + 8a²', hcf: '4a²', hcfRes: '4a²(3a + 2)', dots: null, tri: null, final: '4a²(3a + 2)', verify: '4a² · 3a + 4a² · 2 = 12a³ + 8a² ✓' },
+    { expr: '14xy − 21y²', hcf: '7y', hcfRes: '7y(2x − 3y)', dots: null, tri: null, final: '7y(2x − 3y)', verify: '7y · 2x − 7y · 3y = 14xy − 21y² ✓' }
+  ],
+  dots: [
+    { expr: 'x² − 49', hcf: null, dots: 'x² − 7² = (x − 7)(x + 7)', tri: null, final: '(x − 7)(x + 7)', verify: 'x² + 7x − 7x − 49 = x² − 49 ✓' },
+    { expr: '4x² − 25', hcf: null, dots: '(2x)² − 5² = (2x − 5)(2x + 5)', tri: null, final: '(2x − 5)(2x + 5)', verify: '4x² + 10x − 10x − 25 = 4x² − 25 ✓' },
+    { expr: '9y² − 16', hcf: null, dots: '(3y)² − 4² = (3y − 4)(3y + 4)', tri: null, final: '(3y − 4)(3y + 4)', verify: '9y² + 12y − 12y − 16 = 9y² − 16 ✓' },
+    { expr: '1 − 36x²', hcf: null, dots: '1² − (6x)² = (1 − 6x)(1 + 6x)', tri: null, final: '(1 − 6x)(1 + 6x)', verify: '1 + 6x − 6x − 36x² = 1 − 36x² ✓' }
+  ],
+  tri1: [
+    { expr: 'x² + 7x + 12', hcf: null, dots: null, tri: { a: 1, b: 7, c: 12, win: [3, 4], pairs: [[1, 12], [2, 6], [3, 4]] }, final: '(x + 3)(x + 4)', verify: 'x² + 4x + 3x + 12 = x² + 7x + 12 ✓' },
+    { expr: 'x² − 5x + 6', hcf: null, dots: null, tri: { a: 1, b: -5, c: 6, win: [-2, -3], pairs: [[-1, -6], [-2, -3], [2, 3]] }, final: '(x − 2)(x − 3)', verify: 'x² − 3x − 2x + 6 = x² − 5x + 6 ✓' },
+    { expr: 'x² + 2x − 15', hcf: null, dots: null, tri: { a: 1, b: 2, c: -15, win: [5, -3], pairs: [[15, -1], [5, -3], [3, -5]] }, final: '(x + 5)(x − 3)', verify: 'x² − 3x + 5x − 15 = x² + 2x − 15 ✓' },
+    { expr: 'x² − 3x − 18', hcf: null, dots: null, tri: { a: 1, b: -3, c: -18, win: [-6, 3], pairs: [[-18, 1], [-9, 2], [-6, 3], [6, -3]] }, final: '(x − 6)(x + 3)', verify: 'x² + 3x − 6x − 18 = x² − 3x − 18 ✓' }
+  ],
+  tri2: [
+    { expr: '2x² + 7x + 3', hcf: null, dots: null, tri: { a: 2, b: 7, c: 3, win: [6, 1], pairs: [[6, 1], [3, 2]], group: '2x² + 6x + x + 3 = 2x(x + 3) + 1(x + 3)' }, final: '(2x + 1)(x + 3)', verify: '2x² + 6x + x + 3 = 2x² + 7x + 3 ✓' },
+    { expr: '3x² − 11x + 6', hcf: null, dots: null, tri: { a: 3, b: -11, c: 6, win: [-9, -2], pairs: [[-18, -1], [-9, -2], [-6, -3]], group: '3x² − 9x − 2x + 6 = 3x(x − 3) − 2(x − 3)' }, final: '(3x − 2)(x − 3)', verify: '3x² − 9x − 2x + 6 = 3x² − 11x + 6 ✓' },
+    { expr: '6x² + 5x − 4', hcf: null, dots: null, tri: { a: 6, b: 5, c: -4, win: [8, -3], pairs: [[24, -1], [12, -2], [8, -3], [6, -4]], group: '6x² + 8x − 3x − 4 = 2x(3x + 4) − 1(3x + 4)' }, final: '(2x − 1)(3x + 4)', verify: '6x² + 8x − 3x − 4 = 6x² + 5x − 4 ✓' },
+    { expr: '4x² − 4x − 15', hcf: null, dots: null, tri: { a: 4, b: -4, c: -15, win: [-10, 6], pairs: [[-30, 2], [-15, 4], [-12, 5], [-10, 6]], group: '4x² − 10x + 6x − 15 = 2x(2x − 5) + 3(2x − 5)' }, final: '(2x + 3)(2x − 5)', verify: '4x² − 10x + 6x − 15 = 4x² − 4x − 15 ✓' }
+  ],
+  two: [
+    { expr: '2x² − 18', hcf: '2', hcfRes: '2(x² − 9)', dots: 'x² − 3² = (x − 3)(x + 3)', tri: null, final: '2(x − 3)(x + 3)', verify: '2(x² − 9) = 2x² − 18 ✓' },
+    { expr: '3x² − 12x + 12', hcf: '3', hcfRes: '3(x² − 4x + 4)', dots: null, tri: { a: 1, b: -4, c: 4, win: [-2, -2], pairs: [[-4, -1], [-2, -2], [2, 2]] }, final: '3(x − 2)²', verify: '3(x² − 4x + 4) = 3x² − 12x + 12 ✓' },
+    { expr: '5x² + 15x − 20', hcf: '5', hcfRes: '5(x² + 3x − 4)', dots: null, tri: { a: 1, b: 3, c: -4, win: [4, -1], pairs: [[4, -1], [2, -2], [1, -4]] }, final: '5(x + 4)(x − 1)', verify: '5(x² + 3x − 4) = 5x² + 15x − 20 ✓' },
+    { expr: '3x² − 75', hcf: '3', hcfRes: '3(x² − 25)', dots: 'x² − 5² = (x − 5)(x + 5)', tri: null, final: '3(x − 5)(x + 5)', verify: '3(x² − 25) = 3x² − 75 ✓' },
+    { expr: '2x² + 10x + 8', hcf: '2', hcfRes: '2(x² + 5x + 4)', dots: null, tri: { a: 1, b: 5, c: 4, win: [4, 1], pairs: [[4, 1], [2, 2]] }, final: '2(x + 4)(x + 1)', verify: '2(x² + 5x + 4) = 2x² + 10x + 8 ✓' }
+  ]
+};
+
+let facMode = 'two', facIdx = 0;
+function renderFacPresets() {
+  const arr = FAC_DB[facMode];
+  byId('facPresets').innerHTML = `<span class="small muted">Examples:</span>` + arr.map((it, i) => `<button type="button" class="btn small${i === facIdx ? ' on' : ''}" data-i="${i}">${it.expr}</button>`).join('');
+}
+$('#facMode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  facMode = b.dataset.m; facIdx = 0;
+  $$('#facMode button').forEach(x => x.classList.toggle('on', x === b));
+  renderFacPresets();
+  redrawAll();
+});
+$('#facPresets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  facIdx = +b.dataset.i;
+  renderFacPresets();
+  redrawAll();
+});
+renderFacPresets();
+
+onDraw(function drawFactorise() {
+  const item = FAC_DB[facMode][facIdx];
+  byId('facExpr').textContent = item.expr;
+
+  const n1Cls = item.hcf ? 'done' : '';
+  const n2Cls = item.dots ? 'hit' : '';
+  const n3Cls = item.tri ? 'hit' : '';
+  byId('facPipe').innerHTML = `
+    <div class="fac-node ${n1Cls}">
+      <div class="fn-k">Step 1 · Always first</div>
+      <div class="fn-t">Common Factor (HCF)</div>
+      <div class="fn-d">${item.hcf ? `✓ HCF = ${item.hcf} → ${item.hcfRes}` : '— No HCF > 1'}</div>
+    </div>
+    <div class="fac-node ${n2Cls}">
+      <div class="fn-k">Step 2 · 2 terms, minus</div>
+      <div class="fn-t">DOTS (a² − b²)</div>
+      <div class="fn-d">${item.dots ? `✓ ${item.dots}` : '— Not a difference of squares'}</div>
+    </div>
+    <div class="fac-node ${n3Cls}">
+      <div class="fn-k">Step 3 · 3 terms</div>
+      <div class="fn-t">Trinomial (ac method)</div>
+      <div class="fn-d">${item.tri ? `✓ ac = ${neg(item.tri.a * item.tri.c)}, b = ${neg(item.tri.b)}` : '— Not a trinomial'}</div>
+    </div>`;
+
+  const tblWrap = byId('facTableWrap');
+  if (item.tri) {
+    const t = item.tri, ac = t.a * t.c;
+    tblWrap.style.display = '';
+    tblWrap.innerHTML = `<table class="pair-tbl" aria-label="Factor pairs of ac">
+      <thead><tr><th>Factor pair (p, q)</th><th>Product p × q (need ${neg(ac)})</th><th>Sum p + q (need ${neg(t.b)})</th><th>Match?</th></tr></thead>
+      <tbody>${t.pairs.map(([p, q]) => {
+        const win = p * q === ac && p + q === t.b;
+        return `<tr class="${win ? 'win' : ''}"><td>${neg(p)} and ${neg(q)}</td><td>${neg(p * q)}</td><td>${neg(p + q)}</td><td>${win ? '✓ Winner!' : '✗'}</td></tr>`;
+      }).join('')}</tbody>
+    </table>`;
+  } else {
+    tblWrap.style.display = 'none';
+    tblWrap.innerHTML = '';
+  }
+
+  const rows = [];
+  rows.push([`Start: ${item.expr}`, 'run the 3-step checklist']);
+  if (item.hcf) rows.push([`Step 1 (HCF): ${item.hcfRes}`, `extract common factor ${item.hcf}`]);
+  if (item.dots) rows.push([`Step 2 (DOTS): ${item.dots}`, 'a² − b² = (a − b)(a + b)']);
+  if (item.tri && item.tri.group) rows.push([`Step 3 (Split middle): ${item.tri.group}`, `using ${neg(item.tri.win[0])} and ${neg(item.tri.win[1])}`]);
+  else if (item.tri) rows.push([`Step 3 (Trinomial): pair ${neg(item.tri.win[0])}, ${neg(item.tri.win[1])}`, `product ${neg(item.tri.a * item.tri.c)}, sum ${neg(item.tri.b)}`]);
+  rows.push([`Factorised fully: <strong>${item.final}</strong>`, '']);
+  rows.push([`Verify by expanding: ${item.verify}`, 'matches original ✓']);
+  byId('facSteps').innerHTML = steps(rows);
+});
+
+/* =================================================================
+   SECTION 03: Completing the Square (Tiles + Parabola Turning Point)
+   ================================================================= */
+$$('.cs-pre').forEach(b => b.onclick = () => {
+  byId('csB').value = b.dataset.b;
+  byId('csC').value = b.dataset.c;
+  redrawAll();
+});
+['csB', 'csC'].forEach(id => byId(id).addEventListener('input', redrawAll));
+
+onDraw(function drawCompleteSq() {
+  const b = +byId('csB').value, c = +byId('csC').value;
+  $$('.cs-pre').forEach(btn => { const hit = +btn.dataset.b === b && +btn.dataset.c === c; btn.classList.toggle('on', hit); btn.setAttribute('aria-pressed', hit ? 'true' : 'false'); });
+  byId('csBV').textContent = neg(b);
+  byId('csCV').textContent = sgn(c);
+
+  const p = b / 2, p2 = p * p, q = c - p2;
+  const [pn, pd] = redFrac(b, 2);
+  const [p2n, p2d] = redFrac(b * b, 4);
+  const [qn, qd] = redFrac(4 * c - b * b, 4);
+  const origStr = fmtPoly([1, b, c]);
+  const csStr = fmtCompSq(b, c);
+  const pStr = fmtFrac(pn, pd);
+  const negPStr = fmtFrac(-pn, pd);
+  const p2Str = fmtFrac(p2n, p2d);
+  const qStr = fmtFrac(qn, qd);
+
+  const ink = mcss('--ink'), mut = mcss('--ink-2'), acc = mcss('--accent'), accS = mcss('--accent-soft'),
+        xCol = mcss('--x'), x2Col = mcss('--x2'), one = mcss('--one'), good = mcss('--good'), goodS = mcss('--good-soft'),
+        surf = mcss('--surface'), line = mcss('--line'), blueS = mcss('--blue-soft');
+
+  let g = '';
+
+  /* --- LEFT PANEL: Geometric Square-Tile Diagram (x: 10..268) --- */
+  g += `<rect x="8" y="8" width="260" height="248" rx="12" fill="${surf}" stroke="${line}" stroke-width="1.2"/>`;
+  g += `<text x="138" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="${mut}">GEOMETRIC SQUARE TILES</text>`;
+
+  const sqX = 48, sqY = 58, sqS = 104;
+  const stripW = b === 0 ? 0 : clamp(Math.abs(p) * 11, 24, 54);
+  const absPStr = fmtFrac(Math.abs(pn), pd);
+  const sSign = b >= 0 ? '+' : '−';
+
+  // Main x² tile
+  g += `<rect x="${sqX}" y="${sqY}" width="${sqS}" height="${sqS}" rx="7" fill="${accS}" stroke="${x2Col}" stroke-width="2"/>`;
+  g += `<text x="${sqX + sqS / 2}" y="${sqY + sqS / 2 + 8}" text-anchor="middle" font-size="24" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${x2Col}">x²</text>`;
+  // Side labels x
+  g += `<text x="${sqX + sqS / 2}" y="${sqY - 8}" text-anchor="middle" font-size="13" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${ink}">x</text>`;
+  g += `<text x="${sqX - 12}" y="${sqY + sqS / 2 + 5}" text-anchor="middle" font-size="13" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${ink}">x</text>`;
+
+  if (b !== 0) {
+    // Right strip (p)x
+    g += `<rect x="${sqX + sqS + 4}" y="${sqY}" width="${stripW}" height="${sqS}" rx="6" fill="${blueS}" stroke="${xCol}" stroke-width="1.8"/>`;
+    g += `<text x="${sqX + sqS + 4 + stripW / 2}" y="${sqY + sqS / 2 + 5}" text-anchor="middle" font-size="12" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${xCol}">${pStr}x</text>`;
+    g += `<text x="${sqX + sqS + 4 + stripW / 2}" y="${sqY - 8}" text-anchor="middle" font-size="12" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${xCol}">${sSign}${absPStr}</text>`;
+
+    // Bottom strip (p)x
+    g += `<rect x="${sqX}" y="${sqY + sqS + 4}" width="${sqS}" height="${stripW}" rx="6" fill="${blueS}" stroke="${xCol}" stroke-width="1.8"/>`;
+    g += `<text x="${sqX + sqS / 2}" y="${sqY + sqS + 4 + stripW / 2 + 5}" text-anchor="middle" font-size="12" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${xCol}">${pStr}x</text>`;
+    g += `<text x="${sqX - 20}" y="${sqY + sqS + 4 + stripW / 2 + 4}" text-anchor="middle" font-size="11.5" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${xCol}">${sSign}${absPStr}</text>`;
+
+    // Missing corner square p²
+    g += `<rect x="${sqX + sqS + 4}" y="${sqY + sqS + 4}" width="${stripW}" height="${stripW}" rx="6" fill="${mcss('--warn-soft')}" stroke="${one}" stroke-width="2" stroke-dasharray="4 3"/>`;
+    g += `<text x="${sqX + sqS + 4 + stripW / 2}" y="${sqY + sqS + 4 + stripW / 2 + 4}" text-anchor="middle" font-size="11.5" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${one}">+${p2Str}</text>`;
+  }
+
+  g += `<text x="138" y="230" text-anchor="middle" font-size="11.5" font-weight="700" fill="${one}">${b === 0 ? 'b = 0 → already a square!' : `Corner +${p2Str} completes square → subtract ${p2Str}`}</text>`;
+  g += `<text x="138" y="247" text-anchor="middle" font-size="13" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${acc}">${csStr}</text>`;
+
+  /* --- RIGHT PANEL: Live Parabola Plot (x: 278..552) --- */
+  const px0 = 278, py0 = 8, pw = 274, ph = 248;
+  g += `<rect x="${px0}" y="${py0}" width="${pw}" height="${ph}" rx="12" fill="${surf}" stroke="${line}" stroke-width="1.2"/>`;
+  g += `<text x="${px0 + pw / 2}" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="${mut}">PARABOLA &amp; TURNING POINT</text>`;
+
+  // Dynamic coordinate bounds centered around turning point (-p, q)
+  const tpX = -p, tpY = q;
+  const xMin = Math.min(-2, tpX - 5), xMax = Math.max(2, tpX + 5);
+  const yMin = Math.min(-3, tpY - 4);
+  const yMax = Math.max(4, tpY + 14, c + 2);
+
+  const plotL = px0 + 28, plotR = px0 + pw - 16, plotT = 40, plotB = 226;
+  const mapX = xv => plotL + ((xv - xMin) / (xMax - xMin)) * (plotR - plotL);
+  const mapY = yv => plotB - ((yv - yMin) / (yMax - yMin)) * (plotB - plotT);
+
+  // Clip path for parabola
+  g += `<defs><clipPath id="csClip"><rect x="${plotL}" y="${plotT}" width="${plotR - plotL}" height="${plotB - plotT}"/></clipPath></defs>`;
+
+  // Axes
+  const axY = clamp(mapY(0), plotT, plotB), axX = clamp(mapX(0), plotL, plotR);
+  g += `<line x1="${plotL}" y1="${axY}" x2="${plotR}" y2="${axY}" stroke="${line}" stroke-width="1.6"/>`;
+  g += `<line x1="${axX}" y1="${plotT}" x2="${axX}" y2="${plotB}" stroke="${line}" stroke-width="1.6"/>`;
+  g += `<text x="${plotR - 3}" y="${axY - 5}" text-anchor="end" font-size="10.5" font-weight="700" fill="${mut}">x</text>`;
+  g += `<text x="${axX + 5}" y="${plotT + 11}" font-size="10.5" font-weight="700" fill="${mut}">y</text>`;
+
+  // Axis of symmetry dashed line x = -p
+  const symX = mapX(tpX);
+  g += `<line x1="${symX}" y1="${plotT}" x2="${symX}" y2="${plotB}" stroke="${xCol}" stroke-width="1.6" stroke-dasharray="4 4"/>`;
+  g += `<text x="${clamp(symX, plotL + 34, plotR - 34)}" y="${plotT + 12}" text-anchor="middle" font-size="10.5" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${xCol}">x = ${negPStr}</text>`;
+
+  // Parabola path
+  let pts = '';
+  const N = 80;
+  for (let i = 0; i <= N; i++) {
+    const xv = xMin + (i / N) * (xMax - xMin);
+    const yv = xv * xv + b * xv + c;
+    pts += (i === 0 ? 'M' : 'L') + `${mapX(xv).toFixed(1)},${mapY(yv).toFixed(1)} `;
+  }
+  g += `<path d="${pts}" fill="none" stroke="${acc}" stroke-width="2.8" clip-path="url(#csClip)"/>`;
+
+  // y-intercept dot (0, c) if inside view
+  const ycY = mapY(c);
+  if (ycY >= plotT + 4 && ycY <= plotB - 4) {
+    g += `<circle cx="${mapX(0)}" cy="${ycY}" r="4" fill="${one}" stroke="${surf}" stroke-width="1.5"/>`;
+  }
+
+  // Turning point dot (-p, q)
+  const tpxPx = mapX(tpX), tpyPx = mapY(tpY);
+  g += `<circle cx="${tpxPx}" cy="${tpyPx}" r="6.5" fill="${good}" stroke="${surf}" stroke-width="2"/>`;
+  const lblX = clamp(tpxPx, plotL + 56, plotR - 56);
+  const lblY = Math.min(plotB - 8, tpyPx + 22);
+  g += `<rect x="${lblX - 54}" y="${lblY - 14}" width="108" height="20" rx="6" fill="${goodS}" stroke="${good}" stroke-width="1.2"/>`;
+  g += `<text x="${lblX}" y="${lblY}" text-anchor="middle" font-size="11.5" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="${good}">(${negPStr}, ${qStr})</text>`;
+
+  g += `<text x="${px0 + pw / 2}" y="247" text-anchor="middle" font-size="11.5" font-weight="700" fill="${mut}">y-intercept (0, ${neg(c)}) · Minimum TP</text>`;
+
+  byId('csSvg').innerHTML = g;
+
+  byId('csStats').innerHTML = `
+    <div class="stat"><div class="n">${csStr}</div><div class="l">Completed square</div></div>
+    <div class="stat"><div class="n">(${negPStr}, ${qStr})</div><div class="l">Minimum turning point</div></div>
+    <div class="stat"><div class="n">x = ${negPStr}</div><div class="l">Axis of symmetry</div></div>
+    <div class="stat"><div class="n">${qStr}</div><div class="l">Minimum value (at x = ${negPStr})</div></div>`;
+
+  byId('csSteps').innerHTML = steps([
+    [`Start: y = ${origStr}`, 'identify b = ' + neg(b) + ', c = ' + neg(c)],
+    [`Halve b: p = ${neg(b)} ÷ 2 = ${pStr}`, b % 2 !== 0 ? 'odd b → keep exact fraction' : 'even b → whole number'],
+    [`Square & subtract: (x ${pn >= 0 ? '+ ' + fmtFrac(pn, pd) : '− ' + fmtFrac(-pn, pd)})² − ${p2Str} ${c < 0 ? '− ' + Math.abs(c) : '+ ' + c}`, `subtract (${pStr})² = ${p2Str}`],
+    [`Simplify: y = <strong>${csStr}</strong>`, `q = ${neg(c)} − ${p2Str} = ${qStr}`],
+    [`Turning point: <strong>(${negPStr}, ${qStr})</strong> (Minimum)`, `axis of symmetry x = ${negPStr}`]
+  ]);
+});
+
+/* =================================================================
+   SECTION 04: Check Yourself (12 typed questions with algebraic checkers)
+   ================================================================= */
+practice('qz', [
+  ['Expand and simplify <span class="alg">(x + 4)(x − 7)</span>.', ['x² − 3x − 28'], polyCheck('x^2 - 3*x - 28')],
+  ['Expand and simplify <span class="alg">(2x − 3)(3x + 5)</span>.', ['6x² + x − 15'], polyCheck('6*x^2 + x - 15')],
+  ['Expand and simplify <span class="alg">(x − 4)² − 3(x − 2)</span>.', ['x² − 11x + 22'], polyCheck('x^2 - 11*x + 22')],
+  ['Expand and simplify <span class="alg">(x + 2)(x² − 3x + 4)</span>.', ['x³ − x² − 2x + 8'], polyCheck('x^3 - x^2 - 2*x + 8')],
+  ['Expand and simplify <span class="alg">(2x − 1)(x² + 3x − 5)</span>.', ['2x³ + 5x² − 13x + 5'], polyCheck('2*x^3 + 5*x^2 - 13*x + 5')],
+  ['Factorise fully <span class="alg">4x² − 25</span>.', ['(2x − 5)(2x + 5)'], factCheck('(2*x - 5)*(2*x + 5)', { minBrackets: 2, reqLeadFactor: 1 })],
+  ['Factorise fully <span class="alg">x² − 2x − 24</span>.', ['(x − 6)(x + 4)'], factCheck('(x - 6)*(x + 4)', { minBrackets: 2 })],
+  ['Factorise fully <span class="alg">3x² + 11x − 4</span>.', ['(3x − 1)(x + 4)'], factCheck('(3*x - 1)*(x + 4)', { minBrackets: 2, reqLeadFactor: 1 })],
+  ['Factorise fully <span class="alg">3x² − 75</span>.', ['3(x − 5)(x + 5)'], factCheck('3*(x - 5)*(x + 5)', { minBrackets: 2, reqLeadFactor: 3 })],
+  ['Factorise fully <span class="alg">2x² − 10x + 12</span>.', ['2(x − 2)(x − 3)'], factCheck('2*(x - 2)*(x - 3)', { minBrackets: 2, reqLeadFactor: 2 })],
+  ['Write <span class="alg">x² − 8x + 19</span> in the form <span class="alg">(x + p)² + q</span>.', ['(x − 4)² + 3'], compSqCheck(-8, 19)],
+  ['State the minimum turning point of <span class="alg">y = (x + 5)² − 7</span>.', ['(−5, −7)'], coordCheck(-5, -7)]
+]);
+
+/* =================================================================
+   QUICK CHECKS (4 MCQs per teaching section)
+   ================================================================= */
+quiz($('#exQuiz'), [
+  { q: 'Expand and simplify <span class="alg">(x − 5)²</span>.', opts: ['x² − 10x + 25', 'x² + 25', 'x² − 25', 'x² − 5x + 25'], a: 0, why: '(x − 5)(x − 5) = x² − 5x − 5x + 25 = x² − 10x + 25.' },
+  { q: 'Expand and simplify <span class="alg">5x − (x + 2)²</span>.', opts: ['−x² + x − 4', '−x² + 9x + 4', 'x² + x + 4', '−x² + x + 4'], a: 0, why: '5x − (x² + 4x + 4) = 5x − x² − 4x − 4 = −x² + x − 4.' },
+  { q: 'In <span class="alg">(2x + 3)(x² − 4x + 1)</span>, what is the coefficient of <span class="alg">x²</span>?', opts: ['−5', '−8', '+3', '−11'], a: 0, why: 'The x² terms are 2x(−4x) = −8x² and 3(x²) = +3x², giving −8 + 3 = −5.' },
+  { q: 'How many partial products are created before collecting like terms in <span class="alg">(3x − 1)(2x² + 5x − 4)</span>?', opts: ['6', '5', '4', '3'], a: 0, why: '2 terms × 3 terms = 6 partial products.' }
+]);
+
+quiz($('#facQuiz'), [
+  { q: 'What is the <b>first</b> thing you should always check when asked to "Factorise fully"?', opts: ['Highest common factor (HCF)', 'Difference of two squares', 'Quadratic formula', 'Completing the square'], a: 0, why: 'Always extract the HCF first — it simplifies everything inside the brackets!' },
+  { q: 'A pupil writes <span class="alg">2x² − 18 = 2(x² − 9)</span>. Why do they lose the final mark?', opts: ['x² − 9 still factorises by DOTS to (x − 3)(x + 3)', 'The HCF should be 9', 'It should be 2(x − 9)(x + 9)', 'You cannot take out a common factor'], a: 0, why: '2x² − 18 = 2(x² − 9) = 2(x − 3)(x + 3) is fully factorised.' },
+  { q: 'Which of these expressions <b>cannot</b> be factorised using real brackets?', opts: ['x² + 16', 'x² − 16', '4x² − 9', 'x² − 6x + 9'], a: 0, why: 'x² + 16 is a SUM of two squares (plus sign), not a difference of two squares.' },
+  { q: 'Factorise <span class="alg">2x² + 5x − 3</span>.', opts: ['(2x − 1)(x + 3)', '(2x + 1)(x − 3)', '(2x − 3)(x + 1)', '(2x + 3)(x − 1)'], a: 0, why: 'Expand to check: 2x² + 6x − x − 3 = 2x² + 5x − 3 ✓.' }
+]);
+
+quiz($('#csQuiz'), [
+  { q: 'Write <span class="alg">x² − 6x + 13</span> in the form <span class="alg">(x + p)² + q</span>.', opts: ['(x − 3)² + 4', '(x − 3)² + 22', '(x − 6)² + 4', '(x + 3)² + 4'], a: 0, why: 'Halve −6 to get −3: (x − 3)² − 9 + 13 = (x − 3)² + 4.' },
+  { q: 'What is the minimum turning point of <span class="alg">y = (x − 4)² + 3</span>?', opts: ['(4, 3)', '(−4, 3)', '(4, −3)', '(−4, −3)'], a: 0, why: 'Flip the sign inside the bracket (x − 4 = 0 ⇒ x = +4) and keep the sign outside (+3).' },
+  { q: 'What is the equation of the axis of symmetry of <span class="alg">y = (x + 5)² − 2</span>?', opts: ['x = −5', 'x = 5', 'y = −2', 'x = −2'], a: 0, why: 'The turning point is (−5, −2), so the vertical line of symmetry is x = −5.' },
+  { q: 'Express <span class="alg">x² + 5x + 2</span> in completed-square form.', opts: ['(x + 5/2)² − 17/4', '(x + 5/2)² + 2', '(x + 5)² − 23', '(x + 5/2)² − 23/4'], a: 0, why: '(x + 5/2)² − 25/4 + 8/4 = (x + 5/2)² − 17/4.' }
+]);
+
+addSteppers();
+
+/* ---------- Progress: kept in localStorage ---------- */
+const PROG = (() => {
+  const KEYS = { check: PAGE.key + '-check', prac: PAGE.key + '-prac', mast: PAGE.key + '-mast' };
+  const hooks = [];
+  const MEM = { check: store.get(KEYS.check, []), prac: store.get(KEYS.prac, { sec: [], st: {} }), mast: store.get(KEYS.mast, {}) };
+  if (!MEM.prac.sec) MEM.prac = { sec: [], st: {} };
+  return { KEYS, MEM, onLoad: h => hooks.push(h), put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- 5. Checklist ---------- */
+(() => {
+  const C = PAGE_CHECK;
+  const draw = () => {
+    const done = PROG.MEM.check;
+    $('#ckList').innerHTML = C.map((c, i) => `<label class="check"><input type="checkbox" data-i="${i}" ${done.includes(i) ? 'checked' : ''}><span>${c[0]}<span class="code">${c[1]}</span></span></label>`).join('');
+    $('#ckBar').style.width = (done.length / C.length * 100) + '%'; $('#ckTxt').textContent = `${done.length} of ${C.length} achieved`;
+  };
+  $('#ckList').addEventListener('change', e => { const i = +e.target.dataset.i, d = PROG.MEM.check; PROG.put('check', e.target.checked ? [...new Set([...d, i])] : d.filter(x => x !== i)); draw(); });
+  PROG.onLoad(draw); draw();
+})();
+
+/* ---------- 6. Practice: endless questions with fresh numbers ---------- */
+const SKILLS = PAGE.codes.flatMap(c => (GEN[c] || []).map((s, i) => ({ t: s.t, f: s.f, id: c + '#' + i, code: c })));
+const qHTML = (Q, name) => Q.opts ? `<div class="seg mq-opts" role="group" data-name="${name}">${Q.opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div>` : `<input class="num-in mq-in" id="${name}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Your answer">`;
+const solHTML = Q => `<div class="steps">${steps((Q.sol || []).map(s => Array.isArray(s) ? s : [s, '']))}</div><p class="small" style="margin:.4em 0 0">Answer: <b>${shownAns(Q)}</b></p>`;
+
+(() => {
+  if (!SKILLS.length) return;
+  let level = 2, cur = null, done = false, pickVal = null;
+  const P = () => PROG.MEM.prac, st = id => (P().st[id] = P().st[id] || [0, 0, 0]);
+  const sel = $('#prSkill');
+  sel.innerHTML = `<option value="">All skills, mixed</option>` + SKILLS.map((s, i) => `<option value="${i}">${s.code} · ${s.t}</option>`).join('');
+  const drawSkills = () => {
+    const sec = new Set(P().sec);
+    $('#prSkills').innerHTML = SKILLS.map((s, i) => { const [r, t] = st(s.id); return `<button type="button" class="pr-sk${sec.has(s.id) ? ' sec' : ''}" data-i="${i}">${sec.has(s.id) ? '✓ ' : ''}${s.t}<span>${r}/${t}</span></button>`; }).join('');
+    const n = SKILLS.filter(s => sec.has(s.id)).length;
+    $('#prBar').style.width = (n / SKILLS.length * 100) + '%'; $('#prStat').textContent = `${n} of ${SKILLS.length} skills secure`;
+  };
+  const next = () => {
+    const sec = new Set(P().sec);
+    let i = sel.value === '' ? null : +sel.value;
+    if (i === null) { const open = SKILLS.map((s, k) => k).filter(k => !sec.has(SKILLS[k].id)); i = open.length && Math.random() < .75 ? pick(open) : ri(0, SKILLS.length - 1); }
+    const s = SKILLS[i]; cur = { s, Q: s.f(level) }; done = false; pickVal = null;
+    $('#prTopic').textContent = `${s.code} · ${s.t} · ` + ['', 'Starter', 'Core', 'Exam style'][level];
+    $('#prQ').innerHTML = cur.Q.q; $('#prA').innerHTML = qHTML(cur.Q, 'prIn');
+    $('#prFb').textContent = ''; $('#prFb').className = 'fb'; $('#prSol').innerHTML = ''; $('#prCheck').disabled = false;
+    const inp = $('#prIn'); if (inp) { inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done ? next() : check(); } }); }
+  };
+  const check = () => {
+    if (done || !cur) return;
+    const raw = cur.Q.opts ? pickVal : $('#prIn').value; if (raw === null || raw === '') return;
+    const ok = gcheck(cur.Q, raw), a = st(cur.s.id); done = true;
+    a[1]++; if (ok) { a[0]++; a[2]++; } else a[2] = 0;
+    const sec = new Set(P().sec); let newly = false;
+    if (ok && level >= 2 && a[2] >= 3 && !sec.has(cur.s.id)) { sec.add(cur.s.id); newly = true; }
+    PROG.put('prac', { sec: [...sec], st: P().st });
+    const fb = $('#prFb'); fb.className = 'fb ' + (ok ? 'good' : 'bad');
+    fb.textContent = ok ? (newly ? '✓ Correct! Three in a row: skill secure 🎉' : `✓ Correct!${a[2] > 1 ? ' ' + a[2] + ' in a row.' : ''}`) : '✗ Not quite. Here is a worked solution:';
+    if (!ok) $('#prSol').innerHTML = solHTML(cur.Q);
+    if (cur.Q.opts) $$('#prA .mq-opts button').forEach((b, k) => { b.classList.toggle('good', k === cur.Q.a); b.classList.toggle('bad', k === +raw && !ok); });
+    drawSkills(); $('#prNext').focus();
+  };
+  $('#prA').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || done) return; pickVal = b.dataset.k; $$('#prA .mq-opts button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#prCheck').onclick = check; $('#prNext').onclick = next;
+  $('#prLevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; level = +b.dataset.l; $$('#prLevel button').forEach(x => x.classList.toggle('on', x === b)); next(); });
+  sel.onchange = next;
+  $('#prSkills').addEventListener('click', e => { const b = e.target.closest('.pr-sk'); if (!b) return; sel.value = b.dataset.i; next(); $('#prQ').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  window.PRQ = () => cur && cur.Q;
+  PROG.onLoad(drawSkills); drawSkills(); next();
+})();
+
+/* ---------- 7. Mastery test: 10 questions, getting harder ---------- */
+(() => {
+  if (!SKILLS.length) return;
+  const LV = [1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
+  let QS = [], marked = false;
+  const M = () => PROG.MEM.mast;
+  const make = seed => seeded(seed, () => { let order = []; while (order.length < 10) order = order.concat(shuf(SKILLS.map((s, i) => i))); return LV.map((l, k) => ({ s: SKILLS[order[k]], Q: SKILLS[order[k]].f(l), l })); });
+  const render = () => {
+    if (!M().seed) PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} }));
+    QS = make(M().seed); marked = false; const ans = M().ans || {};
+    $('#mList').innerHTML = QS.map((x, i) => `<div class="mq" data-i="${i}"><div class="mq-h"><span class="mq-n">${i + 1}</span><span class="mq-l">${x.s.code} · ${x.s.t} · ${['', 'Starter', 'Core', 'Exam style'][x.l]}</span><span class="mark" id="mMark${i}"></span></div><div class="mq-q">${x.Q.q}</div><div class="mq-a">${qHTML(x.Q, 'mIn' + i)}</div><div class="mq-sol" id="mSol${i}"></div></div>`).join('');
+    QS.forEach((x, i) => { const v = ans[i]; if (v == null) return; if (x.Q.opts) { const b = $(`#mList .mq[data-i="${i}"] .mq-opts button[data-k="${v}"]`); if (b) b.classList.add('on'); } else $('#mIn' + i).value = v; });
+    $('#mResult').style.display = 'none'; count();
+    $('#mBest').textContent = M().best != null ? `Best so far: ${M().best}%` : 'Not taken yet';
+  };
+  const count = () => { const a = M().ans || {}, n = QS.filter((x, i) => a[i] != null && a[i] !== '').length; $('#mProg').style.width = n * 10 + '%'; $('#mCount').textContent = `${n} / 10 answered`; };
+  const setAns = (i, v) => { const a = Object.assign({}, M().ans || {}); a[i] = v; PROG.put('mast', Object.assign({}, M(), { ans: a })); count(); };
+  $('#mList').addEventListener('input', e => { const m = e.target.id.match(/^mIn(\d+)$/); if (m) setAns(+m[1], e.target.value); });
+  $('#mList').addEventListener('click', e => { const b = e.target.closest('.mq-opts button'); if (!b || marked) return; const i = +b.closest('.mq').dataset.i; $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b)); setAns(i, b.dataset.k); });
+  const mark = () => {
+    marked = true; const a = M().ans || {}; let ok = 0;
+    QS.forEach((x, i) => {
+      const v = a[i], good = v != null && v !== '' && gcheck(x.Q, v); if (good) ok++;
+      const mk = $('#mMark' + i); mk.textContent = good ? '✓' : '✗'; mk.className = 'mark ' + (good ? 'ok' : 'no');
+      $('#mSol' + i).innerHTML = good ? '' : solHTML(x.Q);
+      if (x.Q.opts) $$(`#mList .mq[data-i="${i}"] .mq-opts button`).forEach((b, k) => { b.classList.toggle('good', k === x.Q.a); b.classList.toggle('bad', String(k) === String(v) && !good); });
+    });
+    const pct = ok * 10, best = Math.max(pct, M().best || 0);
+    PROG.put('mast', Object.assign({}, M(), { last: pct, best }));
+    const msg = pct >= 90 ? 'Outstanding: you have mastered ' + PAGE.topic + '! ' + (PAGE.emoji || '⭐') : pct >= 70 ? 'Great work. Study the worked solutions for the ones you missed, then try a new test.' : pct >= 50 ? 'Good effort. Use Practice on the skills you dropped, then try a new test.' : 'Keep going! Work through the models and Practice above, then try again.';
+    const R2 = $('#mResult'); R2.style.display = ''; R2.innerHTML = `<h3 style="margin:0">Score: ${ok} / 10 (${pct}%)</h3><p style="margin:.4em 0 0">${msg}</p>`;
+    $('#mBest').textContent = `Best so far: ${best}%`; R2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  window.MQ = () => QS.map(x => x.Q);
+  $('#mCheck').onclick = mark;
+  $('#mNew').onclick = () => { PROG.put('mast', Object.assign({}, M(), { seed: Math.floor(Math.random() * 2 ** 31) + 1, ans: {} })); render(); $('#mastery').scrollIntoView({ behavior: 'smooth' }); };
+  PROG.onLoad(render); render();
+})();
+
+$('#chipCards').textContent = SKILLS.length;
+if (window.claude && typeof window.claude.use === 'function') $$('a[data-file]').forEach(a => { const u = PAGE.links[a.dataset.file]; if (u) { a.href = u; a.target = '_top'; } });
+</script>
+</body>
+</html>

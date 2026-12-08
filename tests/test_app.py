@@ -135,6 +135,7 @@ def test_pages_clean_urls_redirects_and_injection(client):
     body = r.get_data(as_text=True)
     assert 'window.__LL=' in body
     assert 'll-logout-form' in body
+    assert 'id="ll-close"' in body
     assert 'name="csrf_token"' in body
     assert '../01%20Maths/' not in body
     assert r.headers.get('Cache-Control') == 'no-store'
@@ -211,6 +212,27 @@ def test_pages_clean_urls_redirects_and_injection(client):
         assert 'window.__LL=' in mbody
         assert code in mbody
         assert key in mbody
+
+    # National 5 Maths Guide & first 5 Labs
+    n5g = client.get('/guides/n5-maths')
+    assert n5g.status_code == 200
+    n5g_body = n5g.get_data(as_text=True)
+    assert 'window.__LL=' in n5g_body
+    assert '../04%20National%205%20Maths/' not in n5g_body
+
+    for slug, code, key in [
+        ('surds-indices-and-scientific-notation', 'N5-N1', 'n5-maths-1-surds'),
+        ('percentages-and-fractions', 'N5-N4', 'n5-maths-2-pctfrac'),
+        ('brackets-factorising-and-completing-the-square', 'N5-A1', 'n5-maths-3-factor'),
+        ('algebraic-fractions-and-changing-the-subject', 'N5-A4', 'n5-maths-4-algfrac'),
+        ('straight-lines-inequations-and-simultaneous-equations', 'N5-A6', 'n5-maths-5-lines'),
+    ]:
+        n5lab = client.get(f'/n5-maths/{slug}')
+        assert n5lab.status_code == 200, slug
+        n5body = n5lab.get_data(as_text=True)
+        assert 'window.__LL=' in n5body
+        assert code in n5body
+        assert key in n5body
 
     # Old filename link redirects to clean slug
     redir = client.get('/science/SCN%203-19a%20-%20Chemical%20Changes%20-%20Signs%20and%20Rates%20of%20Reaction%20Lab.html')
@@ -324,6 +346,9 @@ def test_homepage_maths_and_science_progress_and_recent(client):
         'maths-algebra-check': json.dumps([0, 1, 2]),
         'maths-algebra-prac': json.dumps({'sec': ['s1', 's2', 's3']}),
         'maths-algebra-mast': json.dumps({'best': 85}),
+        'n5-maths-1-surds-check': json.dumps([0, 1, 2, 3]),
+        'n5-maths-1-surds-prac': json.dumps({'sec': ['N5-N1#0', 'N5-N1#1']}),
+        'n5-maths-1-surds-mast': json.dumps({'best': 90}),
         'rates-check': json.dumps([0, 1]),
         'rates-known': json.dumps([0, 1, 2, 3]),
         'rates-cloze': json.dumps({'0': first_ans, '1': '__wrong__'}),
@@ -339,6 +364,11 @@ def test_homepage_maths_and_science_progress_and_recent(client):
     assert f"✓ 3/{maths_meta['nc']} ticked" in html
     assert f"🧮 3/{maths_meta['np']} practice" in html
     assert "🏆 85% mastery" in html
+
+    # National 5 Maths Lab renders Maths-style progress on homepage
+    assert "✓ 4/8 ticked" in html
+    assert "🧮 2/12 practice" in html
+    assert "🏆 90% mastery" in html
 
     # Science Lab renders ticked/total, known/total, and correct test/total
     assert f"✓ 2/{rates_meta['nc']} ticked" in html
