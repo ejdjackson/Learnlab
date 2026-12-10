@@ -213,6 +213,23 @@ def test_pages_clean_urls_redirects_and_injection(client):
         assert code in mbody
         assert key in mbody
 
+    # Social Subjects Guide & Modern USA (JFK) Lab
+    socg = client.get('/guides/social-subjects')
+    assert socg.status_code == 200
+    socg_body = socg.get_data(as_text=True)
+    assert 'window.__LL=' in socg_body
+    assert 'S2 Social Subjects Curriculum Guide' in socg_body
+    assert 'SOC 3-01a' in socg_body
+    assert 'SOC 4-22a' in socg_body
+    assert '../05%20Social%20Subjects/' not in socg_body
+
+    soclab = client.get('/social-subjects/jfk-civil-rights-and-modern-america')
+    assert soclab.status_code == 200
+    soclab_body = soclab.get_data(as_text=True)
+    assert 'window.__LL=' in soclab_body
+    assert 'modern-usa-jfk' in soclab_body
+    assert 'SOC 3-06a' in soclab_body
+
     # National 5 Maths Guide & first 5 Labs
     n5g = client.get('/guides/n5-maths')
     assert n5g.status_code == 200

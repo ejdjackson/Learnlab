@@ -1,0 +1,1416 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modern USA: JFK, Civil Rights and Modern America Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#f5f6f9; --surface:#ffffff; --surface-2:#edf0f6; --ink:#151d2a; --ink-2:#525f73; --line:#d8dfe9;
+  --accent:#1e40af; --accent-soft:#e8eefc; --blue:#b91c1c; --blue-soft:#fdecec;
+  --good:#1f7a4c; --good-soft:#e3f5eb; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#c26d0a; --warn-soft:#fef3dc; --gold:#d97706;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 6px 20px rgba(15,23,42,.08);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e131d; --surface:#171f2e; --surface-2:#212c3f; --ink:#edf2f9; --ink-2:#a4b2c7; --line:#303d52;
+    --accent:#7ea6ff; --accent-soft:#192848; --blue:#f88e8e; --blue-soft:#3a1d22;
+    --good:#63d494; --good-soft:#143123; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2910; --gold:#fbbf24;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.38);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e131d; --surface:#171f2e; --surface-2:#212c3f; --ink:#edf2f9; --ink-2:#a4b2c7; --line:#303d52;
+  --accent:#7ea6ff; --accent-soft:#192848; --blue:#f88e8e; --blue-soft:#3a1d22;
+  --good:#63d494; --good-soft:#143123; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2910; --gold:#fbbf24;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.48rem,3vw,2rem)}
+h3{font-size:1.14rem}
+p{margin:0 0 .9em}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 150% at 88% 0%,#c92a2a 0%,#7c1d2b 24%,#1e3a8a 58%,#0b1530 100%);color:#fff;padding:54px 0 62px;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(2.1rem,6vw,3.9rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.06rem;opacity:.94;max-width:680px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.13em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.03rem}
+.hero-art{position:absolute;right:-30px;bottom:-30px;width:390px;opacity:.22;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.13;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:background .15s,color .15s,opacity .15s}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+nav.toc a.nav-locked{opacity:.55}
+nav.toc a.nav-done{color:var(--good)}
+
+/* Sections & Progression Locking */
+section.topic{padding:44px 0 12px;position:relative;transition:opacity .35s ease}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.sec-badge{margin-left:auto;font-size:.82rem;font-weight:700;border-radius:999px;padding:4px 11px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.sec-badge.done{background:var(--good-soft);color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--line))}
+.sec-badge.locked{background:var(--surface-2);color:var(--ink-2)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 8px}
+.tag.ms{color:var(--blue);background:var(--blue-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.04rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+@media (max-width:520px){.card{padding:15px}}
+.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}
+.grid2>*{min-width:0}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+
+/* Buttons & Seg Controls */
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s,transform .12s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+:root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .btn[aria-pressed="true"],:root[data-theme="dark"] .btn.on,:root[data-theme="dark"] .seg button.on:not(.good):not(.bad){color:#0b1530}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary,:root:not([data-theme="light"]) .btn[aria-pressed="true"],:root:not([data-theme="light"]) .btn.on,:root:not([data-theme="light"]) .seg button.on:not(.good):not(.bad){color:#0b1530}}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on:not(.good):not(.bad){background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+.callout{background:var(--accent-soft);border-radius:12px;padding:12px 16px;font-size:.95rem;margin-top:12px}
+.callout b{color:var(--accent)}
+.fb{min-height:1.4em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)} .fb.fun{color:var(--warn)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:5px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line)}
+
+/* Clickable SVG nodes */
+.svg-node{cursor:pointer;outline:none}
+.svg-node:focus-visible rect,.svg-node:focus-visible circle{stroke:var(--ink);stroke-width:3}
+.pill-badge{display:inline-block;font-size:.76rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.pill-badge.warn{background:var(--warn-soft);color:var(--warn)}
+.pill-badge.good{background:var(--good-soft);color:var(--good)}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:640px){.cmp-grid{grid-template-columns:1fr}}
+.cmp-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cmp-box h4{margin:0 0 6px;font-size:.96rem}
+
+/* Interactive Intro Fill-the-Gaps Card */
+.intro-cloze{background:var(--surface);border:2px solid color-mix(in srgb,var(--accent) 32%,var(--line));border-radius:var(--radius);padding:18px 20px;margin:0 0 16px;box-shadow:var(--shadow)}
+.intro-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.intro-kicker{font-size:.82rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.intro-stat{font-size:.82rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.intro-stat.done{background:var(--good-soft);color:var(--good)}
+.intro-body{font-size:1.05rem;line-height:2.25;margin:0}
+.intro-nudge{margin:.5em 0 0;min-height:1.4em;font-size:.92rem;font-weight:600}
+
+/* Quiz & Section "I can" Check Cards */
+.ican-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.ican-item+.ican-item{margin-top:10px}
+.ican-item .ic-q{margin:0;font-size:.98rem}
+.ican-item .ic-goal{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:8px;width:fit-content}
+.ican-item.solved{border-color:color-mix(in srgb,var(--good) 50%,var(--line));background:color-mix(in srgb,var(--good-soft) 45%,var(--surface))}
+.ican-item.solved .ic-goal{background:var(--good-soft);color:var(--good)}
+.ican-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.ican-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.ican-item .seg button.silly{background:var(--warn);border-color:var(--warn);color:#fff}
+
+/* Section Unlock Bar & Celebration */
+.unlock-strip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);border:1.5px dashed color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;padding:12px 16px;margin-top:16px}
+.unlock-strip.ready{border-style:solid;border-color:var(--good);background:var(--good-soft)}
+.unlock-pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.u-pill{font-size:.84rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.u-pill.ok{background:var(--good);color:#fff;border-color:var(--good)}
+
+/* Locked Section Overlay */
+section.topic.locked .sec-content{filter:blur(5px);opacity:.32;pointer-events:none;user-select:none;max-height:240px;overflow:hidden}
+.lock-veil{display:none;margin-top:10px;background:var(--surface);border:2px dashed var(--line);border-radius:var(--radius);padding:26px 20px;text-align:center;box-shadow:var(--shadow)}
+section.topic.locked .lock-veil{display:block}
+.lock-ico{font-size:2.4rem;line-height:1;margin-bottom:8px;display:inline-block}
+.lock-veil h3{margin:0 0 6px}
+.lock-veil p{margin:0 0 14px;color:var(--ink-2);font-size:.96rem}
+
+/* Unlock Celebration Banner + Confetti */
+.unlock-banner{display:none;position:relative;overflow:hidden;margin:0 0 16px;padding:16px 20px;border-radius:var(--radius);background:linear-gradient(135deg,var(--good),color-mix(in srgb,var(--accent) 70%,#0f766e));color:#fff;box-shadow:0 10px 28px rgba(30,64,175,.25)}
+.unlock-banner.show{display:flex;align-items:center;gap:14px;flex-wrap:wrap;animation:unlockPop .55s cubic-bezier(.22,1.28,.36,1) both}
+.unlock-banner .ub-lock{font-size:2rem;flex:none;display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.22);animation:padlockBounce .65s ease both}
+.unlock-banner .ub-txt{flex:1 1 240px}
+.unlock-banner .ub-txt b{display:block;font-size:1.08rem}
+.unlock-banner .ub-txt span{font-size:.94rem;opacity:.95}
+.confetti-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf-p{position:absolute;top:50%;left:50%;width:9px;height:9px;border-radius:2px;opacity:0;animation:confBurst 1.15s cubic-bezier(.16,.84,.44,1) forwards}
+section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out both}
+
+@keyframes unlockPop{0%{opacity:0;transform:scale(.92) translateY(-10px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes padlockBounce{0%{transform:scale(.6) rotate(-18deg)}55%{transform:scale(1.22) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes sectionReveal{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes confBurst{0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.7)}}
+@keyframes shakeNo{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes popYes{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* Nav Locked Toast */
+#lockToast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-12px);z-index:180;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 24px);text-align:center}
+#lockToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Flashcards (3-button system) */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:255px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.22rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .fc-pill{position:absolute;top:12px;right:16px;font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px}
+.fc-pill.st-known{background:var(--good-soft);color:var(--good)}
+.fc-pill.st-some{background:var(--warn-soft);color:var(--warn)}
+.fc-pill.st-wrong{background:var(--bad-soft);color:var(--bad)}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.fc-rate{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.fc-btn-wrong{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));color:var(--bad);background:var(--bad-soft)}
+.fc-btn-some{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));color:var(--warn);background:var(--warn-soft)}
+.fc-btn-yes{border-color:color-mix(in srgb,var(--good) 45%,var(--line));color:var(--good);background:var(--good-soft)}
+.fc-btn-wrong:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fc-btn-some:hover{background:var(--warn);color:#fff;border-color:var(--warn)}
+.fc-btn-yes:hover{background:var(--good);color:#fff;border-color:var(--good)}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Cloze Blanks & Popup */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:94px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink);transition:background .15s,border-color .15s}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.right.pop{animation:popYes .28s ease}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank.shake{animation:shakeNo .28s ease}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:150;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:6px;display:none;min-width:190px;max-width:calc(100vw - 24px)}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.96rem;color:var(--ink)}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Social Subjects · History &amp; Modern Studies · Third Level</div>
+    <h1>Modern USA: JFK, Civil Rights &amp; Modern America</h1>
+    <p class="sub">From the 13 tense days of the Cuban Missile Crisis and the Dealey Plaza source mystery to the Civil Rights Movement, the US Constitution, and inequality in America today. Complete each section's intro gaps and "I can" check to unlock the next level.</p>
+    <div class="chips">
+      <span class="chip"><b>1960–Today</b> JFK to modern USA</span>
+      <span class="chip"><b>5</b> unlockable levels</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b>8</b> "I can" challenges</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 360 320" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true">
+    <path d="M90,260 L270,260 M110,260 L110,190 L250,190 L250,260"/>
+    <path d="M126,190 C126,120 234,120 234,190" fill="rgba(255,255,255,.12)"/>
+    <rect x="164" y="102" width="32" height="22" rx="4"/>
+    <line x1="180" y1="80" x2="180" y2="102"/>
+    <line x1="132" y1="190" x2="132" y2="260"/><line x1="156" y1="190" x2="156" y2="260"/>
+    <line x1="180" y1="190" x2="180" y2="260"/><line x1="204" y1="190" x2="204" y2="260"/>
+    <line x1="228" y1="190" x2="228" y2="260"/>
+    <polygon points="75,68 79,80 92,80 82,88 86,100 75,92 64,100 68,88 58,80 71,80" fill="#fff"/>
+    <polygon points="286,58 290,70 303,70 293,78 297,90 286,82 275,90 279,78 269,70 282,70" fill="#fff"/>
+    <polygon points="180,30 183,40 194,40 185,46 188,56 180,50 172,56 175,46 166,40 177,40" fill="#fff"/>
+  </svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#jfk" data-sec="0">1 · JFK &amp; Cuba</a>
+    <a href="#assassination" data-sec="1">2 · JFK Mystery</a>
+    <a href="#civilrights" data-sec="2">3 · Civil Rights</a>
+    <a href="#usgov" data-sec="3">4 · US Government</a>
+    <a href="#modernusa" data-sec="4">5 · Modern USA</a>
+    <a href="#test" data-sec="5">6 · Fill the gaps</a>
+    <a href="#flashcards" data-sec="6">7 · Flashcards</a>
+    <a href="#checklist" data-sec="7">8 · I can…</a>
+  </div>
+</nav>
+
+<div id="lockToast" role="status" aria-live="polite"></div>
+
+<main class="wrap">
+
+<!-- ==================== 1. JFK & CUBAN MISSILE CRISIS ==================== -->
+<section class="topic" id="jfk" data-sec="0">
+  <div class="sec-head"><span class="sec-num">01</span><h2>JFK's Presidency &amp; the Cuban Missile Crisis</h2><span class="sec-badge" id="secBadge0">In progress</span></div>
+  <div class="tags"><span class="tag">SOC 3-06a</span><span class="tag">History · Turning Points</span><span class="tag">Cold War · 1961–1963</span></div>
+
+  <div class="intro-cloze" id="intro0"></div>
+
+  <div class="sec-content">
+    <div class="card">
+      <h3>Interactive Map &amp; 13 Days Decision Explorer (October 1962)</h3>
+      <p class="small muted">Step through the 5 turning points of the Cuban Missile Crisis to see how President John F. Kennedy weighed motives, military advice, and diplomacy just 90 miles from Florida.</p>
+      <div class="seg" id="cmcSeg" role="group" aria-label="Cuban Missile Crisis stages" style="margin-bottom:14px"></div>
+      <div class="grid2">
+        <div>
+          <svg class="scene" id="cmcSvg" viewBox="0 0 480 300" role="img" aria-label="Map of Florida, Cuba, Soviet missile ranges and the US naval quarantine"></svg>
+        </div>
+        <div class="info" id="cmcInfo"></div>
+      </div>
+      <div class="callout"><b>Historical turning point (SOC 3-06a):</b> JFK rejected his generals' demand for an immediate air strike on Cuba and chose a naval <em>quarantine</em> instead. That gave Soviet leader Nikita Khrushchev breathing room to negotiate — establishing the Washington–Moscow "Hotline" and the 1963 Partial Nuclear Test Ban Treaty.</div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Section 01 "I can…" Check</h3>
+      <div id="secIcan0"></div>
+    </div>
+    <div class="unlock-strip" id="strip0"></div>
+  </div>
+</section>
+
+<!-- ==================== 2. JFK ASSASSINATION SOURCE MYSTERY ==================== -->
+<section class="topic locked" id="assassination" data-sec="1">
+  <div class="unlock-banner" id="ub1" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">02</span><h2>The JFK Assassination: Evaluating Historical Sources</h2><span class="sec-badge locked" id="secBadge1">🔒 Locked</span></div>
+  <div class="tags"><span class="tag">SOC 3-01a</span><span class="tag">History · Evidence &amp; Bias</span><span class="tag">22 Nov 1963 · Dallas</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Section 02 is locked</h3><p>Finish the warm-up gaps and "I can" check in <b>Section 01</b> to unlock the Dealey Plaza source mystery!</p><button type="button" class="btn primary" data-jump="jfk">Go to Section 01 ↑</button></div>
+
+  <div class="sec-content">
+    <div class="intro-cloze" id="intro1"></div>
+
+    <div class="card">
+      <h3>Dealey Plaza Diagram &amp; Source Reliability Lab</h3>
+      <p class="small muted">Click any numbered pin on Dealey Plaza or select a historical source below to weigh its <b>origin</b>, <b>usefulness</b> and <b>limitations</b> — just like a National 5 History source question.</p>
+      <div class="grid2">
+        <div>
+          <svg class="scene" id="dealeySvg" viewBox="0 0 480 290" role="img" aria-label="Diagram of Dealey Plaza in Dallas showing Elm Street, Texas School Book Depository, Grassy Knoll and Triple Underpass"></svg>
+          <div class="seg" id="dpSeg" role="group" aria-label="Dealey Plaza locations" style="margin-top:10px"></div>
+        </div>
+        <div class="info" id="dpInfo"></div>
+      </div>
+      <h3 style="margin-top:20px">🔍 Evaluate 5 Real Sources on the Assassination</h3>
+      <div class="seg" id="srcSeg" role="group" aria-label="Historical sources" style="margin-bottom:12px"></div>
+      <div class="info" id="srcInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Section 02 "I can…" Check</h3>
+      <div id="secIcan1"></div>
+    </div>
+    <div class="unlock-strip" id="strip1"></div>
+  </div>
+</section>
+
+<!-- ==================== 3. CIVIL RIGHTS MOVEMENT ==================== -->
+<section class="topic locked" id="civilrights" data-sec="2">
+  <div class="unlock-banner" id="ub2" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">03</span><h2>The Civil Rights Movement &amp; Social Change</h2><span class="sec-badge locked" id="secBadge2">🔒 Locked</span></div>
+  <div class="tags"><span class="tag">SOC 3-05a</span><span class="tag">History · Social &amp; Political Change</span><span class="tag">1955–1965</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Section 03 is locked</h3><p>Finish the warm-up gaps and "I can" check in <b>Section 02</b> to unlock the Civil Rights Movement!</p><button type="button" class="btn primary" data-jump="assassination">Go to Section 02 ↑</button></div>
+
+  <div class="sec-content">
+    <div class="intro-cloze" id="intro2"></div>
+
+    <div class="card">
+      <h3>Interactive Civil Rights Milestone Timeline (1955–1965)</h3>
+      <p class="small muted">Click any milestone on the diagram or buttons below to see how ordinary campaigners, peaceful protest, media coverage, and presidential action dismantled legal Jim Crow segregation.</p>
+      <svg class="scene" id="crSvg" viewBox="0 0 480 185" role="img" aria-label="Timeline of six key Civil Rights milestones from 1955 to 1965" style="margin-bottom:12px"></svg>
+      <div class="seg" id="crSeg" role="group" aria-label="Civil Rights milestones" style="margin-bottom:14px"></div>
+      <div class="info" id="crInfo"></div>
+      <div class="callout"><b>Why did change happen? (SOC 3-05a):</b> Historians point to <b>multiple factors working together</b> — grassroots courage (boycotts &amp; sit-ins), inspiring leadership (Martin Luther King Jr.), television beaming Southern brutality into millions of homes, and federal leadership from JFK and Lyndon B. Johnson turning protests into law.</div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Section 03 "I can…" Check</h3>
+      <div id="secIcan2"></div>
+    </div>
+    <div class="unlock-strip" id="strip2"></div>
+  </div>
+</section>
+
+<!-- ==================== 4. US GOVERNMENT & BILL OF RIGHTS ==================== -->
+<section class="topic locked" id="usgov" data-sec="3">
+  <div class="unlock-banner" id="ub3" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">04</span><h2>How the US Government &amp; Bill of Rights Work</h2><span class="sec-badge locked" id="secBadge3">🔒 Locked</span></div>
+  <div class="tags"><span class="tag ms">SOC 3-17a</span><span class="tag ms">SOC 3-18a</span><span class="tag ms">Modern Studies · Democracy &amp; Rights</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Section 04 is locked</h3><p>Finish the warm-up gaps and "I can" check in <b>Section 03</b> to unlock US Government &amp; Checks and Balances!</p><button type="button" class="btn primary" data-jump="civilrights">Go to Section 03 ↑</button></div>
+
+  <div class="sec-content">
+    <div class="intro-cloze" id="intro3"></div>
+
+    <div class="card">
+      <h3>Interactive Checks &amp; Balances Diagram</h3>
+      <p class="small muted">Click any of the <b>three branches</b> of the US Federal Government on the diagram or buttons to see its powers, how it checks the other two branches, and how it compares with Scotland &amp; the UK.</p>
+      <div class="seg" id="govSeg" role="group" aria-label="Three branches of US government" style="margin-bottom:12px"></div>
+      <div class="grid2">
+        <div>
+          <svg class="scene" id="govSvg" viewBox="0 0 480 280" role="img" aria-label="Triangle diagram of Executive, Legislative and Judicial branches with checks and balances"></svg>
+        </div>
+        <div class="info" id="govInfo"></div>
+      </div>
+
+      <h3 style="margin-top:20px">⚖️ Comparing Rights: USA vs Scotland / UK</h3>
+      <div class="cmp-grid">
+        <div class="cmp-box">
+          <h4>🇺🇸 United States (Written Constitution)</h4>
+          <p class="small" style="margin:0">Rights are locked into the <b>Bill of Rights</b> (first 10 Amendments, 1791): <b>1st Amendment</b> (free speech, religion, press, protest), <b>2nd Amendment</b> (right to bear arms), <b>5th/6th</b> (fair jury trial). Changing an amendment is extremely difficult.</p>
+        </div>
+        <div class="cmp-box">
+          <h4>🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland &amp; the UK</h4>
+          <p class="small" style="margin:0">No single written constitution; rights are protected by Acts of Parliament (like the <b>Human Rights Act 1998</b>) and the courts. Strict gun control applies across Britain, and devolved powers sit with the <b>Scottish Parliament (Holyrood)</b> while defence and foreign policy stay at <b>Westminster</b>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Section 04 "I can…" Check</h3>
+      <div id="secIcan3"></div>
+    </div>
+    <div class="unlock-strip" id="strip3"></div>
+  </div>
+</section>
+
+<!-- ==================== 5. MODERN AMERICA TODAY ==================== -->
+<section class="topic locked" id="modernusa" data-sec="4">
+  <div class="unlock-banner" id="ub4" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Modern America Today: Wealth, Rights &amp; Inequality</h2><span class="sec-badge locked" id="secBadge4">🔒 Locked</span></div>
+  <div class="tags"><span class="tag ms">SOC 3-16a</span><span class="tag ms">SOC 3-17a</span><span class="tag ms">Modern Studies · Social Inequality</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Section 05 is locked</h3><p>Finish the warm-up gaps and "I can" check in <b>Section 04</b> to unlock Modern America Today!</p><button type="button" class="btn primary" data-jump="usgov">Go to Section 04 ↑</button></div>
+
+  <div class="sec-content">
+    <div class="intro-cloze" id="intro4"></div>
+
+    <div class="card">
+      <h3>Interactive Modern USA Issue Explorer</h3>
+      <p class="small muted">Choose a contemporary US issue below to compare the data, understand why inequality happens, and weigh two contrasting solutions (government action vs individual responsibility).</p>
+      <div class="seg" id="inSeg" role="group" aria-label="Modern USA issues" style="margin-bottom:14px"></div>
+      <div class="grid2">
+        <div>
+          <svg class="scene" id="ineqSvg" viewBox="0 0 480 245" role="img" aria-label="Visual chart comparing key Modern USA social and economic indicators"></svg>
+        </div>
+        <div class="info" id="inInfo"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Section 05 "I can…" Check</h3>
+      <div id="secIcan4"></div>
+    </div>
+    <div class="unlock-strip" id="strip4"></div>
+  </div>
+</section>
+
+<!-- ==================== 6. FILL THE GAPS FINAL TEST ==================== -->
+<section class="topic locked" id="test" data-sec="5">
+  <div class="unlock-banner" id="ub5" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">06</span><h2>Fill the gaps: final test</h2><span class="sec-badge locked" id="secBadge5">🔒 Locked</span></div>
+  <div class="tags"><span class="tag">25 blanks</span><span class="tag">All 5 Modern USA topics</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Final Test is locked</h3><p>Complete Sections 01 to 05 first to unlock the 25-gap Modern USA challenge!</p><button type="button" class="btn primary" data-jump="modernusa">Go to Section 05 ↑</button></div>
+
+  <div class="sec-content">
+    <p class="lead">Tap any gap and pick the right word or phrase from the 4 options. Fill all 25 gaps and press <b>Check answers</b> to unlock the Flashcards deck!</p>
+    <div id="testParas"></div>
+    <div class="test-bar">
+      <div class="progress"><i id="tBar" style="width:0%"></i></div>
+      <span class="small muted" id="tProg">0 / 25 filled</span>
+      <button type="button" class="btn primary" id="tCheck">Check answers</button>
+      <button type="button" class="btn" id="tRetry">Retry wrong</button>
+      <button type="button" class="btn" id="tShow">Show all</button>
+      <button type="button" class="btn" id="tReset">Reset</button>
+    </div>
+    <div class="card" id="tResult" style="display:none"></div>
+    <div class="unlock-strip" id="strip5"></div>
+  </div>
+</section>
+
+<!-- ==================== 7. FLASHCARDS ==================== -->
+<section class="topic locked" id="flashcards" data-sec="6">
+  <div class="unlock-banner" id="ub6" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2><span class="sec-badge locked" id="secBadge6">🔒 Locked</span></div>
+  <div class="tags"><span class="tag">28 cards</span><span class="tag">Active recall</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Flashcards are locked</h3><p>Finish and check the <b>Fill the gaps</b> test in Section 06 to unlock Flashcards!</p><button type="button" class="btn primary" data-jump="test">Go to Section 06 ↑</button></div>
+
+  <div class="sec-content">
+    <p class="lead">Click or press Space to flip each card, then rate how well you knew it. Rate at least <b>5 cards</b> to unlock the final "I can…" challenge!</p>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <div class="row">
+          <select id="fcTopic" aria-label="Filter flashcards by topic"></select>
+          <button type="button" class="btn" id="fcShuffle">🔀 Shuffle</button>
+        </div>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards not marked "I know this"</label>
+      </div>
+      <div class="fc-wrap">
+        <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard — press Space or click to flip">
+          <div class="face front">
+            <span class="lbl" id="fcTopicLbl"></span>
+            <span class="fc-pill" id="fcPill"></span>
+            <div class="q" id="fcQ"></div>
+            <span class="hint">Click or press Space to flip</span>
+          </div>
+          <div class="face back">
+            <span class="lbl">Answer</span>
+            <div class="q" id="fcA" style="font-size:1.08rem;font-weight:600"></div>
+            <span class="hint">Rate yourself below</span>
+          </div>
+        </div>
+      </div>
+      <div class="fc-rate">
+        <button type="button" class="btn fc-btn-wrong" id="fcWrong">✗ Didn't know / Got it wrong</button>
+        <button type="button" class="btn fc-btn-some" id="fcSome">◐ Got some of it right</button>
+        <button type="button" class="btn fc-btn-yes" id="fcYes">✓ I know this</button>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:14px">
+        <button type="button" class="btn" id="fcPrev">← Previous</button>
+        <span class="small muted" id="fcPos"></span>
+        <button type="button" class="btn" id="fcNext">Next →</button>
+      </div>
+      <div class="progress" style="margin-top:12px"><i id="fcBar" style="width:0%"></i></div>
+      <p class="small muted" id="fcStat" style="margin:6px 0 0"></p>
+    </div>
+    <div class="unlock-strip" id="strip6"></div>
+  </div>
+</section>
+
+<!-- ==================== 8. FINAL "I CAN..." MULTIPLE CHOICE ==================== -->
+<section class="topic locked" id="checklist" data-sec="7">
+  <div class="unlock-banner" id="ub7" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final "I can…" Challenge</h2><span class="sec-badge locked" id="secBadge7">🔒 Locked</span></div>
+  <div class="tags"><span class="tag">SOC 3-01a · 3-05a · 3-06a</span><span class="tag ms">SOC 3-16a · 3-17a · 3-18a</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Final Challenge is locked</h3><p>Rate at least <b>5 flashcards</b> in Section 07 to unlock the Final "I can…" Challenge!</p><button type="button" class="btn primary" data-jump="flashcards">Go to Section 07 ↑</button></div>
+
+  <div class="sec-content">
+    <p class="lead">Prove each of the 8 S2 Modern USA benchmarks below by picking the right answer to every multiple-choice question.</p>
+    <div class="unlock-banner" id="labWin" aria-live="polite"></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <b id="ckTxt">0 of 8 "I can…" benchmarks achieved</b>
+        <button type="button" class="btn" id="ckReset">Reset checklist</button>
+      </div>
+      <div class="progress" style="margin-bottom:14px"><i id="ckBar" style="width:0%"></i></div>
+      <div id="ckList"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div id="pop" role="listbox" aria-label="Choose word"></div>
+
+<footer class="wrap">
+  <p>Part of the <a href="/guides/social-subjects">S2 Social Subjects Curriculum Guide</a> · Outcomes <code>SOC 3-01a</code>, <code>3-05a</code>, <code>3-06a</code>, <code>3-16a</code>, <code>3-17a</code>, <code>3-18a</code>.</p>
+</footer>
+
+<script>
+const PAGE = {"key": "modern-usa-jfk", "name": "S2 Modern USA (JFK) Lab", "topic": "Modern USA: JFK, Civil Rights and Modern America", "emoji": "🇺🇸"};
+
+/* ---------- Warm-up Intro Fill-the-Gaps (Sections 01–05; index 0 = right, index 3 = silly) ---------- */
+const INTRO_PARAS = [
+  "In [[1960|1945|1972|the Stone Age]], John F. Kennedy became the youngest elected US President at age 43, promising a bold [[New Frontier|Old Attic|Dark Age|Pizza Frontier]] including landing on the Moon. In October 1962, US spy planes spotted Soviet nuclear missiles on [[Cuba|Greenland|Tasmania|the Moon]], just 90 miles from Florida. Rather than launching an air strike that risked nuclear war, JFK ordered a naval [[quarantine|picnic|traffic jam|giant rubber duck wall]] and used secret diplomacy with Soviet leader [[Nikita Khrushchev|Winston Churchill|Julius Caesar|Darth Vader]] to resolve the 13-day crisis peacefully.",
+  "On [[22 November 1963|4 July 1776|11 November 1918|30 February 1999]], President Kennedy was assassinated while riding in an open-top car through Dealey Plaza in Dallas, Texas. Police arrested [[Lee Harvey Oswald|Abraham Lincoln|Neil Armstrong|Sherlock Holmes]], who was himself shot dead two days later on live TV. The official [[Warren Commission|Space Commission|Weather Office|Department of Silly Walks]] concluded Oswald acted alone, but historians still test [[primary|imaginary|melted|invisible]] and secondary sources for origin, reliability and [[bias|gravity|photosynthesis|telepathy]].",
+  "Across the American South, [[Jim Crow|Robin Hood|Magna Carta|Captain Hook]] laws enforced strict racial [[segregation|evaporation|hibernation|juggling]] in schools, buses and cafes. Campaigners such as [[Rosa Parks|Florence Nightingale|Queen Victoria|Paddington Bear]] and Dr Martin Luther King Jr. led peaceful boycotts, sit-ins and marches to demand equal rights. JFK proposed a landmark federal bill, and after his death President [[Lyndon B. Johnson|George Washington|Richard Nixon|Gandalf the Grey]] signed the [[Civil Rights Act|Free Ice Cream Act|Tea Tax Act|Pirate Code]] of 1964.",
+  "The US [[Constitution|Cookbook|Dictionary|Bus Timetable]] splits federal power across [[three|nine|zero|forty-seven]] branches — Executive, Legislative and Judicial — using a system called [[checks and balances|snakes and ladders|hide and seek|rock, paper, scissors]] so no leader can gain absolute power. Authority is also shared between the [[Federal|Submarine|Intergalactic|Medieval]] government and 50 states, while the [[Bill of Rights|Menu of Snacks|Scroll of Spells|Shopping Receipt]] guarantees freedoms like free speech and trial by jury.",
+  "Even as the world's largest economy, the modern USA faces deep social and economic [[inequality|invisibility|gravity|magnetism]]. Unlike Scotland's free [[NHS|NASA|BBC|Hogwarts]], most Americans rely on private health [[insurance|horoscopes|magic potions|lottery tickets]] tied to their job. Americans also fiercely debate gun control under the [[Second Amendment|Tenth Commandment|Offside Rule|Highway Code]] and why some social groups have lower voter [[turnout|moonwalking|yodelling|sleepwalking]] in elections."
+];
+
+/* ---------- Section-Embedded "I can…" Checks (Sections 01–05) ---------- */
+const SEC_ICANS = [
+  [
+    { id: 'ic0a', goal: 'SOC 3-06a · Turning point motives', q: 'Why did JFK choose a naval quarantine around Cuba instead of immediately bombing the Soviet missile sites?', right: 'To avoid triggering an immediate nuclear war while giving the USSR time to back down', plausible: ['Because the US Air Force had no planes in Florida', 'Because Cuba was already part of NATO'], silly: 'Because JFK forgot where he parked the US fighter jets', why: 'A naval quarantine showed firm resolve without firing the first shot, buying crucial days for diplomacy.' },
+    { id: 'ic0b', goal: 'SOC 3-06a · Consequences then and since', q: 'What was one direct long-term consequence of the 1962 Cuban Missile Crisis?', right: 'The Washington–Moscow "Hotline" was installed and the 1963 Nuclear Test Ban Treaty was signed', plausible: ['The Soviet Union collapsed the very next month', 'Cuba joined the United States as the 51st state'], silly: 'Both superpowers agreed to settle all future disputes by arm-wrestling', why: 'The close brush with nuclear catastrophe led directly to faster communication and the first nuclear arms controls.' }
+  ],
+  [
+    { id: 'ic1a', goal: 'SOC 3-01a · Primary vs secondary evidence', q: 'Why is the Zapruder film treated as a highly valuable primary source on the JFK assassination?', right: 'It was filmed live at Dealey Plaza as the shooting happened, recording exact timing and movement', plausible: ['It was written 30 years later by a famous novelist', 'It includes a confession interview with Lee Harvey Oswald'], silly: 'It was filmed by a time-travelling pigeon with a GoPro', why: 'A contemporaneous recording made on the spot gives direct primary evidence of timing, even though it cannot show the shooter.' },
+    { id: 'ic1b', goal: 'SOC 3-01a · Reliability & limitations', q: 'Why do historians treat eyewitness statements from Dealey Plaza with caution?', right: 'Shock, loud echoes off tall buildings, and fading memory made witnesses disagree on where shots came from', plausible: ['Eyewitnesses are always secondary sources', 'Nobody was standing in Dealey Plaza when the motorcade passed'], silly: 'Because everyone in Dallas was wearing noise-cancelling earmuffs', why: 'Even honest eyewitnesses can misjudge echoes in a sudden crisis — historians cross-check multiple sources rather than relying on one.' }
+  ],
+  [
+    { id: 'ic2a', goal: 'SOC 3-05a · Factors behind social change', q: 'How did television help the US Civil Rights Movement achieve national change in the 1960s?', right: 'News broadcasts showed violent attacks on peaceful protesters, winning nationwide sympathy and pressure on politicians', plausible: ['Television made Jim Crow laws illegal automatically', 'Only civil rights leaders were allowed to appear on TV'], silly: 'Television hypnotised governors into dancing the twist', why: 'Graphic footage from Birmingham and Selma horrified viewers across the USA and forced federal action.' },
+    { id: 'ic2b', goal: 'SOC 3-05a · Impact on people’s lives', q: 'What did the Civil Rights Act (1964) and Voting Rights Act (1965) achieve?', right: 'Outlawed racial segregation in public places and banned discriminatory barriers like literacy tests for voting', plausible: ['Instantly removed all economic wealth gaps across the USA', 'Ended the Cold War between the USA and USSR'], silly: 'Made it compulsory for every American to own a yellow bus', why: 'These two landmark federal laws dismantled legal segregation and restored voting rights across the South.' }
+  ],
+  [
+    { id: 'ic3a', goal: 'SOC 3-18a · Checks and balances', q: 'How can the US Congress check the power of the President?', right: 'By voting on laws and budgets, rejecting appointments, or overriding a presidential veto with a two-thirds vote', plausible: ['By shutting down the Supreme Court permanently', 'By asking the British Prime Minister to replace the President'], silly: 'By hiding the keys to the White House in a cupboard', why: 'Congress holds the "power of the purse" and law-making power, preventing a President from ruling alone.' },
+    { id: 'ic3b', goal: 'SOC 3-17a · Comparing rights (USA vs Scotland/UK)', q: 'What is a key difference between citizens’ rights in the USA and in Scotland/the UK?', right: 'US rights are set out in a single written Bill of Rights (including the 2nd Amendment on firearms), whereas UK rights come from Acts of Parliament and strict gun laws apply', plausible: ['Scottish citizens have no freedom of speech', 'US states are not allowed to pass any of their own laws'], silly: 'In Scotland every citizen has a constitutional right to pet a Highland cow', why: 'Comparing a codified constitution (USA) with an uncodified parliamentary system (UK/Scotland) explains why gun laws and legal challenges differ so sharply.' }
+  ],
+  [
+    { id: 'ic4a', goal: 'SOC 3-16a · Explaining inequality', q: 'Why do millions of lower-income Americans struggle with healthcare costs compared to people in Scotland?', right: 'Because the USA has no universal free NHS — care mostly depends on private insurance, leaving gaps and high medical bills', plausible: ['Because the USA has no hospitals outside New York', 'Because doctors are banned from treating anyone under 65'], silly: 'Because US hospitals only accept payment in solid gold doubloons', why: 'While Medicaid and Medicare help some groups, uninsured or underinsured Americans can face huge medical debt.' },
+    { id: 'ic4b', goal: 'SOC 3-16a · Addressing inequality', q: 'Which pair shows two contrasting views on how to tackle inequality in modern America?', right: 'Expanding government programmes (higher minimum wage, public healthcare) vs cutting taxes and regulations to boost private jobs and individual responsibility', plausible: ['Banning all elections vs moving the capital to Alaska', 'Ending all trade with Europe vs closing all universities'], silly: 'Paying everyone in Monopoly money vs letting squirrels run the Treasury', why: 'Modern Studies evaluates competing political perspectives — state intervention vs free-market individualism.' }
+  ]
+];
+
+/* ---------- Unlock Celebration Messages (Sections 02–08) ---------- */
+const UNLOCK_MSGS = {
+  1: { title: 'Section 02 Unlocked — JFK Source Mystery!', body: 'Brilliant diplomacy on Cuba! Now step into Dealey Plaza as a historian and test the evidence.' },
+  2: { title: 'Section 03 Unlocked — The Civil Rights Movement!', body: 'Sharp source evaluation! Next, discover how ordinary citizens transformed American law.' },
+  3: { title: 'Section 04 Unlocked — How US Government Works!', body: 'Awesome progress! Now explore checks and balances and compare US and Scottish rights.' },
+  4: { title: 'Section 05 Unlocked — Modern America Today!', body: 'Constitutional pro! One last teaching level on wealth, healthcare, guns and voting in modern USA.' },
+  5: { title: 'Section 06 Unlocked — Final Fill-the-Gaps Test!', body: 'All 5 Modern USA levels complete! Put your knowledge to the test across all 25 gaps.' },
+  6: { title: 'Section 07 Unlocked — Flashcards Deck!', body: 'Test checked! Drill the 28 key terms and events with the 3-button flashcard deck.' },
+  7: { title: 'Section 08 Unlocked — Final "I can…" Challenge!', body: 'Almost at the summit! Prove all 8 S2 Social Subjects benchmarks to complete the Lab.' }
+};
+
+/* ---------- Final Fill-the-Gaps Test (25 blanks across 5 paragraphs; index 0 = right, index 3 = silly) ---------- */
+const PAGE_PARAS = [
+  { t: "1. JFK & the Cuban Missile Crisis", b: "John F. Kennedy won the [[1960|1952|1968|1066]] election and promised a bold 'New Frontier', including landing an American on the [[Moon|Sun|Mars|bottom of Loch Ness]]. In October [[1962|1955|1975|2099]], US spy planes photographed Soviet nuclear missile sites on [[Cuba|Canada|Iceland|Atlantis]]. JFK chose a naval [[quarantine|birthday party|invasion|pillow fort]] and secret talks, avoiding nuclear war and creating the Washington–Moscow Hotline." },
+  { t: "2. The JFK Assassination & Historical Evidence", b: "JFK was shot in Dealey Plaza, [[Dallas|Boston|Chicago|Inverness]], on 22 November 1963. The prime suspect, [[Lee Harvey Oswald|Martin Luther King Jr.|Nikita Khrushchev|Sherlock Holmes]], was killed by Jack Ruby before he could stand trial. The official [[Warren Commission|Olympic Committee|Supreme Bakery|Royal Society]] ruled Oswald was a lone gunman. Abraham Zapruder's home movie is a valuable [[primary|secondary|fictional|invisible]] source, while historians check eyewitness accounts carefully for echoes and [[bias|gravity|photosynthesis|telepathy]]." },
+  { t: "3. The Civil Rights Movement", b: "In the American South, [[Jim Crow|Magna Carta|Robin Hood|Captain Sparrow]] laws forced Black and white citizens into separate schools, buses and waiting rooms — a system called [[segregation|condensation|migration|hibernation]]. After [[Rosa Parks|Queen Elizabeth|Marie Curie|Cinderella]] refused to give up her bus seat in 1955, the Montgomery Bus Boycott launched Dr [[Martin Luther King Jr.|Abraham Lincoln|Neil Armstrong|Willy Wonka]] to national leadership. Federal action led to the [[Civil Rights Act|Free Chocolate Act|Stamp Act|Pirate Charter]] of 1964 and Voting Rights Act of 1965." },
+  { t: "4. US Government & Bill of Rights", b: "The US Constitution divides federal power into [[three|two|twelve|seventy]] branches: the [[Executive|Decorating|Gardening|Catering]] (President), the Legislative (Congress) and the Judicial (Supreme Court). This system of [[checks and balances|noughts and crosses|snakes and ladders|hide and seek]] stops any single branch from dominating. Power is also split between the federal government and 50 [[states|planets|castles|submarines]], while the [[Bill of Rights|Menu of Desserts|Book of Spells|Train Timetable]] protects key freedoms such as free speech." },
+  { t: "5. Modern America Today", b: "Despite being the world's richest country, the USA has wide social and economic [[inequality|invisibility|buoyancy|telekinesis]]. Unlike Scotland's free [[NHS|NASA|NATO|Hogwarts]], most Americans rely on private health [[insurance|tarot cards|wishing wells|confetti]] or programmes like Medicaid and Medicare. Gun-control debates focus on the [[Second Amendment|First Rule of Fight Club|Offside Law|Highway Code]], while campaigners also work to boost voter [[turnout|moonwalking|juggling|tap-dancing]] among young and lower-income citizens." }
+];
+
+/* ---------- Flashcards (28 cards) ---------- */
+const FLASHCARDS = [
+  { t: "JFK & Cuba", q: "In what year was John F. Kennedy elected US President, and what made his victory historic?", a: "1960 — at 43 he was the youngest man ever elected President (and the first Catholic President)." },
+  { t: "JFK & Cuba", q: "What was JFK's 'New Frontier' programme?", a: "His domestic and space vision: tackling poverty, supporting civil rights, creating the Peace Corps, and landing on the Moon before 1970." },
+  { t: "JFK & Cuba", q: "What triggered the Cuban Missile Crisis in October 1962?", a: "US U-2 spy planes photographed Soviet medium-range nuclear missile launch sites being built in Cuba, just 90 miles from Florida." },
+  { t: "JFK & Cuba", q: "Why did JFK call his naval blockade a 'quarantine'?", a: "Under international law a 'blockade' is an act of war; calling it a quarantine bought time for diplomacy without firing first." },
+  { t: "JFK & Cuba", q: "How did the 13-day Cuban Missile Crisis end?", a: "Khrushchev removed Soviet missiles from Cuba; JFK promised publicly not to invade Cuba and secretly agreed to remove US missiles from Turkey." },
+  { t: "JFK & Cuba", q: "Name two lasting consequences of the Cuban Missile Crisis.", a: "1) The direct Washington–Moscow 'Hotline' for crisis talks; 2) the 1963 Partial Nuclear Test Ban Treaty." },
+  { t: "JFK Mystery", q: "Where and when was President John F. Kennedy assassinated?", a: "Dealey Plaza, Dallas, Texas, on 22 November 1963." },
+  { t: "JFK Mystery", q: "Who was arrested for shooting JFK, and why did he never stand trial?", a: "Lee Harvey Oswald; two days later nightclub owner Jack Ruby shot him dead in police custody on live TV." },
+  { t: "JFK Mystery", q: "What did the 1964 Warren Commission conclude?", a: "That Lee Harvey Oswald acted alone, firing three shots from the 6th floor of the Texas School Book Depository." },
+  { t: "JFK Mystery", q: "What is the Zapruder film, and what kind of source is it?", a: "An 8 mm home movie shot live in Dealey Plaza by Abraham Zapruder — a primary source recording exact timing and movement." },
+  { t: "JFK Mystery", q: "Why did some witnesses point to the 'Grassy Knoll'?", a: "Tall buildings around Dealey Plaza echoed gunfire, causing confusion over direction — sparking decades of conspiracy theories." },
+  { t: "JFK Mystery", q: "What is the difference between a primary and a secondary source?", a: "A primary source comes from the time of the event (e.g. Zapruder film, witness interview); a secondary source is created afterwards using primary evidence (e.g. textbook, later documentary)." },
+  { t: "Civil Rights", q: "What were 'Jim Crow' laws?", a: "State and local laws in the Southern USA enforcing racial segregation and denying Black Americans equal voting and civil rights." },
+  { t: "Civil Rights", q: "What sparked the 1955–56 Montgomery Bus Boycott?", a: "Rosa Parks refused to give up her bus seat to a white passenger; Black residents boycotted buses for 381 days until the Supreme Court ruled bus segregation unconstitutional." },
+  { t: "Civil Rights", q: "Who were the Little Rock Nine (1957)?", a: "Nine Black teenagers who integrated Central High School in Arkansas after federal troops were sent to protect them." },
+  { t: "Civil Rights", q: "What happened at the March on Washington in August 1963?", a: "Over 250,000 people marched for jobs and freedom; Dr Martin Luther King Jr. gave his 'I Have a Dream' speech." },
+  { t: "Civil Rights", q: "What did the Civil Rights Act of 1964 do?", a: "Proposed by JFK and signed by Lyndon B. Johnson, it outlawed racial segregation in public places and banned employment discrimination." },
+  { t: "Civil Rights", q: "What did the Voting Rights Act of 1965 achieve?", a: "Outlawed discriminatory voting barriers like literacy tests, enabling millions of Black Americans in the South to register and vote." },
+  { t: "US Government", q: "What are the three branches of the US Federal Government?", a: "Executive (President), Legislative (Congress: Senate + House of Representatives), and Judicial (Supreme Court)." },
+  { t: "US Government", q: "What is meant by 'checks and balances'?", a: "Each branch of government has powers to limit the other two (e.g. Presidential veto, Congressional budget control, Supreme Court judicial review) so none becomes too powerful." },
+  { t: "US Government", q: "What is Federalism in the USA?", a: "Power is shared between the national Federal government in Washington D.C. and 50 State governments (which set many laws on schools, policing and transport)." },
+  { t: "US Government", q: "What is the US Bill of Rights?", a: "The first 10 Amendments to the US Constitution (1791), protecting fundamental rights such as free speech (1st), bearing arms (2nd) and fair jury trial (6th)." },
+  { t: "US Government", q: "Give one key difference between the US Congress and the Scottish Parliament.", a: "US laws require agreement between two chambers (Senate & House) plus the President; Holyrood is a single chamber handling devolved Scottish matters while Westminster handles UK-wide reserved matters." },
+  { t: "Modern USA", q: "How does US healthcare differ from Scotland's NHS?", a: "The NHS is funded by taxation and free at the point of use; the USA relies mostly on private insurance (plus Medicaid for low-income and Medicare for over-65s), leaving millions facing high bills." },
+  { t: "Modern USA", q: "What is 'the American Dream', and why do critics question it today?", a: "The ideal that anyone can succeed through hard work; critics point to a wide wealth gap, high college/medical costs and unequal starting points." },
+  { t: "Modern USA", q: "Why is gun control so fiercely debated in the USA?", a: "Supporters of gun rights cite the 2nd Amendment and self-defence; gun-control campaigners cite high gun-death rates and call for stricter background checks and bans on assault weapons." },
+  { t: "Modern USA", q: "What is the Electoral College?", a: "The system used to elect the US President: each state has electoral votes (538 total; 270 needed to win), meaning a candidate can win the presidency without winning the national popular vote." },
+  { t: "Modern USA", q: "Why do some groups have lower voter turnout in US elections?", a: "Barriers like voter registration rules, strict photo-ID laws, weekday voting, feeling politicians ignore them, or living in 'safe' states rather than swing states." }
+];
+
+/* ---------- Final "I can…" Benchmarks & MCQs (8 items) ---------- */
+const PAGE_CHECK = [
+  ["Explain JFK's motives and choices during the 1962 Cuban Missile Crisis and its consequences", "SOC 3-06a"],
+  ["Distinguish primary and secondary sources on the JFK assassination and assess reliability and bias", "SOC 3-01a"],
+  ["Explain multiple causes behind the US Civil Rights Movement and assess its impact on people's lives", "SOC 3-05a"],
+  ["Explain how the US Constitution splits power across three branches using checks and balances", "SOC 3-18a"],
+  ["Compare citizens' rights and responsibilities in the USA and Scotland/the UK", "SOC 3-17a"],
+  ["Explain why groups experience social and economic inequality in the modern USA", "SOC 3-16a"],
+  ["Suggest realistic ways inequality in the USA can be addressed from contrasting political viewpoints", "SOC 3-16a"],
+  ["Link 1960s American turning points (JFK & Civil Rights) to modern US politics and society", "SOC 3-06a / 3-18a"]
+];
+
+const ICAN_MCQS = [
+  { q: "Why is the Cuban Missile Crisis regarded as a major historical turning point?", right: "It brought the USA and USSR closest to nuclear war, leading to the Hotline and the 1963 Nuclear Test Ban Treaty", plausible: ["It ended all rivalry between the USA and USSR permanently", "It led to the building of the Panama Canal"], silly: "It led both superpowers to switch from missiles to giant water balloons", why: "The crisis reshaped Cold War diplomacy and launched the first nuclear arms-control agreements." },
+  { q: "A student reads a 2024 blog claiming five snipers shot JFK without citing any archival records. How should a historian judge it?", right: "A secondary source with weak reliability because it is written decades later and provides no verifiable primary evidence", plausible: ["A primary source because it is published online", "More reliable than the Zapruder film because it is newer"], silly: "100% proven fact because anything written in bold text on the internet is true", why: "Good historians check origin, date, purpose and supporting primary evidence before trusting a claim." },
+  { q: "Which combination of factors best explains how the Civil Rights Movement won federal laws in 1964–65?", right: "Grassroots non-violent protest, TV coverage of Southern violence, strong leadership (MLK) and federal presidential backing (JFK & LBJ)", plausible: ["Southern state governors voluntarily abolishing Jim Crow in 1955", "A single secret letter sent from the United Nations"], silly: "A nationwide banjo competition that everyone enjoyed so much they rewrote the law", why: "Major historical change rarely has a single cause — public protest, media scrutiny and political action combined." },
+  { q: "The US President vetoes a bill passed by Congress. How can Congress still turn it into law?", right: "By passing the bill again with a two-thirds majority in both the Senate and the House of Representatives", plausible: ["By asking the Supreme Court to fire the President", "By waiting 24 hours until the veto expires automatically"], silly: "By winning a best-of-three game of Monopoly against the White House", why: "A two-thirds supermajority override is a classic constitutional check on presidential power." },
+  { q: "Which statement accurately compares US and Scottish/UK governance?", right: "The USA has a written Constitution with a President and 50 states; the UK has an uncodified constitution with reserved powers at Westminster and devolved powers at Holyrood", plausible: ["Both the USA and Scotland elect a single President every 4 years", "Scotland has 50 separate state supreme courts"], silly: "The US Senate meets in Edinburgh Castle every Tuesday", why: "Understanding federal vs devolved systems helps explain why laws differ across regions in both countries." },
+  { q: "Why can an unexpected medical emergency cause severe financial hardship for an uninsured American family?", right: "Without universal free healthcare like the NHS, hospital treatment can cost tens of thousands of dollars out of pocket", plausible: ["Because private health insurance is illegal in the USA", "Because ambulances only operate in Washington D.C."], silly: "Because US doctors charge an extra fee if you sneeze twice", why: "Medical bills remain one of the leading causes of personal debt and inequality in the USA." },
+  { q: "How do the two main US political traditions typically differ on tackling poverty and inequality?", right: "Democrats generally favour stronger government programmes (healthcare, minimum wage, welfare), while Republicans generally favour lower taxes, deregulation and individual opportunity", plausible: ["Democrats want to abolish Congress while Republicans want to abolish elections", "Both parties agree the USA should abolish all private businesses"], silly: "One side wants to pay wages in biscuits while the other prefers marshmallows", why: "Weighing state intervention against free-market individualism sits at the heart of Modern Studies." },
+  { q: "How do the 1964–65 Civil Rights laws still connect to debates in Modern America today?", right: "Although legal segregation ended, Americans still debate voting access, economic wealth gaps and equal treatment under the law", plausible: ["Jim Crow bus segregation is still enforced by federal law", "Women and young people over 18 are still barred from voting"], silly: "Every American election is still decided by who owns the fastest horse", why: "Historical turning points solve legal barriers while leaving ongoing social and economic debates for later generations." }
+];
+
+/* ---------- Utilities ---------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+let CL = {};
+const themeHooks = [];
+const onTheme = fn => themeHooks.push(fn);
+const readCL = () => {
+  const s = getComputedStyle(document.documentElement);
+  ['bg', 'surface', 'surface-2', 'ink', 'ink-2', 'line', 'accent', 'accent-soft', 'blue', 'blue-soft', 'good', 'good-soft', 'bad', 'bad-soft', 'warn', 'warn-soft'].forEach(k => CL[k] = s.getPropertyValue('--' + k).trim());
+};
+const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+(() => {
+  const saved = store.get('theme', '');
+  if (saved) document.documentElement.dataset.theme = saved;
+  readCL();
+  $('#themeBtn').onclick = () => {
+    const next = isDark() ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    store.set('theme', next);
+    readCL();
+    themeHooks.forEach(fn => fn());
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readCL(); themeHooks.forEach(fn => fn()); });
+})();
+
+function segOpts(sel, labels, init, onChange) {
+  const el = $(sel); let cur = init;
+  el.innerHTML = labels.map((l, i) => `<button type="button" data-i="${i}" class="${i === cur ? 'on' : ''}">${l}</button>`).join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    cur = +b.dataset.i;
+    $$('button', el).forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    onChange(cur);
+  });
+  return { get: () => cur, set: i => { cur = i; $$('button', el).forEach(x => x.classList.toggle('on', +x.dataset.i === cur)); onChange(cur); } };
+}
+
+/* ---------- Progress store (Learn Lab compatible) ---------- */
+const PROG = (() => {
+  const KEYS = {
+    check: PAGE.key + '-check',
+    known: PAGE.key + '-known',
+    cloze: PAGE.key + '-cloze',
+    intro: PAGE.key + '-intro',
+    secican: PAGE.key + '-secican',
+    fcstate: PAGE.key + '-fcstate',
+    testdone: PAGE.key + '-testdone'
+  };
+  const MEM = {
+    check: store.get(KEYS.check, []),
+    known: store.get(KEYS.known, []),
+    cloze: store.get(KEYS.cloze, {}),
+    intro: store.get(KEYS.intro, {}),
+    secican: store.get(KEYS.secican, {}),
+    fcstate: store.get(KEYS.fcstate, {}),
+    testdone: store.get(KEYS.testdone, false)
+  };
+  return { KEYS, MEM, put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- Shared Popup Picker ---------- */
+const POP = (() => {
+  const pop = $('#pop');
+  let curBtn = null, curCb = null;
+  const close = () => { pop.style.display = 'none'; if (curBtn) curBtn.classList.remove('open'); curBtn = null; curCb = null; };
+  const open = (btn, opts, onPick) => {
+    if (curBtn === btn) { close(); return; }
+    close();
+    curBtn = btn; curCb = onPick;
+    btn.classList.add('open');
+    pop.innerHTML = opts.map((o, i) => `<button type="button" role="option" data-oi="${i}">${o}</button>`).join('');
+    pop.style.display = 'block';
+    const r = btn.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = Math.min(r.left + scrollX, scrollX + document.documentElement.clientWidth - pr.width - 12);
+    left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px';
+    pop.style.top = (r.bottom + scrollY + 6) + 'px';
+    const first = $('button', pop); if (first) first.focus();
+  };
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !curCb) return;
+    const cb = curCb, btn = curBtn, val = o.textContent;
+    close(); cb(val, btn);
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const b = curBtn; close(); if (b) b.focus(); }
+  });
+  document.addEventListener('click', e => { if (curBtn && !pop.contains(e.target) && !e.target.closest('.blank')) close(); });
+  addEventListener('resize', close);
+  return { open, close };
+})();
+
+function fireConfetti(banner) {
+  if (reduceMotion.matches) return;
+  let layer = $('.confetti-layer', banner);
+  if (!layer) { layer = document.createElement('div'); layer.className = 'confetti-layer'; banner.appendChild(layer); }
+  layer.innerHTML = '';
+  const cols = ['#ffd43b', '#ff6b6b', '#4dabf7', '#69db7c', '#da77f2', '#fff', '#ffa94d'];
+  for (let i = 0; i < 26; i++) {
+    const p = document.createElement('i'); p.className = 'conf-p';
+    const ang = (Math.PI * 2 * i / 26) + (Math.random() - .5) * .3;
+    const dist = 55 + Math.random() * 140;
+    p.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+    p.style.setProperty('--dy', (Math.sin(ang) * dist - 20).toFixed(1) + 'px');
+    p.style.setProperty('--rot', (Math.random() * 540 - 270).toFixed(0) + 'deg');
+    p.style.background = cols[i % cols.length];
+    p.style.animationDelay = (Math.random() * .16).toFixed(2) + 's';
+    layer.appendChild(p);
+  }
+}
+
+let toastTimer = null;
+function showLockToast(msg) {
+  const t = $('#lockToast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------- Progression & Section Unlocking Controller ---------- */
+const SEC_IDS = ['jfk', 'assassination', 'civilrights', 'usgov', 'modernusa', 'test', 'flashcards', 'checklist'];
+const introStatus = [null, null, null, null, null];
+const secIcanStatus = [null, null, null, null, null];
+const unlockedSet = new Set([0]);
+const celebratedSet = new Set();
+
+function sectionComplete(idx) {
+  if (idx >= 0 && idx <= 4) {
+    const iOk = introStatus[idx] && introStatus[idx].done === introStatus[idx].total;
+    const cOk = secIcanStatus[idx] && secIcanStatus[idx].done === secIcanStatus[idx].total;
+    return !!(iOk && cOk);
+  }
+  if (idx === 5) return !!PROG.MEM.testdone;
+  if (idx === 6) return Object.keys(PROG.MEM.fcstate || {}).length >= 5;
+  if (idx === 7) return (PROG.MEM.check || []).length >= PAGE_CHECK.length;
+  return false;
+}
+
+function updateProgression(animate = false) {
+  let highestUnlocked = 0;
+  for (let i = 0; i < 7; i++) {
+    if (sectionComplete(i)) highestUnlocked = i + 1;
+    else break;
+  }
+  for (let i = 0; i < SEC_IDS.length; i++) {
+    const sec = document.getElementById(SEC_IDS[i]);
+    const badge = document.getElementById('secBadge' + i);
+    const navLink = $(`#tocLinks a[data-sec="${i}"]`);
+    const isUnlocked = i <= highestUnlocked;
+    const isDone = sectionComplete(i);
+    const wasUnlocked = unlockedSet.has(i);
+    if (isUnlocked) unlockedSet.add(i);
+    sec.classList.toggle('locked', !isUnlocked);
+    if (badge) {
+      if (!isUnlocked) { badge.textContent = '🔒 Locked'; badge.className = 'sec-badge locked'; }
+      else if (isDone) { badge.textContent = '✓ Completed'; badge.className = 'sec-badge done'; }
+      else { badge.textContent = 'In progress'; badge.className = 'sec-badge'; }
+    }
+    if (navLink) {
+      const base = navLink.dataset.base || (navLink.dataset.base = navLink.textContent);
+      navLink.classList.toggle('nav-locked', !isUnlocked);
+      navLink.classList.toggle('nav-done', isDone);
+      navLink.textContent = !isUnlocked ? '🔒 ' + base : isDone ? '✓ ' + base : base;
+    }
+    if (animate && isUnlocked && !wasUnlocked && i > 0 && !celebratedSet.has(i)) {
+      celebratedSet.add(i);
+      const ub = document.getElementById('ub' + i), msg = UNLOCK_MSGS[i];
+      if (ub && msg) {
+        ub.innerHTML = `<span class="ub-lock">🔓</span><div class="ub-txt"><b>${msg.title}</b><span>${msg.body}</span></div>`;
+        ub.classList.remove('show'); void ub.offsetWidth; ub.classList.add('show');
+        fireConfetti(ub);
+      }
+      sec.classList.remove('just-unlocked'); void sec.offsetWidth; sec.classList.add('just-unlocked');
+    }
+  }
+  for (let i = 0; i <= 4; i++) {
+    const st = document.getElementById('strip' + i); if (!st) continue;
+    const ir = introStatus[i] || { done: 0, total: 0 }, cr = secIcanStatus[i] || { done: 0, total: 0 };
+    const ready = sectionComplete(i), nextNum = String(i + 2).padStart(2, '0');
+    st.classList.toggle('ready', ready);
+    st.innerHTML = `<div class="unlock-pills"><span class="u-pill${ir.done === ir.total ? ' ok' : ''}">${ir.done === ir.total ? '✓' : '📝'} Intro gaps: ${ir.done}/${ir.total}</span><span class="u-pill${cr.done === cr.total ? ' ok' : ''}">${cr.done === cr.total ? '✓' : '🎯'} Section "I can": ${cr.done}/${cr.total}</span></div>` + (ready ? `<div class="row"><span class="small" style="font-weight:700;color:var(--good)">🎉 Section ${nextNum} unlocked!</span><button type="button" class="btn primary" data-jump="${SEC_IDS[i + 1]}">Continue to Section ${nextNum} ↓</button></div>` : `<span class="small muted">Complete both to unlock Section ${nextNum} 🔓</span>`);
+  }
+  const st5 = document.getElementById('strip5');
+  if (st5) {
+    const done5 = sectionComplete(5);
+    st5.classList.toggle('ready', done5);
+    st5.innerHTML = `<div class="unlock-pills"><span class="u-pill${done5 ? ' ok' : ''}">${done5 ? '✓ Final test checked' : '✏️ Fill all 25 gaps & press Check answers'}</span></div>` + (done5 ? `<button type="button" class="btn primary" data-jump="flashcards">Continue to Flashcards ↓</button>` : `<span class="small muted">Unlocks Section 07: Flashcards 🔓</span>`);
+  }
+  const st6 = document.getElementById('strip6');
+  if (st6) {
+    const rated = Object.keys(PROG.MEM.fcstate || {}).length, done6 = rated >= 5;
+    st6.classList.toggle('ready', done6);
+    st6.innerHTML = `<div class="unlock-pills"><span class="u-pill${done6 ? ' ok' : ''}">${done6 ? '✓' : '🃏'} Flashcards rated: ${Math.min(rated, 5)}/5</span></div>` + (done6 ? `<button type="button" class="btn primary" data-jump="checklist">Continue to Final "I can…" Check ↓</button>` : `<span class="small muted">Rate ${5 - rated} more flashcard${5 - rated === 1 ? '' : 's'} to unlock Section 08 🔓</span>`);
+  }
+}
+
+document.addEventListener('click', e => {
+  const j = e.target.closest('[data-jump]'); if (!j) return;
+  const target = document.getElementById(j.dataset.jump); if (!target) return;
+  const navH = ($('nav.toc') && $('nav.toc').offsetHeight) || 64;
+  scrollTo({ top: target.getBoundingClientRect().top + scrollY - navH + 1, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+});
+
+/* ---------- Sticky Section Nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return; current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i]; strip.scrollTo({ left: Math.max(0, a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false; if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25; let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    if (!unlockedSet.has(i)) {
+      const prevIdx = Math.max(0, Math.min(...[0, 1, 2, 3, 4, 5, 6].filter(k => !sectionComplete(k))));
+      showLockToast(`🔒 Finish Section 0${prevIdx + 1} first to unlock Section 0${i + 1}!`);
+      scrollTo({ top: secs[prevIdx].getBoundingClientRect().top + scrollY - navH + 1, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      return;
+    }
+    setActive(i); lockUntil = performance.now() + 1500;
+    scrollTo({ top: secs[i].getBoundingClientRect().top + scrollY - navH + 1, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Build Intro Fill-the-Gaps (Sections 01–05) ---------- */
+(() => {
+  const saved = PROG.MEM.intro || {};
+  INTRO_PARAS.forEach((raw, secIdx) => {
+    const box = document.getElementById('intro' + secIdx);
+    const blanks = [];
+    const html = raw.replace(/\[\[(.+?)\]\]/g, (_, g) => {
+      const parts = g.split('|'), id = `s${secIdx}b${blanks.length}`, ans = parts[0], silly = parts[3];
+      const ok = saved[id] === ans;
+      blanks.push({ id, ans, silly, opts: shuffle(parts), solved: ok });
+      return `<button type="button" class="blank${ok ? ' right' : ' empty'}" data-bid="${id}" aria-haspopup="listbox">${ok ? ans + ' ✓' : 'choose ▾'}</button>`;
+    });
+    box.innerHTML = `<div class="intro-head"><span class="intro-kicker">📝 Warm-up · Fill the gaps</span><span class="intro-stat" data-istat></span></div><p class="intro-body">${html}</p><p class="intro-nudge" data-inudge></p>`;
+    const statEl = $('[data-istat]', box), nudgeEl = $('[data-inudge]', box);
+    const syncStat = animate => {
+      const done = blanks.filter(b => b.solved).length;
+      introStatus[secIdx] = { done, total: blanks.length };
+      statEl.textContent = done === blanks.length ? `✓ All ${done}/${blanks.length} solved!` : `${done} / ${blanks.length} solved`;
+      statEl.classList.toggle('done', done === blanks.length);
+      updateProgression(animate);
+    };
+    box.addEventListener('click', e => {
+      const btn = e.target.closest('.blank'); if (!btn) return;
+      e.stopPropagation();
+      const b = blanks.find(x => x.id === btn.dataset.bid); if (!b || b.solved) return;
+      POP.open(btn, b.opts, val => {
+        if (val === b.ans) {
+          b.solved = true; btn.className = 'blank right pop'; btn.innerHTML = `${b.ans} ✓`;
+          nudgeEl.className = 'intro-nudge fb good';
+          nudgeEl.textContent = blanks.every(x => x.solved) ? '✓ Spot on — warm-up complete!' : '✓ Correct!';
+          PROG.put('intro', Object.assign({}, PROG.MEM.intro || {}, { [b.id]: b.ans }));
+          syncStat(true);
+        } else if (val === b.silly) {
+          btn.className = 'blank wrong shake'; btn.innerHTML = `${val} ▾`;
+          setTimeout(() => btn.classList.remove('shake'), 320);
+          nudgeEl.className = 'intro-nudge fb fun';
+          nudgeEl.textContent = `😂 Haha, "${val}" would make a wild history lesson — pick the real answer!`;
+        } else {
+          btn.className = 'blank wrong shake'; btn.innerHTML = `${val} ▾`;
+          setTimeout(() => btn.classList.remove('shake'), 320);
+          nudgeEl.className = 'intro-nudge fb bad';
+          nudgeEl.textContent = '✗ Not quite — read the sentence carefully and try again!';
+        }
+      });
+    });
+    syncStat(false);
+  });
+})();
+
+/* ---------- Build Section-Embedded "I can…" Checks ---------- */
+(() => {
+  SEC_ICANS.forEach((items, secIdx) => {
+    const box = document.getElementById('secIcan' + secIdx);
+    const prepared = items.map(it => ({ ...it, opts: shuffle([it.right, ...it.plausible, it.silly]) }));
+    const render = (animate = false) => {
+      const saved = PROG.MEM.secican || {}; let done = 0;
+      box.innerHTML = prepared.map((it, qi) => {
+        const solved = !!saved[it.id]; if (solved) done++;
+        return `<div class="ican-item${solved ? ' solved' : ''}" data-qi="${qi}">
+          <span class="ic-goal">${solved ? '✓ ' : '🎯 '}${it.goal}</span>
+          <p class="ic-q"><b>${it.q}</b></p>
+          <div class="seg" role="group">${it.opts.map((o, oi) => `<button type="button" data-oi="${oi}" class="${solved && o === it.right ? 'good' : ''}">${o}</button>`).join('')}</div>
+          <div class="fb small${solved ? ' good' : ''}">${solved ? '✓ ' + it.why : ''}</div>
+        </div>`;
+      }).join('');
+      secIcanStatus[secIdx] = { done, total: prepared.length };
+      updateProgression(animate);
+    };
+    box.addEventListener('click', e => {
+      const b = e.target.closest('.seg button'); if (!b) return;
+      const row = b.closest('.ican-item'), it = prepared[+row.dataset.qi];
+      if ((PROG.MEM.secican || {})[it.id]) return;
+      const val = it.opts[+b.dataset.oi], fb = $('.fb', row);
+      $$('.seg button', row).forEach(x => x.classList.remove('good', 'bad', 'silly'));
+      if (val === it.right) {
+        PROG.put('secican', Object.assign({}, PROG.MEM.secican || {}, { [it.id]: 1 }));
+        render(true);
+      } else if (val === it.silly) {
+        b.classList.add('silly'); fb.className = 'fb small fun';
+        fb.textContent = '😂 Good laugh! Now pick the real Social Subjects answer.';
+      } else {
+        b.classList.add('bad'); fb.className = 'fb small bad';
+        fb.textContent = '✗ Close, but check the diagram and notes above and try again.';
+      }
+    });
+    render(false);
+  });
+})();
+
+/* ---------- Widget 1: Cuban Missile Crisis 13 Days Map ---------- */
+(() => {
+  const STAGES = [
+    { lbl: '1. U-2 Photos', date: '14–16 Oct 1962', title: 'Soviet Missiles Spotted in Cuba', detail: 'High-altitude US U-2 spy planes photographed Soviet nuclear missile launch sites under construction in Cuba — just 90 miles from Florida. From Cuba, missiles could reach Washington D.C. and New York in minutes.', motive: 'Soviet leader Khrushchev wanted to deter another US invasion of Cuba (after the failed 1961 Bay of Pigs) and match US nuclear missiles stationed in Turkey.', threat: 'HIGH — Secret crisis talks begin (ExComm)', showRing: true, showBlock: false, showDeal: false },
+    { lbl: '2. JFK’s 3 Options', date: '17–21 Oct 1962', title: 'Weighing Air Strike vs Blockade', detail: 'JFK’s generals urged an immediate air strike and invasion of Cuba. JFK worried that killing Soviet technicians would trigger Soviet retaliation in Berlin — and spark full nuclear war. He chose a naval blockade, carefully calling it a "quarantine".', motive: 'JFK wanted to show firm resolve before the US public while leaving Khrushchev a peaceful way out.', threat: 'SEVERE — Military on alert', showRing: true, showBlock: true, showDeal: false },
+    { lbl: '3. Naval Quarantine', date: '22–24 Oct 1962', title: 'TV Address & Ships Turn Back', detail: 'JFK addressed millions on live TV announcing the quarantine. US warships ringed Cuba to inspect incoming Soviet vessels. At the last moment on 24 October, Soviet ships carrying missiles stopped dead in the water and turned back.', motive: 'As Secretary of State Dean Rusk put it: "We were eyeball to eyeball, and the other fellow just blinked."', threat: 'CRITICAL — DEFCON 2 ordered', showRing: true, showBlock: true, showDeal: false },
+    { lbl: '4. Black Saturday', date: '27 Oct 1962', title: 'The Closest Moment to Nuclear War', detail: 'A US U-2 spy plane was shot down over Cuba, killing pilot Major Rudolf Anderson. Meanwhile a Soviet submarine commander nearly launched a nuclear torpedo, stopped only by officer Vasili Arkhipov refusing consent.', motive: 'Both leaders realised events could spiral out of control unless they struck a deal immediately.', threat: 'EXTREME — Minutes from WWIII', showRing: true, showBlock: true, showDeal: false },
+    { lbl: '5. The Deal & Hotline', date: '28 Oct 1962', title: 'Peaceful Resolution & Turning Point', detail: 'JFK publicly promised never to invade Cuba and secretly agreed (via brother Robert Kennedy) to remove US Jupiter missiles from Turkey. Khrushchev dismantled the Cuban sites. Months later, both nations installed the direct "Hotline" and signed the 1963 Nuclear Test Ban Treaty.', motive: 'Diplomacy saved millions of lives and changed Cold War crisis management forever.', threat: 'RESOLVED — Diplomacy succeeds', showRing: false, showBlock: false, showDeal: true }
+  ];
+  let cur = 0;
+  const svg = $('#cmcSvg'), info = $('#cmcInfo');
+  const draw = () => {
+    const s = STAGES[cur], dk = isDark();
+    const sea = dk ? '#12243b' : '#dbeeff', land = dk ? '#2a3d34' : '#dce8cf', cuba = dk ? '#52292d' : '#f7d6d0';
+    const coast = dk ? '#5c7c6d' : '#7b9c6e', ink = CL.ink || '#151d2a', mut = CL['ink-2'] || '#525f73';
+    const red = dk ? '#ff8787' : '#c92a2a', blue = dk ? '#7ea6ff' : '#1e40af', green = dk ? '#63d494' : '#1f7a4c';
+    let h = `<rect width="480" height="300" fill="${sea}"/>`;
+    h += `<text x="16" y="24" font-size="11" font-weight="800" letter-spacing="1" fill="${mut}">OCTOBER 1962 · CARIBBEAN &amp; USA</text>`;
+    /* Missile range arcs */
+    if (s.showRing) {
+      h += `<circle cx="242" cy="212" r="145" fill="${red}" fill-opacity=".08" stroke="${red}" stroke-width="1.6" stroke-dasharray="5 5"/>`;
+      h += `<circle cx="242" cy="212" r="220" fill="${red}" fill-opacity=".04" stroke="${red}" stroke-width="1.2" stroke-dasharray="4 6"/>`;
+      h += `<rect x="358" y="66" width="110" height="34" rx="7" fill="${CL.surface || '#fff'}" stroke="${red}" stroke-opacity=".45"/>`;
+      h += `<text x="413" y="80" text-anchor="middle" font-size="10" font-weight="800" fill="${red}">Missile range</text>`;
+      h += `<text x="413" y="93" text-anchor="middle" font-size="9.5" fill="${red}">(reaches D.C.)</text>`;
+    }
+    /* US Mainland & Florida */
+    h += `<path d="M0,0 L480,0 L480,44 L365,58 L302,86 L278,128 L266,162 L248,166 L236,136 L220,104 L168,108 L112,126 L56,144 L0,152 Z" fill="${land}" stroke="${coast}" stroke-width="1.6"/>`;
+    h += `<text x="95" y="64" font-size="13" font-weight="800" letter-spacing="1.2" fill="${ink}">UNITED STATES</text>`;
+    /* Washington D.C. marker */
+    h += `<circle cx="348" cy="36" r="5" fill="${blue}" stroke="#fff" stroke-width="1.5"/>`;
+    h += `<text x="358" y="40" font-size="10.5" font-weight="700" fill="${ink}">Washington D.C.</text>`;
+    /* Miami marker */
+    h += `<circle cx="256" cy="154" r="4.5" fill="${blue}" stroke="#fff" stroke-width="1.5"/>`;
+    h += `<text x="268" y="158" font-size="10.5" font-weight="700" fill="${ink}">Florida</text>`;
+    /* Cuba island */
+    h += `<path d="M188,214 Q236,192 296,204 L344,224 L334,236 Q280,224 234,226 L186,226 Z" fill="${cuba}" stroke="${red}" stroke-width="1.8"/>`;
+    h += `<text x="266" y="219" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing="1.2" fill="${ink}">CUBA</text>`;
+    /* 90 miles callout */
+    h += `<line x1="252" y1="164" x2="252" y2="196" stroke="${ink}" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+    h += `<rect x="148" y="170" width="96" height="20" rx="6" fill="${CL.surface || '#fff'}" stroke="${CL.line || '#ccc'}"/>`;
+    h += `<text x="196" y="184" text-anchor="middle" font-size="10" font-weight="700" fill="${ink}">Only 90 miles!</text>`;
+    /* Soviet missile pins */
+    if (s.showRing) {
+      [[222, 212], [248, 208], [292, 215]].forEach(([mx, my]) => {
+        h += `<circle cx="${mx}" cy="${my}" r="5.5" fill="${red}" stroke="#fff" stroke-width="1.5"/>`;
+      });
+    }
+    /* Naval quarantine arc */
+    if (s.showBlock) {
+      h += `<path d="M142,246 Q266,154 394,242" fill="none" stroke="${blue}" stroke-width="3.2" stroke-dasharray="8 5"/>`;
+      h += `<rect x="308" y="162" width="142" height="22" rx="7" fill="${blue}"/>`;
+      h += `<text x="379" y="177" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">US Navy Quarantine</text>`;
+    }
+    /* Diplomatic deal badge */
+    if (s.showDeal) {
+      h += `<rect x="130" y="246" width="220" height="34" rx="10" fill="${green}"/>`;
+      h += `<text x="240" y="267" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">✓ Missiles Removed · Hotline Created</text>`;
+    } else {
+      h += `<rect x="16" y="262" width="448" height="26" rx="8" fill="${CL.surface || '#fff'}" stroke="${CL.line || '#ccc'}"/>`;
+      h += `<text x="240" y="279" text-anchor="middle" font-size="10.5" font-weight="700" fill="${red}">Status: ${s.threat}</text>`;
+    }
+    svg.innerHTML = h;
+    info.innerHTML = `<span class="pill-badge">${s.date}</span><h3>${s.title}</h3><p style="margin:.4em 0 .7em">${s.detail}</p><dl class="kv"><dt>Key motive</dt><dd>${s.motive}</dd><dt>Crisis level</dt><dd><b>${s.threat}</b></dd></dl>`;
+  };
+  segOpts('#cmcSeg', STAGES.map(s => s.lbl), 0, i => { cur = i; draw(); });
+  draw(); onTheme(draw);
+})();
+
+/* ---------- Widget 2: Dealey Plaza Diagram & 5-Source Reliability Lab ---------- */
+(() => {
+  const PLACES = [
+    { lbl: '1. Book Depository', x: 356, y: 74, title: 'Texas School Book Depository (6th Floor)', text: 'Where Lee Harvey Oswald worked. Police found a Carcano rifle and three spent shell casings by the corner 6th-floor window overlooking Elm Street. The Warren Commission concluded all shots came from here.' },
+    { lbl: '2. Elm Street', x: 244, y: 158, title: 'Elm Street Motorcade Route', text: 'JFK’s open-top Lincoln Continental turned left off Houston Street onto Elm Street, slowing to about 11 mph. Shots rang out at 12:30 pm, captured frame-by-frame on Abraham Zapruder’s home movie camera.' },
+    { lbl: '3. Grassy Knoll', x: 176, y: 112, title: 'The Grassy Knoll & Wooden Fence', text: 'A sloped lawn north of Elm Street. Several witnesses thought they heard a shot or saw smoke near the wooden fence — making the Grassy Knoll the centre of "second gunman" conspiracy theories.' },
+    { lbl: '4. Triple Underpass', x: 56, y: 206, title: 'Triple Underpass & Parkland Route', text: 'As soon as shots struck JFK and Governor Connally, Secret Service driver Bill Greer sped under the Triple Underpass toward Parkland Memorial Hospital, where JFK was pronounced dead at 1:00 pm.' }
+  ];
+  let curP = 0;
+  const svg = $('#dealeySvg'), info = $('#dpInfo');
+  const drawPlaza = () => {
+    const dk = isDark(), grass = dk ? '#1f3628' : '#d5ebd0', road = dk ? '#333b48' : '#cbd5e1', bldg = dk ? '#47362b' : '#d6b49c';
+    const ink = CL.ink || '#151d2a', mut = CL['ink-2'] || '#525f73', acc = CL.accent || '#1e40af', red = dk ? '#ff8787' : '#c92a2a';
+    let h = `<rect width="480" height="290" fill="${grass}"/>`;
+    h += `<text x="14" y="22" font-size="11" font-weight="800" letter-spacing="1" fill="${mut}">DEALEY PLAZA · DALLAS (22 NOV 1963)</text>`;
+    /* Roads: Houston St, Elm St, Main St */
+    h += `<path d="M356,280 L356,112 L52,226" fill="none" stroke="${road}" stroke-width="34" stroke-linejoin="round"/>`;
+    h += `<path d="M356,184 L52,254" fill="none" stroke="${road}" stroke-width="26"/>`;
+    /* Motorcade dotted path */
+    h += `<path d="M356,258 L356,112 L78,216" fill="none" stroke="${acc}" stroke-width="3" stroke-dasharray="7 5"/>`;
+    /* Buildings & Triple Underpass */
+    h += `<rect x="318" y="34" width="118" height="58" rx="6" fill="${bldg}" stroke="${ink}" stroke-opacity=".35"/>`;
+    h += `<text x="377" y="56" text-anchor="middle" font-size="9.5" font-weight="800" fill="${ink}">Book Depository</text>`;
+    h += `<rect x="112" y="64" width="132" height="62" rx="14" fill="${dk ? '#284a34' : '#b7dfb0'}" stroke="${ink}" stroke-opacity=".25"/>`;
+    h += `<text x="178" y="83" text-anchor="middle" font-size="10" font-weight="800" fill="${ink}">Grassy Knoll</text>`;
+    h += `<rect x="20" y="166" width="38" height="106" rx="4" fill="${dk ? '#4b5563' : '#94a3b8'}"/>`;
+    h += `<text x="39" y="158" text-anchor="middle" font-size="9" font-weight="700" fill="${ink}">Underpass</text>`;
+    h += `<text x="382" y="218" font-size="9.5" font-weight="700" fill="${mut}">Houston St</text>`;
+    h += `<text x="150" y="218" font-size="9.5" font-weight="700" fill="${mut}" transform="rotate(-20 150 218)">Elm St (motorcade)</text>`;
+    /* Sightlines */
+    h += `<line x1="356" y1="74" x2="244" y2="158" stroke="${red}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    h += `<line x1="176" y1="112" x2="244" y2="158" stroke="${CL.warn || '#d97706'}" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+    /* Pins */
+    PLACES.forEach((p, i) => {
+      const on = i === curP;
+      h += `<g class="svg-node" data-pi="${i}" tabindex="0" role="button" aria-label="${p.title}">
+        <circle cx="${p.x}" cy="${p.y}" r="${on ? 15 : 12}" fill="${on ? red : acc}" stroke="#fff" stroke-width="2.5"/>
+        <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">${i + 1}</text>
+      </g>`;
+    });
+    h += `<text x="240" y="280" text-anchor="middle" font-size="10" font-weight="600" fill="${mut}">Click any pin (1–4) to inspect each location</text>`;
+    svg.innerHTML = h;
+    const p = PLACES[curP];
+    info.innerHTML = `<span class="pill-badge">Location ${curP + 1} of 4</span><h3>${p.title}</h3><p style="margin:0">${p.text}</p>`;
+  };
+  const dpCtrl = segOpts('#dpSeg', PLACES.map(p => p.lbl), 0, i => { curP = i; drawPlaza(); });
+  svg.addEventListener('click', e => { const n = e.target.closest('.svg-node'); if (n) dpCtrl.set(+n.dataset.pi); });
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const n = e.target.closest('.svg-node'); if (n) { e.preventDefault(); dpCtrl.set(+n.dataset.pi); } } });
+  drawPlaza(); onTheme(drawPlaza);
+
+  const SOURCES = [
+    { lbl: 'Zapruder Film', type: 'Primary', origin: 'Abraham Zapruder, bystander in Dealey Plaza (22 Nov 1963)', use: 'Captures the exact 26-second sequence live on 8 mm film — vital for timing of the shots.', limit: 'Silent film (no audio of gunshots) and pointed at the car, so it does not show where the shooter stood.' },
+    { lbl: 'Warren Report (1964)', type: 'Primary / Official Inquiry', origin: 'US government commission led by Chief Justice Earl Warren (1964)', use: 'Interviewed 552 witnesses and collected ballistic, medical and FBI records in 26 volumes.', limit: 'Worked under political pressure to reassure the public quickly; later inquiries found agencies withheld some CIA files.' },
+    { lbl: 'Grassy Knoll Witnesses', type: 'Primary', origin: 'Spectators standing near Dealey Plaza (interviewed Nov 1963)', use: 'Immediate eyewitness impressions of sound, panic and reaction on the day.', limit: 'Echoes off tall buildings confused sound direction; terrified witnesses often contradict each other.' },
+    { lbl: 'House Committee (1979)', type: 'Secondary / Inquiry', origin: 'US House Select Committee on Assassinations (1976–1979)', use: 'Re-examined medical evidence and criticised flaws in the 1964 FBI/Warren investigation.', limit: 'Its acoustic claim of a 4th shot on a police Dictabelt was later disputed by National Academy of Sciences experts.' },
+    { lbl: 'Modern Conspiracy Blog', type: 'Secondary', origin: 'Anonymous website written 60 years later (2024)', use: 'Shows how strongly the JFK mystery still captures public imagination.', limit: 'Very low reliability: cherry-picks dramatic claims without citing checked primary archives or peer-reviewed history.' }
+  ];
+  const srcInfo = $('#srcInfo');
+  const showSrc = i => {
+    const s = SOURCES[i];
+    srcInfo.innerHTML = `<span class="pill-badge${s.type.startsWith('Primary') ? ' good' : ' warn'}">${s.type}</span><h3>${s.lbl}</h3><dl class="kv"><dt>Origin</dt><dd>${s.origin}</dd><dt>Why useful</dt><dd>${s.use}</dd><dt>Limitations</dt><dd>${s.limit}</dd></dl>`;
+  };
+  segOpts('#srcSeg', SOURCES.map(s => s.lbl), 0, showSrc);
+  showSrc(0);
+})();
+
+/* ---------- Widget 3: Civil Rights Movement Timeline ---------- */
+(() => {
+  const MS = [
+    { yr: '1955', short: 'Bus Boycott', title: 'Montgomery Bus Boycott (1955–56)', who: 'Rosa Parks & Dr Martin Luther King Jr.', what: 'Rosa Parks refused to give up her segregated bus seat in Alabama. Black residents boycotted city buses for 381 days, walking or carpooling instead.', impact: 'The US Supreme Court ruled bus segregation unconstitutional and made MLK the leading voice of non-violent protest.' },
+    { yr: '1957', short: 'Little Rock 9', title: 'The Little Rock Nine (1957)', who: 'Nine Black high-school students & Federal troops', what: 'Arkansas Governor Orval Faubus used state guards to block nine Black teenagers from entering Central High School despite the 1954 Brown v. Board ruling.', impact: 'President Eisenhower sent federal airborne troops to escort the students — proving federal law outranked Southern state resistance.' },
+    { yr: '1961', short: 'Freedom Riders', title: 'Freedom Riders (1961)', who: 'Black and white student volunteers (CORE & SNCC)', what: 'Integrated groups rode interstate buses into the Deep South to test desegregation laws. Mobs firebombed a bus in Alabama.', impact: 'TV footage shocked the country; JFK’s Attorney General Robert Kennedy ordered strict federal enforcement banning segregated interstate terminals.' },
+    { yr: '1963', short: 'March on D.C.', title: 'March on Washington (August 1963)', who: '250,000+ marchers & Dr Martin Luther King Jr.', what: 'Following violent police attacks on peaceful protesters in Birmingham, over a quarter of a million people marched peacefully to the Lincoln Memorial, where MLK delivered "I Have a Dream".', impact: 'Built unstoppable public support for the landmark Civil Rights Bill that JFK had just introduced to Congress in June 1963.' },
+    { yr: '1964', short: 'Civil Rights Act', title: 'The Civil Rights Act (July 1964)', who: 'Proposed by JFK · Signed by President Lyndon B. Johnson', what: 'After JFK’s assassination, LBJ honoured Kennedy’s bill and steered it past Southern filibusters in Congress.', impact: 'Outlawed racial segregation in schools, hotels, restaurants and public spaces, and banned workplace discrimination by race, religion or sex.' },
+    { yr: '1965', short: 'Voting Rights', title: 'The Voting Rights Act (August 1965)', who: 'Selma marchers, MLK & President Lyndon B. Johnson', what: 'After peaceful voting-rights marchers were beaten on "Bloody Sunday" in Selma, Alabama, LBJ pushed sweeping voting protection through Congress.', impact: 'Banned unfair literacy tests and barriers — Black voter registration in Southern states soared within months.' }
+  ];
+  let cur = 0;
+  const svg = $('#crSvg'), info = $('#crInfo');
+  const draw = () => {
+    const dk = isDark(), bg = CL['surface-2'] || (dk ? '#212c3f' : '#edf0f6'), line = CL.line || '#cbd5e1';
+    const acc = CL.accent || '#1e40af', good = CL.good || '#1f7a4c', ink = CL.ink || '#151d2a', mut = CL['ink-2'] || '#525f73';
+    const xs = [46, 124, 202, 280, 358, 434], y = 94;
+    let h = `<rect width="480" height="185" fill="${bg}"/>`;
+    h += `<text x="16" y="24" font-size="11" font-weight="800" letter-spacing="1" fill="${mut}">FROM JIM CROW TO FEDERAL LAW · 1955–1965</text>`;
+    h += `<line x1="${xs[0]}" y1="${y}" x2="${xs[5]}" y2="${y}" stroke="${line}" stroke-width="6" stroke-linecap="round"/>`;
+    h += `<line x1="${xs[0]}" y1="${y}" x2="${xs[cur]}" y2="${y}" stroke="${good}" stroke-width="6" stroke-linecap="round"/>`;
+    MS.forEach((m, i) => {
+      const x = xs[i], on = i === cur, past = i < cur;
+      h += `<g class="svg-node" data-ci="${i}" tabindex="0" role="button" aria-label="${m.title}">
+        <circle cx="${x}" cy="${y}" r="${on ? 15 : 11}" fill="${on ? acc : past ? good : (CL.surface || '#fff')}" stroke="${on ? '#fff' : past ? good : acc}" stroke-width="2.5"/>
+        <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${on || past ? '#fff' : acc}">${i + 1}</text>
+        <text x="${x}" y="${y - 24}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${on ? acc : ink}">${m.yr}</text>
+        <text x="${x}" y="${y + 32}" text-anchor="middle" font-size="9.5" font-weight="${on ? '800' : '600'}" fill="${on ? acc : mut}">${m.short}</text>
+      </g>`;
+    });
+    h += `<text x="240" y="168" text-anchor="middle" font-size="10" font-weight="600" fill="${mut}">Click any milestone (1–6) to trace how change happened</text>`;
+    svg.innerHTML = h;
+    const m = MS[cur];
+    info.innerHTML = `<span class="pill-badge good">${m.yr}</span><h3>${m.title}</h3><dl class="kv"><dt>Key people</dt><dd>${m.who}</dd><dt>What happened</dt><dd>${m.what}</dd><dt>Impact</dt><dd><b>${m.impact}</b></dd></dl>`;
+  };
+  const crCtrl = segOpts('#crSeg', MS.map(m => `${m.yr} ${m.short}`), 0, i => { cur = i; draw(); });
+  svg.addEventListener('click', e => { const n = e.target.closest('.svg-node'); if (n) crCtrl.set(+n.dataset.ci); });
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const n = e.target.closest('.svg-node'); if (n) { e.preventDefault(); crCtrl.set(+n.dataset.ci); } } });
+  draw(); onTheme(draw);
+})();
+
+/* ---------- Widget 4: US Checks & Balances Triangle ---------- */
+(() => {
+  const BR = [
+    { lbl: 'Executive (President)', role: 'Carries out laws, leads foreign policy & commands the armed forces (White House). Elected every 4 years via the Electoral College (maximum two terms).', checks: 'Can veto bills passed by Congress; nominates Supreme Court judges.', checkedBy: 'Congress can override a veto (2/3 vote), refuse funding, or impeach the President; the Supreme Court can strike down unconstitutional executive orders.', scot: 'In Scotland, the First Minister (and UK Prime Minister) sit inside Parliament rather than being elected separately.' },
+    { lbl: 'Legislative (Congress)', role: 'Makes federal laws, sets taxes and controls the budget (Capitol Building). Split into two houses: the Senate (100 senators — 2 per state) and the House of Representatives (435 members based on population).', checks: 'Approves or blocks the President’s budget, treaties and appointments; can impeach Presidents or judges.', checkedBy: 'The President can veto bills; the Supreme Court can declare laws unconstitutional.', scot: 'Holyrood has one chamber (129 MSPs) covering devolved issues like education and health; Westminster handles UK-wide reserved matters.' },
+    { lbl: 'Judicial (Supreme Court)', role: 'Nine Justices appointed for life who interpret the US Constitution and decide the country’s most important legal cases.', checks: 'Power of judicial review: can strike down laws from Congress or actions by the President that breach the Constitution (e.g. Brown v. Board ending school segregation).', checkedBy: 'Justices are nominated by the President and must be confirmed by the Senate.', scot: 'Scotland has its own distinct legal system (Scots Law), with the UK Supreme Court as the highest court of appeal for civil cases.' }
+  ];
+  let cur = 0;
+  const svg = $('#govSvg'), info = $('#govInfo');
+  const draw = () => {
+    const dk = isDark(), bg = CL['surface-2'] || (dk ? '#212c3f' : '#edf0f6'), surf = CL.surface || '#fff';
+    const acc = CL.accent || '#1e40af', red = dk ? '#f88e8e' : '#b91c1c', good = CL.good || '#1f7a4c';
+    const ink = CL.ink || '#151d2a', mut = CL['ink-2'] || '#525f73', line = CL.line || '#cbd5e1';
+    const boxes = [
+      { x: 155, y: 16, w: 170, h: 66, t: 'EXECUTIVE', sub: 'President · White House', col: acc },
+      { x: 18, y: 192, w: 176, h: 66, t: 'LEGISLATIVE', sub: 'Congress · Senate & House', col: red },
+      { x: 286, y: 192, w: 176, h: 66, t: 'JUDICIAL', sub: 'Supreme Court · 9 Justices', col: good }
+    ];
+    let h = `<rect width="480" height="280" fill="${bg}"/>`;
+    /* Connecting arrows */
+    h += `<line x1="184" y1="82" x2="112" y2="190" stroke="${cur === 0 || cur === 1 ? acc : line}" stroke-width="${cur === 0 || cur === 1 ? 3 : 2}" stroke-dasharray="5 4"/>`;
+    h += `<line x1="296" y1="82" x2="368" y2="190" stroke="${cur === 0 || cur === 2 ? good : line}" stroke-width="${cur === 0 || cur === 2 ? 3 : 2}" stroke-dasharray="5 4"/>`;
+    h += `<line x1="194" y1="226" x2="286" y2="226" stroke="${cur === 1 || cur === 2 ? red : line}" stroke-width="${cur === 1 || cur === 2 ? 3 : 2}" stroke-dasharray="5 4"/>`;
+    /* Centre Constitution badge */
+    h += `<rect x="174" y="122" width="132" height="44" rx="10" fill="${surf}" stroke="${line}" stroke-width="1.5"/>`;
+    h += `<text x="240" y="141" text-anchor="middle" font-size="10" font-weight="800" fill="${ink}">US CONSTITUTION</text>`;
+    h += `<text x="240" y="156" text-anchor="middle" font-size="9.5" font-weight="600" fill="${mut}">Checks &amp; Balances</text>`;
+    /* 3 Branch boxes */
+    boxes.forEach((b, i) => {
+      const on = i === cur;
+      h += `<g class="svg-node" data-bi="${i}" tabindex="0" role="button" aria-label="${b.t}">
+        <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12" fill="${on ? b.col : surf}" stroke="${b.col}" stroke-width="${on ? 3 : 2}"/>
+        <text x="${b.x + b.w / 2}" y="${b.y + 28}" text-anchor="middle" font-size="12" font-weight="800" fill="${on ? '#fff' : b.col}">${b.t}</text>
+        <text x="${b.x + b.w / 2}" y="${b.y + 47}" text-anchor="middle" font-size="10" font-weight="600" fill="${on ? '#fff' : mut}">${b.sub}</text>
+      </g>`;
+    });
+    svg.innerHTML = h;
+    const d = BR[cur];
+    info.innerHTML = `<h3>${d.lbl}</h3><dl class="kv"><dt>Main role</dt><dd>${d.role}</dd><dt>Checks others</dt><dd>${d.checks}</dd><dt>Checked by</dt><dd>${d.checkedBy}</dd><dt>Scotland / UK link</dt><dd>${d.scot}</dd></dl>`;
+  };
+  const govCtrl = segOpts('#govSeg', BR.map(b => b.lbl), 0, i => { cur = i; draw(); });
+  svg.addEventListener('click', e => { const n = e.target.closest('.svg-node'); if (n) govCtrl.set(+n.dataset.bi); });
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const n = e.target.closest('.svg-node'); if (n) { e.preventDefault(); govCtrl.set(+n.dataset.bi); } } });
+  draw(); onTheme(draw);
+})();
+
+/* ---------- Widget 5: Modern USA Inequality & Policy Explorer ---------- */
+(() => {
+  const ISSUES = [
+    { lbl: '🏥 Healthcare', title: 'Healthcare: Private Insurance vs Universal NHS', bars: [['USA (insured via job / govt)', 92, '#1e40af'], ['USA (uninsured ~26 million)', 8, '#c92a2a'], ['Scotland / UK (free NHS cover)', 100, '#1f7a4c']], note: 'Even insured Americans often pay high "deductibles" and co-pays.', why: 'No single universal health system; costs are the highest per person in the world, hitting lower-income families hardest.', debate: 'Expand public healthcare & lower drug prices (State action) vs keep private choice & competition to drive medical innovation (Individualism).' },
+    { lbl: '💰 Wealth Gap', title: 'Wealth & Income Inequality', bars: [['Top 10% share of US wealth', 67, '#c92a2a'], ['Middle 40% share of wealth', 30, '#1e40af'], ['Bottom 50% share of wealth', 3, '#d97706']], note: 'Federal Reserve distribution estimates (rounded).', why: 'High executive pay, costly university fees, unequal school funding and historic racial wealth gaps leave millions struggling to climb the ladder.', debate: 'Raise minimum wage & tax billionaires more to fund education/welfare vs cut taxes so businesses invest and create jobs.' },
+    { lbl: '⚖️ Gun Laws', title: 'Gun Ownership & the 2nd Amendment', bars: [['Civilian firearms per 100 (USA)', 100, '#c92a2a', '120 per 100'], ['Civilian firearms per 100 (UK)', 5, '#1f7a4c', '5 per 100'], ['US voters backing background checks', 85, '#1e40af', '~85%']], note: 'USA has more civilian firearms than people (~120 per 100 residents).', why: 'The 2nd Amendment protects gun ownership, and laws vary widely from state to state — leading to intense debate after mass shootings.', debate: 'Strict background checks, red-flag laws & assault-weapon bans vs protecting constitutional self-defence rights and enforcing existing laws.' },
+    { lbl: '🗳️ Voter Turnout', title: 'Elections & Unequal Voter Turnout', bars: [['US voters aged 65+ (2020/24 avg)', 75, '#1f7a4c'], ['US voters aged 18–29', 50, '#d97706'], ['Electoral College votes to win', 50, '#1e40af', '270 / 538']], note: 'Older and wealthier groups consistently vote at higher rates.', why: 'Voter registration steps, strict photo-ID rules in some states, Tuesday workday voting and feeling ignored in "safe" states reduce turnout.', debate: 'Automatic registration, mail-in ballots & Election Day holidays vs strict in-person ID rules to strengthen voter confidence.' }
+  ];
+  let cur = 0;
+  const svg = $('#ineqSvg'), info = $('#inInfo');
+  const draw = () => {
+    const d = ISSUES[cur], dk = isDark(), bg = CL['surface-2'] || (dk ? '#212c3f' : '#edf0f6');
+    const ink = CL.ink || '#151d2a', mut = CL['ink-2'] || '#525f73', track = dk ? '#2e3b52' : '#dce3ef';
+    let h = `<rect width="480" height="245" fill="${bg}"/>`;
+    h += `<text x="18" y="26" font-size="12" font-weight="800" fill="${ink}">${d.title}</text>`;
+    d.bars.forEach((b, i) => {
+      const y = 52 + i * 54, w = Math.max(12, Math.round(b[1] * 3.45));
+      const valTxt = b[3] || (b[1] + '%');
+      h += `<text x="18" y="${y}" font-size="11" font-weight="700" fill="${ink}">${b[0]}</text>`;
+      h += `<rect x="18" y="${y + 8}" width="345" height="20" rx="7" fill="${track}"/>`;
+      h += `<rect x="18" y="${y + 8}" width="${w}" height="20" rx="7" fill="${b[2]}"/>`;
+      h += `<text x="374" y="${y + 22}" font-size="11.5" font-weight="800" fill="${ink}">${valTxt}</text>`;
+    });
+    h += `<text x="18" y="230" font-size="10" font-weight="600" fill="${mut}">${d.note}</text>`;
+    svg.innerHTML = h;
+    info.innerHTML = `<h3>${d.title}</h3><dl class="kv"><dt>Why inequality occurs</dt><dd>${d.why}</dd><dt>Contrasting views</dt><dd>${d.debate}</dd></dl>`;
+  };
+  segOpts('#inSeg', ISSUES.map(i => i.lbl), 0, i => { cur = i; draw(); });
+  draw(); onTheme(draw);
+})();
+
+/* ---------- 6. Final Fill-the-Gaps Test ---------- */
+(() => {
+  const root = $('#testParas'); const blanks = []; let checked = false;
+  root.innerHTML = PAGE_PARAS.map((p, pi) => {
+    const html = p.b.replace(/\[\[(.+?)\]\]/g, (_, g) => {
+      const parts = g.split('|'), id = blanks.length;
+      blanks.push({ id, pi, ans: parts[0], silly: parts[3], opts: shuffle(parts), val: null });
+      return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`;
+    });
+    return `<div class="card cloze"><h3>${p.t} <span class="para-score" data-ps="${pi}"></span></h3><p style="margin:0">${html}</p></div>`;
+  }).join('');
+
+  const persist = () => { const m = {}; blanks.forEach(b => { if (b.val) m[b.id] = b.val; }); PROG.put('cloze', m); };
+  const restore = () => { const m = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = m[b.id] || null; }); };
+  const setBtn = (b, el) => { el.textContent = b.val || 'choose ▾'; el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); };
+  const progress = () => {
+    const n = blanks.filter(b => b.val).length;
+    $('#tBar').style.width = (n / blanks.length * 100) + '%';
+    $('#tProg').textContent = `${n} / ${blanks.length} filled`;
+  };
+  const updateScores = show => {
+    PAGE_PARAS.forEach((_, pi) => {
+      const el = $(`[data-ps="${pi}"]`, root), ps = blanks.filter(b => b.pi === pi);
+      if (!show) { el.textContent = ''; el.className = 'para-score'; return; }
+      const ok = ps.filter(b => b.val === b.ans).length;
+      el.textContent = `${ok}/${ps.length}`;
+      el.className = 'para-score ' + (ok === ps.length ? 'good' : 'mid');
+    });
+  };
+  const redraw = () => {
+    checked = false;
+    $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el));
+    updateScores(false); progress(); $('#tResult').style.display = 'none';
+  };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return;
+    e.stopPropagation();
+    const b = blanks[+el.dataset.id];
+    POP.open(el, b.opts, val => {
+      b.val = val; setBtn(b, el); persist(); progress();
+      if (checked) { const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); updateScores(true); }
+    });
+  });
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const filled = blanks.filter(b => b.val).length, ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding — you have really mastered Modern USA! 🇺🇸'
+      : pct >= 75 ? 'Great work! Check any red gaps and drill the flashcards next.'
+      : pct >= 50 ? 'Good effort! Use the flashcards below to lock in the key facts.'
+      : 'Keep going! Head into the flashcards below to drill the key terms, then retry.';
+    const R = $('#tResult'); R.style.display = '';
+    R.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${filled < blanks.length ? ` <span class="muted">${blanks.length - filled} gaps left empty — fill all 25 and press Check answers to unlock Flashcards!</span>` : ''}</p>`;
+    R.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (filled === blanks.length || reveal) { PROG.put('testdone', true); updateProgression(true); }
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redraw(); };
+  restore(); redraw();
+})();
+
+/* ---------- 7. 3-Button Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let fcState = Object.assign({}, PROG.MEM.fcstate || {});
+  (PROG.MEM.known || []).forEach(k => { if (!fcState[k]) fcState[k] = 'known'; });
+  let deck = [], i = 0;
+  const isKnown = k => fcState[k] === 'known';
+  const save = () => { PROG.put('known', Object.keys(fcState).filter(k => fcState[k] === 'known').map(Number)); PROG.put('fcstate', fcState); };
+  const build = shuf => {
+    const tp = $('#fcTopic').value, onlyNotKnown = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!onlyNotKnown || !isKnown(c.k)));
+    if (shuf) deck = shuffle(deck);
+    i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    const pill = $('#fcPill');
+    if (!deck.length) {
+      $('#fcQ').textContent = '🎉 You marked "I know this" on every card in this set!';
+      $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0';
+      pill.textContent = ''; pill.className = 'fc-pill';
+    } else {
+      const c = deck[i], st = fcState[c.k] || '';
+      setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0);
+      $('#fcTopicLbl').textContent = c.t; $('#fcPos').textContent = `${i + 1} / ${deck.length}`;
+      if (st === 'known') { pill.textContent = '✓ I know this'; pill.className = 'fc-pill st-known'; }
+      else if (st === 'some') { pill.textContent = '◐ Got some right'; pill.className = 'fc-pill st-some'; }
+      else if (st === 'wrong') { pill.textContent = '✗ Didn’t know'; pill.className = 'fc-pill st-wrong'; }
+      else { pill.textContent = ''; pill.className = 'fc-pill'; }
+    }
+    const vals = Object.values(fcState);
+    const nKnown = vals.filter(v => v === 'known').length, nSome = vals.filter(v => v === 'some').length, nWrong = vals.filter(v => v === 'wrong').length;
+    $('#fcBar').style.width = (nKnown / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `I know this: ${nKnown}/${FLASHCARDS.length} · Got some right: ${nSome} · Didn't know: ${nWrong}`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const rate = st => {
+    if (!deck.length) return;
+    fcState[deck[i].k] = st; save(); updateProgression(true);
+    if ($('#fcUnknown').checked && st === 'known') { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); }
+    else go(1);
+  };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcWrong').onclick = () => rate('wrong'); $('#fcSome').onclick = () => rate('some'); $('#fcYes').onclick = () => rate('known');
+  $('#fcShuffle').onclick = () => build(true); $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  build(false);
+})();
+
+/* ---------- 8. Final "I can…" Multiple-Choice Check ---------- */
+(() => {
+  const prepared = PAGE_CHECK.map((c, idx) => {
+    const m = ICAN_MCQS[idx];
+    return { idx, stmt: c[0], code: c[1], q: m.q, right: m.right, silly: m.silly, why: m.why, opts: shuffle([m.right, ...m.plausible, m.silly]) };
+  });
+  let won = false;
+  const draw = (animate = false) => {
+    const done = new Set(PROG.MEM.check || []);
+    $('#ckList').innerHTML = prepared.map(it => {
+      const ok = done.has(it.idx);
+      return `<div class="ican-item${ok ? ' solved' : ''}" data-idx="${it.idx}">
+        <span class="ic-goal">${ok ? '✓ Achieved · ' : '🎯 '}${it.stmt} <b>(${it.code})</b></span>
+        <p class="ic-q"><b>${it.idx + 1}. ${it.q}</b></p>
+        <div class="seg" role="group">${it.opts.map((o, oi) => `<button type="button" data-oi="${oi}" class="${ok && o === it.right ? 'good' : ''}">${o}</button>`).join('')}</div>
+        <div class="fb small${ok ? ' good' : ''}">${ok ? '✓ ' + it.why : ''}</div>
+      </div>`;
+    }).join('');
+    $('#ckBar').style.width = (done.size / prepared.length * 100) + '%';
+    $('#ckTxt').textContent = `${done.size} of ${prepared.length} "I can…" benchmarks achieved`;
+    const winEl = $('#labWin');
+    if (done.size === prepared.length) {
+      winEl.innerHTML = `<span class="ub-lock">🏆</span><div class="ub-txt"><b>Modern USA Lab Complete — ${prepared.length} / ${prepared.length} Achieved!</b><span>Outstanding work! You navigated the Cuban Missile Crisis, evaluated JFK assassination evidence, traced Civil Rights, and mastered US government and modern inequality.</span></div>`;
+      if (animate && !won) { won = true; winEl.classList.remove('show'); void winEl.offsetWidth; winEl.classList.add('show'); fireConfetti(winEl); }
+      else { won = true; winEl.classList.add('show'); }
+    } else { won = false; winEl.classList.remove('show'); }
+    updateProgression(animate);
+  };
+  $('#ckList').addEventListener('click', e => {
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.ican-item'), idx = +row.dataset.idx, it = prepared[idx];
+    const done = new Set(PROG.MEM.check || []); if (done.has(idx)) return;
+    const val = it.opts[+b.dataset.oi], fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.remove('good', 'bad', 'silly'));
+    if (val === it.right) { done.add(idx); PROG.put('check', [...done].sort((a, b) => a - b)); draw(true); }
+    else if (val === it.silly) { b.classList.add('silly'); fb.className = 'fb small fun'; fb.textContent = '😂 Good one! Now pick the real Social Subjects answer.'; }
+    else { b.classList.add('bad'); fb.className = 'fb small bad'; fb.textContent = '✗ Very close — watch the detail and try again!'; }
+  });
+  $('#ckReset').onclick = () => { PROG.put('check', []); draw(false); };
+  draw(false);
+})();
+
+updateProgression(false);
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>
