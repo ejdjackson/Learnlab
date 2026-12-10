@@ -123,23 +123,26 @@ SECTIONS = {
     'maths': '01 Maths',
     'science': '03 Science',
     'n5-maths': '04 National 5 Maths',
+    'social-subjects': '05 Social Subjects',
     'more': '',
 }
 FIXED_SLUGS = {
     'S2 Mathematics Curriculum Guide.html': 'maths',
     'S2 Science Curriculum Guide.html': 'science',
     'National 5 Mathematics Curriculum Guide.html': 'n5-maths',
+    'S2 Social Subjects Curriculum Guide.html': 'social-subjects',
     'S2 Curriculum Overview.pdf': 'overview.pdf',
 }
 SUBJECTS = [
     # (section, label, emoji, guide slug, guide_title)
     ('maths', 'Maths', '📐', 'maths', 'S2/S3 Maths curriculum guide'),
     ('science', 'Science', '🧪', 'science', 'S2/S3 Science curriculum guide'),
+    ('social-subjects', 'Social Subjects', '🌍', 'social-subjects', 'S2/S3 Social Subjects curriculum guide'),
     ('n5-maths', 'National 5 Maths', '🎓', 'n5-maths', 'National 5 Maths curriculum guide'),
 ]
 KEY_RE = re.compile(r'const PAGE\s*=\s*\{"key":\s*"([^"]+)"')
 GUIDE_LABS_RE = re.compile(r'var LABS=(\[.*?\]);')
-CODED_LAB = re.compile(r'^(?:MNU |MTH |SCN |N5-[A-Z]\d+[ ,]).+ Lab\.html$')
+CODED_LAB = re.compile(r'^(?:MNU |MTH |SCN |SOC |N5-[A-Z]\d+[ ,]).+ Lab\.html$')
 _key_cache = {}
 _index_cache = {}
 _guide_meta_cache = {}
@@ -400,6 +403,7 @@ LINK_REWRITES = [
     ('../01%20Maths/', '/maths/'),
     ('../03%20Science/', '/science/'),
     ('../04%20National%205%20Maths/', '/n5-maths/'),
+    ('../05%20Social%20Subjects/', '/social-subjects/'),
 ]
 
 
