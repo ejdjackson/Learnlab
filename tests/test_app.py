@@ -230,6 +230,15 @@ def test_pages_clean_urls_redirects_and_injection(client):
     assert 'modern-usa-jfk' in soclab_body
     assert 'SOC 3-06a' in soclab_body
 
+    # Modern USA (People & Immigration) Lab, built from the class jotter
+    pplab = client.get('/social-subjects/people-immigration-and-life-in-america')
+    assert pplab.status_code == 200
+    pplab_body = pplab.get_data(as_text=True)
+    assert 'window.__LL=' in pplab_body
+    assert 'modern-usa-people' in pplab_body
+    assert 'SOC 3-03a' in pplab_body
+    assert 'modern-usa-people' in socg_body
+
     # National 5 Maths Guide & first 5 Labs
     n5g = client.get('/guides/n5-maths')
     assert n5g.status_code == 200

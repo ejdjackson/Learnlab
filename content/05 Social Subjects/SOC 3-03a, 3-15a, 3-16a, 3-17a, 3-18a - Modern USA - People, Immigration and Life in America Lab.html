@@ -1,0 +1,1547 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modern USA: People, Immigration and Life in America Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#f5f6f9; --surface:#ffffff; --surface-2:#edf0f6; --ink:#151d2a; --ink-2:#525f73; --line:#d8dfe9;
+  --accent:#1e40af; --accent-soft:#e8eefc; --blue:#b91c1c; --blue-soft:#fdecec;
+  --good:#1f7a4c; --good-soft:#e3f5eb; --bad:#c92a2a; --bad-soft:#fdeaea;
+  --warn:#c26d0a; --warn-soft:#fef3dc; --gold:#d97706;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 6px 20px rgba(15,23,42,.08);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e131d; --surface:#171f2e; --surface-2:#212c3f; --ink:#edf2f9; --ink-2:#a4b2c7; --line:#303d52;
+    --accent:#7ea6ff; --accent-soft:#192848; --blue:#f88e8e; --blue-soft:#3a1d22;
+    --good:#63d494; --good-soft:#143123; --bad:#ff8787; --bad-soft:#3a1a1a;
+    --warn:#fbbf24; --warn-soft:#3a2910; --gold:#fbbf24;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.38);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e131d; --surface:#171f2e; --surface-2:#212c3f; --ink:#edf2f9; --ink-2:#a4b2c7; --line:#303d52;
+  --accent:#7ea6ff; --accent-soft:#192848; --blue:#f88e8e; --blue-soft:#3a1d22;
+  --good:#63d494; --good-soft:#143123; --bad:#ff8787; --bad-soft:#3a1a1a;
+  --warn:#fbbf24; --warn-soft:#3a2910; --gold:#fbbf24;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--nav-h,64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.48rem,3vw,2rem)}
+h3{font-size:1.14rem}
+p{margin:0 0 .9em}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 150% at 88% 0%,#c92a2a 0%,#7c1d2b 24%,#1e3a8a 58%,#0b1530 100%);color:#fff;padding:54px 0 62px;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero h1{font-size:clamp(2.1rem,6vw,3.9rem);margin:0 0 .18em;letter-spacing:-.03em}
+.hero .sub{font-size:1.06rem;opacity:.94;max-width:680px}
+.hero .kicker{text-transform:uppercase;letter-spacing:.13em;font-size:.78rem;font-weight:700;opacity:.88}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);border-radius:999px;padding:8px 14px;font-size:.92rem;backdrop-filter:blur(4px)}
+.chip b{font-size:1.03rem}
+.hero-art{position:absolute;right:-30px;bottom:-30px;width:390px;opacity:.22;pointer-events:none}
+@media (max-width:760px){.hero-art{opacity:.13;right:-130px}}
+.theme-btn{position:absolute;top:16px;right:16px;z-index:2;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+/* Nav */
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc .wrap::-webkit-scrollbar{display:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink-2);font-size:.88rem;padding:6px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:background .15s,color .15s,opacity .15s}
+nav.toc a:hover{background:var(--surface-2)}
+nav.toc a.active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+nav.toc a.nav-locked{opacity:.55}
+nav.toc a.nav-done{color:var(--good)}
+
+/* Sections & Progression Locking */
+section.topic{padding:44px 0 12px;position:relative;transition:opacity .35s ease}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-size:.8rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 9px}
+.sec-badge{margin-left:auto;font-size:.82rem;font-weight:700;border-radius:999px;padding:4px 11px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.sec-badge.done{background:var(--good-soft);color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--line))}
+.sec-badge.locked{background:var(--surface-2);color:var(--ink-2)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tag{font-size:.75rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 8px}
+.tag.ms{color:var(--blue);background:var(--blue-soft)}
+.lead{color:var(--ink-2);max-width:780px;font-size:1.04rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:16px 0}
+@media (max-width:520px){.card{padding:15px}}
+.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}
+.grid2>*{min-width:0}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.scene{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:block;width:100%;height:auto}
+svg text{font-family:inherit}
+.muted{color:var(--ink-2)}
+.small{font-size:.88rem}
+
+/* Buttons & Seg Controls */
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:.92rem;transition:background .15s,border-color .15s,transform .12s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+:root[data-theme="dark"] .btn.primary,:root[data-theme="dark"] .btn[aria-pressed="true"],:root[data-theme="dark"] .btn.on,:root[data-theme="dark"] .seg button.on:not(.good):not(.bad){color:#0b1530}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary,:root:not([data-theme="light"]) .btn[aria-pressed="true"],:root:not([data-theme="light"]) .btn.on,:root:not([data-theme="light"]) .seg button.on:not(.good):not(.bad){color:#0b1530}}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.seg{display:inline-flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,border-color .15s,box-shadow .15s}
+@media (hover:hover){.seg button:hover:not(.on):not(.good):not(.bad){background:var(--accent-soft);border-color:var(--accent)}}
+.seg button.on:not(.good):not(.bad){background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+
+.info{background:var(--surface-2);border-radius:12px;padding:14px 16px;border-left:4px solid var(--accent);overflow-x:auto}
+.info h3{margin-bottom:.3em}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:.95rem}
+.kv dt{font-weight:700;color:var(--ink-2)}
+.kv dd{margin:0}
+.callout{background:var(--accent-soft);border-radius:12px;padding:12px 16px;font-size:.95rem;margin-top:12px}
+.callout b{color:var(--accent)}
+.fb{min-height:1.4em;font-weight:600}
+.fb.good{color:var(--good)} .fb.bad{color:var(--bad)} .fb.fun{color:var(--warn)}
+label.tog{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;padding:5px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line)}
+
+/* Clickable SVG nodes */
+.svg-node{cursor:pointer;outline:none}
+.svg-node:focus-visible rect,.svg-node:focus-visible circle{stroke:var(--ink);stroke-width:3}
+.pill-badge{display:inline-block;font-size:.76rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.pill-badge.warn{background:var(--warn-soft);color:var(--warn)}
+.pill-badge.good{background:var(--good-soft);color:var(--good)}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:640px){.cmp-grid{grid-template-columns:1fr}}
+.cmp-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cmp-box h4{margin:0 0 6px;font-size:.96rem}
+
+/* Interactive Intro Fill-the-Gaps Card */
+.intro-cloze{background:var(--surface);border:2px solid color-mix(in srgb,var(--accent) 32%,var(--line));border-radius:var(--radius);padding:18px 20px;margin:0 0 16px;box-shadow:var(--shadow)}
+.intro-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.intro-kicker{font-size:.82rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.intro-stat{font-size:.82rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.intro-stat.done{background:var(--good-soft);color:var(--good)}
+.intro-body{font-size:1.05rem;line-height:2.25;margin:0}
+.intro-nudge{margin:.5em 0 0;min-height:1.4em;font-size:.92rem;font-weight:600}
+
+/* Quiz & Section "I can" Check Cards */
+.ican-item{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.ican-item+.ican-item{margin-top:10px}
+.ican-item .ic-q{margin:0;font-size:.98rem}
+.ican-item .ic-goal{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:8px;width:fit-content}
+.ican-item.solved{border-color:color-mix(in srgb,var(--good) 50%,var(--line));background:color-mix(in srgb,var(--good-soft) 45%,var(--surface))}
+.ican-item.solved .ic-goal{background:var(--good-soft);color:var(--good)}
+.ican-item .seg button.good{background:var(--good);border-color:var(--good);color:#fff}
+.ican-item .seg button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.ican-item .seg button.silly{background:var(--warn);border-color:var(--warn);color:#fff}
+
+/* Section Unlock Bar & Celebration */
+.unlock-strip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);border:1.5px dashed color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px;padding:12px 16px;margin-top:16px}
+.unlock-strip.ready{border-style:solid;border-color:var(--good);background:var(--good-soft)}
+.unlock-pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.u-pill{font-size:.84rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.u-pill.ok{background:var(--good);color:#fff;border-color:var(--good)}
+
+/* Locked Section Overlay */
+section.topic.locked .sec-content{filter:blur(5px);opacity:.32;pointer-events:none;user-select:none;max-height:240px;overflow:hidden}
+.lock-veil{display:none;margin-top:10px;background:var(--surface);border:2px dashed var(--line);border-radius:var(--radius);padding:26px 20px;text-align:center;box-shadow:var(--shadow)}
+section.topic.locked .lock-veil{display:block}
+.lock-ico{font-size:2.4rem;line-height:1;margin-bottom:8px;display:inline-block}
+.lock-veil h3{margin:0 0 6px}
+.lock-veil p{margin:0 0 14px;color:var(--ink-2);font-size:.96rem}
+
+/* Unlock Celebration Banner + Confetti */
+.unlock-banner{display:none;position:relative;overflow:hidden;margin:0 0 16px;padding:16px 20px;border-radius:var(--radius);background:linear-gradient(135deg,var(--good),color-mix(in srgb,var(--accent) 70%,#0f766e));color:#fff;box-shadow:0 10px 28px rgba(30,64,175,.25)}
+.unlock-banner.show{display:flex;align-items:center;gap:14px;flex-wrap:wrap;animation:unlockPop .55s cubic-bezier(.22,1.28,.36,1) both}
+.unlock-banner .ub-lock{font-size:2rem;flex:none;display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.22);animation:padlockBounce .65s ease both}
+.unlock-banner .ub-txt{flex:1 1 240px}
+.unlock-banner .ub-txt b{display:block;font-size:1.08rem}
+.unlock-banner .ub-txt span{font-size:.94rem;opacity:.95}
+.confetti-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf-p{position:absolute;top:50%;left:50%;width:9px;height:9px;border-radius:2px;opacity:0;animation:confBurst 1.15s cubic-bezier(.16,.84,.44,1) forwards}
+section.topic.just-unlocked .sec-content{animation:sectionReveal .65s ease-out both}
+
+@keyframes unlockPop{0%{opacity:0;transform:scale(.92) translateY(-10px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes padlockBounce{0%{transform:scale(.6) rotate(-18deg)}55%{transform:scale(1.22) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes sectionReveal{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes confBurst{0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.7)}}
+@keyframes shakeNo{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes popYes{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* Nav Locked Toast */
+#lockToast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-12px);z-index:180;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 24px);text-align:center}
+#lockToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Flashcards (3-button system) */
+.fc-wrap{perspective:1200px;max-width:640px;margin:0 auto}
+.fc{position:relative;height:255px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.fc .front{background:var(--surface)}
+.fc .back{background:var(--accent-soft);transform:rotateY(180deg)}
+.fc .face .q{font-size:1.22rem;font-weight:700}
+.fc .face .lbl{position:absolute;top:14px;left:18px;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+.fc .face .fc-pill{position:absolute;top:12px;right:16px;font-size:.74rem;font-weight:700;padding:3px 9px;border-radius:999px}
+.fc-pill.st-known{background:var(--good-soft);color:var(--good)}
+.fc-pill.st-some{background:var(--warn-soft);color:var(--warn)}
+.fc-pill.st-wrong{background:var(--bad-soft);color:var(--bad)}
+.fc .face .hint{position:absolute;bottom:12px;font-size:.78rem;color:var(--ink-2)}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.fc-rate{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.fc-btn-wrong{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));color:var(--bad);background:var(--bad-soft)}
+.fc-btn-some{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));color:var(--warn);background:var(--warn-soft)}
+.fc-btn-yes{border-color:color-mix(in srgb,var(--good) 45%,var(--line));color:var(--good);background:var(--good-soft)}
+.fc-btn-wrong:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fc-btn-some:hover{background:var(--warn);color:#fff;border-color:var(--warn)}
+.fc-btn-yes:hover{background:var(--good);color:#fff;border-color:var(--good)}
+.progress{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--good);transition:width .3s}
+
+/* Cloze Blanks & Popup */
+.cloze{font-size:1.06rem;line-height:2.25}
+.cloze h3{line-height:1.3;margin-top:.4em}
+.blank{display:inline-flex;align-items:center;gap:4px;min-width:94px;justify-content:center;padding:1px 10px;margin:0 2px;border:0;border-bottom:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px 6px 2px 2px;cursor:pointer;font-weight:650;line-height:1.6;vertical-align:baseline;color:var(--ink);transition:background .15s,border-color .15s}
+.blank.empty{color:var(--ink-2);font-weight:500}
+.blank.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.blank.right.pop{animation:popYes .28s ease}
+.blank.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.blank.shake{animation:shakeNo .28s ease}
+.blank .fix{text-decoration:none;display:inline-block;color:var(--good);margin-left:6px;font-weight:800}
+.blank.open{outline:3px solid var(--accent);outline-offset:1px}
+#pop{position:absolute;z-index:150;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:6px;display:none;min-width:190px;max-width:calc(100vw - 24px)}
+#pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.96rem;color:var(--ink)}
+#pop button:hover,#pop button:focus{background:var(--accent-soft);outline:none}
+.test-bar{position:sticky;bottom:12px;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:16px}
+.test-bar .progress{flex:1 1 160px}
+.para-score{font-size:.8rem;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:middle}
+.para-score.good{background:var(--good-soft);color:var(--good)}
+.para-score.mid{background:var(--accent-soft);color:var(--accent)}
+
+footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.cmc-defcon{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 12px;font-size:.85rem}
+.cmc-dlbl{font-weight:800;letter-spacing:.06em;color:var(--ink-2);margin-right:4px}
+.cmc-d{width:30px;height:26px;display:inline-grid;place-items:center;border-radius:6px;font-weight:800;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);opacity:.55;transition:all .3s}
+.cmc-d.on{opacity:1;color:#fff;transform:scale(1.15);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.cmc-d.was{opacity:.9;outline:2px dashed var(--warn);outline-offset:1px}
+.cmc-d.d5.on{background:#2563eb;border-color:#2563eb}.cmc-d.d4.on{background:#1f7a4c;border-color:#1f7a4c}.cmc-d.d3.on{background:#c99a06;border-color:#c99a06}.cmc-d.d2.on{background:#d9480f;border-color:#d9480f}.cmc-d.d1.on{background:#c92a2a;border-color:#c92a2a}
+.cmc-dnote{color:var(--ink-2);margin-left:8px;flex:1 1 220px}
+.cmc-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.cmc-tools .seg button{padding:6px 10px;font-size:.84rem}
+.cmc-fact{margin-top:10px;background:var(--accent-soft);border-radius:12px;padding:10px 14px;font-size:.93rem}
+.cmc-fact b{color:var(--accent);display:block}
+.cmc-decide{background:var(--surface);border:1.5px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:12px;padding:12px 14px;margin:.6em 0}
+.cmc-side button{padding:6px 10px;font-size:.84rem}
+.cmc-hs{cursor:pointer}
+#cmcSvg path[data-hs]{cursor:pointer}
+.dp-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.dp-range{display:flex;align-items:center;gap:8px;flex:1 1 220px;font-size:.88rem;font-weight:700;color:var(--ink-2)}
+.dp-range input{flex:1;accent-color:var(--accent)}
+.dp-out{font-size:.88rem;color:var(--ink-2);margin-top:6px;min-height:1.3em}
+.dp-says{margin:.2em 0 .6em}
+.dp-mapnote{font-size:.9rem;background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin:.8em 0}
+.dp-model{margin-top:10px;background:var(--surface);border:1.5px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;padding:10px 14px;font-size:.93rem}
+.dp-wit{margin-top:10px;font-size:.88rem}
+.dp-bar{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:8px;margin-top:4px}
+.dp-bar i{display:block;height:10px;border-radius:5px;background:var(--accent)}
+.dp-bar em{font-style:normal;font-weight:800}
+.dp-pin{cursor:pointer}
+/* Modern USA (People & Immigration) Lab additions */
+.ff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:6px 0 14px}
+.ff-tile{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;min-height:84px}
+.ff-tile .ff-q{font-weight:800;font-size:.95rem}
+.ff-tile .ff-a{font-size:.88rem;color:var(--ink-2)}
+.ff-tile.open{border-color:var(--accent);background:var(--accent-soft)}
+.ff-tile.open .ff-a{color:var(--ink);font-weight:700}
+.cmp-grid.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:720px){.cmp-grid.three{grid-template-columns:1fr}}
+.sorter{display:flex;flex-direction:column;gap:8px}
+.so-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+.so-score{font-size:.85rem;color:var(--ink-2);font-weight:700}
+.so-bin{padding:4px 10px;border-radius:999px;font-size:.85rem;color:#fff}
+.so-bin.b0,.so-btn.b0.on{background:#1f7a4c}
+.so-bin.b1,.so-btn.b1.on{background:#b45309}
+.so-card{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.so-card.ok{border-color:var(--good);background:var(--good-soft)}
+.so-card.no{border-color:var(--bad);animation:soShake .3s}
+@keyframes soShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.so-txt{font-size:.93rem;line-height:1.4}
+.so-why{display:block;margin-top:4px;font-size:.82rem;font-weight:700;color:var(--good)}
+.so-why.bad{color:var(--bad)}
+.so-btn{font:inherit;font-size:.82rem;font-weight:700;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;white-space:nowrap}
+.so-btn:disabled{cursor:default;opacity:.55}
+.so-btn.on{opacity:1;color:#fff;border-color:transparent}
+.so-btn:not(:disabled):hover{border-color:var(--accent)}
+.so-done{padding:10px 12px;border-radius:12px;background:var(--good-soft);font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media (max-width:560px){.so-card{grid-template-columns:1fr 1fr}.so-txt{grid-column:1/-1;grid-row:1}}
+@media (prefers-reduced-motion:reduce){.so-card.no{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" type="button">◐ Theme</button>
+  <div class="wrap">
+    <div class="kicker">S2 Social Subjects · Modern Studies · Third Level</div>
+    <h1>Modern USA: People, Immigration &amp; Life in America</h1>
+    <p class="sub">Built from the Modern USA topic you covered in class (November to December 2026): who Americans are, why people move to the USA, the immigration debate, rights and government, and everyday life in schools, homes, hospitals and the gun debate. Complete each section's warm-up gaps and "I can" check to unlock the next level.</p>
+    <div class="chips">
+      <span class="chip"><b>50</b> states, 1 country</span>
+      <span class="chip"><b>5</b> unlockable levels</span>
+      <span class="chip"><b id="chipParas"></b>-part final test</span>
+      <span class="chip"><b id="chipCards"></b> flashcards</span>
+      <span class="chip"><b>8</b> "I can" challenges</span>
+    </div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 360 320" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true">
+    <rect x="70" y="70" width="220" height="140" rx="6" fill="rgba(255,255,255,.08)"/>
+    <rect x="70" y="70" width="96" height="76" fill="rgba(255,255,255,.18)"/>
+    <line x1="166" y1="92" x2="290" y2="92"/><line x1="166" y1="116" x2="290" y2="116"/><line x1="166" y1="140" x2="290" y2="140"/>
+    <line x1="70" y1="164" x2="290" y2="164"/><line x1="70" y1="188" x2="290" y2="188"/>
+    <circle cx="94" cy="92" r="4" fill="#fff"/><circle cx="118" cy="92" r="4" fill="#fff"/><circle cx="142" cy="92" r="4" fill="#fff"/>
+    <circle cx="106" cy="112" r="4" fill="#fff"/><circle cx="130" cy="112" r="4" fill="#fff"/>
+    <circle cx="94" cy="130" r="4" fill="#fff"/><circle cx="118" cy="130" r="4" fill="#fff"/><circle cx="142" cy="130" r="4" fill="#fff"/>
+    <line x1="70" y1="70" x2="70" y2="280"/>
+    <path d="M150,262 c14,-22 46,-22 60,0" /><circle cx="180" cy="232" r="13"/>
+    <path d="M228,262 c14,-22 46,-22 60,0" /><circle cx="258" cy="232" r="13"/>
+  </svg>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#people" data-sec="0">1 · Americans</a>
+    <a href="#moving" data-sec="1">2 · Moving country</a>
+    <a href="#debate" data-sec="2">3 · Immigration debate</a>
+    <a href="#rights" data-sec="3">4 · Rights &amp; government</a>
+    <a href="#life" data-sec="4">5 · Life in the USA</a>
+    <a href="#test" data-sec="5">6 · Fill the gaps</a>
+    <a href="#flashcards" data-sec="6">7 · Flashcards</a>
+    <a href="#checklist" data-sec="7">8 · I can…</a>
+  </div>
+</nav>
+
+<div id="lockToast" role="status" aria-live="polite"></div>
+
+<main class="wrap">
+
+<!-- ==================== 1. FACT FILE & AMERICAN PEOPLE ==================== -->
+<section class="topic" id="people" data-sec="0">
+  <div class="sec-head"><span class="sec-num">01</span><h2>USA Fact File &amp; the American People</h2><span class="sec-badge" id="secBadge0">In progress</span></div>
+  <div class="tags"><span class="tag ms">SOC 3-15a</span><span class="tag ms">Modern Studies · World power: USA</span><span class="tag">Jotter 5 Nov · American People</span></div>
+
+  <div class="intro-cloze" id="intro0"></div>
+
+  <div class="sec-content">
+    <div class="card">
+      <h3>🗂️ USA Fact File</h3>
+      <p class="small muted">Your first lesson's fact file. Tap a card to check you remember the answer.</p>
+      <div class="ff-grid" id="ffGrid"></div>
+      <div class="callout"><b>Constitution:</b> a legal document that tells a country how its government is supposed to work. The US Constitution (1787) is the oldest written national constitution still in use. For example, its Second Amendment protects the right to own guns.</div>
+    </div>
+
+    <div class="card">
+      <h3>A Multicultural Country: Who Are Americans?</h3>
+      <p class="small muted"><b>Multicultural</b> means a society where many ethnicities and cultures live together. Pick a group (or tap a bar) to see the fact and the famous Americans from your jotter table.</p>
+      <div class="seg" id="pplSeg" role="group" aria-label="Ethnic groups in the USA" style="margin-bottom:12px"></div>
+      <div class="grid2">
+        <div><svg class="scene" id="pplSvg" viewBox="0 0 480 270" role="img" aria-label="Bar chart of the main ethnic groups in the USA as a percentage of the population"></svg></div>
+        <div class="info" id="pplInfo"></div>
+      </div>
+      <div class="callout"><b>Reading the chart (SOC 3-15a):</b> the US Census asks two separate questions, one about race and one about Hispanic or Latino origin. Hispanic Americans can be of any race, so the groups overlap and the percentages add up to more than 100%.</div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Section 01 "I can…" Check</h3>
+      <div id="secIcan0"></div>
+    </div>
+    <div class="unlock-strip" id="strip0"></div>
+  </div>
+</section>
+
+<!-- ==================== 2. MOVING COUNTRY ==================== -->
+<section class="topic locked" id="moving" data-sec="1">
+  <div class="unlock-banner" id="ub1" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Moving Country: Push, Pull &amp; the Border</h2><span class="sec-badge locked" id="secBadge1">🔒 Locked</span></div>
+  <div class="tags"><span class="tag">SOC 3-03a</span><span class="tag ms">SOC 3-15a</span><span class="tag">Jotter 10–12 Nov</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Section 02 is locked</h3><p>Finish the warm-up gaps and "I can" check in <b>Section 01</b> to unlock Moving Country!</p><button type="button" class="btn primary" data-jump="people">Go to Section 01 ↑</button></div>
+
+  <div class="sec-content">
+    <div class="intro-cloze" id="intro1"></div>
+
+    <div class="card">
+      <h3>Key words</h3>
+      <div class="cmp-grid three">
+        <div class="cmp-box"><h4>✈️ Immigration</h4><p class="small" style="margin:0">Moving <b>into</b> a new country to live. Many Irish people immigrated to Scotland over the years.</p></div>
+        <div class="cmp-box"><h4>🧳 Emigration</h4><p class="small" style="margin:0">Moving <b>out of</b> a country. A Scot who moves to Canada emigrates from Scotland.</p></div>
+        <div class="cmp-box"><h4>🔁 Migration</h4><p class="small" style="margin:0">Any move from one place to live in another. A move inside the same country (say Glasgow to Aberdeen) is <b>internal migration</b>.</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Push or Pull? Sorting Game</h3>
+      <p class="small muted">A <b>push factor</b> makes people want to leave their homeland. A <b>pull factor</b> attracts them to a new country. Sort each reason.</p>
+      <div class="sorter" id="ppSort"></div>
+    </div>
+
+    <div class="card">
+      <h3>Coming to the USA: the Legal Route and the Desert Route</h3>
+      <div class="grid2">
+        <div class="info">
+          <h3>🟩 The legal route</h3>
+          <dl class="kv">
+            <dt>Rule</dt><dd>Every country has immigration laws. To live and work in the USA for good you need a <b>green card</b> (permanent residence).</dd>
+            <dt>Why</dt><dd>It lets the US government keep track of everyone who lives and works in the country.</dd>
+            <dt>ICE</dt><dd>Immigration and Customs Enforcement: the government agency that enforces immigration laws, including arrests and deportations.</dd>
+            <dt>Illegal</dt><dd>Crossing the border without permission, or staying after a visa runs out, breaks these laws.</dd>
+          </dl>
+        </div>
+        <div class="info">
+          <h3>🌵 Crossing from Mexico</h3>
+          <dl class="kv">
+            <dt>Journey</dt><dd>Some migrants walk through the desert for <b>3 to 5 days</b> to avoid border checks.</dd>
+            <dt>Dangers</dt><dd>Immense heat, little water, rattlesnakes and illness. Hundreds die each year trying.</dd>
+            <dt>What it shows</dt><dd>People take these risks because they are desperate for a better life, which tells us how strong the push and pull factors are.</dd>
+          </dl>
+        </div>
+      </div>
+      <h3 style="margin-top:18px">📊 Border Patrol arrests at the US–Mexico border</h3>
+      <p class="small muted">Your jotter says about a million people a year. That was close for many years, but the numbers swing a lot. Pick a year.</p>
+      <div class="seg" id="bdSeg" role="group" aria-label="Border arrest years" style="margin-bottom:10px"></div>
+      <div class="grid2">
+        <div><svg class="scene" id="bdSvg" viewBox="0 0 480 230" role="img" aria-label="Bar chart of US Border Patrol arrests at the US-Mexico border in selected years"></svg></div>
+        <div class="info" id="bdInfo"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Section 02 "I can…" Check</h3>
+      <div id="secIcan1"></div>
+    </div>
+    <div class="unlock-strip" id="strip1"></div>
+  </div>
+</section>
+
+<!-- ==================== 3. IMMIGRATION DEBATE ==================== -->
+<section class="topic locked" id="debate" data-sec="2">
+  <div class="unlock-banner" id="ub2" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">03</span><h2>The Immigration Debate &amp; Trump's Policy</h2><span class="sec-badge locked" id="secBadge2">🔒 Locked</span></div>
+  <div class="tags"><span class="tag ms">SOC 3-15a</span><span class="tag ms">SOC 3-18a</span><span class="tag">Jotter 13 Nov &amp; 24 Nov</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Section 03 is locked</h3><p>Finish the warm-up gaps and "I can" check in <b>Section 02</b> to unlock the Immigration Debate!</p><button type="button" class="btn primary" data-jump="moving">Go to Section 02 ↑</button></div>
+
+  <div class="sec-content">
+    <div class="intro-cloze" id="intro2"></div>
+
+    <div class="card">
+      <h3>Trump and Immigration: a Timeline</h3>
+      <div class="seg" id="tpSeg" role="group" aria-label="Trump immigration timeline" style="margin-bottom:12px"></div>
+      <div class="info" id="tpInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3>For or Against Immigration?</h3>
+      <p class="small muted">These are the argument cards you stuck in your jotter. Sort each one. Remember: a good Modern Studies answer gives <b>both sides</b> before reaching a view.</p>
+      <div class="sorter" id="imSort"></div>
+    </div>
+
+    <div class="card">
+      <h3>2024 Election: Who Promised What?</h3>
+      <p class="small muted">From your 24 November lesson. Kamala Harris (Democrat) faced Donald Trump (Republican). Trump won and became President again in January 2025.</p>
+      <div class="sorter" id="elSort"></div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Section 03 "I can…" Check</h3>
+      <div id="secIcan2"></div>
+    </div>
+    <div class="unlock-strip" id="strip2"></div>
+  </div>
+</section>
+
+<!-- ==================== 4. RIGHTS & GOVERNMENT ==================== -->
+<section class="topic locked" id="rights" data-sec="3">
+  <div class="unlock-banner" id="ub3" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Rights, the American Dream &amp; Government</h2><span class="sec-badge locked" id="secBadge3">🔒 Locked</span></div>
+  <div class="tags"><span class="tag ms">SOC 3-17a</span><span class="tag ms">SOC 3-18a</span><span class="tag">Jotter 17–24 Nov</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Section 04 is locked</h3><p>Finish the warm-up gaps and "I can" check in <b>Section 03</b> to unlock Rights &amp; Government!</p><button type="button" class="btn primary" data-jump="debate">Go to Section 03 ↑</button></div>
+
+  <div class="sec-content">
+    <div class="intro-cloze" id="intro3"></div>
+
+    <div class="card">
+      <h3>⭐ The American Dream</h3>
+      <div class="cmp-grid">
+        <div class="cmp-box"><h4>Meaning 1: freedoms</h4><p class="small" style="margin:0">The freedoms every American is promised by the Constitution: <b>free speech</b>, <b>freedom of religion</b>, and the freedom to <b>elect</b> their own representatives and government.</p></div>
+        <div class="cmp-box"><h4>Meaning 2: success</h4><p class="small" style="margin:0">The idea that <b>anyone</b> can become successful in the USA through hard work, whatever their background. Critics say a poor start (school, health costs) makes this much harder for some.</p></div>
+      </div>
+      <div class="cmp-grid" style="margin-top:12px">
+        <div class="cmp-box"><h4>✅ Rights (your 19 Nov list)</h4><p class="small" style="margin:0">Education · freedom of religion · freedom of speech · vote at 18 · privacy · safety · shelter</p></div>
+        <div class="cmp-box"><h4>🤝 Responsibilities</h4><p class="small" style="margin:0">Obey the law · pay taxes · serve on a jury if called · respect other people's rights · vote (a right in the USA and Scotland, but many see it as a duty too)</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>50 States, Different Laws</h3>
+      <p class="small muted">The USA is a <b>federal</b> country: each state makes many of its own laws. Compare the states from your 20 November lesson with Scotland (your extension task).</p>
+      <div class="seg" id="stSeg" role="group" aria-label="Compare states" style="margin-bottom:12px"></div>
+      <div class="info" id="stInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3>Three Branches of Government</h3>
+      <p class="small muted">Tap a branch to see its job and how the other two keep it in check.</p>
+      <div class="seg" id="govSeg" role="group" aria-label="Three branches of US government" style="margin-bottom:12px"></div>
+      <div class="grid2">
+        <div><svg class="scene" id="govSvg" viewBox="0 0 480 280" role="img" aria-label="Triangle diagram of Executive, Legislative and Judicial branches with checks and balances"></svg></div>
+        <div class="info" id="govInfo"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🇺🇸 Presidents You Named</h3>
+      <p class="small muted">The 13 presidents in your jotter, in order. Tap one.</p>
+      <div class="seg" id="prSeg" role="group" aria-label="US presidents" style="margin-bottom:12px"></div>
+      <div class="info" id="prInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Section 04 "I can…" Check</h3>
+      <div id="secIcan3"></div>
+    </div>
+    <div class="unlock-strip" id="strip3"></div>
+  </div>
+</section>
+
+<!-- ==================== 5. LIFE IN THE USA ==================== -->
+<section class="topic locked" id="life" data-sec="4">
+  <div class="unlock-banner" id="ub4" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Life in the USA: Schools, Homes, Healthcare &amp; Guns</h2><span class="sec-badge locked" id="secBadge4">🔒 Locked</span></div>
+  <div class="tags"><span class="tag ms">SOC 3-16a</span><span class="tag ms">SOC 3-17a</span><span class="tag">Jotter 27 Nov – 4 Dec</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Section 05 is locked</h3><p>Finish the warm-up gaps and "I can" check in <b>Section 04</b> to unlock Life in the USA!</p><button type="button" class="btn primary" data-jump="rights">Go to Section 04 ↑</button></div>
+
+  <div class="sec-content">
+    <div class="intro-cloze" id="intro4"></div>
+
+    <div class="card">
+      <h3>USA vs Scotland: Life Explorer</h3>
+      <p class="small muted">Pick a topic to compare the USA with Scotland and see why it creates <b>inequality</b> between rich and poor Americans.</p>
+      <div class="seg" id="lfSeg" role="group" aria-label="Life in the USA topics" style="margin-bottom:12px"></div>
+      <div class="info" id="lfInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3>America's Gun Debate</h3>
+      <p class="small muted">The right to bear arms is protected by the <b>Second Amendment</b> (1791). Sort the reasons from your 4 December table.</p>
+      <div class="sorter" id="gunSort"></div>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Section 05 "I can…" Check</h3>
+      <div id="secIcan4"></div>
+    </div>
+    <div class="unlock-strip" id="strip4"></div>
+  </div>
+</section>
+
+<!-- ==================== 6. FILL THE GAPS FINAL TEST ==================== -->
+<section class="topic locked" id="test" data-sec="5">
+  <div class="unlock-banner" id="ub5" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">06</span><h2>Fill the gaps: final test</h2><span class="sec-badge locked" id="secBadge5">🔒 Locked</span></div>
+  <div class="tags"><span class="tag">25 blanks</span><span class="tag">All 5 Modern USA topics</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Final Test is locked</h3><p>Complete Sections 01 to 05 first to unlock the 25-gap Modern USA challenge!</p><button type="button" class="btn primary" data-jump="life">Go to Section 05 ↑</button></div>
+
+  <div class="sec-content">
+    <p class="lead">Tap any gap and pick the right word or phrase from the 4 options. Fill all 25 gaps and press <b>Check answers</b> to unlock the Flashcards deck!</p>
+    <div id="testParas"></div>
+    <div class="test-bar">
+      <div class="progress"><i id="tBar" style="width:0%"></i></div>
+      <span class="small muted" id="tProg">0 / 25 filled</span>
+      <button type="button" class="btn primary" id="tCheck">Check answers</button>
+      <button type="button" class="btn" id="tRetry">Retry wrong</button>
+      <button type="button" class="btn" id="tShow">Show all</button>
+      <button type="button" class="btn" id="tReset">Reset</button>
+    </div>
+    <div class="card" id="tResult" style="display:none"></div>
+    <div class="unlock-strip" id="strip5"></div>
+  </div>
+</section>
+
+<!-- ==================== 7. FLASHCARDS ==================== -->
+<section class="topic locked" id="flashcards" data-sec="6">
+  <div class="unlock-banner" id="ub6" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">07</span><h2>Flashcards</h2><span class="sec-badge locked" id="secBadge6">🔒 Locked</span></div>
+  <div class="tags"><span class="tag">29 cards</span><span class="tag">Active recall</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Flashcards are locked</h3><p>Finish and check the <b>Fill the gaps</b> test in Section 06 to unlock Flashcards!</p><button type="button" class="btn primary" data-jump="test">Go to Section 06 ↑</button></div>
+
+  <div class="sec-content">
+    <p class="lead">Click or press Space to flip each card, then rate how well you knew it. Rate at least <b>5 cards</b> to unlock the final "I can…" challenge!</p>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <div class="row">
+          <select id="fcTopic" aria-label="Filter flashcards by topic"></select>
+          <button type="button" class="btn" id="fcShuffle">🔀 Shuffle</button>
+        </div>
+        <label class="tog"><input type="checkbox" id="fcUnknown"> Only cards not marked "I know this"</label>
+      </div>
+      <div class="fc-wrap">
+        <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard — press Space or click to flip">
+          <div class="face front">
+            <span class="lbl" id="fcTopicLbl"></span>
+            <span class="fc-pill" id="fcPill"></span>
+            <div class="q" id="fcQ"></div>
+            <span class="hint">Click or press Space to flip</span>
+          </div>
+          <div class="face back">
+            <span class="lbl">Answer</span>
+            <div class="q" id="fcA" style="font-size:1.08rem;font-weight:600"></div>
+            <span class="hint">Rate yourself below</span>
+          </div>
+        </div>
+      </div>
+      <div class="fc-rate">
+        <button type="button" class="btn fc-btn-wrong" id="fcWrong">✗ Didn't know / Got it wrong</button>
+        <button type="button" class="btn fc-btn-some" id="fcSome">◐ Got some of it right</button>
+        <button type="button" class="btn fc-btn-yes" id="fcYes">✓ I know this</button>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:14px">
+        <button type="button" class="btn" id="fcPrev">← Previous</button>
+        <span class="small muted" id="fcPos"></span>
+        <button type="button" class="btn" id="fcNext">Next →</button>
+      </div>
+      <div class="progress" style="margin-top:12px"><i id="fcBar" style="width:0%"></i></div>
+      <p class="small muted" id="fcStat" style="margin:6px 0 0"></p>
+    </div>
+    <div class="unlock-strip" id="strip6"></div>
+  </div>
+</section>
+
+<!-- ==================== 8. FINAL "I CAN..." MULTIPLE CHOICE ==================== -->
+<section class="topic locked" id="checklist" data-sec="7">
+  <div class="unlock-banner" id="ub7" aria-live="polite"></div>
+  <div class="sec-head"><span class="sec-num">08</span><h2>Final "I can…" Challenge</h2><span class="sec-badge locked" id="secBadge7">🔒 Locked</span></div>
+  <div class="tags"><span class="tag">SOC 3-01a · 3-05a · 3-06a</span><span class="tag ms">SOC 3-16a · 3-17a · 3-18a</span></div>
+
+  <div class="lock-veil"><span class="lock-ico">🔒</span><h3>Final Challenge is locked</h3><p>Rate at least <b>5 flashcards</b> in Section 07 to unlock the Final "I can…" Challenge!</p><button type="button" class="btn primary" data-jump="flashcards">Go to Section 07 ↑</button></div>
+
+  <div class="sec-content">
+    <p class="lead">Prove each of the 8 Modern USA benchmarks below by picking the right answer to every multiple-choice question.</p>
+    <div class="unlock-banner" id="labWin" aria-live="polite"></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <b id="ckTxt">0 of 8 "I can…" benchmarks achieved</b>
+        <button type="button" class="btn" id="ckReset">Reset checklist</button>
+      </div>
+      <div class="progress" style="margin-bottom:14px"><i id="ckBar" style="width:0%"></i></div>
+      <div id="ckList"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div id="pop" role="listbox" aria-label="Choose word"></div>
+
+<footer class="wrap">
+  <p>Part of the <a href="/guides/social-subjects">S2 Social Subjects Curriculum Guide</a> · Outcomes <code>SOC 3-03a</code>, <code>3-15a</code>, <code>3-16a</code>, <code>3-17a</code>, <code>3-18a</code>. Built from the Modern USA topic taught in S2 Social Subjects, November to December 2026. For JFK, the Cuban Missile Crisis and the Civil Rights Movement, see the <a href="/social-subjects/jfk-civil-rights-and-modern-america">JFK, Civil Rights and Modern America Lab</a>.</p>
+  <p class="small muted">Sources: US Census Bureau 2020 Census; US Customs and Border Protection Border Patrol statistics (FY2000–FY2025); US Census Bureau health insurance coverage 2023; Small Arms Survey 2018; state legislatures; Marriage (Minimum Age) (Scotland) Act 2024. Figures rounded and checked December 2026.</p>
+</footer>
+
+<script>
+const PAGE = {"key": "modern-usa-people", "name": "S2 Modern USA (People & Immigration) Lab", "topic": "Modern USA: People, Immigration and Life in America", "emoji": "🇺🇸"};
+
+/* ---------- Warm-up Intro Fill-the-Gaps (Sections 01–05; index 0 = right, index 3 = silly) ---------- */
+const INTRO_PARAS = [
+  "The USA has [[50|13|52|a million]] states. Its capital city is [[Washington DC|New York|Los Angeles|Hogwarts]], but its biggest city is New York. The first President was [[George Washington|Abraham Lincoln|John F. Kennedy|Captain America]], and the two main political parties are the Republicans and the [[Democrats|Liberals|Nationalists|Muppets]]. Because people from all over the world live there, the USA is called a [[multicultural|single-culture|medieval|haunted]] society.",
+  "[[Immigration|Emigration|Hibernation|Teleportation]] means moving into a new country to live, while emigration means moving out of one. A [[push|pull|stay|bounce]] factor, such as war or a corrupt economy, makes people want to leave their homeland. A pull factor, such as job [[opportunities|shortages|holidays|unicorns]], attracts them to a new country. To live and work in the USA legally you need a [[green card|library card|red card|golden ticket]].",
+  "In [[2016|1996|2008|1776]], Donald Trump ran a campaign promising a tough approach on immigration. As President he strengthened border security and oversaw the [[deportation|education|election|decoration]] of large numbers of people living in the USA illegally. The government agency that enforces immigration laws is called [[ICE|NASA|the FBI|the Snow Patrol]]. Supporters of immigration say immigrants bring skills and [[talents|diseases|weather|dragons]], while opponents say they put pressure on housing, schools and healthcare.",
+  "The American Dream is the idea that [[anyone|only the rich|no one|only robots]] can become successful in the USA, whatever their background. The US [[Constitution|Cookbook|Timetable|Comic]] guarantees freedoms such as free speech and freedom of religion. Each of the 50 states makes many of its own laws, so the death penalty is legal in Mississippi but was abolished in [[Hawaii|Texas|Florida|Narnia]] in 1957. Power is split between [[three|two|nine|ninety]] branches of government, and the President leads the [[Executive|Judicial|Legislative|Pirate]] branch.",
+  "Unlike Scotland's free [[NHS|NASA|BBC|Hogwarts]], most Americans pay for healthcare through private [[insurance|horoscopes|lottery tickets|magic potions]]. Schools in rich areas such as [[Scarsdale|the desert|Antarctica|Atlantis]] get far more money than schools in poor areas, because a lot of school funding comes from local property taxes. The right to own guns is protected by the [[Second|Tenth|Fifth|Ninety-ninth]] Amendment, and many American suburbs are laid out on a [[grid|spiral|maze|trampoline]] of straight streets."
+];
+
+/* ---------- Section-Embedded "I can…" Checks (Sections 01–05) ---------- */
+const SEC_ICANS = [
+  [
+    { id: 'ic0a', goal: 'SOC 3-15a · Reading population data', q: 'The Census groups for the USA add up to more than 100%. Why?', right: 'Hispanic people can be of any race, so they are counted in a race group as well as the Hispanic group', plausible: ['Some Americans were counted twice by mistake', 'Tourists are included in the Census'], silly: 'Because Americans are extra good at maths', why: 'The Census asks about race and about Hispanic origin as two separate questions, so the groups overlap.' },
+    { id: 'ic0b', goal: 'SOC 3-15a · Multicultural society', q: 'Which statement best explains why the USA is a multicultural society?', right: 'People with roots in Europe, Africa, Latin America, Asia and Native American nations all live there together', plausible: ['Everyone in the USA has the same culture and religion', 'Only people born in the USA are allowed to live there'], silly: 'Because every American owns a different-coloured car', why: 'Centuries of immigration, plus Native American nations and the descendants of enslaved Africans, make a mix of many cultures.' }
+  ],
+  [
+    { id: 'ic1a', goal: 'SOC 3-03a · Push and pull factors', q: 'A family leaves a country at war and moves to the USA for better-paid jobs. Which is the push factor and which is the pull?', right: 'War is the push factor; better-paid jobs are the pull factor', plausible: ['War is the pull factor; jobs are the push factor', 'Both are pull factors'], silly: 'The push factor is someone physically pushing them onto the plane', why: 'Push factors drive people away from home; pull factors attract them to the new country.' },
+    { id: 'ic1b', goal: 'SOC 3-15a · Interpreting evidence', q: 'Border Patrol arrests were about 2.2 million in 2022 and about 240,000 in 2025. What is the best conclusion?', right: 'The number of people caught crossing can change hugely from year to year, so check the date of any figure', plausible: ['Nobody tries to cross the border any more', 'The 2022 figure must be a mistake'], silly: 'The border moved to Canada in 2025', why: 'Figures depend on the year, the economy and government policy, so a good answer always says when a figure is from.' }
+  ],
+  [
+    { id: 'ic2a', goal: 'SOC 3-15a · Both sides of an argument', q: 'Which pair gives one argument FOR and one AGAINST immigration?', right: 'Immigrants do many low-paid jobs that drive the economy forward / Immigrants put short-term pressure on housing, schools and healthcare', plausible: ['Immigrants bring skills / Immigrants bring talents', 'Immigrants change the culture / Immigrants compete for jobs'], silly: 'Immigrants bring sunshine / Immigrants take all the sunshine away', why: 'A balanced answer needs one point from each side of the debate.' },
+    { id: 'ic2b', goal: 'SOC 3-18a · Policies and elections', q: 'Which promise did Donald Trump make in the 2024 election?', right: 'Mass deportation of people living in the USA illegally', plausible: ['A ban on assault weapons', 'Erasing billions of dollars of medical debt'], silly: 'Giving every American a free pet eagle', why: 'Deportations and the border wall were Trump promises; the assault-weapons ban and medical-debt plan were Harris promises.' }
+  ],
+  [
+    { id: 'ic3a', goal: 'SOC 3-17a · Rights compared', q: 'Why can the law on the death penalty be different in Hawaii and Mississippi?', right: 'The USA is a federal country, so each state makes many of its own laws', plausible: ['Hawaii is not really part of the USA', 'The President decides separately for each prisoner'], silly: 'Because Hawaii is too sunny for courts', why: 'Federalism shares power between the national government and the 50 states.' },
+    { id: 'ic3b', goal: 'SOC 3-18a · Three branches', q: 'Which branch of US government does the President lead?', right: 'The Executive branch', plausible: ['The Legislative branch (Congress)', 'The Judicial branch (Supreme Court)'], silly: 'The Banana branch', why: 'The President leads the Executive, which carries out the laws Congress makes.' }
+  ],
+  [
+    { id: 'ic4a', goal: 'SOC 3-16a · Explaining inequality', q: 'Why do schools like Scarsdale usually have better funding than schools in poor areas?', right: 'A large share of US school money comes from local property taxes, and rich areas have more valuable homes', plausible: ['The President pays wealthy schools directly', 'Poor areas choose to spend less on schools'], silly: 'Scarsdale grows money on trees in the playground', why: 'Funding tied to local wealth means richer areas can pay for more teachers, better buildings and smaller classes.' },
+    { id: 'ic4b', goal: 'SOC 3-16a · Healthcare', q: 'How do many poorer or older Americans get healthcare?', right: 'Through government schemes: Medicaid for people on low incomes and Medicare for people aged 65 and over', plausible: ['Through the NHS, the same as in Scotland', 'Healthcare is free for everyone in the USA'], silly: 'By asking a passing superhero', why: 'Most Americans rely on private insurance; Medicaid and Medicare help those who would struggle to pay.' }
+  ]
+];
+
+/* ---------- Unlock Celebration Messages (Sections 02–08) ---------- */
+const UNLOCK_MSGS = {
+  1: { title: 'Section 02 Unlocked — Moving Country!', body: 'Fact file done! Now find out why millions of people move to the USA.' },
+  2: { title: 'Section 03 Unlocked — The Immigration Debate!', body: 'Push and pull sorted! Next, weigh up both sides of the immigration debate.' },
+  3: { title: 'Section 04 Unlocked — Rights & Government!', body: 'Balanced thinking! Now explore the American Dream, state laws and the three branches.' },
+  4: { title: 'Section 05 Unlocked — Life in the USA!', body: 'Last teaching level: schools, homes, healthcare and guns.' },
+  5: { title: 'Section 06 Unlocked — Final Fill-the-Gaps Test!', body: 'All 5 levels complete! Put your knowledge to the test across all 25 gaps.' },
+  6: { title: 'Section 07 Unlocked — Flashcards Deck!', body: 'Test checked! Drill the key words and facts with the flashcard deck.' },
+  7: { title: 'Section 08 Unlocked — Final "I can…" Challenge!', body: 'Almost there! Prove all 8 benchmarks to complete the Lab.' }
+};
+
+/* ---------- Final Fill-the-Gaps Test (25 blanks across 5 paragraphs; index 0 = right, index 3 = silly) ---------- */
+const PAGE_PARAS = [
+  { t: "1. Fact file & the American people", b: "The USA is made up of [[50|48|100|7]] states, with Washington DC as its capital. The first President was [[George Washington|Thomas Jefferson|Barack Obama|Paddington Bear]]. About 62% of Americans are white, and the fastest-growing large group is [[Hispanic|Native American|Scottish|Martian]] Americans, whose roots are in Latin America. Most Black Americans are descended from Africans who were brought to America as [[slaves|tourists|explorers|astronauts]]. Native Americans, the first people of North America, are now only about [[1%|40%|20%|500%]] of the population." },
+  { t: "2. Moving country", b: "Moving out of a country is called [[emigration|immigration|hibernation|evaporation]]. War, poverty and a corrupt government are examples of [[push|pull|stay|wobble]] factors. Work and economic opportunities, a high quality of life and American culture are [[pull|push|leave|sneeze]] factors that attract people to the USA. To live and work there permanently you must apply for a [[green card|passport photo|bus pass|Pokémon card]]. Some migrants cross the [[desert|Arctic|Atlantic|Moon]] from Mexico for 3 to 5 days, facing heat, rattlesnakes and illness." },
+  { t: "3. The immigration debate", b: "Donald Trump first won the presidency in [[2016|2008|2020|1916]] after promising a tough approach on immigration. Laws on immigration are enforced by a government agency called [[ICE|NHS|NATO|FIFA]]. Supporters of immigration say immigrants do many [[low-paid|high-paid|imaginary|underwater]] jobs that drive the economy forward. Opponents say immigrants put pressure on welfare, housing, education and [[healthcare|the weather|the Moon|dinosaurs]]. In 2024, Trump promised to continue building the [[wall|railway|castle|trampoline]] at the USA–Mexico border." },
+  { t: "4. Rights & government", b: "The American Dream is the idea that anyone can become [[successful|invisible|famous for one day|a wizard]] whatever their background. The US Constitution protects freedom of [[speech|parking|homework|pizza]] and freedom of religion. Because the USA is a [[federal|single|royal|underwater]] country, each state makes many of its own laws. The death penalty was abolished in Hawaii in [[1957|2006|1776|3000]]. Congress makes the laws, the President carries them out and the [[Supreme Court|Senate canteen|White House garden|Hall of Fame]] decides whether laws follow the Constitution." },
+  { t: "5. Life in the USA", b: "Scotland's NHS is paid for by taxes and is [[free|very expensive|closed|optional]] when you use it. Most Americans get healthcare through private insurance, while [[Medicare|Medi-snack|Healthflix|Doctor Who]] helps people aged 65 and over. Schools in wealthy areas get more money because a lot of funding comes from local [[property taxes|bake sales|lottery wins|piggy banks]]. The right to bear arms is protected by the [[Second|First|Fourth|Fiftieth]] Amendment. Opponents of gun ownership point to accidents and [[school shootings|good weather|traffic lights|birthday parties]]." }
+];
+
+/* ---------- Flashcards ---------- */
+const FLASHCARDS = [
+  { t: "Fact file", q: "How many states does the USA have, and what is its capital?", a: "50 states. The capital is Washington DC; the biggest city is New York." },
+  { t: "Fact file", q: "Who was the first US President?", a: "George Washington (1789 to 1797)." },
+  { t: "Fact file", q: "What are the two main US political parties?", a: "The Republicans and the Democrats." },
+  { t: "Fact file", q: "What is a constitution?", a: "A legal document that tells a country how its government is supposed to work. The US Constitution was written in 1787." },
+  { t: "People", q: "What does multicultural mean?", a: "A society where many different ethnicities and cultures live together." },
+  { t: "People", q: "What are the five main ethnic groups in the USA (roughly what %)?", a: "White about 62%, Hispanic about 20%, Black about 14%, Asian about 6%, Native American about 1%. They overlap because Hispanic people can be of any race." },
+  { t: "People", q: "Which group is the fastest-growing large group in the USA?", a: "Hispanic or Latino Americans, with roots in Latin America (Mexico, Puerto Rico, Cuba, Central and South America)." },
+  { t: "People", q: "Why are there so few Native Americans today?", a: "After Europeans arrived, huge numbers died from new diseases, wars and being forced off their land. Today about 1% of Americans are Native American (about 3% including mixed heritage)." },
+  { t: "Moving country", q: "Immigration, emigration, migration: what is the difference?", a: "Immigration = moving into a country. Emigration = moving out of a country. Migration = any move to live somewhere else (internal migration is within one country)." },
+  { t: "Moving country", q: "What is a push factor? Give two examples.", a: "Something that makes people want to leave their homeland, e.g. war, poverty, a corrupt economy or government, lack of safety." },
+  { t: "Moving country", q: "What is a pull factor? Give two examples.", a: "Something that attracts people to a new country, e.g. jobs and economic opportunities, a high quality of life, safety, American culture." },
+  { t: "Moving country", q: "What is a green card?", a: "Permission to live and work in the USA permanently. It lets the government keep track of who lives and works in the country." },
+  { t: "Moving country", q: "What dangers do migrants face crossing the desert from Mexico?", a: "Immense heat, little water, rattlesnakes and illness, on a journey that can take 3 to 5 days." },
+  { t: "Immigration debate", q: "What is ICE?", a: "Immigration and Customs Enforcement: the US government agency responsible for enforcing immigration laws." },
+  { t: "Immigration debate", q: "What did Trump do about immigration in his first term (2017 to 2021)?", a: "Strengthened border security, started building a wall on the Mexican border and oversaw the deportation of large numbers of people living in the USA illegally." },
+  { t: "Immigration debate", q: "Give two arguments FOR immigration.", a: "Immigrants bring skills and talents; they do low-paid jobs that drive the economy; they make the USA more diverse; they contribute more in the long term than they take out." },
+  { t: "Immigration debate", q: "Give two arguments AGAINST immigration.", a: "Pressure on welfare, housing, schools and healthcare; competition for low-skilled jobs and lower wages; rapid change to culture; fears about crime (although most immigrants are law-abiding)." },
+  { t: "Immigration debate", q: "Name two promises each from Harris and Trump in the 2024 election.", a: "Harris: more money for public schools, an assault-weapons ban and stricter gun control, erasing medical debt. Trump: mass deportation, finishing the border wall, cutting climate rules and producing more fossil fuels." },
+  { t: "Rights & government", q: "What is the American Dream?", a: "The idea that anyone can become successful in the USA through hard work, whatever their background. It also means the freedoms promised by the Constitution." },
+  { t: "Rights & government", q: "Name four rights Americans have.", a: "Freedom of speech, freedom of religion, the right to vote at 18, a fair trial, privacy, education." },
+  { t: "Rights & government", q: "What is federalism?", a: "Power is shared between the national (federal) government in Washington DC and the 50 state governments, so laws differ from state to state." },
+  { t: "Rights & government", q: "Death penalty in California, Hawaii and Mississippi?", a: "California: legal but no executions since 2006. Hawaii: abolished in 1957. Mississippi: legal and still used. Scotland: abolished." },
+  { t: "Rights & government", q: "What are the three branches of US government?", a: "Executive (the President), Legislative (Congress: Senate and House of Representatives) and Judicial (the Supreme Court)." },
+  { t: "Rights & government", q: "Which presidents served two non-consecutive terms?", a: "Grover Cleveland (1885–89 and 1893–97) and Donald Trump (2017–21 and from 2025)." },
+  { t: "Life in the USA", q: "How is US healthcare different from the NHS?", a: "The NHS is paid for by taxes and free when you use it. In the USA most people pay through private insurance, often from their job; Medicaid helps people on low incomes and Medicare helps people aged 65+." },
+  { t: "Life in the USA", q: "Why do some US schools have much more money than others?", a: "A lot of school funding comes from local property taxes, so wealthy areas like Scarsdale (New York) raise far more than poor areas, which struggle to hire teachers." },
+  { t: "Life in the USA", q: "What is the Second Amendment?", a: "Part of the Bill of Rights (1791) that protects the right to keep and bear arms (own guns)." },
+  { t: "Life in the USA", q: "Give two reasons people support gun ownership and two reasons people oppose it.", a: "Support: it is their right, self-defence, hunting, sport. Oppose: accidents, school shootings, gangs and crime, people feel unsafe." },
+  { t: "Life in the USA", q: "What are many American suburbs like?", a: "Rows of separate (detached) houses that look alike, often timber-built, on wide streets laid out in a grid. Most people need a car." }
+];
+
+/* ---------- Final "I can…" Benchmarks & MCQs (8 items) ---------- */
+const PAGE_CHECK = [
+  ["Describe the USA using key facts and explain why it is a multicultural society", "SOC 3-15a"],
+  ["Explain push and pull factors that make people move to the USA", "SOC 3-03a"],
+  ["Describe how people move to the USA legally and why some cross the border illegally", "SOC 3-03a"],
+  ["Give arguments for and against immigration and reach a balanced view", "SOC 3-15a"],
+  ["Explain the American Dream and compare rights in the USA and Scotland", "SOC 3-17a"],
+  ["Explain how power is shared between the states and the three branches of government", "SOC 3-18a"],
+  ["Explain why healthcare and education are unequal in the USA", "SOC 3-16a"],
+  ["Explain both sides of the US gun debate", "SOC 3-16a / 3-17a"]
+];
+
+const ICAN_MCQS = [
+  { q: "Which set of facts about the USA is correct?", right: "50 states, capital Washington DC, biggest city New York, first President George Washington", plausible: ["52 states, capital New York, first President Abraham Lincoln", "50 states, capital Los Angeles, first President Thomas Jefferson"], silly: "50 states, capital Disneyland, first President Mickey Mouse", why: "These are the facts from your fact file on 5 November." },
+  { q: "Which is a PULL factor bringing people to the USA?", right: "Work and economic opportunities", plausible: ["A war in their home country", "A corrupt government at home"], silly: "Being pulled across by a giant magnet", why: "Pull factors attract people to the new country; war and corruption push them away from home." },
+  { q: "What do you need to live and work in the USA permanently?", right: "A green card, which lets the government keep track of who lives and works there", plausible: ["Nothing: anyone can move there without permission", "A UK driving licence"], silly: "A library card from Hogwarts", why: "Every country has immigration laws; entering or working without permission breaks them." },
+  { q: "Which is the most balanced conclusion about immigration?", right: "Immigration brings skills and helps the economy, but it can put short-term pressure on services, so many people want it managed carefully", plausible: ["Immigration has no effects at all, good or bad", "Every immigrant is a criminal"], silly: "Immigration should be decided by a game of rock, paper, scissors", why: "A balanced answer weighs points from both sides before reaching a view." },
+  { q: "Which right is protected by the US Constitution but much more limited in Scotland?", right: "The right to own guns (Second Amendment)", plausible: ["The right to free healthcare", "The right to vote at 16 in all elections"], silly: "The right to eat pudding before dinner", why: "Gun ownership is a constitutional right in the USA; in the UK guns are tightly licensed and handguns are banned." },
+  { q: "Why can the marriage age be different in California, Hawaii and Mississippi?", right: "Each state makes many of its own laws under the US federal system", plausible: ["The Supreme Court sets a different age for every person", "Only Washington DC can make laws"], silly: "Because each state has its own calendar", why: "Federalism lets states decide many laws, including marriage, school and the death penalty." },
+  { q: "Why might a poor American family struggle more than a poor Scottish family when someone falls ill?", right: "In the USA most care depends on insurance, so treatment can bring large bills, while the NHS is free when you use it", plausible: ["Doctors in the USA are not allowed to treat poor people at all", "Scotland has no hospitals"], silly: "Because American germs are bigger", why: "Medicaid helps some poor families, but gaps in cover and costs still leave many in medical debt." },
+  { q: "Which pair shows one argument FOR guns and one AGAINST?", right: "Self-defence and protection / accidents and school shootings", plausible: ["Hunting / sport", "Gangs use them / intimidation"], silly: "Guns make excellent hairdryers / guns are too heavy for hamsters", why: "The other pairs are both on the same side of the debate." }
+];
+
+/* ---------- Utilities ---------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+let CL = {};
+const themeHooks = [];
+const onTheme = fn => themeHooks.push(fn);
+const readCL = () => {
+  const s = getComputedStyle(document.documentElement);
+  ['bg', 'surface', 'surface-2', 'ink', 'ink-2', 'line', 'accent', 'accent-soft', 'blue', 'blue-soft', 'good', 'good-soft', 'bad', 'bad-soft', 'warn', 'warn-soft'].forEach(k => CL[k] = s.getPropertyValue('--' + k).trim());
+};
+const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+(() => {
+  const saved = store.get('theme', '');
+  if (saved) document.documentElement.dataset.theme = saved;
+  readCL();
+  $('#themeBtn').onclick = () => {
+    const next = isDark() ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    store.set('theme', next);
+    readCL();
+    themeHooks.forEach(fn => fn());
+  };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readCL(); themeHooks.forEach(fn => fn()); });
+})();
+
+function segOpts(sel, labels, init, onChange) {
+  const el = $(sel); let cur = init;
+  el.innerHTML = labels.map((l, i) => `<button type="button" data-i="${i}" class="${i === cur ? 'on' : ''}">${l}</button>`).join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    cur = +b.dataset.i;
+    $$('button', el).forEach(x => x.classList.toggle('on', +x.dataset.i === cur));
+    onChange(cur);
+  });
+  return { get: () => cur, set: i => { cur = i; $$('button', el).forEach(x => x.classList.toggle('on', +x.dataset.i === cur)); onChange(cur); } };
+}
+
+/* ---------- Progress store (Learn Lab compatible) ---------- */
+const PROG = (() => {
+  const KEYS = {
+    check: PAGE.key + '-check',
+    known: PAGE.key + '-known',
+    cloze: PAGE.key + '-cloze',
+    intro: PAGE.key + '-intro',
+    secican: PAGE.key + '-secican',
+    fcstate: PAGE.key + '-fcstate',
+    testdone: PAGE.key + '-testdone'
+  };
+  const MEM = {
+    check: store.get(KEYS.check, []),
+    known: store.get(KEYS.known, []),
+    cloze: store.get(KEYS.cloze, {}),
+    intro: store.get(KEYS.intro, {}),
+    secican: store.get(KEYS.secican, {}),
+    fcstate: store.get(KEYS.fcstate, {}),
+    testdone: store.get(KEYS.testdone, false)
+  };
+  return { KEYS, MEM, put: (k, v) => { MEM[k] = v; store.set(KEYS[k], v); } };
+})();
+
+/* ---------- Shared Popup Picker ---------- */
+const POP = (() => {
+  const pop = $('#pop');
+  let curBtn = null, curCb = null;
+  const close = () => { pop.style.display = 'none'; if (curBtn) curBtn.classList.remove('open'); curBtn = null; curCb = null; };
+  const open = (btn, opts, onPick) => {
+    if (curBtn === btn) { close(); return; }
+    close();
+    curBtn = btn; curCb = onPick;
+    btn.classList.add('open');
+    pop.innerHTML = opts.map((o, i) => `<button type="button" role="option" data-oi="${i}">${o}</button>`).join('');
+    pop.style.display = 'block';
+    const r = btn.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+    let left = Math.min(r.left + scrollX, scrollX + document.documentElement.clientWidth - pr.width - 12);
+    left = Math.max(scrollX + 8, left);
+    pop.style.left = left + 'px';
+    pop.style.top = (r.bottom + scrollY + 6) + 'px';
+    const first = $('button', pop); if (first) first.focus();
+  };
+  pop.addEventListener('click', e => {
+    const o = e.target.closest('button'); if (!o || !curCb) return;
+    const cb = curCb, btn = curBtn, val = o.textContent;
+    close(); cb(val, btn);
+  });
+  pop.addEventListener('keydown', e => {
+    const bs = $$('button', pop), k = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); bs[(k + 1) % bs.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); bs[(k - 1 + bs.length) % bs.length].focus(); }
+    if (e.key === 'Escape') { const b = curBtn; close(); if (b) b.focus(); }
+  });
+  document.addEventListener('click', e => { if (curBtn && !pop.contains(e.target) && !e.target.closest('.blank')) close(); });
+  addEventListener('resize', close);
+  return { open, close };
+})();
+
+function fireConfetti(banner) {
+  if (reduceMotion.matches) return;
+  let layer = $('.confetti-layer', banner);
+  if (!layer) { layer = document.createElement('div'); layer.className = 'confetti-layer'; banner.appendChild(layer); }
+  layer.innerHTML = '';
+  const cols = ['#ffd43b', '#ff6b6b', '#4dabf7', '#69db7c', '#da77f2', '#fff', '#ffa94d'];
+  for (let i = 0; i < 26; i++) {
+    const p = document.createElement('i'); p.className = 'conf-p';
+    const ang = (Math.PI * 2 * i / 26) + (Math.random() - .5) * .3;
+    const dist = 55 + Math.random() * 140;
+    p.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+    p.style.setProperty('--dy', (Math.sin(ang) * dist - 20).toFixed(1) + 'px');
+    p.style.setProperty('--rot', (Math.random() * 540 - 270).toFixed(0) + 'deg');
+    p.style.background = cols[i % cols.length];
+    p.style.animationDelay = (Math.random() * .16).toFixed(2) + 's';
+    layer.appendChild(p);
+  }
+}
+
+let toastTimer = null;
+function showLockToast(msg) {
+  const t = $('#lockToast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------- Progression & Section Unlocking Controller ---------- */
+const SEC_IDS = ['people', 'moving', 'debate', 'rights', 'life', 'test', 'flashcards', 'checklist'];
+const introStatus = [null, null, null, null, null];
+const secIcanStatus = [null, null, null, null, null];
+const unlockedSet = new Set([0]);
+const celebratedSet = new Set();
+
+function sectionComplete(idx) {
+  if (idx >= 0 && idx <= 4) {
+    const iOk = introStatus[idx] && introStatus[idx].done === introStatus[idx].total;
+    const cOk = secIcanStatus[idx] && secIcanStatus[idx].done === secIcanStatus[idx].total;
+    return !!(iOk && cOk);
+  }
+  if (idx === 5) return !!PROG.MEM.testdone;
+  if (idx === 6) return Object.keys(PROG.MEM.fcstate || {}).length >= 5;
+  if (idx === 7) return (PROG.MEM.check || []).length >= PAGE_CHECK.length;
+  return false;
+}
+
+function updateProgression(animate = false) {
+  let highestUnlocked = 0;
+  for (let i = 0; i < 7; i++) {
+    if (sectionComplete(i)) highestUnlocked = i + 1;
+    else break;
+  }
+  for (let i = 0; i < SEC_IDS.length; i++) {
+    const sec = document.getElementById(SEC_IDS[i]);
+    const badge = document.getElementById('secBadge' + i);
+    const navLink = $(`#tocLinks a[data-sec="${i}"]`);
+    const isUnlocked = i <= highestUnlocked;
+    const isDone = sectionComplete(i);
+    const wasUnlocked = unlockedSet.has(i);
+    if (isUnlocked) unlockedSet.add(i);
+    sec.classList.toggle('locked', !isUnlocked);
+    if (badge) {
+      if (!isUnlocked) { badge.textContent = '🔒 Locked'; badge.className = 'sec-badge locked'; }
+      else if (isDone) { badge.textContent = '✓ Completed'; badge.className = 'sec-badge done'; }
+      else { badge.textContent = 'In progress'; badge.className = 'sec-badge'; }
+    }
+    if (navLink) {
+      const base = navLink.dataset.base || (navLink.dataset.base = navLink.textContent);
+      navLink.classList.toggle('nav-locked', !isUnlocked);
+      navLink.classList.toggle('nav-done', isDone);
+      navLink.textContent = !isUnlocked ? '🔒 ' + base : isDone ? '✓ ' + base : base;
+    }
+    if (animate && isUnlocked && !wasUnlocked && i > 0 && !celebratedSet.has(i)) {
+      celebratedSet.add(i);
+      const ub = document.getElementById('ub' + i), msg = UNLOCK_MSGS[i];
+      if (ub && msg) {
+        ub.innerHTML = `<span class="ub-lock">🔓</span><div class="ub-txt"><b>${msg.title}</b><span>${msg.body}</span></div>`;
+        ub.classList.remove('show'); void ub.offsetWidth; ub.classList.add('show');
+        fireConfetti(ub);
+      }
+      sec.classList.remove('just-unlocked'); void sec.offsetWidth; sec.classList.add('just-unlocked');
+    }
+  }
+  for (let i = 0; i <= 4; i++) {
+    const st = document.getElementById('strip' + i); if (!st) continue;
+    const ir = introStatus[i] || { done: 0, total: 0 }, cr = secIcanStatus[i] || { done: 0, total: 0 };
+    const ready = sectionComplete(i), nextNum = String(i + 2).padStart(2, '0');
+    st.classList.toggle('ready', ready);
+    st.innerHTML = `<div class="unlock-pills"><span class="u-pill${ir.done === ir.total ? ' ok' : ''}">${ir.done === ir.total ? '✓' : '📝'} Intro gaps: ${ir.done}/${ir.total}</span><span class="u-pill${cr.done === cr.total ? ' ok' : ''}">${cr.done === cr.total ? '✓' : '🎯'} Section "I can": ${cr.done}/${cr.total}</span></div>` + (ready ? `<div class="row"><span class="small" style="font-weight:700;color:var(--good)">🎉 Section ${nextNum} unlocked!</span><button type="button" class="btn primary" data-jump="${SEC_IDS[i + 1]}">Continue to Section ${nextNum} ↓</button></div>` : `<span class="small muted">Complete both to unlock Section ${nextNum} 🔓</span>`);
+  }
+  const st5 = document.getElementById('strip5');
+  if (st5) {
+    const done5 = sectionComplete(5);
+    st5.classList.toggle('ready', done5);
+    st5.innerHTML = `<div class="unlock-pills"><span class="u-pill${done5 ? ' ok' : ''}">${done5 ? '✓ Final test checked' : '✏️ Fill all 25 gaps & press Check answers'}</span></div>` + (done5 ? `<button type="button" class="btn primary" data-jump="flashcards">Continue to Flashcards ↓</button>` : `<span class="small muted">Unlocks Section 07: Flashcards 🔓</span>`);
+  }
+  const st6 = document.getElementById('strip6');
+  if (st6) {
+    const rated = Object.keys(PROG.MEM.fcstate || {}).length, done6 = rated >= 5;
+    st6.classList.toggle('ready', done6);
+    st6.innerHTML = `<div class="unlock-pills"><span class="u-pill${done6 ? ' ok' : ''}">${done6 ? '✓' : '🃏'} Flashcards rated: ${Math.min(rated, 5)}/5</span></div>` + (done6 ? `<button type="button" class="btn primary" data-jump="checklist">Continue to Final "I can…" Check ↓</button>` : `<span class="small muted">Rate ${5 - rated} more flashcard${5 - rated === 1 ? '' : 's'} to unlock Section 08 🔓</span>`);
+  }
+}
+
+document.addEventListener('click', e => {
+  const j = e.target.closest('[data-jump]'); if (!j) return;
+  const target = document.getElementById(j.dataset.jump); if (!target) return;
+  const navH = ($('nav.toc') && $('nav.toc').offsetHeight) || 64;
+  scrollTo({ top: target.getBoundingClientRect().top + scrollY - navH + 1, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+});
+
+/* ---------- Sticky Section Nav ---------- */
+(() => {
+  const nav = $('nav.toc'), strip = $('#tocLinks'), links = $$('#tocLinks a');
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+  let navH = 64, current = -1, lockUntil = 0, ticking = false;
+  const measure = () => { navH = nav.offsetHeight; document.documentElement.style.setProperty('--nav-h', navH + 'px'); };
+  const setActive = i => {
+    if (i === current) return; current = i;
+    links.forEach((a, k) => { a.classList.toggle('active', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i < 0) return;
+    const a = links[i]; strip.scrollTo({ left: Math.max(0, a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  };
+  const update = () => {
+    ticking = false; if (performance.now() < lockUntil) return;
+    const line = navH + innerHeight * 0.25; let i = -1;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= line) i = k; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1;
+    setActive(i);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const unlock = () => { if (lockUntil) { lockUntil = 0; update(); } };
+  addEventListener('scrollend', unlock);
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, unlock, { passive: true }));
+  links.forEach((a, i) => a.addEventListener('click', e => {
+    e.preventDefault();
+    if (!unlockedSet.has(i)) {
+      const prevIdx = Math.max(0, Math.min(...[0, 1, 2, 3, 4, 5, 6].filter(k => !sectionComplete(k))));
+      showLockToast(`🔒 Finish Section 0${prevIdx + 1} first to unlock Section 0${i + 1}!`);
+      scrollTo({ top: secs[prevIdx].getBoundingClientRect().top + scrollY - navH + 1, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      return;
+    }
+    setActive(i); lockUntil = performance.now() + 1500;
+    scrollTo({ top: secs[i].getBoundingClientRect().top + scrollY - navH + 1, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', '#' + secs[i].id);
+  }));
+  addEventListener('resize', () => { measure(); update(); });
+  measure(); update();
+})();
+
+/* ---------- Build Intro Fill-the-Gaps (Sections 01–05) ---------- */
+(() => {
+  const saved = PROG.MEM.intro || {};
+  INTRO_PARAS.forEach((raw, secIdx) => {
+    const box = document.getElementById('intro' + secIdx);
+    const blanks = [];
+    const html = raw.replace(/\[\[(.+?)\]\]/g, (_, g) => {
+      const parts = g.split('|'), id = `s${secIdx}b${blanks.length}`, ans = parts[0], silly = parts[3];
+      const ok = saved[id] === ans;
+      blanks.push({ id, ans, silly, opts: shuffle(parts), solved: ok });
+      return `<button type="button" class="blank${ok ? ' right' : ' empty'}" data-bid="${id}" aria-haspopup="listbox">${ok ? ans + ' ✓' : 'choose ▾'}</button>`;
+    });
+    box.innerHTML = `<div class="intro-head"><span class="intro-kicker">📝 Warm-up · Fill the gaps</span><span class="intro-stat" data-istat></span></div><p class="intro-body">${html}</p><p class="intro-nudge" data-inudge></p>`;
+    const statEl = $('[data-istat]', box), nudgeEl = $('[data-inudge]', box);
+    const syncStat = animate => {
+      const done = blanks.filter(b => b.solved).length;
+      introStatus[secIdx] = { done, total: blanks.length };
+      statEl.textContent = done === blanks.length ? `✓ All ${done}/${blanks.length} solved!` : `${done} / ${blanks.length} solved`;
+      statEl.classList.toggle('done', done === blanks.length);
+      updateProgression(animate);
+    };
+    box.addEventListener('click', e => {
+      const btn = e.target.closest('.blank'); if (!btn) return;
+      e.stopPropagation();
+      const b = blanks.find(x => x.id === btn.dataset.bid); if (!b || b.solved) return;
+      POP.open(btn, b.opts, val => {
+        if (val === b.ans) {
+          b.solved = true; btn.className = 'blank right pop'; btn.innerHTML = `${b.ans} ✓`;
+          nudgeEl.className = 'intro-nudge fb good';
+          nudgeEl.textContent = blanks.every(x => x.solved) ? '✓ Spot on — warm-up complete!' : '✓ Correct!';
+          PROG.put('intro', Object.assign({}, PROG.MEM.intro || {}, { [b.id]: b.ans }));
+          syncStat(true);
+        } else if (val === b.silly) {
+          btn.className = 'blank wrong shake'; btn.innerHTML = `${val} ▾`;
+          setTimeout(() => btn.classList.remove('shake'), 320);
+          nudgeEl.className = 'intro-nudge fb fun';
+          nudgeEl.textContent = `😂 Haha, "${val}" would make a wild history lesson — pick the real answer!`;
+        } else {
+          btn.className = 'blank wrong shake'; btn.innerHTML = `${val} ▾`;
+          setTimeout(() => btn.classList.remove('shake'), 320);
+          nudgeEl.className = 'intro-nudge fb bad';
+          nudgeEl.textContent = '✗ Not quite — read the sentence carefully and try again!';
+        }
+      });
+    });
+    syncStat(false);
+  });
+})();
+
+/* ---------- Build Section-Embedded "I can…" Checks ---------- */
+(() => {
+  SEC_ICANS.forEach((items, secIdx) => {
+    const box = document.getElementById('secIcan' + secIdx);
+    const prepared = items.map(it => ({ ...it, opts: shuffle([it.right, ...it.plausible, it.silly]) }));
+    const render = (animate = false) => {
+      const saved = PROG.MEM.secican || {}; let done = 0;
+      box.innerHTML = prepared.map((it, qi) => {
+        const solved = !!saved[it.id]; if (solved) done++;
+        return `<div class="ican-item${solved ? ' solved' : ''}" data-qi="${qi}">
+          <span class="ic-goal">${solved ? '✓ ' : '🎯 '}${it.goal}</span>
+          <p class="ic-q"><b>${it.q}</b></p>
+          <div class="seg" role="group">${it.opts.map((o, oi) => `<button type="button" data-oi="${oi}" class="${solved && o === it.right ? 'good' : ''}">${o}</button>`).join('')}</div>
+          <div class="fb small${solved ? ' good' : ''}">${solved ? '✓ ' + it.why : ''}</div>
+        </div>`;
+      }).join('');
+      secIcanStatus[secIdx] = { done, total: prepared.length };
+      updateProgression(animate);
+    };
+    box.addEventListener('click', e => {
+      const b = e.target.closest('.seg button'); if (!b) return;
+      const row = b.closest('.ican-item'), it = prepared[+row.dataset.qi];
+      if ((PROG.MEM.secican || {})[it.id]) return;
+      const val = it.opts[+b.dataset.oi], fb = $('.fb', row);
+      $$('.seg button', row).forEach(x => x.classList.remove('good', 'bad', 'silly'));
+      if (val === it.right) {
+        PROG.put('secican', Object.assign({}, PROG.MEM.secican || {}, { [it.id]: 1 }));
+        render(true);
+      } else if (val === it.silly) {
+        b.classList.add('silly'); fb.className = 'fb small fun';
+        fb.textContent = '😂 Good laugh! Now pick the real Social Subjects answer.';
+      } else {
+        b.classList.add('bad'); fb.className = 'fb small bad';
+        fb.textContent = '✗ Close, but check the diagram and notes above and try again.';
+      }
+    });
+    render(false);
+  });
+})();
+
+/* ---------- Widget A: Fact File tiles ---------- */
+(() => {
+  const FF = [
+    ['Current President', 'Donald Trump (Republican), his second term, from January 2025'],
+    ['Number of states', '50'],
+    ['Two main political parties', 'Republicans and Democrats'],
+    ['First President', 'George Washington (1789–1797)'],
+    ['Capital city', 'Washington DC'],
+    ['Biggest city', 'New York (about 8 million people)']
+  ];
+  const g = $('#ffGrid');
+  g.innerHTML = FF.map((f, i) => `<button type="button" class="ff-tile" data-i="${i}" aria-expanded="false"><span class="ff-q">${f[0]}</span><span class="ff-a">Tap to check</span></button>`).join('');
+  g.addEventListener('click', e => {
+    const b = e.target.closest('.ff-tile'); if (!b) return;
+    const open = b.classList.toggle('open');
+    b.setAttribute('aria-expanded', open);
+    $('.ff-a', b).textContent = open ? FF[+b.dataset.i][1] : 'Tap to check';
+  });
+})();
+
+/* ---------- Widget B: American People chart ---------- */
+(() => {
+  const G = [
+    { lbl: 'White', pct: 62, col: '#64748b', fact: 'Many of the first settlers came from Britain, Ireland and the rest of Europe. Millions of Americans have Scottish or Scots-Irish ancestry (some estimates say up to 30 million).', famous: 'Joe Biden, Elvis Presley, Leonardo DiCaprio' },
+    { lbl: 'Hispanic / Latino', pct: 20, col: '#d97706', fact: 'Roots in Latin America: Mexico, Puerto Rico, Cuba, Central and South America. The fastest-growing large group in the USA. The 2020 Census counted 18.7%, and it has grown since.', famous: 'Pitbull, Jennifer Lopez, Joan Baez' },
+    { lbl: 'Black / African American', pct: 14, col: '#7c3aed', fact: 'Most are descended from Africans brought to America as enslaved people. Slavery ended in 1865. About 41 to 47 million Black Americans live in the USA today.', famous: 'Barack and Michelle Obama, LeBron James, Kendrick Lamar' },
+    { lbl: 'Asian', pct: 6, col: '#0891b2', fact: 'Roots in Asian countries such as China, India, the Philippines, Vietnam, Korea and Pakistan.', famous: 'Tiger Woods, George Takei, Kamala Harris (Indian mother, Jamaican father)' },
+    { lbl: 'Native American', pct: 1, col: '#b91c1c', fact: 'The first peoples of North America, living there for thousands of years before Europeans arrived. Their numbers fell hugely through new diseases, wars and being forced off their land. About 1% today (about 3% including mixed heritage).', famous: 'Geronimo (Apache leader), Lily Gladstone (actor, Blackfeet heritage). Jason Momoa, also in your jotter, is Native Hawaiian, which the Census counts as a separate Pacific Islander group.' }
+  ];
+  let cur = 0;
+  const svg = $('#pplSvg'), info = $('#pplInfo');
+  const draw = () => {
+    const dk = isDark(), bg = CL['surface-2'] || (dk ? '#212c3f' : '#edf0f6');
+    const ink = CL.ink || '#151d2a', mut = CL['ink-2'] || '#525f73', track = dk ? '#2e3b52' : '#dce3ef';
+    let h = `<rect width="480" height="270" fill="${bg}"/>`;
+    h += `<text x="18" y="24" font-size="12" font-weight="800" fill="${ink}">Share of the US population (rounded)</text>`;
+    G.forEach((g, i) => {
+      const y = 40 + i * 44, w = Math.max(6, Math.round(g.pct * 4.6)), on = i === cur;
+      h += `<g class="svg-node" data-gi="${i}" tabindex="0" role="button" aria-label="${g.lbl} ${g.pct}%">`;
+      h += `<text x="18" y="${y + 10}" font-size="11" font-weight="${on ? 800 : 600}" fill="${on ? ink : mut}">${g.lbl}</text>`;
+      h += `<rect x="18" y="${y + 15}" width="300" height="18" rx="6" fill="${track}"/>`;
+      h += `<rect x="18" y="${y + 15}" width="${Math.min(300, w * 300 / 290)}" height="18" rx="6" fill="${g.col}" opacity="${on ? 1 : .6}"/>`;
+      h += `<text x="330" y="${y + 29}" font-size="13" font-weight="800" fill="${ink}">${g.pct}%</text></g>`;
+    });
+    h += `<text x="18" y="262" font-size="9.5" font-weight="600" fill="${mut}">Source: US Census 2020, rounded. Groups overlap, so they add to more than 100%.</text>`;
+    svg.innerHTML = h;
+    const g = G[cur];
+    info.innerHTML = `<h3>${g.lbl}: about ${g.pct}%</h3><dl class="kv"><dt>Fact</dt><dd>${g.fact}</dd><dt>Famous Americans</dt><dd>${g.famous}</dd></dl>`;
+  };
+  const ctrl = segOpts('#pplSeg', G.map(g => g.lbl), 0, i => { cur = i; draw(); });
+  svg.addEventListener('click', e => { const n = e.target.closest('.svg-node'); if (n) ctrl.set(+n.dataset.gi); });
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const n = e.target.closest('.svg-node'); if (n) { e.preventDefault(); ctrl.set(+n.dataset.gi); } } });
+  draw(); onTheme(draw);
+})();
+
+/* ---------- Widget C: Two-way sorter (push/pull, for/against, Harris/Trump, guns) ---------- */
+function sorter(sel, bins, items) {
+  const root = $(sel);
+  let order = shuffle(items.map((_, i) => i)), state = {};
+  const render = () => {
+    const done = Object.values(state).filter(v => v === 'ok').length;
+    root.innerHTML = `<div class="so-head"><span class="so-bin b0">${bins[0]}</span><span class="so-score">${done} / ${items.length} sorted</span><span class="so-bin b1">${bins[1]}</span></div>` +
+      order.map(i => {
+        const it = items[i], st = state[i] || '';
+        return `<div class="so-card ${st}" data-i="${i}">
+          <button type="button" class="so-btn b0${st === 'ok' && it[1] === 0 ? ' on' : ''}" data-b="0" ${st === 'ok' ? 'disabled' : ''}>← ${bins[0]}</button>
+          <div class="so-txt">${it[0]}${st === 'ok' && it[2] ? `<span class="so-why">✓ ${it[2]}</span>` : st === 'no' ? '<span class="so-why bad">✗ Not quite. Think about which side this supports.</span>' : ''}</div>
+          <button type="button" class="so-btn b1${st === 'ok' && it[1] === 1 ? ' on' : ''}" data-b="1" ${st === 'ok' ? 'disabled' : ''}>${bins[1]} →</button>
+        </div>`;
+      }).join('') +
+      (done === items.length ? `<div class="so-done">🎉 All ${items.length} sorted! <button type="button" class="btn" data-reset>↻ Shuffle and try again</button></div>` : '');
+  };
+  root.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { state = {}; order = shuffle(order); render(); return; }
+    const b = e.target.closest('.so-btn'); if (!b) return;
+    const i = +b.closest('.so-card').dataset.i;
+    state[i] = +b.dataset.b === items[i][1] ? 'ok' : 'no';
+    render();
+  });
+  render();
+}
+
+sorter('#ppSort', ['Push', 'Pull'], [
+  ['War or conflict at home', 0, 'Danger drives people away.'],
+  ['Job and economic opportunities', 1, 'The biggest pull factor for the USA.'],
+  ['A corrupt economy or government', 0, 'People lose hope of a fair life at home.'],
+  ['A high quality of life', 1, 'Better housing, wages and services attract people.'],
+  ['Crime and feeling unsafe', 0, 'Many migrants from Central America flee gang violence.'],
+  ['The USA is safer than many other countries', 1, 'Safety attracts families.'],
+  ['Poverty and lack of jobs', 0, 'No work at home pushes people to leave.'],
+  ['American culture: films, music, sport', 1, 'Many people feel they already know the USA.'],
+  ['Drought or natural disasters ruining farms', 0, 'Environmental push factors are growing with climate change.'],
+  ['Family members already living there', 1, 'Relatives can help with housing and jobs.']
+]);
+
+sorter('#imSort', ['For', 'Against'], [
+  ['Some of the most able and hard-working people are immigrants. They bring skills and talents, making the USA a better, wealthier country.', 0, 'Economic benefit.'],
+  ['More immigrants may result in more criminals, drug dealers or even terrorists entering the country, although most immigrants are law-abiding.', 1, 'A security fear. Note the card itself admits most immigrants obey the law.'],
+  ['Immigration improves the image of the USA across the world. The country was built on giving immigrants the opportunity to come.', 0, 'Reputation and history.'],
+  ['Immigrants change the culture of the USA. It will be a very different society in the future, and change can be difficult to embrace.', 1, 'A cultural worry.'],
+  ['Immigrants bring their culture, which makes the USA more diverse. Diversity is something to be encouraged and celebrated.', 0, 'Cultural benefit.'],
+  ['Immigrants put pressure on welfare, housing, education and healthcare. In the short term the cost is met by the American taxpayer.', 1, 'Pressure on public services.'],
+  ['Immigrants do many low-skilled, low-paid jobs most Americans do not want. They contribute more in the long term than they take out.', 0, 'Economic benefit.'],
+  ['Immigrants compete with Americans for low-skilled jobs, creating unemployment and driving down wages.', 1, 'A worry about jobs and pay.']
+]);
+
+sorter('#elSort', ['Harris', 'Trump'], [
+  ['Increase funding for public schools', 0, 'A Democratic priority.'],
+  ['Mass deportation of people living in the USA illegally', 1, 'Trump\'s central 2024 promise.'],
+  ['Ban assault weapons and bring in stricter gun control', 0, 'Democrats generally support tighter gun laws.'],
+  ['Continue building the wall at the USA–Mexico border', 1, 'Begun in his first term.'],
+  ['Erase billions of dollars of medical debt', 0, 'Linked to the cost of US healthcare.'],
+  ['Cut climate regulations and produce more fossil fuels', 1, '"Drill, baby, drill" was a Trump slogan.']
+]);
+
+sorter('#gunSort', ['Support guns', 'Oppose guns'], [
+  ['It is their constitutional right', 0, 'The Second Amendment.'],
+  ['Accidents, especially with children', 1, 'Guns kept at home can be found by children.'],
+  ['Hunting and sport shooting', 0, 'Popular in rural areas.'],
+  ['School shootings', 1, 'A major reason for calls for stricter laws.'],
+  ['Protection and self-defence', 0, 'The most common reason owners give.'],
+  ['Gangs use them and crime is more likely', 1, 'Easy access can make crime deadlier.'],
+  ['Some people feel safer', 0, 'A feeling of security at home.'],
+  ['Other people feel unsafe and intimidated', 1, 'Seeing guns can frighten people.']
+]);
+
+/* ---------- Widget D: Border arrests chart ---------- */
+(() => {
+  const Y = [
+    { lbl: '2000', v: 1.64, note: 'About 1.6 million arrests: the peak of the 1990s and 2000s, mostly single adult men from Mexico looking for work.' },
+    { lbl: '2010', v: 0.45, note: 'About 450,000. Fewer people tried after the 2008 recession cut US jobs, and border security grew.' },
+    { lbl: '2019', v: 0.85, note: 'About 850,000 in Trump\'s first term, many of them families from Central America fleeing violence and poverty.' },
+    { lbl: '2022', v: 2.21, note: 'About 2.2 million, a record, during Joe Biden\'s presidency. Many came from countries in crisis such as Venezuela.' },
+    { lbl: '2025', v: 0.24, note: 'About 240,000, the lowest since 1970, after Trump\'s second-term crackdown on asylum and border crossings.' }
+  ];
+  let cur = 4;
+  const svg = $('#bdSvg'), info = $('#bdInfo');
+  const draw = () => {
+    const dk = isDark(), bg = CL['surface-2'] || (dk ? '#212c3f' : '#edf0f6');
+    const ink = CL.ink || '#151d2a', mut = CL['ink-2'] || '#525f73', acc = CL.accent || '#1e40af', line = CL.line || '#cbd5e1';
+    let h = `<rect width="480" height="230" fill="${bg}"/>`;
+    const base = 190, sc = 150 / 2.3;
+    [0, 1, 2].forEach(m => { const y = base - m * sc; h += `<line x1="50" y1="${y}" x2="465" y2="${y}" stroke="${line}" stroke-width="1"/><text x="44" y="${y + 4}" text-anchor="end" font-size="10" fill="${mut}">${m}m</text>`; });
+    Y.forEach((d, i) => {
+      const x = 70 + i * 80, hgt = d.v * sc, on = i === cur;
+      h += `<g class="svg-node" data-yi="${i}" tabindex="0" role="button" aria-label="${d.lbl}: ${d.v} million">`;
+      h += `<rect x="${x}" y="${base - hgt}" width="48" height="${hgt}" rx="5" fill="${on ? acc : mut}" opacity="${on ? 1 : .45}"/>`;
+      h += `<text x="${x + 24}" y="${base - hgt - 6}" text-anchor="middle" font-size="11" font-weight="800" fill="${ink}">${d.v >= 1 ? d.v.toFixed(1) + 'm' : Math.round(d.v * 1000) + 'k'}</text>`;
+      h += `<text x="${x + 24}" y="${base + 16}" text-anchor="middle" font-size="11" font-weight="${on ? 800 : 600}" fill="${ink}">${d.lbl}</text></g>`;
+    });
+    h += `<text x="18" y="224" font-size="9.5" font-weight="600" fill="${mut}">US Border Patrol arrests, south-west border, by US government year (rounded).</text>`;
+    svg.innerHTML = h;
+    info.innerHTML = `<h3>${Y[cur].lbl}</h3><p style="margin:0">${Y[cur].note}</p><p class="small muted" style="margin:.6em 0 0">Data question tip: always say <b>when</b> a figure is from, and look for the trend.</p>`;
+  };
+  const ctrl = segOpts('#bdSeg', Y.map(y => y.lbl), cur, i => { cur = i; draw(); });
+  svg.addEventListener('click', e => { const n = e.target.closest('.svg-node'); if (n) ctrl.set(+n.dataset.yi); });
+  draw(); onTheme(draw);
+})();
+
+/* ---------- Widget E: Trump immigration timeline ---------- */
+(() => {
+  const T = [
+    { lbl: '2016 campaign', h: '2016: the campaign', x: 'Donald Trump ran for President promising a tough approach on immigration, including building a wall along the US–Mexico border. He beat Hillary Clinton.' },
+    { lbl: '2017–2021 first term', h: 'First term (2017–2021)', x: 'Strengthened border security, built about 450 miles of new or replacement border wall, banned travel from several mostly Muslim countries, and oversaw the deportation of large numbers of people living in the USA illegally.' },
+    { lbl: '2020 defeat', h: '2020: defeat', x: 'Trump lost to Joe Biden. Under Biden, crossings at the southern border rose to record levels, which became a big issue in the next election.' },
+    { lbl: '2024 election', h: '2024: Trump vs Harris', x: 'Trump promised mass deportations and to finish the wall. Kamala Harris, Biden\'s vice-president, focused on schools, gun control and healthcare costs. Trump won.' },
+    { lbl: '2025 second term', h: 'Second term (from January 2025)', x: 'ICE arrests and deportations were greatly increased and asylum at the border was restricted. Supporters say it made the border secure; critics say families were split up and people\'s rights were not respected. This is a live debate, so check the date of anything you read.' }
+  ];
+  const info = $('#tpInfo');
+  segOpts('#tpSeg', T.map(t => t.lbl), 0, i => { info.innerHTML = `<h3>${T[i].h}</h3><p style="margin:0">${T[i].x}</p>`; });
+  info.innerHTML = `<h3>${T[0].h}</h3><p style="margin:0">${T[0].x}</p>`;
+})();
+
+/* ---------- Widget F: State laws comparer ---------- */
+(() => {
+  const S = [
+    { lbl: 'California', dp: 'Legal, but nobody has been executed since 2006, and the Governor paused executions in 2019.', mar: '18. Younger only with a parent\'s consent and a judge\'s approval.', sch: 'Must start by 6 (most start kindergarten at 5).', gun: 'Some of the strictest gun laws in the USA.' },
+    { lbl: 'Hawaii', dp: 'Abolished in 1957, before Hawaii became a state (1959).', mar: '18, or 16 with parental consent.', sch: 'Must start at 5.', gun: 'Strict gun laws and one of the lowest gun-death rates in the USA.' },
+    { lbl: 'Mississippi', dp: 'Legal, and still used.', mar: 'Under-21s need a parent\'s consent; with it, boys can marry at 17 and girls at 15. (Many states have raised these ages recently, so check the latest law.)', sch: 'Must start by 6.', gun: 'Few restrictions: adults can carry a handgun without a permit.' },
+    { lbl: '🏴 Scotland', dp: 'Abolished. The last execution in Scotland was in 1963.', mar: '18 (raised from 16 in November 2024).', sch: 'P1 at 4½ to 5½.', gun: 'Guns need a police licence; handguns were banned after the Dunblane school shooting in 1996.' }
+  ];
+  const info = $('#stInfo');
+  const show = i => { const s = S[i]; info.innerHTML = `<h3>${s.lbl}</h3><dl class="kv"><dt>Death penalty</dt><dd>${s.dp}</dd><dt>Age to marry</dt><dd>${s.mar}</dd><dt>Start school</dt><dd>${s.sch}</dd><dt>Guns</dt><dd>${s.gun}</dd></dl>`; };
+  segOpts('#stSeg', S.map(s => s.lbl), 0, show); show(0);
+})();
+
+/* ---------- Widget G: Presidents ---------- */
+(() => {
+  const P = [
+    ['George Washington', '1789–1797', 'None', 'The first President. He led the army that won independence from Britain.'],
+    ['Thomas Jefferson', '1801–1809', 'Democratic-Republican', 'Main writer of the Declaration of Independence (1776). Bought the huge Louisiana territory from France, doubling the country\'s size.'],
+    ['Abraham Lincoln', '1861–1865', 'Republican', 'Led the North through the Civil War and ended slavery. Assassinated in 1865.'],
+    ['Franklin D. Roosevelt', '1933–1945', 'Democrat', 'His New Deal fought the Great Depression, and he led the USA in the Second World War. The only President elected four times, which led to the two-term limit.'],
+    ['John F. Kennedy', '1961–1963', 'Democrat', 'Faced down the Soviet Union in the Cuban Missile Crisis and was assassinated in Dallas in 1963. See the <a href="/social-subjects/jfk-civil-rights-and-modern-america">JFK, Civil Rights and Modern America Lab</a>.'],
+    ['Lyndon B. Johnson', '1963–1969', 'Democrat', 'Signed the Civil Rights Act (1964) and Voting Rights Act (1965), and created Medicare and Medicaid (1965).'],
+    ['Richard Nixon', '1969–1974', 'Republican', 'Elected twice (1968 and 1972) but resigned in 1974 over the Watergate scandal, the only President ever to resign.'],
+    ['Ronald Reagan', '1981–1989', 'Republican', 'A former film actor. Cut taxes and held talks with the Soviet leader Gorbachev near the end of the Cold War.'],
+    ['Bill Clinton', '1993–2001', 'Democrat', 'Two terms with a strong economy. Impeached in 1998 but not removed from office.'],
+    ['George W. Bush', '2001–2009', 'Republican', 'President during the 9/11 attacks in 2001, followed by wars in Afghanistan and Iraq.'],
+    ['Barack Obama', '2009–2017', 'Democrat', 'The first Black President. His Affordable Care Act ("Obamacare", 2010) helped millions more Americans get health insurance.'],
+    ['Donald Trump', '2017–2021 and 2025–', 'Republican', 'Only the second President to serve two terms that are not back to back (after Grover Cleveland). Known for tough immigration policies.'],
+    ['Joe Biden', '2021–2025', 'Democrat', 'The oldest President when he took office (78). Kamala Harris was his vice-president and stood against Trump in 2024.']
+  ];
+  const order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 11];
+  const info = $('#prInfo');
+  const show = k => { const p = P[order[k]]; info.innerHTML = `<h3>${p[0]}</h3><dl class="kv"><dt>In office</dt><dd>${p[1]}</dd><dt>Party</dt><dd>${p[2]}</dd><dt>Known for</dt><dd>${p[3]}</dd></dl>`; };
+  segOpts('#prSeg', order.map(i => P[i][0]), 0, show); show(0);
+})();
+
+/* ---------- Widget H: Life in the USA explorer ---------- */
+(() => {
+  const L = [
+    { lbl: '🏫 Schools', us: 'Public schools are free, but a large share of their money comes from local property taxes. Wealthy suburbs like Scarsdale (New York) have big budgets, excellent exam results and highly qualified teachers.', sc: 'Schools are paid for mainly by the Scottish Government and councils, so funding per pupil is much more even across the country.', why: 'Children in poor areas often get schools with fewer teachers, bigger classes and older buildings, which makes the American Dream harder to reach.' },
+    { lbl: '🏠 Homes', us: 'Many Americans live in suburbs of separate, similar-looking houses, often built of timber, with gardens and driveways. Many cities are laid out on a grid of straight streets, so most people need a car.', sc: 'More terraced houses, flats and tenements built of stone or brick, on older, winding street patterns.', why: 'Homes in good school districts cost far more, so where a family can afford to live affects their children\'s schools.' },
+    { lbl: '🏥 Healthcare', us: 'No free national health service. Most people get private insurance through their job. Medicaid helps people on low incomes and Medicare helps people aged 65 and over (both started in 1965). About 26 million Americans (8%) have no insurance.', sc: 'The NHS is paid for by taxes and free when you use it, for everyone.', why: 'A serious illness can leave an uninsured or under-insured family with huge bills; medical debt is a major problem.' },
+    { lbl: '🔫 Guns', us: 'There are more guns than people (about 120 for every 100 people). The Second Amendment (1791) protects the right to bear arms, and many states have few restrictions.', sc: 'Guns need a police licence and handguns are banned. Gun deaths are very rare.', why: 'Gun deaths are far higher in the USA than in any similar rich country, which is why gun control is such a big political argument.' }
+  ];
+  const info = $('#lfInfo');
+  const show = i => { const l = L[i]; info.innerHTML = `<h3>${l.lbl}</h3><dl class="kv"><dt>🇺🇸 USA</dt><dd>${l.us}</dd><dt>🏴 Scotland</dt><dd>${l.sc}</dd><dt>Inequality link</dt><dd>${l.why}</dd></dl>`; };
+  segOpts('#lfSeg', L.map(l => l.lbl), 0, show); show(0);
+})();
+
+/* ---------- Widget 4: US Checks & Balances Triangle ---------- */
+(() => {
+  const BR = [
+    { lbl: 'Executive (President)', role: 'Carries out laws, leads foreign policy & commands the armed forces (White House). Elected every 4 years via the Electoral College (maximum two terms).', checks: 'Can veto bills passed by Congress; nominates Supreme Court judges.', checkedBy: 'Congress can override a veto (2/3 vote), refuse funding, or impeach the President; the Supreme Court can strike down unconstitutional executive orders.', scot: 'In Scotland, the First Minister (and UK Prime Minister) sit inside Parliament rather than being elected separately.' },
+    { lbl: 'Legislative (Congress)', role: 'Makes federal laws, sets taxes and controls the budget (Capitol Building). Split into two houses: the Senate (100 senators — 2 per state) and the House of Representatives (435 members based on population).', checks: 'Approves or blocks the President’s budget, treaties and appointments; can impeach Presidents or judges.', checkedBy: 'The President can veto bills; the Supreme Court can declare laws unconstitutional.', scot: 'Holyrood has one chamber (129 MSPs) covering devolved issues like education and health; Westminster handles UK-wide reserved matters.' },
+    { lbl: 'Judicial (Supreme Court)', role: 'Nine Justices appointed for life who interpret the US Constitution and decide the country’s most important legal cases.', checks: 'Power of judicial review: can strike down laws from Congress or actions by the President that breach the Constitution (e.g. Brown v. Board ending school segregation).', checkedBy: 'Justices are nominated by the President and must be confirmed by the Senate.', scot: 'Scotland has its own distinct legal system (Scots Law), with the UK Supreme Court as the highest court of appeal for civil cases.' }
+  ];
+  let cur = 0;
+  const svg = $('#govSvg'), info = $('#govInfo');
+  const draw = () => {
+    const dk = isDark(), bg = CL['surface-2'] || (dk ? '#212c3f' : '#edf0f6'), surf = CL.surface || '#fff';
+    const acc = CL.accent || '#1e40af', red = dk ? '#f88e8e' : '#b91c1c', good = CL.good || '#1f7a4c';
+    const ink = CL.ink || '#151d2a', mut = CL['ink-2'] || '#525f73', line = CL.line || '#cbd5e1';
+    const boxes = [
+      { x: 155, y: 16, w: 170, h: 66, t: 'EXECUTIVE', sub: 'President · White House', col: acc },
+      { x: 18, y: 192, w: 176, h: 66, t: 'LEGISLATIVE', sub: 'Congress · Senate & House', col: red },
+      { x: 286, y: 192, w: 176, h: 66, t: 'JUDICIAL', sub: 'Supreme Court · 9 Justices', col: good }
+    ];
+    let h = `<rect width="480" height="280" fill="${bg}"/>`;
+    /* Connecting arrows */
+    h += `<line x1="184" y1="82" x2="112" y2="190" stroke="${cur === 0 || cur === 1 ? acc : line}" stroke-width="${cur === 0 || cur === 1 ? 3 : 2}" stroke-dasharray="5 4"/>`;
+    h += `<line x1="296" y1="82" x2="368" y2="190" stroke="${cur === 0 || cur === 2 ? good : line}" stroke-width="${cur === 0 || cur === 2 ? 3 : 2}" stroke-dasharray="5 4"/>`;
+    h += `<line x1="194" y1="226" x2="286" y2="226" stroke="${cur === 1 || cur === 2 ? red : line}" stroke-width="${cur === 1 || cur === 2 ? 3 : 2}" stroke-dasharray="5 4"/>`;
+    /* Centre Constitution badge */
+    h += `<rect x="174" y="122" width="132" height="44" rx="10" fill="${surf}" stroke="${line}" stroke-width="1.5"/>`;
+    h += `<text x="240" y="141" text-anchor="middle" font-size="10" font-weight="800" fill="${ink}">US CONSTITUTION</text>`;
+    h += `<text x="240" y="156" text-anchor="middle" font-size="9.5" font-weight="600" fill="${mut}">Checks &amp; Balances</text>`;
+    /* 3 Branch boxes */
+    boxes.forEach((b, i) => {
+      const on = i === cur;
+      h += `<g class="svg-node" data-bi="${i}" tabindex="0" role="button" aria-label="${b.t}">
+        <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12" fill="${on ? b.col : surf}" stroke="${b.col}" stroke-width="${on ? 3 : 2}"/>
+        <text x="${b.x + b.w / 2}" y="${b.y + 28}" text-anchor="middle" font-size="12" font-weight="800" fill="${on ? '#fff' : b.col}">${b.t}</text>
+        <text x="${b.x + b.w / 2}" y="${b.y + 47}" text-anchor="middle" font-size="10" font-weight="600" fill="${on ? '#fff' : mut}">${b.sub}</text>
+      </g>`;
+    });
+    svg.innerHTML = h;
+    const d = BR[cur];
+    info.innerHTML = `<h3>${d.lbl}</h3><dl class="kv"><dt>Main role</dt><dd>${d.role}</dd><dt>Checks others</dt><dd>${d.checks}</dd><dt>Checked by</dt><dd>${d.checkedBy}</dd><dt>Scotland / UK link</dt><dd>${d.scot}</dd></dl>`;
+  };
+  const govCtrl = segOpts('#govSeg', BR.map(b => b.lbl), 0, i => { cur = i; draw(); });
+  svg.addEventListener('click', e => { const n = e.target.closest('.svg-node'); if (n) govCtrl.set(+n.dataset.bi); });
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const n = e.target.closest('.svg-node'); if (n) { e.preventDefault(); govCtrl.set(+n.dataset.bi); } } });
+  draw(); onTheme(draw);
+})();
+
+/* ---------- 6. Final Fill-the-Gaps Test ---------- */
+(() => {
+  const root = $('#testParas'); const blanks = []; let checked = false;
+  root.innerHTML = PAGE_PARAS.map((p, pi) => {
+    const html = p.b.replace(/\[\[(.+?)\]\]/g, (_, g) => {
+      const parts = g.split('|'), id = blanks.length;
+      blanks.push({ id, pi, ans: parts[0], silly: parts[3], opts: shuffle(parts), val: null });
+      return `<button type="button" class="blank empty" data-id="${id}" aria-haspopup="listbox">choose ▾</button>`;
+    });
+    return `<div class="card cloze"><h3>${p.t} <span class="para-score" data-ps="${pi}"></span></h3><p style="margin:0">${html}</p></div>`;
+  }).join('');
+
+  const persist = () => { const m = {}; blanks.forEach(b => { if (b.val) m[b.id] = b.val; }); PROG.put('cloze', m); };
+  const restore = () => { const m = PROG.MEM.cloze || {}; blanks.forEach(b => { b.val = m[b.id] || null; }); };
+  const setBtn = (b, el) => { el.textContent = b.val || 'choose ▾'; el.classList.toggle('empty', !b.val); el.classList.remove('right', 'wrong'); };
+  const progress = () => {
+    const n = blanks.filter(b => b.val).length;
+    $('#tBar').style.width = (n / blanks.length * 100) + '%';
+    $('#tProg').textContent = `${n} / ${blanks.length} filled`;
+  };
+  const updateScores = show => {
+    PAGE_PARAS.forEach((_, pi) => {
+      const el = $(`[data-ps="${pi}"]`, root), ps = blanks.filter(b => b.pi === pi);
+      if (!show) { el.textContent = ''; el.className = 'para-score'; return; }
+      const ok = ps.filter(b => b.val === b.ans).length;
+      el.textContent = `${ok}/${ps.length}`;
+      el.className = 'para-score ' + (ok === ps.length ? 'good' : 'mid');
+    });
+  };
+  const redraw = () => {
+    checked = false;
+    $$('.blank', root).forEach(el => setBtn(blanks[+el.dataset.id], el));
+    updateScores(false); progress(); $('#tResult').style.display = 'none';
+  };
+  root.addEventListener('click', e => {
+    const el = e.target.closest('.blank'); if (!el) return;
+    e.stopPropagation();
+    const b = blanks[+el.dataset.id];
+    POP.open(el, b.opts, val => {
+      b.val = val; setBtn(b, el); persist(); progress();
+      if (checked) { const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); updateScores(true); }
+    });
+  });
+  function mark(reveal) {
+    checked = true;
+    $$('.blank', root).forEach(el => {
+      const b = blanks[+el.dataset.id];
+      if (!b.val && !reveal) { el.classList.remove('right', 'wrong'); return; }
+      const ok = b.val === b.ans; el.classList.toggle('right', ok); el.classList.toggle('wrong', !ok); el.classList.remove('empty');
+      el.innerHTML = ok ? b.ans : `${b.val || '—'}${reveal ? `<span class="fix">${b.ans}</span>` : ''}`;
+    });
+    updateScores(true);
+    const filled = blanks.filter(b => b.val).length, ok = blanks.filter(b => b.val === b.ans).length, pct = Math.round(ok / blanks.length * 100);
+    const msg = pct >= 90 ? 'Outstanding — you have really mastered Modern USA! 🇺🇸'
+      : pct >= 75 ? 'Great work! Check any red gaps and drill the flashcards next.'
+      : pct >= 50 ? 'Good effort! Use the flashcards below to lock in the key facts.'
+      : 'Keep going! Head into the flashcards below to drill the key terms, then retry.';
+    const R = $('#tResult'); R.style.display = '';
+    R.innerHTML = `<h3 style="margin:0">Score: ${ok} / ${blanks.length} (${pct}%)</h3><p style="margin:.4em 0 0">${msg}${filled < blanks.length ? ` <span class="muted">${blanks.length - filled} gaps left empty — fill all 25 and press Check answers to unlock Flashcards!</span>` : ''}</p>`;
+    R.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (filled === blanks.length || reveal) { PROG.put('testdone', true); updateProgression(true); }
+  }
+  $('#tCheck').onclick = () => mark(false);
+  $('#tShow').onclick = () => mark(true);
+  $('#tRetry').onclick = () => { checked = false; blanks.forEach(b => { if (b.val !== b.ans) b.val = null; }); persist(); $$('.blank', root).forEach(el => { const b = blanks[+el.dataset.id]; setBtn(b, el); if (b.val === b.ans && b.val) el.classList.add('right'); }); updateScores(false); progress(); $('#tResult').style.display = 'none'; };
+  $('#tReset').onclick = () => { blanks.forEach(b => { b.val = null; b.opts = shuffle(b.opts); }); persist(); redraw(); };
+  restore(); redraw();
+})();
+
+/* ---------- 7. 3-Button Flashcards ---------- */
+(() => {
+  const topics = [...new Set(FLASHCARDS.map(c => c.t))];
+  $('#fcTopic').innerHTML = `<option value="">All topics (${FLASHCARDS.length})</option>` + topics.map(t => `<option>${t}</option>`).join('');
+  let fcState = Object.assign({}, PROG.MEM.fcstate || {});
+  (PROG.MEM.known || []).forEach(k => { if (!fcState[k]) fcState[k] = 'known'; });
+  let deck = [], i = 0;
+  const isKnown = k => fcState[k] === 'known';
+  const save = () => { PROG.put('known', Object.keys(fcState).filter(k => fcState[k] === 'known').map(Number)); PROG.put('fcstate', fcState); };
+  const build = shuf => {
+    const tp = $('#fcTopic').value, onlyNotKnown = $('#fcUnknown').checked;
+    deck = FLASHCARDS.map((c, k) => ({ ...c, k })).filter(c => (!tp || c.t === tp) && (!onlyNotKnown || !isKnown(c.k)));
+    if (shuf) deck = shuffle(deck);
+    i = 0; show();
+  };
+  const show = () => {
+    const fc = $('#fc'), was = fc.classList.contains('flip'); fc.classList.remove('flip');
+    const pill = $('#fcPill');
+    if (!deck.length) {
+      $('#fcQ').textContent = '🎉 You marked "I know this" on every card in this set!';
+      $('#fcA').textContent = ''; $('#fcTopicLbl').textContent = ''; $('#fcPos').textContent = '0 / 0';
+      pill.textContent = ''; pill.className = 'fc-pill';
+    } else {
+      const c = deck[i], st = fcState[c.k] || '';
+      setTimeout(() => { $('#fcQ').textContent = c.q; $('#fcA').textContent = c.a; }, was ? 250 : 0);
+      $('#fcTopicLbl').textContent = c.t; $('#fcPos').textContent = `${i + 1} / ${deck.length}`;
+      if (st === 'known') { pill.textContent = '✓ I know this'; pill.className = 'fc-pill st-known'; }
+      else if (st === 'some') { pill.textContent = '◐ Got some right'; pill.className = 'fc-pill st-some'; }
+      else if (st === 'wrong') { pill.textContent = '✗ Didn’t know'; pill.className = 'fc-pill st-wrong'; }
+      else { pill.textContent = ''; pill.className = 'fc-pill'; }
+    }
+    const vals = Object.values(fcState);
+    const nKnown = vals.filter(v => v === 'known').length, nSome = vals.filter(v => v === 'some').length, nWrong = vals.filter(v => v === 'wrong').length;
+    $('#fcBar').style.width = (nKnown / FLASHCARDS.length * 100) + '%';
+    $('#fcStat').textContent = `I know this: ${nKnown}/${FLASHCARDS.length} · Got some right: ${nSome} · Didn't know: ${nWrong}`;
+  };
+  const go = d => { if (!deck.length) return; i = (i + d + deck.length) % deck.length; show(); };
+  const rate = st => {
+    if (!deck.length) return;
+    fcState[deck[i].k] = st; save(); updateProgression(true);
+    if ($('#fcUnknown').checked && st === 'known') { deck.splice(i, 1); if (i >= deck.length) i = 0; show(); }
+    else go(1);
+  };
+  $('#fc').onclick = () => $('#fc').classList.toggle('flip');
+  $('#fc').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#fc').classList.toggle('flip'); } });
+  $('#fcPrev').onclick = () => go(-1); $('#fcNext').onclick = () => go(1);
+  $('#fcWrong').onclick = () => rate('wrong'); $('#fcSome').onclick = () => rate('some'); $('#fcYes').onclick = () => rate('known');
+  $('#fcShuffle').onclick = () => build(true); $('#fcTopic').onchange = () => build(false); $('#fcUnknown').onchange = () => build(false);
+  build(false);
+})();
+
+/* ---------- 8. Final "I can…" Multiple-Choice Check ---------- */
+(() => {
+  const prepared = PAGE_CHECK.map((c, idx) => {
+    const m = ICAN_MCQS[idx];
+    return { idx, stmt: c[0], code: c[1], q: m.q, right: m.right, silly: m.silly, why: m.why, opts: shuffle([m.right, ...m.plausible, m.silly]) };
+  });
+  let won = false;
+  const draw = (animate = false) => {
+    const done = new Set(PROG.MEM.check || []);
+    $('#ckList').innerHTML = prepared.map(it => {
+      const ok = done.has(it.idx);
+      return `<div class="ican-item${ok ? ' solved' : ''}" data-idx="${it.idx}">
+        <span class="ic-goal">${ok ? '✓ Achieved · ' : '🎯 '}${it.stmt} <b>(${it.code})</b></span>
+        <p class="ic-q"><b>${it.idx + 1}. ${it.q}</b></p>
+        <div class="seg" role="group">${it.opts.map((o, oi) => `<button type="button" data-oi="${oi}" class="${ok && o === it.right ? 'good' : ''}">${o}</button>`).join('')}</div>
+        <div class="fb small${ok ? ' good' : ''}">${ok ? '✓ ' + it.why : ''}</div>
+      </div>`;
+    }).join('');
+    $('#ckBar').style.width = (done.size / prepared.length * 100) + '%';
+    $('#ckTxt').textContent = `${done.size} of ${prepared.length} "I can…" benchmarks achieved`;
+    const winEl = $('#labWin');
+    if (done.size === prepared.length) {
+      winEl.innerHTML = `<span class="ub-lock">🏆</span><div class="ub-txt"><b>Modern USA Lab Complete — ${prepared.length} / ${prepared.length} Achieved!</b><span>Outstanding work! You can describe the American people, explain why people move to the USA, weigh up the immigration debate, explain rights and government, and compare life in the USA with Scotland.</span></div>`;
+      if (animate && !won) { won = true; winEl.classList.remove('show'); void winEl.offsetWidth; winEl.classList.add('show'); fireConfetti(winEl); }
+      else { won = true; winEl.classList.add('show'); }
+    } else { won = false; winEl.classList.remove('show'); }
+    updateProgression(animate);
+  };
+  $('#ckList').addEventListener('click', e => {
+    const b = e.target.closest('.seg button'); if (!b) return;
+    const row = b.closest('.ican-item'), idx = +row.dataset.idx, it = prepared[idx];
+    const done = new Set(PROG.MEM.check || []); if (done.has(idx)) return;
+    const val = it.opts[+b.dataset.oi], fb = $('.fb', row);
+    $$('.seg button', row).forEach(x => x.classList.remove('good', 'bad', 'silly'));
+    if (val === it.right) { done.add(idx); PROG.put('check', [...done].sort((a, b) => a - b)); draw(true); }
+    else if (val === it.silly) { b.classList.add('silly'); fb.className = 'fb small fun'; fb.textContent = '😂 Good one! Now pick the real Social Subjects answer.'; }
+    else { b.classList.add('bad'); fb.className = 'fb small bad'; fb.textContent = '✗ Very close — watch the detail and try again!'; }
+  });
+  $('#ckReset').onclick = () => { PROG.put('check', []); draw(false); };
+  draw(false);
+})();
+
+updateProgression(false);
+$('#chipCards').textContent = FLASHCARDS.length;
+$('#chipParas').textContent = PAGE_PARAS.length;
+</script>
+</body>
+</html>

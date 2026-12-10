@@ -144,6 +144,7 @@ To cover all **23 Third Level outcomes** cleanly — plus a dedicated cross-disc
 | **11** | Mar – May | Geography | `SOC 3-11a, 3-14a - Geography - Global Development, Maps and GIS Lab.html` | `SOC 3-11a`, `SOC 3-14a` |
 | **12** | May – Jun | Business & Economy | `SOC 3-20a, 3-20b, 3-21a - Business & Economy - Enterprise, Globalisation and Personal Finance Lab.html` | `SOC 3-20a`, `SOC 3-20b`, `SOC 3-21a` |
 | **13** | Special Case Study *(Built)* | History & Modern Studies | `SOC 3-01a, 3-05a, 3-06a, 3-16a, 3-17a, 3-18a - Modern USA - JFK, Civil Rights and Modern America Lab.html` | `SOC 3-01a`, `SOC 3-05a`, `SOC 3-06a`, `SOC 3-16a`, `SOC 3-17a`, `SOC 3-18a` |
+| **14** | Taught Nov – Dec 2026 *(Built)* | Modern Studies | `SOC 3-03a, 3-15a, 3-16a, 3-17a, 3-18a - Modern USA - People, Immigration and Life in America Lab.html` | `SOC 3-03a`, `SOC 3-15a`, `SOC 3-16a`, `SOC 3-17a`, `SOC 3-18a` |
 
 > **What Lab 13 (Modern USA) covers:**
 > - **JFK & the 1960s (History):** President John F. Kennedy's *New Frontier*, the **Space Race**, the **Cuban Missile Crisis (1962)**, and the **JFK Assassination (1963)** as a classic S2 source-evaluation enquiry (Warren Commission, Zapruder film, eyewitness reliability, primary vs secondary evidence).
