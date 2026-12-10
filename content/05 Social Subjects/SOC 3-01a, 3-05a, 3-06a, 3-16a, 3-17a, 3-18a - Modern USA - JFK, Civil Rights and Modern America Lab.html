@@ -242,6 +242,18 @@ footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
 .cmc-side button{padding:6px 10px;font-size:.84rem}
 .cmc-hs{cursor:pointer}
 #cmcSvg path[data-hs]{cursor:pointer}
+.dp-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.dp-range{display:flex;align-items:center;gap:8px;flex:1 1 220px;font-size:.88rem;font-weight:700;color:var(--ink-2)}
+.dp-range input{flex:1;accent-color:var(--accent)}
+.dp-out{font-size:.88rem;color:var(--ink-2);margin-top:6px;min-height:1.3em}
+.dp-says{margin:.2em 0 .6em}
+.dp-mapnote{font-size:.9rem;background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin:.8em 0}
+.dp-model{margin-top:10px;background:var(--surface);border:1.5px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;padding:10px 14px;font-size:.93rem}
+.dp-wit{margin-top:10px;font-size:.88rem}
+.dp-bar{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:8px;margin-top:4px}
+.dp-bar i{display:block;height:10px;border-radius:5px;background:var(--accent)}
+.dp-bar em{font-style:normal;font-weight:800}
+.dp-pin{cursor:pointer}
 </style>
 </head>
 <body>
@@ -339,18 +351,22 @@ footer{padding:40px 0 60px;color:var(--ink-2);font-size:.88rem}
     <div class="intro-cloze" id="intro1"></div>
 
     <div class="card">
-      <h3>Dealey Plaza Diagram &amp; Source Reliability Lab</h3>
-      <p class="small muted">Click any numbered pin on Dealey Plaza or select a historical source below to weigh its <b>origin</b>, <b>usefulness</b> and <b>limitations</b> — just like a National 5 History source question.</p>
+      <h3>Dealey Plaza Map &amp; Source Reliability Lab</h3>
+      <p class="small muted">Historians cannot ask the people of 1963 what happened, so they weigh up sources. <b>Pick a source</b> to see what it says, its <b>origin</b>, <b>purpose</b>, how it is <b>useful</b> and its <b>limitations</b>, just like a National 5 History source question. The map changes to show what each source saw or claims. <b>Tap the dots</b> on the map for a fact card.</p>
+      <div class="seg" id="dpSrc" role="group" aria-label="Historical sources" style="margin-bottom:12px"></div>
       <div class="grid2">
         <div>
-          <svg class="scene" id="dealeySvg" viewBox="0 0 480 290" role="img" aria-label="Diagram of Dealey Plaza in Dallas showing Elm Street, Texas School Book Depository, Grassy Knoll and Triple Underpass"></svg>
-          <div class="seg" id="dpSeg" role="group" aria-label="Dealey Plaza locations" style="margin-top:10px"></div>
+          <svg class="scene" id="dealeySvg" viewBox="0 0 560 400" role="img" aria-label="Plan of Dealey Plaza in Dallas, north at the top: Houston Street, Elm, Main and Commerce Streets, the Texas School Book Depository, the grassy knoll and picket fence, the pergola where Zapruder filmed, and the triple underpass"></svg>
+          <div class="dp-tools">
+            <button type="button" class="btn" id="dpPlay">▶ Play</button>
+            <label class="dp-range">Zapruder frame <input type="range" id="dpFrame" min="133" max="360" value="313" aria-describedby="dpFrameOut"></label>
+          </div>
+          <div class="dp-out" id="dpFrameOut" aria-live="polite"></div>
+          <div class="cmc-fact" id="dpFact" aria-live="polite" hidden></div>
         </div>
         <div class="info" id="dpInfo"></div>
       </div>
-      <h3 style="margin-top:20px">🔍 Evaluate 5 Real Sources on the Assassination</h3>
-      <div class="seg" id="srcSeg" role="group" aria-label="Historical sources" style="margin-bottom:12px"></div>
-      <div class="info" id="srcInfo"></div>
+      <div class="callout"><b>So what do historians conclude?</b> Most historians accept that Oswald fired from the sixth-floor window: his rifle and the cartridge cases were found there, and every official medical review found both wounds came from behind. Whether anyone <i>helped</i> him is still argued about. The 1979 House inquiry said “probably”, but its key sound evidence was challenged in 1982, and no second gun or gunman has been found. A good historian says what the evidence shows, and where it runs out.</div>
     </div>
 
     <div class="card">
@@ -1366,70 +1382,249 @@ document.addEventListener('click', e => {
   onTheme(() => { buildBase(); drawOver(); });
 })();
 
-/* ---------- Widget 2: Dealey Plaza Diagram & 5-Source Reliability Lab ---------- */
+/* ---------- Widget 2: Dealey Plaza Map & Source Reliability Lab ---------- */
+/* Plan view, north at the top. Layout drawn from published plans of Dealey Plaza; positions are approximate (about 1 map unit = 1.3 ft). */
 (() => {
-  const PLACES = [
-    { lbl: '1. Book Depository', x: 356, y: 74, title: 'Texas School Book Depository (6th Floor)', text: 'Where Lee Harvey Oswald worked. Police found a Carcano rifle and three spent shell casings by the corner 6th-floor window overlooking Elm Street. The Warren Commission concluded all shots came from here.' },
-    { lbl: '2. Elm Street', x: 244, y: 158, title: 'Elm Street Motorcade Route', text: 'JFK’s open-top Lincoln Continental turned left off Houston Street onto Elm Street, slowing to about 11 mph. Shots rang out at 12:30 pm, captured frame-by-frame on Abraham Zapruder’s home movie camera.' },
-    { lbl: '3. Grassy Knoll', x: 176, y: 112, title: 'The Grassy Knoll & Wooden Fence', text: 'A sloped lawn north of Elm Street. Several witnesses thought they heard a shot or saw smoke near the wooden fence — making the Grassy Knoll the centre of "second gunman" conspiracy theories.' },
-    { lbl: '4. Triple Underpass', x: 56, y: 206, title: 'Triple Underpass & Parkland Route', text: 'As soon as shots struck JFK and Governor Connally, Secret Service driver Bill Greer sped under the Triple Underpass toward Parkland Memorial Hospital, where JFK was pronounced dead at 1:00 pm.' }
-  ];
-  let curP = 0;
-  const svg = $('#dealeySvg'), info = $('#dpInfo');
-  const drawPlaza = () => {
-    const dk = isDark(), grass = dk ? '#1f3628' : '#d5ebd0', road = dk ? '#333b48' : '#cbd5e1', bldg = dk ? '#47362b' : '#d6b49c';
-    const ink = CL.ink || '#151d2a', mut = CL['ink-2'] || '#525f73', acc = CL.accent || '#1e40af', red = dk ? '#ff8787' : '#c92a2a';
-    let h = `<rect width="480" height="290" fill="${grass}"/>`;
-    h += `<text x="14" y="22" font-size="11" font-weight="800" letter-spacing="1" fill="${mut}">DEALEY PLAZA · DALLAS (22 NOV 1963)</text>`;
-    /* Roads: Houston St, Elm St, Main St */
-    h += `<path d="M356,280 L356,112 L52,226" fill="none" stroke="${road}" stroke-width="34" stroke-linejoin="round"/>`;
-    h += `<path d="M356,184 L52,254" fill="none" stroke="${road}" stroke-width="26"/>`;
-    /* Motorcade dotted path */
-    h += `<path d="M356,258 L356,112 L78,216" fill="none" stroke="${acc}" stroke-width="3" stroke-dasharray="7 5"/>`;
-    /* Buildings & Triple Underpass */
-    h += `<rect x="318" y="34" width="118" height="58" rx="6" fill="${bldg}" stroke="${ink}" stroke-opacity=".35"/>`;
-    h += `<text x="377" y="56" text-anchor="middle" font-size="9.5" font-weight="800" fill="${ink}">Book Depository</text>`;
-    h += `<rect x="112" y="64" width="132" height="62" rx="14" fill="${dk ? '#284a34' : '#b7dfb0'}" stroke="${ink}" stroke-opacity=".25"/>`;
-    h += `<text x="178" y="83" text-anchor="middle" font-size="10" font-weight="800" fill="${ink}">Grassy Knoll</text>`;
-    h += `<rect x="20" y="166" width="38" height="106" rx="4" fill="${dk ? '#4b5563' : '#94a3b8'}"/>`;
-    h += `<text x="39" y="158" text-anchor="middle" font-size="9" font-weight="700" fill="${ink}">Underpass</text>`;
-    h += `<text x="382" y="218" font-size="9.5" font-weight="700" fill="${mut}">Houston St</text>`;
-    h += `<text x="150" y="218" font-size="9.5" font-weight="700" fill="${mut}" transform="rotate(-20 150 218)">Elm St (motorcade)</text>`;
-    /* Sightlines */
-    h += `<line x1="356" y1="74" x2="244" y2="158" stroke="${red}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
-    h += `<line x1="176" y1="112" x2="244" y2="158" stroke="${CL.warn || '#d97706'}" stroke-width="1.4" stroke-dasharray="3 3"/>`;
-    /* Pins */
-    PLACES.forEach((p, i) => {
-      const on = i === curP;
-      h += `<g class="svg-node" data-pi="${i}" tabindex="0" role="button" aria-label="${p.title}">
-        <circle cx="${p.x}" cy="${p.y}" r="${on ? 15 : 12}" fill="${on ? red : acc}" stroke="#fff" stroke-width="2.5"/>
-        <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">${i + 1}</text>
-      </g>`;
-    });
-    h += `<text x="240" y="280" text-anchor="middle" font-size="10" font-weight="600" fill="${mut}">Click any pin (1–4) to inspect each location</text>`;
-    svg.innerHTML = h;
-    const p = PLACES[curP];
-    info.innerHTML = `<span class="pill-badge">Location ${curP + 1} of 4</span><h3>${p.title}</h3><p style="margin:0">${p.text}</p>`;
+  const W = 560, H = 400;
+  /* Street centre lines */
+  const ELM = [[455, 96], [420, 101], [390, 107], [360, 114], [330, 122], [300, 130], [270, 139], [240, 149], [210, 159], [180, 169], [150, 178], [120, 186], [92, 192], [64, 197], [0, 210]];
+  const MAIN = [[560, 210], [455, 210], [64, 214], [0, 216]];
+  const COMM = [[560, 322], [455, 322], [420, 318], [380, 310], [340, 301], [300, 291], [260, 280], [220, 269], [180, 259], [140, 251], [100, 245], [64, 241], [0, 236]];
+  const ROUTE_IN = [[560, 214], [458, 214], [458, 99]];
+  const pl = pts => 'M' + pts.map(p => p.join(',')).join(' L');
+  /* Point at arc length s along Elm (from the Houston corner) */
+  const SEG = []; let tot = 0;
+  for (let i = 1; i < ELM.length; i++) { const [a, b] = [ELM[i - 1], ELM[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); SEG.push([a, b, tot, l]); tot += l; }
+  const elmAt = s => { for (const [a, b, s0, l] of SEG) if (s <= s0 + l) { const t = (s - s0) / l; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI]; } const [a, b] = SEG[SEG.length - 1]; return [b[0], b[1], 160]; };
+  /* Zapruder frame -> position: about 11 mph (0.66 map units a frame), Z313 opposite the knoll steps; the car speeds up after Z313 */
+  const sAt = f => f <= 313 ? 208 - (313 - f) * 0.66 : 208 + (f - 313) * 1.1;
+  const carAt = f => elmAt(sAt(f));
+  const WIN = [437, 80];            /* 6th-floor south-east corner window */
+  const ZAP = [262, 96];            /* Zapruder on the pedestal at the end of the pergola wall */
+  const SIGN = [[284, 121], [298, 117]]; /* Stemmons Freeway sign, north kerb of Elm (approx.) */
+  const KNOLL = [226, 80];          /* behind the picket fence, near its corner */
+
+  const PLACES = {
+    tsbd: { x: 437, y: 80, n: 'Sixth-floor window', t: 'Texas School Book Depository, 6th floor', f: 'Oswald had worked here since October 1963. Police found a Mannlicher-Carcano rifle hidden by boxes and three spent cartridge cases under the south-east corner window. The window is about 60 ft above Elm Street.' },
+    daltex: { x: 500, y: 58, n: 'Dal-Tex Building', t: 'Dal-Tex Building', f: 'An office block across Houston Street from the Depository. Some conspiracy writers (and the 1991 film JFK) place a gunman here. No rifle, cartridge case or witness to a gunman here was ever found.' },
+    turn: { x: 458, y: 112, n: 'The turn', t: 'The sharp turn onto Elm Street', f: 'The motorcade came west along Main Street, turned right onto Houston Street, then made a slow, sharp left turn (about 120°) onto Elm Street, right below the Depository windows.' },
+    brennan: { x: 430, y: 128, n: 'Brennan', t: 'Howard Brennan’s spot', f: 'A steamfitter sitting on a low wall at the south-west corner of Elm and Houston, facing the Depository. He watched the motorcade go past him and looked up at the building.' },
+    sign: { x: 291, y: 119, n: 'Sign', t: 'Stemmons Freeway sign', f: 'A road sign beside Elm Street. From about frame Z207 to Z225 it blocks Zapruder’s view of the car, so the film cannot show exactly when the President was first hit.' },
+    zap: { x: 262, y: 96, n: 'Zapruder', t: 'Abraham Zapruder on the pedestal', f: 'Zapruder stood on a concrete pedestal at the west end of the pergola wall, with his receptionist steadying him. He filmed the car as it came down Elm Street towards him and past him.' },
+    knoll: { x: 232, y: 116, n: 'Grassy knoll', t: 'The grassy knoll', f: 'The grassy slope on the north side of Elm Street, west of the pergola, rising up to a wooden picket fence. Many spectators ran up it after the shots, which added to the belief that a gunman was there.' },
+    fence: { x: 226, y: 80, n: 'Picket fence', t: 'The picket fence', f: 'A 5-ft wooden fence at the top of the knoll, with a car park and railway yard behind it. It is the most famous “second gunman” location. No gun, cartridge case or bullet from a second gun has ever been found.' },
+    bowers: { x: 112, y: 34, n: 'Bowers’ tower', t: 'Railway signal tower (Lee Bowers)', f: 'Railwayman Lee Bowers watched the car park from this 14-ft tower. He said he saw two men standing near the fence and “something out of the ordinary” there when the shots rang out, but could not say what.' },
+    holland: { x: 64, y: 176, n: 'Holland', t: 'On top of the triple underpass (S. M. Holland)', f: 'Railway workers and a policeman watched from the railway bridge. Signal supervisor S. M. Holland said he saw a puff of smoke under the trees near the picket fence.' },
+    tague: { x: 92, y: 226, n: 'Tague', t: 'James Tague and the kerb strike', f: 'Bystander James Tague was standing near the underpass. A bullet or fragment hit the Main Street kerb near him and a chip cut his cheek. This is why investigators think at least one shot missed the car.' },
+    under: { x: 64, y: 250, n: 'Triple underpass', t: 'Triple underpass', f: 'A railway bridge where Elm, Main and Commerce Streets meet. After the head shot the driver sped through it towards Parkland Hospital, where JFK was declared dead at 1:00 pm.' }
   };
-  const dpCtrl = segOpts('#dpSeg', PLACES.map(p => p.lbl), 0, i => { curP = i; drawPlaza(); });
-  svg.addEventListener('click', e => { const n = e.target.closest('.svg-node'); if (n) dpCtrl.set(+n.dataset.pi); });
-  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const n = e.target.closest('.svg-node'); if (n) { e.preventDefault(); dpCtrl.set(+n.dataset.pi); } } });
-  drawPlaza(); onTheme(drawPlaza);
 
   const SOURCES = [
-    { lbl: 'Zapruder Film', type: 'Primary', origin: 'Abraham Zapruder, bystander in Dealey Plaza (22 Nov 1963)', use: 'Captures the exact 26-second sequence live on 8 mm film — vital for timing of the shots.', limit: 'Silent film (no audio of gunshots) and pointed at the car, so it does not show where the shooter stood.' },
-    { lbl: 'Warren Report (1964)', type: 'Primary / Official Inquiry', origin: 'US government commission led by Chief Justice Earl Warren (1964)', use: 'Interviewed 552 witnesses and collected ballistic, medical and FBI records in 26 volumes.', limit: 'Worked under political pressure to reassure the public quickly; later inquiries found agencies withheld some CIA files.' },
-    { lbl: 'Grassy Knoll Witnesses', type: 'Primary', origin: 'Spectators standing near Dealey Plaza (interviewed Nov 1963)', use: 'Immediate eyewitness impressions of sound, panic and reaction on the day.', limit: 'Echoes off tall buildings confused sound direction; terrified witnesses often contradict each other.' },
-    { lbl: 'House Committee (1979)', type: 'Secondary / Inquiry', origin: 'US House Select Committee on Assassinations (1976–1979)', use: 'Re-examined medical evidence and criticised flaws in the 1964 FBI/Warren investigation.', limit: 'Its acoustic claim of a 4th shot on a police Dictabelt was later disputed by National Academy of Sciences experts.' },
-    { lbl: 'Modern Conspiracy Blog', type: 'Secondary', origin: 'Anonymous website written 60 years later (2024)', use: 'Shows how strongly the JFK mystery still captures public imagination.', limit: 'Very low reliability: cherry-picks dramatic claims without citing checked primary archives or peer-reviewed history.' }
+    { lbl: '🎞️ Zapruder film', kind: 'p', badge: 'Primary · film · 22 Nov 1963', title: 'The Zapruder film',
+      says: '26.6 seconds of silent colour home movie (486 frames). It shows the President reacting to a wound after he comes out from behind the road sign, Governor Connally being hit, and the fatal head shot at frame Z313.',
+      origin: 'Abraham Zapruder, a Dallas clothing manufacturer, filmed it on his 8 mm Bell & Howell home movie camera from the pergola.',
+      purpose: 'A personal home movie of the President’s visit. It was not made to prove anything. <i>Life</i> magazine bought it ($150,000) and the public did not see it as a moving film on national TV until 1975.',
+      use: 'Filmed as it happened, from close range, so it is the best “clock” we have: at about 18.3 frames a second, the shots that hit were roughly 5 to 6 seconds apart. It cannot have been influenced by later theories.',
+      limit: 'Silent, so it cannot tell us how many shots there were or where they came from. The road sign hides the car at a key moment. It shows the victims, not the shooter. Different viewers read the head movement at Z313 in opposite ways.',
+      map: 'Drag the frame slider. Zapruder’s line of sight is drawn to the car. It turns red while the road sign blocks his view (about Z207 to Z225).',
+      model: '<b>Origin:</b> It is useful because it is a primary source, filmed by an eyewitness, Abraham Zapruder, at the moment of the shooting (1). <b>Purpose:</b> It was a home movie, so he had no reason to distort it (1). <b>Content:</b> It is useful because it shows the head shot at frame 313 (1) and lets us time the shots (1). <b>Omission:</b> It is less useful because it has no sound and does not show where the shooter was (1).' },
+    { lbl: '👁️ Howard Brennan', kind: 'p', badge: 'Primary · eyewitness · 22 Nov 1963', title: 'Howard Brennan’s statement',
+      says: '“I saw this man fire” from a corner window on one of the top floors of the Depository. He described a slim white man in his early 30s, about 5 ft 10 in.',
+      origin: 'A 45-year-old steamfitter sitting opposite the Depository. He gave a statement to the Sheriff’s office on the afternoon of 22 November 1963.',
+      purpose: 'To tell police what he had seen so they could catch the gunman.',
+      use: 'He was looking straight at the building and spoke out within minutes; the Warren Commission thought the police radio description of the suspect at 12:45 pm most probably came from him. It matches the rifle and cartridge cases found in that window.',
+      limit: 'At an identity parade that evening he would not positively pick out Oswald (he later said he was afraid). He saw the man from about 120 ft away, for a few seconds, in shock.',
+      map: 'Brennan’s line of sight to the sixth-floor window is drawn in red.',
+      model: '<b>Origin:</b> It is useful because Brennan was an eyewitness who saw the shooting (1). <b>Timing:</b> He gave his statement the same afternoon, while it was fresh (1). <b>Content:</b> It is useful because he says he saw a man fire from a top-floor corner window (1), which fits the rifle found there (1). <b>Limitation:</b> It is less useful because he could not positively identify Oswald that evening (1).' },
+    { lbl: '👁️ S. M. Holland', kind: 'p', badge: 'Primary · eyewitness · 22 Nov 1963', title: 'S. M. Holland’s statement',
+      says: 'He heard several shots and saw “a puff of smoke” come from under the trees near the picket fence on the knoll.',
+      origin: 'A railway signal supervisor watching from the top of the triple underpass. He gave a statement to the Sheriff’s office the same day and later spoke to the Warren Commission.',
+      purpose: 'To report honestly what he saw and heard to the police.',
+      use: 'He had a clear, high view across to the knoll, was not connected to anyone involved and spoke straight away. Other witnesses also pointed towards the knoll, so it shows why investigators had to look there.',
+      limit: 'Modern rifle ammunition makes little smoke, and no gun, cartridge case or footprints that proved a gunman were found behind the fence. Gunfire echoes around the plaza’s buildings, and witnesses on the same bridge gave different accounts.',
+      map: 'Holland’s line of sight to the fence is drawn in orange. Compare it with Brennan’s.',
+      model: '<b>Origin:</b> It is useful because Holland was an eyewitness on the underpass (1). <b>Timing:</b> He gave it on the day itself (1). <b>Content:</b> It is useful because it says smoke came from near the fence (1), which helps explain the “second gunman” theory (1). <b>Limitation:</b> It is less useful because no physical evidence of a gunman was found there, and echoes confused many witnesses (1).' },
+    { lbl: '📘 Warren Report (1964)', kind: 'o', badge: 'Official inquiry · Sept 1964', title: 'The Warren Commission Report',
+      says: 'Three shots were fired from the sixth-floor window. One bullet went through JFK and on into Governor Connally (the “single bullet”). One shot hit JFK’s head. Oswald acted alone, and so did Jack Ruby.',
+      origin: 'A commission set up by President Johnson a week after the shooting and led by Chief Justice Earl Warren. It took evidence from 552 witnesses and published an 888-page report plus 26 volumes.',
+      purpose: 'To find the facts and to calm public fears, including fears that the USSR or Cuba was behind it.',
+      use: 'Written within a year, with access to the rifle, the autopsy, ballistics tests, the films and hundreds of witnesses. Its central findings (the rifle, the window, the wounds from behind) were backed by later re-examinations, including the 1979 House inquiry.',
+      limit: 'It worked fast and relied on the FBI and CIA, which did not share everything. The CIA did not tell it about plots to kill Castro, revealed in 1975. It did not settle which of the three shots missed.',
+      map: 'Its three shots are drawn from the window to the car at about Z160, Z224 and Z313, with the kerb strike near James Tague.',
+      model: '<b>Origin:</b> It is useful because it is an official US government inquiry led by the Chief Justice (1). <b>Purpose:</b> Its aim was to establish the facts, but also to reassure the public, which may have encouraged a quick, simple answer (1). <b>Content:</b> It is useful because it examined the rifle and wounds (1) and heard 552 witnesses (1). <b>Omission:</b> It is less useful because the CIA withheld information from it (1).' },
+    { lbl: '🏛️ House inquiry (1979)', kind: 'o', badge: 'Official inquiry · 1979', title: 'House Select Committee on Assassinations (HSCA)',
+      says: 'Agreed that Oswald fired three shots from the window and that both shots that hit came from behind. But based mainly on a police radio recording (a “Dictabelt”) it said a fourth shot was fired from the knoll and missed, so JFK was “probably” killed as a result of a conspiracy.',
+      origin: 'A committee of the US House of Representatives, 1976 to 1979, using new scientific methods and records the Warren Commission never saw.',
+      purpose: 'To re-investigate after the CIA revelations of the 1970s and growing public doubt.',
+      use: 'More time, new science and more records than in 1964. Its experts re-checked the wounds and the single bullet and confirmed them. It also counted what 178 witnesses said about the direction of the shots.',
+      limit: 'Its conspiracy finding rested on the sound recording. In 1982 a National Academy of Sciences panel found the sounds were recorded about a minute after the shooting, so were not gunshots. Experts still argue about this. It named no second gunman.',
+      map: 'The Warren shots are shown in red, plus the disputed fourth shot from behind the fence in dashed orange. It missed, according to the committee.',
+      model: '<b>Origin:</b> It is useful because it is an official inquiry by the US Congress (1). <b>Timing:</b> It came 15 years later, so it could use new science and records (1). <b>Content:</b> It is useful because it confirmed the shots that hit came from behind (1), but suggested a fourth shot from the knoll (1). <b>Limitation:</b> It is less useful because its sound evidence was later challenged by scientists (1).' },
+    { lbl: '🎬 Film “JFK” (1991)', kind: 's', badge: 'Secondary · feature film · 1991', title: 'Oliver Stone’s film JFK',
+      says: 'A Hollywood drama arguing that JFK was killed by a “crossfire” of several gunmen, including on the grassy knoll and in the Dal-Tex Building, and that the government covered it up.',
+      origin: 'A feature film directed by Oliver Stone, 28 years after the event, based on New Orleans prosecutor Jim Garrison’s case (Garrison’s suspect, Clay Shaw, was found not guilty in 1969).',
+      purpose: 'To entertain and to persuade the audience that there was a conspiracy.',
+      use: 'Shows how many people came to doubt the official story. The public reaction led Congress to pass the 1992 JFK Records Act, which has since released millions of pages of files.',
+      limit: 'It mixes real footage with invented scenes and characters, and it leaves out evidence that does not fit its theory. None of its extra gunmen is supported by physical evidence, and the released files have not identified one.',
+      map: 'The film’s claimed extra shots are drawn as grey dotted lines marked “claim”.',
+      model: '<b>Origin:</b> It is less useful because it is a secondary source, a Hollywood film made in 1991 (1). <b>Purpose:</b> It was made to entertain and persuade, so it is one-sided (1). <b>Content:</b> It is useful for showing what many people believed (1) and why the 1992 Records Act was passed (1). <b>Omission:</b> It is less useful because it leaves out the physical evidence against its theory (1).' }
   ];
-  const srcInfo = $('#srcInfo');
-  const showSrc = i => {
-    const s = SOURCES[i];
-    srcInfo.innerHTML = `<span class="pill-badge${s.type.startsWith('Primary') ? ' good' : ' warn'}">${s.type}</span><h3>${s.lbl}</h3><dl class="kv"><dt>Origin</dt><dd>${s.origin}</dd><dt>Why useful</dt><dd>${s.use}</dd><dt>Limitations</dt><dd>${s.limit}</dd></dl>`;
+
+  let cur = 0, frame = 313, place = null, timer = null;
+  const svg = $('#dealeySvg'), info = $('#dpInfo'), fact = $('#dpFact'), rng = $('#dpFrame'), out = $('#dpFrameOut');
+
+  /* On narrow screens the whole map shrinks, so text and dots are scaled up to stay readable */
+  let F = 1;
+  const fit = () => { const w = svg.getBoundingClientRect().width || W; F = Math.min(1.6, Math.max(1, 9 / (10 * w / W))); };
+  const big = h => F === 1 ? h : h.replace(/font-size="([\d.]+)"/g, (m, v) => `font-size="${(v * F).toFixed(1)}"`);
+  const buildBase = () => {
+    fit();
+    const dk = isDark(), C = {
+      grass: dk ? '#1d3326' : '#d6ead0', lawn: dk ? '#24412f' : '#c4e2bb', road: dk ? '#3a4352' : '#c3cad5', kerb: dk ? '#4b5566' : '#aeb7c4',
+      bldg: dk ? '#4a3a2d' : '#d8b59a', bldg2: dk ? '#3b4250' : '#cfd5de', lot: dk ? '#2a2f38' : '#e4e1da', rail: dk ? '#6b7280' : '#7c8594',
+      ink: CL.ink || '#151d2a', mut: CL['ink-2'] || '#525f73'
+    };
+    const road = (pts, w) => `<path d="${pl(pts)}" fill="none" stroke="${C.kerb}" stroke-width="${w + 3}" stroke-linejoin="round"/><path d="${pl(pts)}" fill="none" stroke="${C.road}" stroke-width="${w}" stroke-linejoin="round"/>`;
+    const lbl = (x, y, t, o = '') => `<text x="${x}" y="${y}" ${o.includes('font-size') ? '' : 'font-size="10"'} font-weight="700" fill="${C.mut}" ${o}>${t}</text>`;
+    let h = `<rect width="${W}" height="${H}" fill="${C.grass}"/>`;
+    /* car park and railway yard behind the fence */
+    h += `<path d="M84,8 L262,8 L262,70 L246,76 L150,80 L96,132 L84,132 Z" fill="${C.lot}"/>`;
+    h += lbl(150, 46, 'Car park');
+    /* knoll lawn and plaza lawns */
+    h += `<path d="M258,78 L150,84 L98,136 L92,186 L150,172 L240,143 L262,134 Z" fill="${C.lawn}"/>`;
+    h += `<path d="M440,108 L330,128 L190,170 L110,196 L110,206 L440,206 Z" fill="${C.lawn}"/>`;
+    h += `<path d="M440,222 L110,224 L120,240 L240,266 L400,304 L440,308 Z" fill="${C.lawn}"/>`;
+    /* knoll contour hints */
+    h += `<path d="M246,92 Q190,98 130,128" fill="none" stroke="${C.ink}" stroke-opacity=".12" stroke-width="1"/><path d="M244,112 Q186,124 120,160" fill="none" stroke="${C.ink}" stroke-opacity=".1" stroke-width="1"/>`;
+    /* streets */
+    h += road([[458, 0], [458, 400]], 20);
+    h += road([[560, 96], ...ELM], 18) + road(MAIN, 20) + road(COMM, 18);
+    /* railway and triple underpass */
+    h += `<rect x="50" y="0" width="28" height="${H}" fill="${C.rail}" opacity=".35"/>`;
+    h += `<line x1="58" y1="0" x2="58" y2="${H}" stroke="${C.rail}" stroke-width="1.5" stroke-dasharray="2 4"/><line x1="70" y1="0" x2="70" y2="${H}" stroke="${C.rail}" stroke-width="1.5" stroke-dasharray="2 4"/>`;
+    h += `<rect x="48" y="180" width="32" height="74" fill="${C.rail}" opacity=".55" rx="2"/>`;
+    h += lbl(8, 284, 'Triple') + lbl(8, 296, 'underpass');
+    /* pergola (curved colonnade) and the wall Zapruder stood on */
+    h += `<path d="M266,92 Q300,64 340,80" fill="none" stroke="${dk ? '#9aa3b1' : '#a89f91'}" stroke-width="7" stroke-linecap="round"/>`;
+    h += lbl(300, 62, 'Pergola', 'text-anchor="middle"');
+    /* picket fence */
+    h += `<path d="M258,78 L150,84 L98,136" fill="none" stroke="${dk ? '#c9a27a' : '#8a5a2b'}" stroke-width="3" stroke-dasharray="1.5 2"/>`;
+    h += lbl(176, 74, 'Picket fence', 'font-size="9"');
+    h += lbl(170, 140, 'Grassy knoll', 'font-style="italic" transform="rotate(-24 170 140)"');
+    /* buildings */
+    h += `<rect x="372" y="16" width="70" height="68" fill="${C.bldg}" stroke="${C.ink}" stroke-opacity=".3"/>`;
+    h += `<text x="406" y="40" text-anchor="middle" font-size='9' font-weight="800" fill="${C.ink}">Texas School</text><text x="406" y="51" text-anchor="middle" font-size='9' font-weight="800" fill="${C.ink}">Book</text><text x="406" y="62" text-anchor="middle" font-size='9' font-weight="800" fill="${C.ink}">Depository</text>`;
+    h += `<rect x="472" y="28" width="62" height="56" fill="${C.bldg2}" stroke="${C.ink}" stroke-opacity=".25"/>` + lbl(503, 78, 'Dal-Tex', "text-anchor='middle' font-size='9'");
+    h += `<rect x="472" y="112" width="70" height="84" fill="${C.bldg2}" stroke="${C.ink}" stroke-opacity=".25"/>` + lbl(507, 150, 'County', "text-anchor='middle' font-size='9'") + lbl(507, 161, 'Records', "text-anchor='middle' font-size='9'");
+    h += `<rect x="472" y="228" width="70" height="80" fill="${C.bldg2}" stroke="${C.ink}" stroke-opacity=".25"/>` + lbl(507, 266, 'Criminal', "text-anchor='middle' font-size='9'") + lbl(507, 277, 'Courts', "text-anchor='middle' font-size='9'");
+    /* street names */
+    h += lbl(340, 112, 'Elm St', 'transform="rotate(-15 340 112)"');
+    h += lbl(250, 206, 'Main St', 'transform="rotate(-0.6 250 206)"');
+    h += lbl(300, 287, 'Commerce St', 'transform="rotate(14 300 287)"');
+    h += lbl(452, 380, 'Houston St', 'transform="rotate(-90 452 380)"');
+    /* north arrow + scale */
+    h += `<g transform="translate(540,350)"><path d="M0,-14 L6,4 L0,0 L-6,4 Z" fill="${C.ink}"/><text y="18" text-anchor="middle" font-size="10" font-weight="800" fill="${C.ink}">N</text></g>`;
+    h += `<g transform="translate(300,380)"><line x1="0" y1="0" x2="76" y2="0" stroke="${C.ink}" stroke-width="2"/><line x1="0" y1="-4" x2="0" y2="4" stroke="${C.ink}" stroke-width="2"/><line x1="76" y1="-4" x2="76" y2="4" stroke="${C.ink}" stroke-width="2"/><text x="38" y="-6" text-anchor="middle" font-size="9" font-weight="700" fill="${C.mut}">about 100 ft (30 m)</text></g>`;
+    h += `<text x="96" y="394" font-size='10' font-weight="800" letter-spacing="1" fill="${C.mut}">DEALEY PLAZA · DALLAS · 12:30 PM, 22 NOV 1963</text>`;
+    svg.innerHTML = big(h) + `<g id="dpOver"></g><g id="dpPins"></g>`;
   };
-  segOpts('#srcSeg', SOURCES.map(s => s.lbl), 0, showSrc);
-  showSrc(0);
+
+  const drawOver = () => {
+    const dk = isDark(), red = dk ? '#ff8787' : '#c92a2a', org = CL.warn || '#d97706', acc = CL.accent || '#1e40af', ink = CL.ink || '#151d2a', grey = dk ? '#9ca3af' : '#6b7280';
+    const S = SOURCES[cur], k = cur;
+    const line = (a, b, col, o = '') => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="2.2" stroke-linecap="round" ${o}/>`;
+    const tag = (x, y, t, col) => `<g><rect x="${x - 3}" y="${y - 10 * F}" width="${(t.length * 5.6 + 8) * F}" height="${14 * F}" rx="4" fill="${dk ? '#111827' : '#fff'}" opacity=".88"/><text x="${x + 1}" y="${y}" font-size="9.5" font-weight="800" fill="${col}">${t}</text></g>`;
+    let h = '';
+    /* motorcade route */
+    h += `<path d="${pl(ROUTE_IN)} L${ELM.slice(1).map(p => p.join(',')).join(' L')}" fill="none" stroke="${acc}" stroke-width="2.4" stroke-dasharray="6 5" opacity=".75"/>`;
+    h += tag(250, 238, 'Motorcade route', acc);
+    /* sign */
+    h += `<line x1="${SIGN[0][0]}" y1="${SIGN[0][1]}" x2="${SIGN[1][0]}" y2="${SIGN[1][1]}" stroke="${k === 0 ? red : ink}" stroke-width="4" stroke-linecap="round"/>`;
+    /* window */
+    h += `<rect x="${WIN[0] - 5}" y="${WIN[1] - 5}" width="10" height="10" fill="${k >= 1 && k <= 4 && k !== 2 ? red : (dk ? '#fde68a' : '#fff7d6')}" stroke="${ink}" stroke-width="1.2"/>`;
+    const car = carAt(frame), [cx, cy] = car;
+    if (k === 0) {
+      const blocked = frame >= 207 && frame <= 225;
+      h += `<path d="M${ZAP[0]},${ZAP[1]} L${carAt(Math.max(133, frame - 12)).slice(0, 2).join(',')} L${carAt(Math.min(400, frame + 12)).slice(0, 2).join(',')} Z" fill="${blocked ? red : acc}" opacity=".16"/>`;
+      h += line(ZAP, [cx, cy], blocked ? red : acc, blocked ? 'stroke-dasharray="4 3"' : '');
+      if (blocked) h += tag(300, 158, 'View blocked by sign', red);
+    }
+    if (k === 1) { h += line([430, 128], WIN, red); h += tag(352, 92, '“I saw this man fire”', red); }
+    if (k === 2) { h += line([64, 176], [212, 82], org); h += `<circle cx="212" cy="80" r="9" fill="${org}" opacity=".3"/>`; h += tag(92, 104, '“a puff of smoke”', org); }
+    if (k === 3 || k === 4) {
+      [[160, '1'], [224, '2'], [313, '3']].forEach(([f, n]) => { const p = carAt(f); h += line(WIN, p, red, 'opacity=".85"'); h += `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="${red}"/><text x="${p[0]}" y="${p[1] + 3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">${n}</text>`; });
+      h += `<circle cx="96" cy="219" r="4" fill="${red}"/>`;
+      h += tag(300, 172, 'Shots 1–3 from the window', red);
+      if (k === 4) { const p = carAt(300); h += line(KNOLL, p, org, 'stroke-dasharray="6 4"'); h += tag(150, 24, '4th shot? (missed; disputed)', org); }
+    }
+    if (k === 5) {
+      const p = carAt(313);
+      [[503, 60], [226, 80], [437, 80]].forEach(a => h += line(a, p, grey, 'stroke-dasharray="2 4"'));
+      h += tag(330, 168, 'Film’s claim: crossfire', grey);
+    }
+    /* car */
+    h += `<g transform="translate(${cx},${cy}) rotate(${car[2]})"><rect x="-9" y="-4.5" width="18" height="9" rx="3" fill="${ink}"/><rect x="-2" y="-3" width="6" height="6" rx="1" fill="${dk ? '#93c5fd' : '#bfdbfe'}"/></g>`;
+    $('#dpOver', svg).innerHTML = big(h);
+    /* place pins */
+    const hot = [['zap', 'sign'], ['brennan', 'tsbd'], ['holland', 'fence', 'bowers'], ['tsbd', 'tague'], ['tsbd', 'fence'], ['daltex', 'fence', 'knoll']][k];
+    let p = '';
+    Object.entries(PLACES).forEach(([key, v]) => {
+      const on = place === key, lit = hot.includes(key);
+      p += `<g class="svg-node dp-pin" data-pl="${key}" tabindex="0" role="button" aria-label="${v.t}">
+        <circle cx="${v.x}" cy="${v.y}" r="${13 * F}" fill="transparent"/>
+        <circle cx="${v.x}" cy="${v.y}" r="${(on ? 7.5 : 5.5) * F}" fill="${on ? red : lit ? acc : (dk ? '#e5e7eb' : '#fff')}" stroke="${lit || on ? '#fff' : acc}" stroke-width="2"/>
+      </g>`;
+      if (lit && !['tsbd', 'fence', 'knoll', 'sign', 'daltex'].includes(key)) p += `<text x="${v.x + 9}" y="${v.y - 6}" font-size="9.5" font-weight="800" fill="${acc}" pointer-events="none">${v.n}</text>`;
+    });
+    $('#dpPins', svg).innerHTML = big(p);
+  };
+
+  const frameNote = f => f < 207 ? 'Car coming down Elm Street towards Zapruder' : f <= 225 ? 'Car hidden from Zapruder by the road sign; JFK is hit about now' : f < 313 ? 'JFK clutches his throat; Governor Connally is also wounded' : f === 313 ? 'Z313: the fatal head shot' : 'The driver speeds towards the underpass';
+  const showFrame = () => {
+    out.textContent = `Z${frame} · ${((frame - 133) / 18.3).toFixed(1)} s · ${frameNote(frame)}`;
+    rng.value = frame; drawOver();
+  };
+
+  const WIT = [['Depository', 49], ['Grassy knoll', 21], ['Somewhere else', 30], ['Could not tell', 78]];
+  const witChart = () => `<div class="dp-wit"><b>All the witnesses:</b> the 1979 House inquiry counted what 178 people in the plaza said about where the shots came from.
+    ${WIT.map(([l, n]) => `<div class="dp-bar"><span>${l}</span><i style="width:${n / 78 * 100}%"></i><em>${n}</em></div>`).join('')}</div>`;
+
+  const showSrc = i => {
+    cur = i; const s = SOURCES[i];
+    const cls = s.kind === 'p' ? ' good' : s.kind === 's' ? ' warn' : '';
+    info.innerHTML = `<span class="pill-badge${cls}">${s.badge}</span><h3>${s.title}</h3>
+      <p class="dp-says"><b>What it says:</b> ${s.says}</p>
+      <dl class="kv"><dt>Origin</dt><dd>${s.origin}</dd><dt>Purpose</dt><dd>${s.purpose}</dd><dt>Useful because</dt><dd>${s.use}</dd><dt>Limitations</dt><dd>${s.limit}</dd></dl>
+      ${s.kind === 'p' && i > 0 ? witChart() : ''}
+      <p class="dp-mapnote">🗺️ ${s.map}</p>
+      <button type="button" class="btn" id="dpModelBtn" aria-expanded="false">✍️ N5-style: How useful is this source? Show a model answer</button>
+      <div class="dp-model" id="dpModel" hidden><p class="small muted" style="margin:0 0 6px">Try writing your own answer first. One mark for each developed point about origin, purpose, timing, content or what is missing (5 marks).</p>${s.model}</div>`;
+    $('#dpModelBtn').onclick = e => { const m = $('#dpModel'); m.hidden = !m.hidden; e.currentTarget.setAttribute('aria-expanded', String(!m.hidden)); };
+    if (i === 0 && frame > 330) frame = 313;
+    if (i === 3 || i === 4) frame = Math.max(frame, 313);
+    showFrame();
+  };
+
+  const showPlace = key => {
+    place = key; const v = PLACES[key];
+    fact.hidden = false; fact.innerHTML = `<b>${v.t}</b>${v.f}`;
+    drawOver();
+  };
+  svg.addEventListener('click', e => { const n = e.target.closest('.dp-pin'); if (n) showPlace(n.dataset.pl); });
+  svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const n = e.target.closest('.dp-pin'); if (n) { e.preventDefault(); showPlace(n.dataset.pl); } } });
+
+  rng.addEventListener('input', () => { frame = +rng.value; showFrame(); });
+  $('#dpPlay').onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; $('#dpPlay').textContent = '▶ Play'; return; }
+    frame = 133; $('#dpPlay').textContent = '⏸ Pause';
+    timer = setInterval(() => { frame += 1; if (frame >= 360) { clearInterval(timer); timer = null; $('#dpPlay').textContent = '▶ Play'; } showFrame(); }, 1000 / 18.3);
+  };
+
+  segOpts('#dpSrc', SOURCES.map(s => s.lbl), 0, showSrc);
+  buildBase(); showSrc(0);
+  onTheme(() => { buildBase(); drawOver(); });
+  let lastF = F;
+  new ResizeObserver(() => { fit(); if (F !== lastF) { lastF = F; buildBase(); drawOver(); } }).observe(svg);
 })();
 
 /* ---------- Widget 3: Civil Rights Movement Timeline ---------- */
