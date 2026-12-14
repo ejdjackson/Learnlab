@@ -151,7 +151,7 @@ To cover all **23 Third Level outcomes** cleanly — plus a dedicated cross-disc
 > - **The Civil Rights Movement (History):** Jim Crow segregation, Rosa Parks, Martin Luther King Jr., JFK & Lyndon B. Johnson, the Civil Rights Act (1964) and Voting Rights Act (1965) — feeding directly into National 5 History (*Free at Last? Civil Rights in the USA, 1918–1968*).
 > - **Modern America Today (Modern Studies):** The US political system (President, Congress, Supreme Court, Federal vs State powers, Bill of Rights) and contemporary social/economic inequalities (wealth gap, healthcare, gun laws, voting) — feeding directly into National 5 Modern Studies (*World Power: USA*).
 
-*Each Social Subjects Lab can follow Learn Lab's interactive v2 format: fill-the-gaps reading intros, interactive diagrams/maps/source-evaluation tools, sequential section unlocking, section "I can…" checks, fill-the-gaps final test, 3-button flashcards, and final multiple-choice check.*
+*Each Social Subjects Lab can follow Learn Lab's interactive v2 format: fill-the-gaps reading intros, interactive diagrams/maps/source-evaluation tools, every section open from the start (no locks), section "I can…" checks, fill-the-gaps final test, 3-button flashcards, and final multiple-choice check.*
 
 ---
 
