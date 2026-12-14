@@ -1,0 +1,50 @@
+/* Learn Lab side menu: used on the app's own pages and injected into every Lab and guide.
+   html.ll-has-nav turns it on; html.ll-nav-min is the collapsed (icons only) state, remembered in the ll_nav cookie. */
+:root{--lln-w:236px;--lln-min:64px;--lln-bg:#fff;--lln-ink:#1b2133;--lln-muted:#5d6680;--lln-line:#e2e6ef;--lln-acc:#3b6df6;--lln-hl:#e9efff}
+@media (prefers-color-scheme:dark){:root{--lln-bg:#141927;--lln-ink:#e8ecf6;--lln-muted:#9aa3bb;--lln-line:#2a3147;--lln-acc:#8fb0ff;--lln-hl:#1f2a4a}}
+.ll-nav,.ll-nav-open{font:500 15px/1.3 system-ui,-apple-system,"Segoe UI",Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.ll-nav{position:fixed;top:0;bottom:0;left:0;z-index:150;width:var(--lln-w);display:flex;flex-direction:column;gap:4px;
+  padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));background:var(--lln-bg);color:var(--lln-ink);
+  border-right:1px solid var(--lln-line);overflow-y:auto;overflow-x:hidden;transition:width .2s ease,transform .22s ease;box-sizing:border-box}
+.ll-nav *{box-sizing:border-box}
+.ll-nav-top,.ll-nav-main,.ll-nav-foot{display:flex;flex-direction:column;gap:4px}
+.ll-nav-main{flex:1;padding-top:8px}
+.ll-nav-foot{padding-top:10px;border-top:1px solid var(--lln-line)}
+.ll-nav-brand{display:flex;align-items:center;gap:12px;padding:6px 10px 10px;color:var(--lln-ink);text-decoration:none;font-weight:700;font-size:19px;white-space:nowrap}
+.ll-nav-brand span:first-child{width:24px;text-align:center;flex:none}
+.ll-nav-item{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;
+  color:var(--lln-ink);font:inherit;text-decoration:none;text-align:left;cursor:pointer;white-space:nowrap}
+.ll-nav-item:hover{background:color-mix(in srgb,var(--lln-acc) 8%,transparent)}
+.ll-nav-item[aria-current]{background:var(--lln-hl);color:var(--lln-acc);font-weight:650}
+.ll-nav-item:focus-visible,.ll-nav-brand:focus-visible,.ll-nav-open:focus-visible{outline:3px solid #ffb703;outline-offset:1px}
+.ll-ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin:0 1px}
+.ll-nav-head{margin:12px 10px 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lln-muted);white-space:nowrap}
+.ll-nav-form{margin:0;display:block}
+.ll-nav-open,.ll-nav-backdrop{display:none}
+
+/* wide screens: menu docked, page pushed right */
+@media (min-width:1024px){
+  html.ll-has-nav body{padding-left:var(--lln-w);transition:padding-left .2s ease}
+  html.ll-has-nav #ll-bar{left:calc(var(--lln-w) + 12px)}
+  html.ll-nav-min body{padding-left:var(--lln-min)}
+  html.ll-nav-min #ll-bar{left:calc(var(--lln-min) + 12px)}
+  html.ll-nav-min .ll-nav{width:var(--lln-min);padding-left:9px;padding-right:9px}
+  html.ll-nav-min .ll-nav-txt{display:none}
+  html.ll-nav-min .ll-nav-item,html.ll-nav-min .ll-nav-brand{justify-content:center;padding-left:0;padding-right:0}
+  html.ll-nav-min .ll-nav-toggle .ll-ico{transform:scaleX(-1)}
+  html.ll-nav-min .ll-nav-head{display:block;height:1px;margin:10px 6px;background:var(--lln-line);font-size:0}
+}
+/* narrow screens: menu slides in over the page from a round button */
+@media (max-width:1023.98px){
+  .ll-nav{z-index:10001;transform:translateX(-105%);box-shadow:none}
+  html.ll-nav-show .ll-nav{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.2)}
+  .ll-nav-toggle{display:none}
+  .ll-nav-open{display:grid;place-items:center;position:fixed;z-index:10000;left:max(10px,env(safe-area-inset-left,0px));
+    bottom:calc(10px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;
+    background:#2f4fd8;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  html.ll-has-nav #ll-bar{left:66px}
+  html.ll-nav-show .ll-nav-backdrop{display:block;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.35)}
+}
+@media (max-width:520px){html.ll-has-nav #ll-bar{left:62px;right:6px}}
+@media (prefers-reduced-motion:reduce){.ll-nav,html.ll-has-nav body{transition:none}}
+@media print{.ll-nav,.ll-nav-open,.ll-nav-backdrop{display:none!important}html.ll-has-nav body{padding-left:0!important}}

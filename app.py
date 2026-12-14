@@ -273,6 +273,30 @@ def list_labs(section):
     return out
 
 
+# ---------------------------------------------------------------- side menu
+NAV_FIXED = {'': 'home', 'activity': 'activity', 'account': 'account'}
+
+
+def nav_context():
+    """Values for templates/_sidenav.html: which item is highlighted, and the <html> classes
+    (ll-has-nav, plus ll-nav-min when the learner has collapsed the menu to icons)."""
+    parts = request.path.strip('/').split('/')
+    active = NAV_FIXED.get(parts[0], '')
+    sections = {s[0] for s in SUBJECTS}
+    if parts[0] in sections:
+        active = parts[0]
+    elif parts[0] == 'guides' and len(parts) > 1:
+        active = next((s[0] for s in SUBJECTS if s[3] == parts[1]), '')
+    css = 'll-has-nav' + (' ll-nav-min' if request.cookies.get('ll_nav') == 'min' else '')
+    return {'nav_active': active, 'nav_html_class': css,
+            'nav_subjects': [{'section': s[0], 'label': s[1], 'url': f'/guides/{s[3]}'} for s in SUBJECTS]}
+
+
+@app.context_processor
+def inject_nav():
+    return nav_context()
+
+
 # ---------------------------------------------------------------- auth
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -505,7 +529,7 @@ def activity():
                            school=school, today=today)
 
 
-INJECT_HEAD = '<link rel="stylesheet" href="/static/inject.css?v=5"><script>window.__LL={data};</script><script src="/static/sync.js?v=3"></script>'
+INJECT_HEAD = '<link rel="stylesheet" href="/static/inject.css?v=5"><link rel="stylesheet" href="/static/nav.css?v=1"><script>window.__LL={data};</script><script src="/static/sync.js?v=3"></script>'
 INJECT_BAR = ('<div id="ll-bar" role="navigation"><a href="/">🏠 Learn Lab</a>'
               '<span id="ll-status">Signed in as <b>{name}</b> · progress saves automatically</span>'
               '<form class="ll-logout-form" method="post" action="/logout">'
@@ -548,10 +572,20 @@ def page(section, name):
     head = INJECT_HEAD.replace('{data}', blob)
     m = re.search(r'<head[^>]*>', html, re.I)
     html = html[:m.end()] + head + html[m.end():] if m else head + html
+    nav = nav_context()
+    m = re.search(r'<html\b([^>]*)>', html, re.I)
+    if m:
+        attrs = m.group(1)
+        c = re.search(r'\bclass\s*=\s*"([^"]*)"', attrs, re.I)
+        attrs = (attrs[:c.start(1)] + c.group(1) + ' ' + nav['nav_html_class'] + attrs[c.end(1):] if c
+                 else attrs + f' class="{nav["nav_html_class"]}"')
+        html = html[:m.start()] + f'<html{attrs}>' + html[m.end():]
+    menu = render_template('_sidenav.html', **nav) + '<script src="/static/nav.js?v=1"></script>'
+
     name_ = (u.display_name or u.username).replace('<', '&lt;')
     bar = INJECT_BAR.replace('{name}', name_).replace('{csrf}', csrf_token())
     i = html.lower().rfind('</body>')
-    html = html[:i] + bar + html[i:] if i >= 0 else html + bar
+    html = html[:i] + menu + bar + html[i:] if i >= 0 else html + menu + bar
     resp = app.response_class(html, mimetype='text/html')
     resp.headers['Cache-Control'] = 'no-store'
     return resp

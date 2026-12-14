@@ -456,3 +456,29 @@ def test_activity_log_and_view(client):
 def test_activity_requires_login(client):
     r = client.get('/activity')
     assert r.status_code == 302
+
+
+def test_side_menu_on_app_and_lab_pages(client):
+    # no menu before signing in
+    assert 'll-nav' not in client.get('/login').get_data(as_text=True)
+    register_and_login(client)
+    home = client.get('/').get_data(as_text=True)
+    assert '<html lang="en-GB" class="ll-has-nav">' in home
+    assert 'id="ll-nav"' in home and '/static/nav.js' in home
+    assert re.search(r'href="/" title="Home" aria-current="page"', home)
+    for s in ('maths', 'science', 'social-subjects', 'n5-maths'):
+        assert f'href="/guides/{s}"' in home
+    act = client.get('/activity').get_data(as_text=True)
+    assert 'href="/activity" title="Activity" aria-current="page"' in act
+    # injected into Labs and guides, with the subject highlighted
+    lab = client.get('/science/signs-and-rates-of-reaction').get_data(as_text=True)
+    assert lab.count('id="ll-nav"') == 1 and '/static/nav.css' in lab
+    assert re.search(r'<html[^>]*class="[^"]*ll-has-nav', lab)
+    assert 'href="/guides/science" title="Science" aria-current="page"' in lab
+    assert lab.index('id="ll-nav"') < lab.lower().rindex('</body>')
+    guide = client.get('/guides/maths').get_data(as_text=True)
+    assert 'href="/guides/maths" title="Maths" aria-current="page"' in guide
+    # collapsed state comes from the cookie, so there is no flash on load
+    client.set_cookie('ll_nav', 'min')
+    assert 'class="ll-has-nav ll-nav-min"' in client.get('/').get_data(as_text=True)
+    assert re.search(r'<html[^>]*ll-nav-min', client.get('/science/signs-and-rates-of-reaction').get_data(as_text=True))
