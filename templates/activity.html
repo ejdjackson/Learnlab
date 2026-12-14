@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Activity · Learn Lab{% endblock %}
+{% block body %}
+<section class="hello">
+  <h1>Activity</h1>
+  <p class="muted">Which days work was done in the last eight weeks, and what moved each day.</p>
+</section>
+
+{% include '_tabs.html' %}
+
+<div class="act-grid">
+<section class="card">
+  <div class="subj-head"><h2>Last 8 weeks</h2><span class="muted small">{{ active_days }} active day{{ 's' if active_days != 1 }}</span></div>
+  <div class="cal" role="table" aria-label="Activity calendar">
+    <span></span>{% for d in ['M','T','W','T','F','S','S'] %}<span class="muted dow">{{ d }}</span>{% endfor %}
+    {% for w in weeks %}
+      <span class="muted wk">{{ w.start.strftime('%-d %b') }}</span>
+      {% for d in w.days %}<i class="lv{{ d.level }}{% if d.future %} fut{% endif %}{% if d.today %} today{% endif %}" title="{{ d.date.strftime('%a %-d %b') }}: {{ d.n }} change{{ 's' if d.n != 1 }}"></i>{% endfor %}
+    {% endfor %}
+  </div>
+  <p class="key small muted"><span><i class="sw lv0"></i>None</span><span><i class="sw lv1"></i>1–2</span><span><i class="sw lv2"></i>3–5</span><span><i class="sw lv3"></i>6+ changes</span></p>
+</section>
+
+{% if school %}
+<section class="card">
+  <h2>Taught at school</h2>
+  <ul class="school">
+  {% for t in school %}
+    <li><span><b>{{ t.topic }}</b><br><span class="muted small">{{ t.when }} · {{ t.labs|length }} Lab{{ 's' if t.labs|length != 1 }}</span></span>
+      {% if t.started == 0 %}<span class="gap">Not practised yet</span>{% elif t.pct >= 0.999 %}<span class="ok">✓ Complete</span>{% else %}<span class="ok">{{ t.started }}/{{ t.labs|length }} started · {{ (t.pct * 100)|round|int }}%</span>{% endif %}</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+</div>
+
+<section class="card feed">
+  <h2>What moved</h2>
+  {% for f in feed %}
+    <h3>{{ f.day.strftime('%A %-d %B') }}{% if f.day == today %} · today{% endif %}</h3>
+    {% for it in f.labs %}
+      <div class="ev"><a href="{{ it.lab.url }}"><span class="codes">{{ it.lab.codes }}</span> <b>{{ it.lab.topic }}</b></a>
+        <ul>{% for line in it.lines %}<li>{{ line }}</li>{% endfor %}</ul></div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">Nothing in the last eight weeks yet.</p>
+  {% endfor %}
+  <p class="small muted">Work saved before this view was added shows as "Worked on this Lab".</p>
+</section>
+{% endblock %}

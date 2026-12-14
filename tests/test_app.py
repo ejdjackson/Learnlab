@@ -401,6 +401,58 @@ def test_homepage_maths_and_science_progress_and_recent(client):
     assert f"🃏 4/{rates_meta['nf']} known" in html
     assert f"✏️ 1/{len(rates_meta['a'])} test" in html
 
-    # Lab with only ll-pq activity still appears in "Carry on where you left off"
-    assert 'Carry on where you left off' in html
-    assert 'Rounding and Estimating' in html
+    # Lab with only ll-pq activity still counts as started (listed with a strip, not folded away)
+    started_part = html.split('not started</summary>')[0]
+    assert 'Rounding and Estimating' in started_part
+
+
+
+# ---------------------------------------------------------------- section strips + activity
+def test_homepage_section_strips(client):
+    register_and_login(client)
+    hdr = {'X-LearnLab': '1'}
+    client.post('/api/progress', headers=hdr, json={'set': {
+        # Section 1 of the Rates Lab fully passed, section 4 half, section 2 intro only
+        'rates-secican': json.dumps({'s0a': 1, 's0b': 1, 's3a': 1}),
+        'rates-intro': json.dumps({'s1b0': 'heat'}),
+        'rates-testdone': 'true',
+    }})
+    html = client.get('/').get_data(as_text=True)
+    assert 'class="tabs"' in html and 'href="/activity"' in html
+    # one block per section, plus Test / Cards / I can
+    strip = html.split('Signs and Rates of Reaction')[1].split('</div>\n  </div>')[0]
+    blocks = re.findall(r'class="blk ([dp]?)" style="--f:(\d+)%" href="([^"]+)"[^>]*>([^<]+)<', strip)
+    labels = [b[3] for b in blocks]
+    assert labels == ['S1', 'S2', 'S3', 'S4', 'S5', 'Test', 'Cards', 'I can']
+    cls = dict((b[3], b[0]) for b in blocks)
+    assert cls['S1'] == 'd' and cls['S2'] == 'p' and cls['S3'] == '' and cls['S4'] == 'p' and cls['Test'] == 'd'
+    assert blocks[0][2].endswith('#signs')
+    # Labs not started are folded into a summary per subject
+    assert 'not started</summary>' in html
+
+
+def test_activity_log_and_view(client):
+    register_and_login(client)
+    hdr = {'X-LearnLab': '1'}
+    client.post('/api/progress', headers=hdr, json={'set': {'rates-secican': json.dumps({'s0a': 1})}})
+    client.post('/api/progress', headers=hdr, json={'set': {'rates-secican': json.dumps({'s0a': 1, 's0b': 1}),
+                                                            'rates-fcstate': json.dumps({'x': 1})}})
+    # unchanged value: no new activity row
+    client.post('/api/progress', headers=hdr, json={'set': {'rates-secican': json.dumps({'s0a': 1, 's0b': 1})}})
+    with learnlab.app.app_context():
+        acts = learnlab.Activity.query.order_by(learnlab.Activity.id).all()
+        assert [a.key for a in acts] == ['rates-secican', 'rates-secican']   # fcstate is not tracked
+        assert acts[0].old_value is None and acts[1].old_value == json.dumps({'s0a': 1})
+    html = client.get('/activity').get_data(as_text=True)
+    assert 'Last 8 weeks' in html
+    assert 'Signs and Rates of Reaction' in html
+    assert 'Section 1 done' in html
+    assert 'Section 1: 1 &#34;I can&#34; check passed' in html or 'Section 1: 1 "I can" check passed' in html
+    assert 'class="lv1 today"' in html or 'lv1 today' in html
+    # school topics list links the taught topic to its Labs
+    assert 'Chemical reactions and rates' in html
+
+
+def test_activity_requires_login(client):
+    r = client.get('/activity')
+    assert r.status_code == 302

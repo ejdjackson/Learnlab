@@ -16,6 +16,7 @@ import json
 import os
 import re
 import secrets
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 from urllib.parse import quote
@@ -29,6 +30,8 @@ from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.sql import func
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import safe_join
+
+import progress_view as pv
 
 load_dotenv()
 
@@ -73,6 +76,19 @@ class Progress(db.Model):
     value = db.Column(db.Text, nullable=False)
     updated_at = db.Column(db.DateTime, server_default=func.now(), onupdate=func.now())
     __table_args__ = (db.UniqueConstraint('user_id', 'key', name='uq_progress_user_key'),)
+
+
+class Activity(db.Model):
+    """One row each time a tracked progress key changes, so the Activity view can show
+    which days were worked on and what moved. Old and new values are kept so the change can
+    be described ("Section 2 done", "Flashcards: 12 of 30 known")."""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE'), nullable=False)
+    key = db.Column(db.String(200), nullable=False)
+    old_value = db.Column(db.Text)
+    new_value = db.Column(db.Text, nullable=False)
+    at = db.Column(db.DateTime, nullable=False)
+    __table_args__ = (db.Index('ix_activity_user_at', 'user_id', 'at'),)
 
 
 # ---------------------------------------------------------------- helpers
@@ -331,11 +347,8 @@ def account():
 
 
 # ---------------------------------------------------------------- pages
-@app.route('/')
-@login_required
-def home():
-    u = current_user()
-    rows = {p.key: p for p in Progress.query.filter_by(user_id=u.id).all()}
+def lab_index():
+    """Every coded Lab across the subjects, with its guide metadata and file path."""
     subjects = []
     for section, label, emoji, guide, guide_title in SUBJECTS:
         meta_by_file = guide_metadata(guide)
@@ -344,13 +357,26 @@ def home():
             order = {fn: idx for idx, fn in enumerate(meta_by_file)}
             labs.sort(key=lambda L: (order.get(L['file'], 999), L['file']))
         for L in labs:
-            k = L['key']
-            meta = meta_by_file.get(L['file'], {})
             L['section'] = section
+            L['meta'] = meta_by_file.get(L['file'], {})
+            L['path'] = os.path.join(CONTENT_DIR, SECTIONS[section], L['file'])
+        subjects.append({'section': section, 'label': label, 'emoji': emoji, 'labs': labs,
+                         'guide_url': f'/guides/{guide}', 'guide_title': guide_title})
+    return subjects
+
+
+def progress_overview(u):
+    """Subjects with each Lab's section blocks, percentage and last-worked time."""
+    rows = {p.key: p for p in Progress.query.filter_by(user_id=u.id).all()}
+    values = {k: p.value for k, p in rows.items()}
+    subjects = lab_index()
+    for s in subjects:
+        for L in s['labs']:
+            k, meta = L['key'], L['meta']
             nc = int(meta.get('nc') or 0)
             L['ticked'] = count_indices(rows[k + '-check'].value, nc) if k and k + '-check' in rows else 0
             L['ticked_total'] = nc
-            if section in ('maths', 'n5-maths'):
+            if s['section'] in ('maths', 'n5-maths'):
                 np_ = int(meta.get('np') or 0)
                 prac = parse_json(rows[k + '-prac'].value, {}) if k and k + '-prac' in rows else {}
                 prac_sec = prac.get('sec') if isinstance(prac.get('sec'), list) else []
@@ -379,14 +405,104 @@ def home():
             stamps = [p.updated_at for kk, p in rows.items()
                       if p.updated_at and ((k and kk.startswith(k + '-')) or kk in extra_keys)]
             L['last'] = max(stamps) if stamps else None
-        started = [L for L in labs if L['last']]
-        subjects.append({'section': section, 'label': label, 'emoji': emoji, 'labs': labs,
-                         'started': len(started), 'guide_url': f'/guides/{guide}',
-                         'guide_title': guide_title})
-    recent = sorted((L for s in subjects for L in s['labs'] if L['last']), key=lambda L: L['last'], reverse=True)[:4]
+            L['blocks'] = pv.lab_blocks(L, values, meta, L['path'])
+            for b in L['blocks']:
+                b['cls'] = pv.block_class(b['frac'])
+                b['pct'] = round(b['frac'] * 100)
+                b['href'] = L['url'] + ('#' + b['anchor'] if b['anchor'] else '')
+            L['pct'] = pv.lab_pct(L['blocks'])
+        s['started_labs'] = sorted((L for L in s['labs'] if L['last']), key=lambda L: L['last'], reverse=True)
+        s['not_started'] = [L for L in s['labs'] if not L['last']]
+        s['started'] = len(s['started_labs'])
+        s['pct'] = sum(L['pct'] for L in s['labs']) / len(s['labs']) if s['labs'] else 0.0
+    return subjects, rows
+
+
+@app.route('/')
+@login_required
+def home():
+    u = current_user()
+    subjects, _ = progress_overview(u)
     extras = [(f[:-5], f'/more/{sl}') for sl, f in section_index('more')[0].items()]
-    return render_template('home.html', user=u, subjects=subjects, recent=recent, extras=extras,
+    return render_template('home.html', user=u, subjects=subjects, extras=extras, tab='sections',
                            overview_url='/guides/overview.pdf')
+
+
+SCHOOL_TOPICS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'school_topics.json')
+ACTIVITY_KEEP = timedelta(days=400)
+
+
+@app.route('/activity')
+@login_required
+def activity():
+    u = current_user()
+    subjects, rows = progress_overview(u)
+    by_key = {L['key']: L for s in subjects for L in s['labs'] if L['key']}
+    by_url = {L['url'].lstrip('/'): L for s in subjects for L in s['labs']}
+    today = datetime.now(pv.LOCAL_TZ).date()
+    since = today - timedelta(days=7 * 8)
+    since_utc = datetime.combine(since, datetime.min.time()) - timedelta(days=1)
+
+    # Days worked: every logged change, plus (for work saved before the log existed) the
+    # last-saved time of each progress key. Counted as distinct Lab changes per day.
+    per_day = defaultdict(set)
+    events = defaultdict(lambda: defaultdict(list))   # day -> lab key -> [lines]
+    logged = Activity.query.filter(Activity.user_id == u.id, Activity.at >= since_utc).order_by(Activity.at).all()
+    logged_keys_days = set()
+    for a in logged:
+        base, suffix = pv.split_key(a.key)
+        L = by_key.get(base)
+        if not L:
+            continue
+        day = pv.local_day(a.at)
+        logged_keys_days.add((a.key, day))
+        lines = pv.describe_change(suffix, a.old_value, a.new_value, L, L['meta'], L['path'])
+        for line in lines:
+            if line not in events[day][base]:
+                events[day][base].append(line)
+            per_day[day].add((base, line))
+    for key, p in rows.items():
+        if not p.updated_at:
+            continue
+        day = pv.local_day(p.updated_at)
+        if day < since or (key, day) in logged_keys_days:
+            continue
+        base, suffix = pv.split_key(key)
+        L = by_key.get(base) if base else None
+        if not L and key.startswith(('ll-quiz:', 'll-pq:')):
+            L = by_url.get(key.split(':', 1)[1])
+            base = L['key'] if L else None
+        if not L:
+            continue
+        per_day[day].add((base, 'worked'))
+        if not events[day][base]:
+            events[day][base].append('Worked on this Lab')
+    counts = {d: len(v) for d, v in per_day.items()}
+    weeks = pv.calendar_weeks(today, counts)
+    feed = []
+    for day in sorted(events, reverse=True)[:14]:
+        items = [{'lab': by_key[k], 'lines': lines} for k, lines in events[day].items() if lines and k in by_key]
+        if items:
+            feed.append({'day': day, 'labs': items})
+
+    # Topics taught at school (school_topics.json), matched to Labs by their first outcome code.
+    by_code = {}
+    for s in subjects:
+        for L in s['labs']:
+            first = L['codes'].split(',')[0].strip()
+            by_code[first] = L
+    school = []
+    for t in pv.load_school_topics(SCHOOL_TOPICS_PATH):
+        labs = [by_code[c] for c in t.get('labs', []) if c in by_code]
+        if not labs:
+            continue
+        started = [L for L in labs if L['last']]
+        pct = sum(L['pct'] for L in labs) / len(labs)
+        school.append({'topic': t.get('topic', ''), 'when': t.get('when', ''), 'labs': labs,
+                       'started': len(started), 'pct': pct})
+    return render_template('activity.html', user=u, tab='activity', weeks=weeks, feed=feed,
+                           active_days=sum(1 for d, n in counts.items() if n and d >= since),
+                           school=school, today=today)
 
 
 INJECT_HEAD = '<link rel="stylesheet" href="/static/inject.css?v=5"><script>window.__LL={data};</script><script src="/static/sync.js?v=3"></script>'
@@ -519,11 +635,10 @@ def save_progress():
 
     if valid_sets:
         current_total = db.session.query(func.count(Progress.id)).filter_by(user_id=u.id).scalar() or 0
-        existing_keys = {
-            row[0] for row in db.session.query(Progress.key).filter(
-                Progress.user_id == u.id, Progress.key.in_(list(valid_sets))
-            ).all()
-        }
+        existing = dict(db.session.query(Progress.key, Progress.value).filter(
+            Progress.user_id == u.id, Progress.key.in_(list(valid_sets))
+        ).all())
+        existing_keys = set(existing)
         slots_left = max(0, MAX_KEYS - current_total)
         to_upsert = {}
         for k, v in valid_sets.items():
@@ -533,9 +648,15 @@ def save_progress():
                 to_upsert[k] = v
                 slots_left -= 1
         _upsert_progress(u.id, to_upsert, now)
+        for k, v in to_upsert.items():
+            if existing.get(k) != v and pv.split_key(k)[0]:
+                db.session.add(Activity(user_id=u.id, key=k, old_value=existing.get(k), new_value=v, at=now))
 
     if not u.last_active_at or (now - u.last_active_at) >= ACTIVE_UPDATE_INTERVAL:
         u.last_active_at = now
+        # Prune old activity at most once per active period.
+        Activity.query.filter(Activity.user_id == u.id, Activity.at < now - ACTIVITY_KEEP).delete(
+            synchronize_session=False)
     db.session.commit()
 
     total_keys = db.session.query(func.count(Progress.id)).filter_by(user_id=u.id).scalar() or 0
