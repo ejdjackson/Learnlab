@@ -11,11 +11,22 @@
 {%- elif name == 'n5-maths' %}<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3V11M21.5 9v5"/>
 {%- elif name == 'account' %}<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M6.3 18.4c1.2-2.2 3.2-3.4 5.7-3.4s4.5 1.2 5.7 3.4"/>
 {%- elif name == 'logout' %}<path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10"/><path d="M14 8l4 4-4 4M18 12H9"/>
+{%- elif name == 'chev' %}<path d="M9 6l6 6-6 6"/>
 {%- elif name == 'menu' %}<path d="M4 7h16M4 12h16M4 17h16"/>
 {%- endif %}</svg>
 {%- endmacro -%}
 {%- macro item(href, key, label) -%}
 <a class="ll-nav-item" href="{{ href }}" title="{{ label }}"{% if nav_active == key %} aria-current="page"{% endif %}>{{ ico(key) }}<span class="ll-nav-txt">{{ label }}</span></a>
+{%- endmacro -%}
+{%- macro lab(L) -%}
+{%- if L.current and nav_toc -%}
+<details class="ll-tree ll-lab" data-key="lab" open>
+  <summary class="ll-branch ll-leaf" aria-current="page" title="{{ L.codes }}">{{ ico('chev') }}<span>{{ L.title }}</span></summary>
+  <div class="ll-kids ll-toc">{% for a, t in nav_toc %}<a class="ll-leaf ll-sec" href="#{{ a }}" data-sec="{{ a }}">{{ t }}</a>{% endfor %}</div>
+</details>
+{%- else -%}
+<a class="ll-leaf" href="{{ L.url }}" title="{{ L.codes }}"{% if L.current %} aria-current="page"{% endif %}>{{ L.title }}</a>
+{%- endif -%}
 {%- endmacro -%}
 <button type="button" class="ll-nav-open" aria-controls="ll-nav" aria-expanded="false" aria-label="Open menu" title="Menu">{{ ico('menu') }}</button>
 <div class="ll-nav-backdrop" hidden></div>
@@ -29,7 +40,22 @@
     {{ item('/activity', 'activity', 'Activity') }}
     <p class="ll-nav-head ll-nav-txt">Subjects</p>
     {%- for s in nav_subjects %}
-    {{ item(s.url, s.section, s.label) }}
+    <details class="ll-tree ll-subj" data-key="{{ s.section }}"{% if s.open %} open{% endif %}>
+      <summary class="ll-nav-item{% if s.open %} ll-here{% endif %}" title="{{ s.label }}">{{ ico(s.section) }}<span class="ll-nav-txt">{{ s.label }}</span>{{ ico('chev') }}</summary>
+      <div class="ll-kids">
+        <a class="ll-leaf ll-guide" href="{{ s.url }}"{% if s.guide_current %} aria-current="page"{% endif %}>Curriculum guide</a>
+        {%- if s.groups %}
+        {%- for g in s.groups %}
+        <details class="ll-tree ll-grp" data-key="{{ g.id }}"{% if g.open %} open{% endif %}>
+          <summary class="ll-branch">{{ ico('chev') }}<span>{{ g.title }}</span><span class="ll-count">{{ g.labs|length }}</span></summary>
+          <div class="ll-kids">{% for L in g.labs %}{{ lab(L) }}{% endfor %}</div>
+        </details>
+        {%- endfor %}
+        {%- else %}
+        {%- for L in s.labs %}{{ lab(L) }}{% endfor %}
+        {%- endif %}
+      </div>
+    </details>
     {%- endfor %}
   </div>
   <div class="ll-nav-foot">

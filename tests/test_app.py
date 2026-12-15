@@ -474,10 +474,17 @@ def test_side_menu_on_app_and_lab_pages(client):
     lab = client.get('/science/signs-and-rates-of-reaction').get_data(as_text=True)
     assert lab.count('id="ll-nav"') == 1 and '/static/nav.css' in lab
     assert re.search(r'<html[^>]*class="[^"]*ll-has-nav', lab)
-    assert 'href="/guides/science" title="Science" aria-current="page"' in lab
     assert lab.index('id="ll-nav"') < lab.lower().rindex('</body>')
+    # hierarchy: Science open, its area open, the Lab open with the Lab's own sections
+    assert re.search(r'<details class="ll-tree ll-subj" data-key="science" open>', lab)
+    assert not re.search(r'data-key="maths" open', lab)
+    assert re.search(r'data-key="science-chemical-changes" open>', lab)
+    assert re.search(r'<summary class="ll-branch ll-leaf" aria-current="page"[^>]*>.*?Signs and Rates of Reaction', lab, re.S)
+    assert '<a class="ll-leaf ll-sec" href="#' in lab
+    assert 'href="/science/' in lab and 'href="/maths/' in lab   # other Labs listed as links
     guide = client.get('/guides/maths').get_data(as_text=True)
-    assert 'href="/guides/maths" title="Maths" aria-current="page"' in guide
+    assert 'href="/guides/maths" aria-current="page">Curriculum guide' in guide
+    assert 'data-key="maths" open>' in guide and 'll-sec' not in guide
     # collapsed state comes from the cookie, so there is no flash on load
     client.set_cookie('ll_nav', 'min')
     assert 'class="ll-has-nav ll-nav-min"' in client.get('/').get_data(as_text=True)

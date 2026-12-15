@@ -12,6 +12,7 @@ served unchanged;, as each page is served, two things are injected:
     sends them back to /api/progress.
 """
 import hmac
+import html as html_lib
 import json
 import os
 import re
@@ -277,9 +278,46 @@ def list_labs(section):
 NAV_FIXED = {'': 'home', 'activity': 'activity', 'account': 'account'}
 
 
-def nav_context():
-    """Values for templates/_sidenav.html: which item is highlighted, and the <html> classes
-    (ll-has-nav, plus ll-nav-min when the learner has collapsed the menu to icons)."""
+NAV_GROUP_OVER = 6   # subjects with more Labs than this are grouped by area (Number, Forces, ...)
+TOC_RE = re.compile(r'<nav class="toc"[^>]*>(.*?)</nav>', re.S | re.I)
+TOC_LINK_RE = re.compile(r'<a\b[^>]*href="#([^"]+)"[^>]*>(.*?)</a>', re.S | re.I)
+
+
+def lab_toc(html):
+    """[(anchor, title)] from a Lab's own section bar (<nav class="toc">), "1 · " numbering removed."""
+    m = TOC_RE.search(html)
+    if not m:
+        return []
+    out = []
+    for anchor, label in TOC_LINK_RE.findall(m.group(1)):
+        label = html_lib.unescape(re.sub(r'<[^>]+>', '', label)).strip()
+        out.append((anchor, re.sub(r'^\d+\s*·\s*', '', label) or label))
+    return out
+
+
+def nav_subject_tree(active, path):
+    """Subjects -> (areas ->) Labs for the side menu. The branch holding the current page is open."""
+    tree = []
+    for section, label, _emoji, guide_slug, _title in SUBJECTS:
+        labs = [{'url': L['url'], 'title': L['topic'], 'codes': L['codes'], 'area': L['area'],
+                 'current': L['url'] == path} for L in list_labs(section)]
+        groups = {}
+        if len(labs) > NAV_GROUP_OVER:
+            for L in labs:
+                g = groups.setdefault(L['area'], {'title': L['area'], 'labs': [], 'open': False,
+                                                  'id': section + '-' + slugify(L['area'] + '.html')})
+                g['labs'].append(L)
+                g['open'] = g['open'] or L['current']
+        groups = list(groups.values())
+        guide = f'/guides/{guide_slug}'
+        tree.append({'section': section, 'label': label, 'url': guide, 'guide_current': path == guide,
+                     'labs': labs, 'groups': groups, 'open': active == section})
+    return tree
+
+
+def nav_context(toc=None):
+    """Values for templates/_sidenav.html: which item is highlighted, the subject tree, the current
+    Lab's sections (toc), and the <html> classes (ll-has-nav, plus ll-nav-min when collapsed to icons)."""
     parts = request.path.strip('/').split('/')
     active = NAV_FIXED.get(parts[0], '')
     sections = {s[0] for s in SUBJECTS}
@@ -288,8 +326,8 @@ def nav_context():
     elif parts[0] == 'guides' and len(parts) > 1:
         active = next((s[0] for s in SUBJECTS if s[3] == parts[1]), '')
     css = 'll-has-nav' + (' ll-nav-min' if request.cookies.get('ll_nav') == 'min' else '')
-    return {'nav_active': active, 'nav_html_class': css,
-            'nav_subjects': [{'section': s[0], 'label': s[1], 'url': f'/guides/{s[3]}'} for s in SUBJECTS]}
+    return {'nav_active': active, 'nav_html_class': css, 'nav_toc': toc or [],
+            'nav_subjects': nav_subject_tree(active, request.path.rstrip('/') or '/')}
 
 
 @app.context_processor
@@ -529,7 +567,7 @@ def activity():
                            school=school, today=today)
 
 
-INJECT_HEAD = '<link rel="stylesheet" href="/static/inject.css?v=5"><link rel="stylesheet" href="/static/nav.css?v=1"><script>window.__LL={data};</script><script src="/static/sync.js?v=3"></script>'
+INJECT_HEAD = '<link rel="stylesheet" href="/static/inject.css?v=5"><link rel="stylesheet" href="/static/nav.css?v=2"><script>window.__LL={data};</script><script src="/static/sync.js?v=3"></script>'
 INJECT_BAR = ('<div id="ll-bar" role="navigation"><a href="/">🏠 Learn Lab</a>'
               '<span id="ll-status">Signed in as <b>{name}</b> · progress saves automatically</span>'
               '<form class="ll-logout-form" method="post" action="/logout">'
@@ -572,7 +610,7 @@ def page(section, name):
     head = INJECT_HEAD.replace('{data}', blob)
     m = re.search(r'<head[^>]*>', html, re.I)
     html = html[:m.end()] + head + html[m.end():] if m else head + html
-    nav = nav_context()
+    nav = nav_context(lab_toc(html))
     m = re.search(r'<html\b([^>]*)>', html, re.I)
     if m:
         attrs = m.group(1)
@@ -580,7 +618,7 @@ def page(section, name):
         attrs = (attrs[:c.start(1)] + c.group(1) + ' ' + nav['nav_html_class'] + attrs[c.end(1):] if c
                  else attrs + f' class="{nav["nav_html_class"]}"')
         html = html[:m.start()] + f'<html{attrs}>' + html[m.end():]
-    menu = render_template('_sidenav.html', **nav) + '<script src="/static/nav.js?v=1"></script>'
+    menu = render_template('_sidenav.html', **nav) + '<script src="/static/nav.js?v=2"></script>'
 
     name_ = (u.display_name or u.username).replace('<', '&lt;')
     bar = INJECT_BAR.replace('{name}', name_).replace('{csrf}', csrf_token())
