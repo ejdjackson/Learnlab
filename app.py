@@ -311,6 +311,7 @@ def nav_subject_tree(active, path):
         groups = list(groups.values())
         guide = f'/guides/{guide_slug}'
         tree.append({'section': section, 'label': label, 'url': guide, 'guide_current': path == guide,
+                     'progress_url': f'/progress/{section}', 'progress_current': path == f'/progress/{section}',
                      'labs': labs, 'groups': groups, 'open': active == section})
     return tree
 
@@ -325,6 +326,8 @@ def nav_context(toc=None):
         active = parts[0]
     elif parts[0] == 'guides' and len(parts) > 1:
         active = next((s[0] for s in SUBJECTS if s[3] == parts[1]), '')
+    elif parts[0] == 'progress' and len(parts) > 1 and parts[1] in sections:
+        active = parts[1]
     css = 'll-has-nav' + (' ll-nav-min' if request.cookies.get('ll_nav') == 'min' else '')
     return {'nav_active': active, 'nav_html_class': css, 'nav_toc': toc or [],
             'nav_subjects': nav_subject_tree(active, request.path.rstrip('/') or '/')}
@@ -488,6 +491,26 @@ def home():
     extras = [(f[:-5], f'/more/{sl}') for sl, f in section_index('more')[0].items()]
     return render_template('home.html', user=u, subjects=subjects, extras=extras, tab='sections',
                            overview_url='/guides/overview.pdf')
+
+
+@app.route('/progress/<section>')
+@login_required
+def subject_progress(section):
+    """One subject's progress: every Lab, grouped by curriculum area, with its section strip."""
+    u = current_user()
+    subjects, _ = progress_overview(u)
+    s = next((x for x in subjects if x['section'] == section), None)
+    if not s:
+        abort(404)
+    by_area = {}
+    for L in s['labs']:
+        by_area.setdefault(L['area'], {'area': L['area'], 'labs': []})['labs'].append(L)
+    groups = list(by_area.values())
+    for g in groups:
+        g['started'] = sum(1 for L in g['labs'] if L['last'])
+        g['pct'] = sum(L['pct'] for L in g['labs']) / len(g['labs'])
+    complete = sum(1 for L in s['labs'] if L['pct'] >= 0.999)
+    return render_template('progress.html', user=u, s=s, groups=groups, complete=complete)
 
 
 SCHOOL_TOPICS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'school_topics.json')

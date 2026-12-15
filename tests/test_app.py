@@ -489,3 +489,30 @@ def test_side_menu_on_app_and_lab_pages(client):
     client.set_cookie('ll_nav', 'min')
     assert 'class="ll-has-nav ll-nav-min"' in client.get('/').get_data(as_text=True)
     assert re.search(r'<html[^>]*ll-nav-min', client.get('/science/signs-and-rates-of-reaction').get_data(as_text=True))
+
+
+# ---------------------------------------------------------------- subject progress pages
+def test_subject_progress_pages(client):
+    register_and_login(client)
+    hdr = {'X-LearnLab': '1'}
+    client.post('/api/progress', headers=hdr, json={'set': {'rates-secican': json.dumps({'s0a': 1, 's0b': 1})}})
+    for section in ('maths', 'science', 'n5-maths', 'social-subjects'):
+        r = client.get(f'/progress/{section}')
+        assert r.status_code == 200, section
+        html = r.get_data(as_text=True)
+        assert 'Go To Lab' in html and 'class="strip"' in html
+        assert f'href="/progress/{section}" aria-current="page"' in html   # side menu marks it
+    html = client.get('/progress/science').get_data(as_text=True)
+    assert html.count('class="lab-row') == len(learnlab.list_labs('science'))   # every Lab, started or not
+    assert 'Last worked on' in html and 'Not started' in html
+    assert client.get('/progress/nope').status_code == 404
+
+
+def test_guides_link_to_progress_and_say_go_to_lab(client):
+    register_and_login(client)
+    for slug, section in (('maths', 'maths'), ('science', 'science'), ('n5-maths', 'n5-maths'),
+                          ('social-subjects', 'social-subjects')):
+        html = client.get(f'/guides/{slug}').get_data(as_text=True)
+        assert 'Open Lab' not in html, slug
+        assert f'href="/progress/{section}"' in html, slug
+        assert 'id="lpTot"' in html   # hidden stand-in the guide script still writes to

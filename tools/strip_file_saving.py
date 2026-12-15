@@ -74,6 +74,31 @@ GUIDE_JS = [
 ]
 
 
+# Progress now has its own page per subject (/progress/<subject>), so the guide keeps only the
+# syllabus and a "Go To Lab" button on each outcome line.
+GUIDE_PROGRESS_PAGE = {'S2 Mathematics': 'maths', 'S2 Science': 'science',
+                       'National 5 Mathematics': 'n5-maths', 'S2 Social Subjects': 'social-subjects'}
+PROGRESS_PANEL = re.compile(
+    r'<div class="pp"[^>]*>\s*<div>\s*<h3>[^<]*[Pp]rogress</h3>.*?<div class="totw">.*?</small>\s*</div>\s*</div>', re.S)
+# the per-line box: keep the Lab button (renamed), drop the save note and the three score donuts
+OPEN_LAB_JS = re.compile(r"""title="Open the '\+L\.t\+' Lab">(\S+) [^\n]*""")
+# ids the guide's script still writes to; kept as hidden stand-ins so it doesn't throw
+PANEL_STUBS = ('<span hidden><span id="lpTot"></span><span id="lpTotNote"></span>'
+               '<span id="lpWarn"></span><span id="lpWarnN"></span><span id="lpCap"></span></span>')
+
+
+def move_progress_out(s, section):
+    panel = ('<div class="pp" id="labProgress"><div><h3>Progress</h3><p>Progress for every Lab now has its own page.</p></div>'
+             f'<a class="open" href="/progress/{section}">See progress →</a>{PANEL_STUBS}</div>')
+    s = PROGRESS_PANEL.sub(lambda m: panel, s, count=1)
+    s = OPEN_LAB_JS.sub(lambda m: f"""title="Go to the '+L.t+' Lab">{m.group(1)} Go To Lab</a></div>';""", s)
+    s = s.replace('🧮 Open Lab', '🧮 Go To Lab')
+    s = s.replace('its <strong>Open Lab</strong> button and live 3-donut progress tracker appear automatically on every matching outcome',
+                  'its <strong>Go To Lab</strong> button appears on every matching outcome and its progress shows on the progress page')
+    s = s.replace(' &amp; live progress</h2>', '</h2>')
+    return s
+
+
 def strip_guide(path):
     s = open(path, encoding='utf-8').read()
     before = len(s)
@@ -81,6 +106,9 @@ def strip_guide(path):
         s = p.sub(r, s)
     for a, b in GUIDE_JS:
         s = s.replace(a, b)
+    section = next((v for k, v in GUIDE_PROGRESS_PAGE.items() if os.path.basename(path).startswith(k)), None)
+    if section:
+        s = move_progress_out(s, section)
     no_css = re.sub(r'<style>.*?</style>', '', s, flags=re.S)
     left = re.findall(r"""id="lp(?:Files|Folder|Clear|In|Dir)"|getElementById\('lp(?:Files|Folder|Clear|In|Dir|Msg)'\)""", no_css)
     open(path, 'w', encoding='utf-8').write(s)

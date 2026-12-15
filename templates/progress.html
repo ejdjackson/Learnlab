@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ s.label }} progress · Learn Lab{% endblock %}
+{% block body %}
+<section class="hello">
+  <h1>{{ s.emoji }} {{ s.label }} progress</h1>
+  <p class="muted">Every {{ s.label }} Lab, grouped by topic area, section by section. Tap a section to jump straight to it. <a href="{{ s.guide_url }}">Open the curriculum guide</a></p>
+</section>
+
+<section class="card rings sum" aria-label="{{ s.label }} summary">
+  {% set p = (s.pct * 100)|round|int %}
+  <div class="ring">
+    <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="24" class="r-bg"/><circle cx="30" cy="30" r="24" class="r-fg" stroke-dasharray="{{ '%.1f'|format([s.pct, 0.005]|max * 150.8) }} 150.8" transform="rotate(-90 30 30)"/><text x="30" y="34" text-anchor="middle">{{ p }}%</text></svg>
+    <b>Overall</b>
+  </div>
+  <div class="stat"><span class="big">{{ s.started }}</span><span class="muted small">of {{ s.labs|length }} Labs started</span></div>
+  <div class="stat"><span class="big">{{ complete }}</span><span class="muted small">Labs complete</span></div>
+</section>
+<p class="key small muted"><span><i class="blk d"></i>Done</span><span><i class="blk p" style="--f:50%"></i>Started</span><span><i class="blk"></i>Not yet</span></p>
+
+{% for g in groups %}
+<section class="card subj">
+  <div class="subj-head"><h2>{{ g.area }}</h2><span class="muted small">{{ g.started }} of {{ g.labs|length }} started · {{ (g.pct * 100)|round|int }}%</span></div>
+  {% for L in g.labs %}
+  <div class="lab-row{% if not L.last %} idle{% endif %}">
+    <div class="lab-top">
+      <div><span class="codes">{{ L.codes }}</span> <b>{{ L.topic }}</b>{% if L.pct >= 0.999 %} <span class="chip">✓ Complete</span>{% endif %}
+        <div class="small muted">{% if L.last %}Last worked on {{ L.last.strftime('%-d %b') }} · {{ (L.pct * 100)|round|int }}% done{% else %}Not started{% endif %}</div></div>
+      <a class="go" href="{{ L.url }}">Go To Lab</a>
+    </div>
+    <div class="strip">{% for b in L.blocks %}<a class="blk {{ b.cls }}" style="--f:{{ b.pct }}%" href="{{ b.href }}" title="{{ b.title }}: {{ b.pct }}%">{{ b.label }}</a>{% endfor %}</div>
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}
