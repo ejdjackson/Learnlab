@@ -59,6 +59,8 @@ def strip(path):
 GUIDE_SUBS = [
     # "Load progress files / Choose a folder / Clear" buttons and their hidden file inputs
     (re.compile(r'\s*<div class="btns">\s*<button[^>]*id="lpFiles".*?</div>\s*<input[^>]*id="lpIn"[^>]*>\s*<input[^>]*id="lpDir"[^>]*>', re.S), ''),
+    # "How this works" panel explaining Save progress files / Load progress files
+    (re.compile(r'\s*<details><summary>How this works</summary>.*?</details>', re.S), ''),
 ]
 GUIDE_JS = [
     # the guide's script still wires these up; give it detached stand-ins so nothing breaks
